@@ -10,42 +10,42 @@ const Workspace = lazy(() => import("./audit-local/sidebar"))
 const examples = [
   {
     id: "standard", title: "Standard", setting: 'variant="sidebar"',
-    description: "La barra aderisce al bordo sinistro. Chiudila per estendere il contenuto a tutta larghezza.",
+    description: "The sidebar sits against the left edge. Close it to give the content the full width.",
     Demo: lazy(() => import("./upstream/sidebar-example")),
   },
   {
     id: "floating", title: "Floating", setting: 'variant="floating"',
-    description: "La barra è staccata dai bordi, con angoli arrotondati e ombra. Apri i menu delle sezioni.",
+    description: "The sidebar floats away from the edges with rounded corners and a shadow. Open a section menu to explore its actions.",
     Demo: lazy(() => import("./upstream/sidebar-floating-example")),
   },
   {
     id: "inset", title: "Inset", setting: 'variant="inset"',
-    description: "Il contenuto principale è un pannello rientrato. La barra condivide lo sfondo della finestra.",
+    description: "The main content sits in an inset panel. The sidebar shares the window background.",
     Demo: lazy(() => import("./upstream/sidebar-inset-example")),
   },
   {
     id: "icon", title: "Icon", setting: 'collapsible="icon"',
-    description: "Comprimi la barra per lasciare visibili solo le icone e passa il mouse su una voce.",
+    description: "Collapse the sidebar to icons, then hover over an item.",
     Demo: lazy(() => import("./upstream/sidebar-icon-example")),
   },
   {
-    id: "right", title: "Destra", setting: 'side="right"',
-    description: "La barra si apre e si chiude sul lato destro. Prova anche i due formati del sottomenu.",
+    id: "right", title: "Right", setting: 'side="right"',
+    description: "The sidebar opens on the right. Try both submenu sizes.",
     Demo: () => <Workspace layout="right" />,
   },
   {
-    id: "fixed", title: "Permanente", setting: 'collapsible="none"',
-    description: "La barra resta visibile accanto al contenuto, anche quando la finestra si restringe.",
+    id: "fixed", title: "Permanent", setting: 'collapsible="none"',
+    description: "The sidebar stays visible next to the content even when the window narrows.",
     Demo: () => <Workspace layout="fixed" />,
   },
   {
-    id: "controlled", title: "Controllata", setting: 'open={open}',
-    description: "Su desktop puoi cambiare la larghezza e disattivare il clic sul bordo. Il pulsante e Ctrl/⌘ + B restano attivi.",
+    id: "controlled", title: "Controlled", setting: 'open={open}',
+    description: "On desktop, change the width or disable the clickable rail. The toggle button and Ctrl/⌘ + B still work.",
     Demo: () => <Workspace layout="controlled" />,
   },
   {
     id: "rtl", title: "RTL", setting: 'dir="rtl"',
-    description: "Passa da arabo o ebraico a inglese per confrontare la direzione del testo e il lato della barra.",
+    description: "Switch between English, Arabic and Hebrew to compare text direction and sidebar placement.",
     Demo: lazy(() => import("./audit-upstream/sidebar-rtl")),
   },
 ]
@@ -71,15 +71,15 @@ function PreviewSection({ example }: { example: typeof examples[number] }) {
               <RailSwitch checked={railEnabled} onCheckedChange={setRailEnabled} disabled={mobile} />
             )}
             <Tabs value={mobile ? "mobile" : "desktop"} onValueChange={value => setMobile(value === "mobile")}>
-              <TabsList aria-label={`Dimensione anteprima ${title}`}>
+              <TabsList aria-label={`${title} preview size`}>
                 <TabsTrigger value="desktop" aria-label="Desktop" title="Desktop"><MonitorIcon /></TabsTrigger>
                 <TabsTrigger value="mobile" aria-label="Mobile" title="Mobile"><SmartphoneIcon /></TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
-          <a href={railEnabled ? href : href + "&rail=off"} target="_blank" rel="noopener" aria-label={`Apri ${title} in una nuova scheda`}
+          <a href={railEnabled ? href : href + "&rail=off"} target="_blank" rel="noopener" aria-label={`Open ${title} in a new tab`}
             className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Apri a tutta pagina <ArrowUpRightIcon data-icon="inline-end" />
+            Open full page <ArrowUpRightIcon data-icon="inline-end" />
           </a>
         </div>
       </div>
@@ -92,12 +92,12 @@ function PreviewSection({ example }: { example: typeof examples[number] }) {
 export default function SidebarExamples({ preview }: { preview?: string }) {
   if (preview) {
     const Demo = examples.find(item => item.id === preview)?.Demo
-    return Demo ? <Demo /> : <a className="underline" href="?component=sidebar">Torna agli esempi Sidebar</a>
+    return Demo ? <Demo /> : <a className="underline" href="?component=sidebar">Back to Sidebar examples</a>
   }
 
   return (
     <div className="grid grid-cols-1 gap-10">
-      <nav aria-label="Esempi Sidebar" className="flex flex-wrap gap-2">
+      <nav aria-label="Sidebar examples" className="flex flex-wrap gap-2">
         {examples.map(({ id, title }) => (
           <a key={id} href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>{title}</a>
         ))}

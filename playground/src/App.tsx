@@ -128,21 +128,21 @@ function CatalogSidebar({ page, navigate }: {
 
   return (
     <Sidebar collapsible={isMobile ? "offcanvas" : "none"} className="h-auto w-full border-e border-sidebar-border">
-      <nav aria-label="Catalogo" className="flex min-h-0 flex-1 flex-col md:sticky md:top-16 md:max-h-[calc(100dvh-4rem)]">
+      <nav aria-label="Catalog" className="flex min-h-0 flex-1 flex-col md:sticky md:top-16 md:max-h-[calc(100dvh-4rem)]">
         <SidebarHeader className="shrink-0 gap-1">
           <SidebarMenu className="mb-3">
-            <SidebarMenuItem>{pageLink({ view: "gallery" }, "Galleria", page.view === "gallery")}</SidebarMenuItem>
+            <SidebarMenuItem>{pageLink({ view: "gallery" }, "Gallery", page.view === "gallery")}</SidebarMenuItem>
             <SidebarMenuItem>{pageLink({ view: "provider" }, "FluentProvider", page.view === "provider")}</SidebarMenuItem>
           </SidebarMenu>
           <SidebarGroupLabel render={<h2 />} className="justify-between">
-            Componenti <Badge variant="secondary">{componentNames.length}</Badge>
+            Components <Badge variant="secondary">{componentNames.length}</Badge>
           </SidebarGroupLabel>
           <InputGroup>
             <InputGroupAddon><SearchIcon /></InputGroupAddon>
             <InputGroupInput
               type="search"
-              aria-label="Cerca componente"
-              placeholder="Cerca componente"
+              aria-label="Search components"
+              placeholder="Search components"
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
@@ -162,7 +162,7 @@ function CatalogSidebar({ page, navigate }: {
                 ))}
               </SidebarMenu>
             ) : (
-              <Empty className="p-2 md:p-2"><EmptyDescription role="status">Nessun componente trovato.</EmptyDescription></Empty>
+              <Empty className="p-2 md:p-2"><EmptyDescription role="status">No components found.</EmptyDescription></Empty>
             )}
           </SidebarGroup>
         </SidebarContent>
@@ -171,6 +171,7 @@ function CatalogSidebar({ page, navigate }: {
   );
 }
 
+const playgroundTitle = "shadcn/ui | Fluent Playground";
 const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview");
 
 export default function App() {
@@ -180,7 +181,7 @@ export default function App() {
   const [accent, setAccent] = useState(() => galleryAccent(localStorage.getItem("shadcn-ui-fluent-gallery-accent")));
   const showAccent = page.view === "gallery" && skin === "fluent";
   const title = page.view === "component" ? label(page.name)
-    : { gallery: "Galleria", provider: "FluentProvider" }[page.view];
+    : { gallery: "Gallery", provider: "FluentProvider" }[page.view];
 
   useEffect(() => {
     if (sidebarPreview) {
@@ -208,8 +209,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = (sidebarPreview ? "Sidebar · " + sidebarPreview : title) + " · Fluent Playground";
-  }, [title]);
+    const section = sidebarPreview ? "Sidebar · " + sidebarPreview : page.view === "gallery" ? "" : title;
+    document.title = section ? `${section} · ${playgroundTitle}` : playgroundTitle;
+  }, [page.view, title]);
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, destination: Page) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -238,22 +240,20 @@ export default function App() {
         data-skin={skin} data-gallery-accent={showAccent ? accent : undefined}>
         <PortalBoundary>
           <TooltipProvider>
-            <a className="playground-skip" href="#playground-content">Vai al contenuto</a>
+            <a className="playground-skip" href="#playground-content">Skip to content</a>
             <header className="playground-header">
               <div className="flex items-center gap-2">
-                <SidebarTrigger aria-label="Apri catalogo" aria-haspopup="dialog" className="md:hidden" />
+                <SidebarTrigger aria-label="Open catalog" aria-haspopup="dialog" className="md:hidden" />
                 <a className="playground-brand" href="?" onClick={(event) => navigate(event, { view: "gallery" })}>
                   <span className="playground-mark" aria-hidden="true"><i /><i /><i /></span>
-                  <span className="hidden text-muted-foreground sm:inline">shadcn/ui</span>
-                  <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">/</span>
-                  <span>Fluent Playground</span>
+                  <span>{playgroundTitle}</span>
                 </a>
               </div>
               <div className="playground-header-actions">
                 <Tabs value={skin} onValueChange={(value) => {
                   if (value === "nova" || value === "fluent") setSkin(value);
                 }}>
-                  <TabsList aria-label="Tema">
+                  <TabsList aria-label="Theme">
                     <TabsTrigger value="nova">Nova</TabsTrigger>
                     <TabsTrigger value="fluent">Fluent UI 9</TabsTrigger>
                   </TabsList>
@@ -261,9 +261,9 @@ export default function App() {
                 <Tabs value={mode} onValueChange={(value) => {
                   if (value === "light" || value === "dark") setMode(value);
                 }}>
-                  <TabsList aria-label="Aspetto">
-                    <TabsTrigger value="light" title="Chiaro" aria-label="Chiaro"><SunIcon /></TabsTrigger>
-                    <TabsTrigger value="dark" title="Scuro" aria-label="Scuro"><MoonIcon /></TabsTrigger>
+                  <TabsList aria-label="Appearance">
+                    <TabsTrigger value="light" title="Light" aria-label="Light"><SunIcon /></TabsTrigger>
+                    <TabsTrigger value="dark" title="Dark" aria-label="Dark"><MoonIcon /></TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -275,30 +275,30 @@ export default function App() {
                 <div className="playground-page-header">
                   <div>
                     <h1>{title}</h1>
-                    {page.view === "gallery" && <p>Composizioni interattive costruite con Base UI e Nova.</p>}
-                    {page.view === "provider" && <p>Verifica i token Fluent in un controllo e in un dialog aperto.</p>}
+                    {page.view === "gallery" && <p>Explore interactive examples built with Base UI and Nova.</p>}
+                    {page.view === "provider" && <p>Compare Fluent tokens on the page and inside a dialog.</p>}
                   </div>
                   {showAccent && (
                     <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
                       <div className="grid gap-1">
-                        <Label htmlFor="gallery-accent">Accento Fluent</Label>
+                        <Label htmlFor="gallery-accent">Fluent accent</Label>
                         <NativeSelect id="gallery-accent" value={accent} onChange={(event) => setAccent(galleryAccent(event.currentTarget.value))}>
                           {Object.entries(galleryAccents).map(([value, name]) => <NativeSelectOption value={value} key={value}>{name}</NativeSelectOption>)}
                         </NativeSelect>
                       </div>
                       <div className="flex h-8 items-center gap-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-sm bg-primary" />Primario</span>
+                        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-sm bg-primary" />Primary</span>
                         <span className="flex items-center gap-1.5"><span aria-hidden="true" className="size-3 rounded-sm border border-ring" />Ring</span>
                       </div>
                     </div>
                   )}
                   {page.view === "component" && (
                     <a className={buttonVariants({ variant: "link", size: "sm" })} href={page.name === "form" ? "https://base-ui.com/react/components/form" : `https://ui.shadcn.com/docs/components/${page.name}`}>
-                      Documentazione <ArrowUpRightIcon data-icon="inline-end" />
+                      Documentation <ArrowUpRightIcon data-icon="inline-end" />
                     </a>
                   )}
                 </div>
-                <Suspense fallback={<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner aria-hidden="true" /> Caricamento…</p>}>
+                <Suspense fallback={<p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner aria-hidden="true" /> Loading…</p>}>
                   {page.view === "gallery" && <Gallery />}
                   {page.view === "provider" && <ProviderExample mode={mode} />}
                   {page.view === "component" && (

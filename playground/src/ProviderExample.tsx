@@ -20,44 +20,44 @@ export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
         <div className="playground-provider bg-background p-4 text-foreground sm:p-6">
           <Card className="max-w-xl">
             <CardHeader>
-              <CardTitle>Token ereditati</CardTitle>
+              <CardTitle>Inherited tokens</CardTitle>
               <CardDescription>
-                Seleziona Fluent UI 9 per vedere il primario personalizzato e la superficie dei popup.
+                Select Fluent UI 9 to see the custom primary color and popup backgrounds.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
-              <Button data-testid="provider-primary">Azione primaria</Button>
-              <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Cambia accento</Button>
+              <Button data-testid="provider-primary">Primary action</Button>
+              <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outline" />}>Apri menu</DropdownMenuTrigger>
+                <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuGroup>
-                    <DropdownMenuItem>Profilo</DropdownMenuItem>
-                    <DropdownMenuItem>Preferenze</DropdownMenuItem>
+                    <DropdownMenuItem>Profile</DropdownMenuItem>
+                    <DropdownMenuItem>Preferences</DropdownMenuItem>
                   </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Select defaultValue="team">
-                <SelectTrigger aria-label="Ambito"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Scope"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value="team">Team</SelectItem>
-                    <SelectItem value="personal">Personale</SelectItem>
+                    <SelectItem value="personal">Personal</SelectItem>
                   </SelectGroup>
                 </SelectContent>
               </Select>
               <Dialog>
-                <DialogTrigger render={<Button variant="outline" />}>Apri dialog</DialogTrigger>
+                <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Dialog sotto FluentProvider</DialogTitle>
-                    <DialogDescription>Modifica il testo e cambia accento a dialog aperto.</DialogDescription>
+                    <DialogTitle>Dialog inside FluentProvider</DialogTitle>
+                    <DialogDescription>Edit the note and change the accent while the dialog is open.</DialogDescription>
                   </DialogHeader>
-                  <Label htmlFor="provider-input">Nota</Label>
-                  <Input id="provider-input" defaultValue="Appunti" />
+                  <Label htmlFor="provider-input">Note</Label>
+                  <Input id="provider-input" defaultValue="My notes" />
                   <div className="flex flex-wrap gap-2">
-                    <Button data-testid="provider-portal-primary">Azione nel dialog</Button>
-                    <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Cambia accento</Button>
+                    <Button data-testid="provider-portal-primary">Dialog action</Button>
+                    <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
                   </div>
                 </DialogContent>
               </Dialog>

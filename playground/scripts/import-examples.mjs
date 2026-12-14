@@ -31,6 +31,7 @@ function adapt(content) {
     .replaceAll('"@/lib/ai"', '"@/demos/mock-ai"')
     .replaceAll('"@/components/message-parts"', '"@/demos/message-parts"')
     .replaceAll('"/avatars/shadcn.jpg"', 'import.meta.env.BASE_URL + "avatars/shadcn.jpg"')
+    .replaceAll('date.toLocaleString("default", { month: "long" })', 'date.toLocaleString("en-US", { month: "long" })')
     .replaceAll('"next/image"', '"@/demos/image"')
     .replaceAll('"@/app/(app)/create/lib/search-params"', '"@/demos/preview/parameters"')
     .replaceAll('"next/link"', '"@/demos/link"');

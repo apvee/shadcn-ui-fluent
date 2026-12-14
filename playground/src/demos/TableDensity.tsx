@@ -12,7 +12,7 @@ export function TableDensity({ onChange, card, onCardChange }: {
   return (
     <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 in-[[data-skin=fluent]]:flex">
       <Tabs defaultValue="medium" onValueChange={(value) => onChange(String(value))}>
-        <TabsList aria-label="Densità tabella">
+        <TabsList aria-label="Table density">
           <TabsTrigger value="medium">Medium</TabsTrigger>
           <TabsTrigger value="small">Small</TabsTrigger>
           <TabsTrigger value="extra-small">Extra small</TabsTrigger>

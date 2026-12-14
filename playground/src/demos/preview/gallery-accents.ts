@@ -1,7 +1,7 @@
 export const galleryAccents = {
-  web: "Blu Web",
-  teams: "Viola Teams",
-  office: "Arancione Office",
+  web: "Web blue",
+  teams: "Teams purple",
+  office: "Office orange",
 } as const;
 
 export type GalleryAccent = keyof typeof galleryAccents;

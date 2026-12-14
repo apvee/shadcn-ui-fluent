@@ -6,16 +6,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Example, ExampleWrapper } from "./example";
 
 const examples = [
-  { intent: "info", Icon: InfoFilled, title: "Informazione", message: "Il report è disponibile in Download." },
-  { intent: "success", Icon: CheckmarkCircleFilled, title: "Salvato", message: "Le modifiche sono state salvate." },
-  { intent: "warning", Icon: WarningFilled, title: "Attenzione", message: "Lo spazio di archiviazione sta per esaurirsi." },
-  { intent: "error", Icon: DiamondDismissFilled, title: "Errore", message: "Il caricamento è fallito. Riprova." },
+  { intent: "info", Icon: InfoFilled, title: "Information", message: "Your report is available in Downloads." },
+  { intent: "success", Icon: CheckmarkCircleFilled, title: "Saved", message: "Your changes have been saved." },
+  { intent: "warning", Icon: WarningFilled, title: "Warning", message: "You’re running low on storage." },
+  { intent: "error", Icon: DiamondDismissFilled, title: "Error", message: "The upload failed. Try again." },
 ] as const;
 
 export default function AlertIntents() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Intent Fluent">
+      <Example title="Fluent intents">
         <div className="grid gap-3 sm:grid-cols-2">
           {examples.map(({ intent, Icon, title, message }) => (
             <div key={intent} className="grid gap-1">

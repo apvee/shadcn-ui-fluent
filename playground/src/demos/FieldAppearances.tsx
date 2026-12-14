@@ -18,12 +18,12 @@ const appearances = [
 ];
 
 const states = [
-  { title: "Modificabile" },
-  { title: "Errore", invalid: true },
-  { title: "Disabilitato", disabled: true },
+  { title: "Editable" },
+  { title: "Error", invalid: true },
+  { title: "Disabled", disabled: true },
 ];
 
-const cities = ["Milano", "Roma", "Torino"];
+const cities = ["Milan", "Rome", "Turin"];
 const selectItems = cities.map((city) => ({ label: city, value: city }));
 
 function AppearanceField({ kind, id, appearance, invalid, disabled }: {
@@ -36,17 +36,17 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
   const fieldProps = { id, "aria-invalid": invalid, disabled };
 
   if (kind === "input") {
-    return <Input {...fieldProps} data-appearance={appearance} defaultValue="Milano" />;
+    return <Input {...fieldProps} data-appearance={appearance} defaultValue="Milan" />;
   }
 
   if (kind === "textarea") {
-    return <Textarea {...fieldProps} data-appearance={appearance} defaultValue="Note sulla visita a Milano" />;
+    return <Textarea {...fieldProps} data-appearance={appearance} defaultValue="Notes from the visit to Milan" />;
   }
 
   if (kind === "input-group") {
     return (
       <InputGroup data-appearance={appearance}>
-        <InputGroupInput {...fieldProps} defaultValue="Milano" />
+        <InputGroupInput {...fieldProps} defaultValue="Milan" />
         <InputGroupAddon><MapPin aria-hidden="true" /></InputGroupAddon>
       </InputGroup>
     );
@@ -57,10 +57,10 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
     return (
       <form>
         <InputGroup data-appearance={appearance}>
-          <InputGroupTextarea {...fieldProps} aria-describedby={descriptionId} defaultValue="Note sulla visita a Milano" />
+          <InputGroupTextarea {...fieldProps} aria-describedby={descriptionId} defaultValue="Notes from the visit to Milan" />
           <InputGroupAddon align="block-end" className="flex-wrap justify-between">
-            <InputGroupText id={descriptionId}>Visibili al team</InputGroupText>
-            <InputGroupButton type="reset" variant="ghost" disabled={disabled}>Ripristina</InputGroupButton>
+            <InputGroupText id={descriptionId}>Visible to the team</InputGroupText>
+            <InputGroupButton type="reset" variant="ghost" disabled={disabled}>Reset</InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
       </form>
@@ -69,7 +69,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
 
   if (kind === "native-select") {
     return (
-      <NativeSelect {...fieldProps} data-appearance={appearance} className="w-full" defaultValue="Milano">
+      <NativeSelect {...fieldProps} data-appearance={appearance} className="w-full" defaultValue="Milan">
         {cities.map((city) => <NativeSelectOption key={city} value={city}>{city}</NativeSelectOption>)}
       </NativeSelect>
     );
@@ -77,10 +77,10 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
 
   if (kind === "combobox") {
     return (
-      <Combobox items={cities} defaultValue="Milano" disabled={disabled}>
+      <Combobox items={cities} defaultValue="Milan" disabled={disabled}>
         <ComboboxInput {...fieldProps} data-appearance={appearance} className="w-full" />
         <ComboboxContent>
-          <ComboboxEmpty>Nessuna città trovata.</ComboboxEmpty>
+          <ComboboxEmpty>No cities found.</ComboboxEmpty>
           <ComboboxList>
             {(city) => <ComboboxItem key={city} value={city}>{city}</ComboboxItem>}
           </ComboboxList>
@@ -90,7 +90,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
   }
 
   return (
-    <Select items={selectItems} defaultValue="Milano" disabled={disabled}>
+    <Select items={selectItems} defaultValue="Milan" disabled={disabled}>
       <SelectTrigger {...fieldProps} data-appearance={appearance} className="w-full"><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectGroup>
@@ -103,7 +103,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
 
 export default function FieldAppearances({ kind }: { kind: FieldKind }) {
   const multiline = kind === "textarea" || kind === "input-group-textarea";
-  const title = kind === "input-group-textarea" ? "Aspetti Fluent con Textarea e addon" : "Aspetti Fluent";
+  const title = kind === "input-group-textarea" ? "Fluent appearances with a textarea and an add-on" : "Fluent appearances";
 
   return (
     <ExampleWrapper>

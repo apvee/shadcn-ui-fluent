@@ -295,7 +295,7 @@ function CalendarCustomDays() {
             className="[--cell-size:--spacing(10)] md:[--cell-size:--spacing(12)]"
             formatters={{
               formatMonthDropdown: (date) => {
-                return date.toLocaleString("default", { month: "long" })
+                return date.toLocaleString("en-US", { month: "long" })
               },
             }}
             components={{

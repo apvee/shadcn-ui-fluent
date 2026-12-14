@@ -41,7 +41,7 @@ export default function SidebarExamples({ layout = "controlled" }: { layout?: La
               {railSwitch}
               {layout === "controlled" && (
                 <Label htmlFor="sidebar-width">
-                  Larghezza
+                  Width
                   <NativeSelect id="sidebar-width" value={width} onChange={event => setWidth(event.target.value)}>
                     {["12rem", "16rem", "20rem"].map(size => <NativeSelectOption key={size} value={size}>{size}</NativeSelectOption>)}
                   </NativeSelect>

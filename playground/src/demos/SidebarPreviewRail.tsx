@@ -12,7 +12,7 @@ export function RailSwitch({ checked, onCheckedChange, disabled = false }: {
   return (
     <Label htmlFor={id} className="whitespace-nowrap has-disabled:opacity-50">
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} disabled={disabled} />
-      Bordo cliccabile
+      Clickable rail
     </Label>
   )
 }

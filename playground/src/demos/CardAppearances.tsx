@@ -9,14 +9,14 @@ const appearances = [
 ];
 
 const selectionExamples = [
-  { title: "Card selezionabili", disabled: false },
-  { title: "Card disabilitate", disabled: true },
+  { title: "Selectable cards", disabled: false },
+  { title: "Disabled cards", disabled: true },
 ];
 
 export default function CardAppearances() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Aspetti Fluent">
+      <Example title="Fluent appearances">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <Card key={id} id={id} tabIndex={-1} data-appearance={appearance}>
@@ -24,21 +24,21 @@ export default function CardAppearances() {
                 <CardTitle>{title}</CardTitle>
                 {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">data-appearance="{appearance}"</code>}
               </CardHeader>
-              <CardContent>Report settimanale</CardContent>
+              <CardContent>Weekly report</CardContent>
             </Card>
           ))}
         </div>
       </Example>
-      <Example title="Card cliccabili">
+      <Example title="Clickable cards">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
-            <a key={id} href={`#${id}`} aria-label={`Vai all’esempio ${title}`}
+            <a key={id} href={`#${id}`} aria-label={`Go to the ${title} example`}
               className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               <Card data-appearance={appearance}>
                 <CardHeader>
                   <CardTitle>{title}</CardTitle>
                 </CardHeader>
-                <CardContent>Vedi esempio</CardContent>
+                <CardContent>View example</CardContent>
               </Card>
             </a>
           ))}
@@ -63,7 +63,7 @@ export default function CardAppearances() {
                         className="relative z-10 size-4 accent-primary disabled:cursor-not-allowed" />
                     </CardAction>
                   </CardHeader>
-                  <CardContent>Report settimanale</CardContent>
+                  <CardContent>Weekly report</CardContent>
                 </Card>
               );
             })}

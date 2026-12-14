@@ -6,7 +6,7 @@ import { Example, ExampleWrapper } from "@/demos/example"
 export default function CalendarTimeZoneExample() {
   const [date, setDate] = useState<Date>()
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeZone })
+  const formatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone })
 
   return (
     <ExampleWrapper>
