@@ -1,0 +1,87 @@
+// Imported from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/empty-rtl.tsx).
+"use client"
+
+import * as React from "react"
+import { FolderCodeIcon as IconFolderCode } from "lucide-react"
+import { ArrowUpRightIcon } from "lucide-react"
+
+import {
+  useTranslation,
+  type Translations,
+} from "@/demos/documented/language-selector"
+import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      title: "No Projects Yet",
+      description:
+        "You haven't created any projects yet. Get started by creating your first project.",
+      createProject: "Create Project",
+      importProject: "Import Project",
+      learnMore: "Learn More",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      title: "لا توجد مشاريع بعد",
+      description: "لم تقم بإنشاء أي مشاريع بعد. ابدأ بإنشاء مشروعك الأول.",
+      createProject: "إنشاء مشروع",
+      importProject: "استيراد مشروع",
+      learnMore: "تعرف على المزيد",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      title: "אין פרויקטים עדיין",
+      description:
+        "עדיין לא יצרת פרויקטים. התחל על ידי יצירת הפרויקט הראשון שלך.",
+      createProject: "צור פרויקט",
+      importProject: "ייבא פרויקט",
+      learnMore: "למד עוד",
+    },
+  },
+}
+
+export function EmptyRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <Empty dir={dir}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <IconFolderCode />
+        </EmptyMedia>
+        <EmptyTitle>{t.title}</EmptyTitle>
+        <EmptyDescription>{t.description}</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent className="flex-row justify-center gap-2">
+        <Button>{t.createProject}</Button>
+        <Button variant="outline">{t.importProject}</Button>
+      </EmptyContent>
+      <Button
+        variant="link"
+        render={<a href="#" />}
+        className="text-muted-foreground"
+        size="sm"
+        nativeButton={false}
+      >
+        {t.learnMore}{" "}
+        <ArrowUpRightIcon className="rtl:rotate-270" data-icon="inline-end" />
+      </Button>
+    </Empty>
+  )
+}
+
+export default EmptyRtl

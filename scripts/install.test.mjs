@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import postcss from "postcss";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const registry = JSON.parse(await readFile(join(root, "registry.json"), "utf8"));
+const cli = join(root, "node_modules/shadcn/dist/index.js");
+const mock = new URL("./github-fixture.mjs", import.meta.url).href;
+
+test("Base Nova manifest matches the package and passes shadcn validation", () => {
+  execFileSync(process.execPath, [fileURLToPath(new URL("./generate.mjs", import.meta.url)), "--check"]);
+  execFileSync(process.execPath, [cli, "registry", "validate"], { cwd: root });
+});
+
+test("the registry and the optional package distribute the same MIT notice", async () => {
+  const license = await readFile(join(root, "LICENSE"), "utf8");
+  assert.equal(await readFile(join(root, "theme/LICENSE"), "utf8"), license);
+  for (const item of registry.items) {
+    assert.ok(item.files.some((file) => file.path === "LICENSE"));
+  }
+});
+
+for (const [file, name, customized] of [
+  ["src/index.css", "theme", true],
+  ["app/globals.css", "theme", false],
+  ["src/app/globals.css", "theme-src-app", true],
+]) {
+  test(`shadcn add ${name} twice into ${file}`, async (t) => {
+    const dir = await mkdtemp(join(tmpdir(), "base-nova-install-"));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const item = registry.items.find((entry) => entry.name === name);
+    const read = (path) => readFile(join(dir, path), "utf8");
+    const put = async (path, content) => {
+      await mkdir(join(dir, dirname(path)), { recursive: true });
+      await writeFile(join(dir, path), content);
+    };
+    const inputs = {
+      "package.json": JSON.stringify({ private: true, dependencies: { tailwindcss: "4.3.5" } }),
+      "tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "@/*": ["./*"] } } }),
+      "components.json": JSON.stringify({
+        style: "base-nova", rsc: file.includes("app/"), tsx: true,
+        tailwind: { config: "", css: file, baseColor: "neutral", cssVariables: true },
+        aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui" },
+      }),
+      "components/ui/button.tsx": "export const Button = () => <button />",
+    };
+    for (const [path, content] of Object.entries(inputs)) await put(path, content);
+    await put(file, `@import "tailwindcss";
+@import "shadcn/tailwind.css";
+@custom-variant dark (&:is(.dark *));
+${customized ? `@theme inline {
+  --color-local: #123456;
+  --radius-xl: 21px;
+  --color-primary: #abcdef;
+  --font-sans: var(--app-font);
+  --shadow-md: none;
+}` : ""}
+:root { --primary: #123abc; --radius: 0.625rem; }
+.dark { --primary: #abc123; }
+.local { color: var(--primary); }
+`);
+    const install = (...args) => execFileSync(process.execPath, [
+      "--import", mock, cli, "add", `apvee/shadcn-fluent/${name}#${"a".repeat(40)}`, "-y", ...args,
+    ], { cwd: dir, env: { ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r" }, stdio: "pipe" });
+    const before = await read(file);
+    install("--dry-run");
+    assert.equal(await read(file), before);
+    assert.ok(!(await readdir(dir)).includes("styles"));
+    install();
+    const first = await read(file);
+    const ast = postcss.parse(first);
+    const blocks = ast.nodes.filter((node) => node.name === "theme" && node.params === "inline");
+    assert.equal(blocks.length, 1);
+    const aliases = blocks[0].nodes.filter((node) => node.type === "decl");
+    const values = Object.fromEntries(aliases.map((node) => [node.prop.slice(2), node.value]));
+    assert.equal(Object.keys(values).length, aliases.length);
+    assert.deepEqual(values, { ...item.cssVars.theme, ...(customized && { "color-local": "#123456" }) });
+    assert.match(values["radius-xl"], /^var\(--nova-radius-xl,/);
+    assert.equal(values["color-primary"], "var(--primary)");
+    assert.match(values["font-sans"], /^var\(--nova-font-sans,/);
+    assert.match(values["shadow-md"], /^var\(--nova-shadow-md,/);
+    const dest = "styles/base-nova-fluent";
+    const path = relative(dirname(file), dest).replaceAll("\\", "/");
+    assert.deepEqual(ast.nodes.filter((node) => node.name === "import").map((node) => node.params),
+      ['"tailwindcss"', '"shadcn/tailwind.css"', `"${path}/tailwind.css"`]);
+    assert.deepEqual(ast.nodes.filter((node) => node.type === "rule").map(String),
+      postcss.parse(before).nodes.filter((node) => node.type === "rule").map(String));
+    install();
+    assert.equal(await read(file), first);
+    for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
+    for (const f of item.files) {
+      assert.ok(f.path === "LICENSE" || f.path.startsWith("theme/"));
+      assert.equal(await read(f.target.slice(2)), await readFile(join(root, f.path), "utf8"));
+    }
+    if (file === "src/index.css") {
+      const local = dest + "/fields.css";
+      const modified = await read(local) + "\n.local-field { color: red; }\n";
+      await put(local, modified);
+      install();
+      assert.equal(await read(local), modified);
+      assert.equal(await read(file), first);
+    }
+  });
+}

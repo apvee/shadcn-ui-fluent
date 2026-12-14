@@ -1,0 +1,70 @@
+// Imported from the pinned shadcn Base UI documentation.
+import { Example, ExampleWrapper } from "@/demos/example";
+import { DocumentedRtl } from "@/demos/DocumentedRtl";
+import { TypographyDemo as Preview1 } from "@/demos/documented/typography-demo";
+import { TypographyH1 as Preview2 } from "@/demos/documented/typography-h1";
+import { TypographyH2 as Preview3 } from "@/demos/documented/typography-h2";
+import { TypographyH3 as Preview4 } from "@/demos/documented/typography-h3";
+import { TypographyH4 as Preview5 } from "@/demos/documented/typography-h4";
+import { TypographyP as Preview6 } from "@/demos/documented/typography-p";
+import { TypographyBlockquote as Preview7 } from "@/demos/documented/typography-blockquote";
+import { TypographyTable as Preview8 } from "@/demos/documented/typography-table";
+import { TypographyList as Preview9 } from "@/demos/documented/typography-list";
+import { TypographyInlineCode as Preview10 } from "@/demos/documented/typography-inline-code";
+import { TypographyLead as Preview11 } from "@/demos/documented/typography-lead";
+import { TypographyLarge as Preview12 } from "@/demos/documented/typography-large";
+import { TypographySmall as Preview13 } from "@/demos/documented/typography-small";
+import { TypographyMuted as Preview14 } from "@/demos/documented/typography-muted";
+import { TypographyRtl as Preview15 } from "@/demos/documented/typography-rtl";
+
+export default function DocumentedExamples() {
+  return (
+    <ExampleWrapper className="md:grid-cols-1">
+      <Example title="Demo">
+        <Preview1 />
+      </Example>
+      <Example title="H1">
+        <Preview2 />
+      </Example>
+      <Example title="H2">
+        <Preview3 />
+      </Example>
+      <Example title="H3">
+        <Preview4 />
+      </Example>
+      <Example title="H4">
+        <Preview5 />
+      </Example>
+      <Example title="P">
+        <Preview6 />
+      </Example>
+      <Example title="Blockquote">
+        <Preview7 />
+      </Example>
+      <Example title="Table">
+        <Preview8 />
+      </Example>
+      <Example title="List">
+        <Preview9 />
+      </Example>
+      <Example title="Inline Code">
+        <Preview10 />
+      </Example>
+      <Example title="Lead">
+        <Preview11 />
+      </Example>
+      <Example title="Large">
+        <Preview12 />
+      </Example>
+      <Example title="Small">
+        <Preview13 />
+      </Example>
+      <Example title="Muted">
+        <Preview14 />
+      </Example>
+      <Example title="RTL">
+        <DocumentedRtl><Preview15 /></DocumentedRtl>
+      </Example>
+    </ExampleWrapper>
+  );
+}

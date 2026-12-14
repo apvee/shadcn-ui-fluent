@@ -1,0 +1,30 @@
+{
+  "name": "@apvee/base-nova-fluent",
+  "version": "0.7.0",
+  "description": "Fluent UI 9 theme for shadcn/ui Base Nova and Tailwind CSS 4",
+  "type": "module",
+  "exports": {
+    "./tailwind.css": "./css/tailwind.css"
+  },
+  "files": [
+    "css/",
+    "LICENSE.fluentui.txt",
+    "LICENSE.shadcn.md"
+  ],
+  "engines": {
+    "node": "22.20.0"
+  },
+  "scripts": {
+    "build": "node scripts/generate-theme.ts",
+    "test": "node --test scripts/theme.test.mjs",
+    "typecheck": "tsc --noEmit --strict --module nodenext --target es2023 --allowImportingTsExtensions scripts/generate-theme.ts",
+    "report": "node scripts/generate-theme.ts --report"
+  },
+  "devDependencies": {
+    "@fluentui/react-theme": "9.2.3",
+    "@types/node": "22.20.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT"
+}

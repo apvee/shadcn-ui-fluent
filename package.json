@@ -1,0 +1,24 @@
+{
+  "name": "shadcn-fluent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": "22.20.0"
+  },
+  "scripts": {
+    "dev": "pnpm --dir lab dev",
+    "build:theme": "pnpm --dir theme build",
+    "build:registry": "pnpm build:theme && node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry",
+    "build:lab": "pnpm --dir lab build",
+    "build": "pnpm build:registry && pnpm build:lab",
+    "typecheck": "pnpm --dir theme typecheck && pnpm --dir lab typecheck",
+    "test:registry": "node --test scripts/install.test.mjs",
+    "test": "pnpm --dir theme test && pnpm test:registry && pnpm --dir lab test"
+  },
+  "devDependencies": {
+    "postcss": "8.5.34",
+    "shadcn": "4.24.1"
+  },
+  "license": "MIT"
+}

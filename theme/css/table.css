@@ -1,0 +1,164 @@
+/* Fluent Table's native cell heights are minimums. Keep explicit utilities
+   (for example h-24 on an empty state) and let larger content grow. */
+@layer components {
+  [data-skin="fluent"] [data-slot="table-cell"] {
+    height: var(--nova-table-height);
+    box-sizing: content-box;
+  }
+}
+
+/* Keep the surface on the scroll container so the corners stay in view. */
+[data-skin="fluent"] [data-slot="table-container"]:has(> [data-slot="table"][data-appearance="card"]) {
+  background-color: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--fluent-shadow4);
+
+  &:has(> [data-slot="table"][data-size="small"]) {
+    border-radius: var(--radius-lg);
+  }
+
+  &:has(> [data-slot="table"][data-size="extra-small"]) {
+    border-radius: var(--radius-sm);
+  }
+}
+
+[data-skin="fluent"] [data-slot="table"] {
+  --nova-table-height: 44px;
+  --nova-table-stroke: var(--fluent-strokeWidthThin);
+  color: var(--fluent-colorNeutralForeground1);
+  font-size: var(--fluent-fontSizeBase300);
+  line-height: var(--fluent-lineHeightBase300);
+
+  &[data-size="small"] {
+    --nova-table-height: 34px;
+  }
+
+  &[data-size="extra-small"] {
+    --nova-table-height: 24px;
+    --nova-table-stroke: 0px;
+    font-size: var(--fluent-fontSizeBase200);
+  }
+}
+
+[data-skin="fluent"] [data-slot="table-row"] {
+  border-bottom: var(--nova-table-stroke) solid var(--fluent-colorNeutralStroke2);
+
+  &:hover {
+    background-color: var(--fluent-colorSubtleBackground);
+  }
+}
+
+[data-skin="fluent"] [data-slot="table-body"] > [data-slot="table-row"] {
+  &:hover {
+    color: var(--fluent-colorNeutralForeground1Hover);
+    background-color: var(--fluent-colorSubtleBackgroundHover);
+  }
+
+  &:has([aria-expanded="true"]) {
+    background-color: var(--fluent-colorSubtleBackgroundSelected);
+  }
+
+  &:is([role="button"], [role="link"]):active:not([aria-disabled="true"]) {
+    color: var(--fluent-colorNeutralForeground1Pressed);
+    background-color: var(--fluent-colorSubtleBackgroundPressed);
+  }
+
+  &:is([data-state="selected"], [aria-selected="true"]) {
+    color: var(--fluent-colorNeutralForeground1);
+    background-color: var(--fluent-colorBrandBackground2);
+    border-color: var(--fluent-colorTransparentStrokeInteractive);
+
+    @media (forced-colors: active) {
+      outline: var(--fluent-strokeWidthThin) solid Highlight;
+      outline-offset: calc(-1 * var(--fluent-strokeWidthThin));
+    }
+  }
+}
+
+[data-skin="fluent"] :is([data-slot="table-head"], [data-slot="table-cell"]) {
+  padding: 0 var(--fluent-spacingHorizontalS);
+
+  /* Base Nova extends a checkbox's hit area beyond its visible square. */
+  &:has(> [data-slot="checkbox"]:first-child) {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+
+    & > [data-slot="checkbox"] {
+      margin: var(--fluent-spacingVerticalS) auto;
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--fluent-strokeWidthThick) solid var(--fluent-colorStrokeFocus2);
+    outline-offset: calc(-1 * var(--fluent-strokeWidthThick));
+  }
+}
+
+[data-skin="fluent"] [data-slot="table-head"] {
+  height: 32px;
+  font-weight: var(--fluent-fontWeightRegular);
+  color: inherit;
+
+  &:dir(rtl):where(.text-left) {
+    text-align: start;
+  }
+
+  /* Show partial page selection separately from a checked box. */
+  & > [data-slot="checkbox"][aria-checked="mixed"] {
+    color: var(--fluent-colorCompoundBrandForeground1);
+    border-color: currentColor;
+
+    & > [data-slot="checkbox-indicator"] {
+      width: var(--fluent-spacingHorizontalS);
+      height: var(--fluent-spacingVerticalS);
+      border-radius: var(--fluent-borderRadiusSmall);
+      background: currentColor;
+      & > svg { display: none; }
+    }
+  }
+
+  &[aria-sort] > [data-slot="button"]:not(:disabled) {
+    width: 100%;
+    justify-content: start;
+    gap: var(--fluent-spacingHorizontalXS);
+    padding: 0 var(--fluent-spacingHorizontalS);
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+    background-color: var(--fluent-colorSubtleBackground);
+
+    &:hover {
+      color: var(--fluent-colorNeutralForeground1Hover);
+      background-color: var(--fluent-colorSubtleBackgroundHover);
+    }
+
+    &:active {
+      color: var(--fluent-colorNeutralForeground1Pressed);
+      background-color: var(--fluent-colorSubtleBackgroundPressed);
+    }
+
+    &:focus-visible {
+      box-shadow: none;
+      border-radius: var(--fluent-borderRadiusMedium);
+      outline: var(--fluent-strokeWidthThick) solid var(--fluent-colorStrokeFocus2);
+      outline-offset: calc(-1 * var(--fluent-strokeWidthThick));
+    }
+  }
+
+  &[aria-sort]:has(> [data-slot="button"]) {
+    padding: 0;
+  }
+}
+
+[data-skin="fluent"] [data-slot="table-footer"] {
+  border-top: var(--nova-table-stroke) solid var(--fluent-colorNeutralStroke2);
+  background-color: var(--fluent-colorNeutralBackground2);
+}
+
+[data-skin="fluent"] [data-slot="table-caption"] {
+  color: var(--fluent-colorNeutralForeground3);
+  font-size: var(--fluent-fontSizeBase200);
+  line-height: var(--fluent-lineHeightBase200);
+}

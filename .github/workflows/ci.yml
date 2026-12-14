@@ -1,0 +1,30 @@
+name: Verify workspace
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: package.json
+      - name: Install workspace dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Test theme, registry installs and Lab
+        run: pnpm test
+      - name: Check types
+        run: pnpm typecheck
+      - name: Build registry and Lab
+        run: pnpm build
+      - name: Check for stale generated files
+        run: git diff --exit-code

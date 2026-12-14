@@ -1,0 +1,18 @@
+{
+  "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+  "archiveSha256": "662d4d44757265ba79e61e8b31ff061a691cc04b4ae01cd9fc2f2790532d0389",
+  "registrySha256": "d908b25ffed5ec8b7ee435b8414a9fabcc9bd45c636fa49e93ce7195ba14793c",
+  "schemaSha256": "4885eff5869a25e9db8bfa3df7d6287094bf27044e02b26373775d0fa943d08f",
+  "pnpm": "10.33.4",
+  "bun": "1.4.5",
+  "cli": "4.24.1",
+  "missingUpstreamDependencies": [
+    "default/combobox-popover -> combobox",
+    "default/combobox-responsive -> combobox",
+    "default/data-table-demo -> data-table",
+    "new-york-v4/data-table-demo -> data-table",
+    "new-york/combobox-popover -> combobox",
+    "new-york/combobox-responsive -> combobox",
+    "new-york/data-table-demo -> data-table"
+  ]
+}

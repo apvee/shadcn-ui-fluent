@@ -1,0 +1,235 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "shadcn-fluent",
+  "homepage": "https://github.com/apvee/shadcn-fluent",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Fluent UI 9 for Base Nova (src/index.css or app/globals.css)",
+      "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/index.css or app/globals.css.",
+      "files": [
+        {
+          "type": "registry:file",
+          "path": "theme/css/tailwind.css",
+          "target": "~/styles/base-nova-fluent/tailwind.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/fluent.generated.css",
+          "target": "~/styles/base-nova-fluent/fluent.generated.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/refinements.css",
+          "target": "~/styles/base-nova-fluent/refinements.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/fields.css",
+          "target": "~/styles/base-nova-fluent/fields.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/alerts.css",
+          "target": "~/styles/base-nova-fluent/alerts.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/table.css",
+          "target": "~/styles/base-nova-fluent/table.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/LICENSE.fluentui.txt",
+          "target": "~/styles/base-nova-fluent/LICENSE.fluentui.txt"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/LICENSE.shadcn.md",
+          "target": "~/styles/base-nova-fluent/LICENSE.shadcn.md"
+        },
+        {
+          "type": "registry:file",
+          "path": "LICENSE",
+          "target": "~/styles/base-nova-fluent/LICENSE"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-accent": "var(--accent)",
+          "color-accent-foreground": "var(--accent-foreground)",
+          "color-background": "var(--background)",
+          "color-border": "var(--border)",
+          "color-card": "var(--card)",
+          "color-card-foreground": "var(--card-foreground)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
+          "color-destructive": "var(--destructive)",
+          "color-destructive-foreground": "var(--destructive-foreground, var(--primary-foreground))",
+          "color-foreground": "var(--foreground)",
+          "color-input": "var(--input)",
+          "color-muted": "var(--muted)",
+          "color-muted-foreground": "var(--muted-foreground)",
+          "color-popover": "var(--popover)",
+          "color-popover-foreground": "var(--popover-foreground)",
+          "color-primary": "var(--primary)",
+          "color-primary-foreground": "var(--primary-foreground)",
+          "color-ring": "var(--ring)",
+          "color-secondary": "var(--secondary)",
+          "color-secondary-foreground": "var(--secondary-foreground)",
+          "color-sidebar": "var(--sidebar)",
+          "color-sidebar-accent": "var(--sidebar-accent)",
+          "color-sidebar-accent-foreground": "var(--sidebar-accent-foreground)",
+          "color-sidebar-border": "var(--sidebar-border)",
+          "color-sidebar-foreground": "var(--sidebar-foreground)",
+          "color-sidebar-primary": "var(--sidebar-primary)",
+          "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
+          "color-sidebar-ring": "var(--sidebar-ring)",
+          "shadow-2xs": "var(--nova-shadow-2xs, 0 1px rgb(0 0 0 / 0.05))",
+          "shadow-xs": "var(--nova-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05))",
+          "shadow-sm": "var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1))",
+          "shadow-md": "var(--nova-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))",
+          "shadow-lg": "var(--nova-shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1))",
+          "shadow-xl": "var(--nova-shadow-xl, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1))",
+          "shadow-2xl": "var(--nova-shadow-2xl, 0 25px 50px -12px rgb(0 0 0 / 0.25))",
+          "font-heading": "var(--nova-font-sans, 'Geist Variable', sans-serif)",
+          "font-sans": "var(--nova-font-sans, 'Geist Variable', sans-serif)",
+          "font-mono": "var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)",
+          "inset-shadow-2xs": "var(--nova-inset-shadow-2xs, inset 0 1px rgb(0 0 0 / 0.05))",
+          "inset-shadow-xs": "var(--nova-inset-shadow-xs, inset 0 1px 1px rgb(0 0 0 / 0.05))",
+          "inset-shadow-sm": "var(--nova-inset-shadow-sm, inset 0 2px 4px rgb(0 0 0 / 0.05))",
+          "radius-xs": "var(--nova-radius-xs, 0.125rem)",
+          "radius-sm": "var(--nova-radius-sm, calc(var(--radius) * 0.6))",
+          "radius-md": "var(--nova-radius-md, calc(var(--radius) * 0.8))",
+          "radius-lg": "var(--nova-radius-lg, var(--radius))",
+          "radius-xl": "var(--nova-radius-xl, calc(var(--radius) * 1.4))",
+          "radius-2xl": "var(--nova-radius-2xl, calc(var(--radius) * 1.8))",
+          "radius-3xl": "var(--nova-radius-3xl, calc(var(--radius) * 2.2))",
+          "radius-4xl": "var(--nova-radius-4xl, calc(var(--radius) * 2.6))"
+        }
+      },
+      "css": {
+        "@import \"../styles/base-nova-fluent/tailwind.css\"": {}
+      },
+      "docs": "Activate with data-skin=\"fluent\" on the theme root. For dark mode add class=\"dark\" to the same element. Review your stylesheet diff for customized aliases."
+    },
+    {
+      "name": "theme-src-app",
+      "type": "registry:theme",
+      "title": "Fluent UI 9 for Base Nova (src/app/globals.css)",
+      "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/app/globals.css.",
+      "files": [
+        {
+          "type": "registry:file",
+          "path": "theme/css/tailwind.css",
+          "target": "~/styles/base-nova-fluent/tailwind.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/fluent.generated.css",
+          "target": "~/styles/base-nova-fluent/fluent.generated.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/refinements.css",
+          "target": "~/styles/base-nova-fluent/refinements.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/fields.css",
+          "target": "~/styles/base-nova-fluent/fields.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/alerts.css",
+          "target": "~/styles/base-nova-fluent/alerts.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/table.css",
+          "target": "~/styles/base-nova-fluent/table.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/LICENSE.fluentui.txt",
+          "target": "~/styles/base-nova-fluent/LICENSE.fluentui.txt"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/LICENSE.shadcn.md",
+          "target": "~/styles/base-nova-fluent/LICENSE.shadcn.md"
+        },
+        {
+          "type": "registry:file",
+          "path": "LICENSE",
+          "target": "~/styles/base-nova-fluent/LICENSE"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-accent": "var(--accent)",
+          "color-accent-foreground": "var(--accent-foreground)",
+          "color-background": "var(--background)",
+          "color-border": "var(--border)",
+          "color-card": "var(--card)",
+          "color-card-foreground": "var(--card-foreground)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
+          "color-destructive": "var(--destructive)",
+          "color-destructive-foreground": "var(--destructive-foreground, var(--primary-foreground))",
+          "color-foreground": "var(--foreground)",
+          "color-input": "var(--input)",
+          "color-muted": "var(--muted)",
+          "color-muted-foreground": "var(--muted-foreground)",
+          "color-popover": "var(--popover)",
+          "color-popover-foreground": "var(--popover-foreground)",
+          "color-primary": "var(--primary)",
+          "color-primary-foreground": "var(--primary-foreground)",
+          "color-ring": "var(--ring)",
+          "color-secondary": "var(--secondary)",
+          "color-secondary-foreground": "var(--secondary-foreground)",
+          "color-sidebar": "var(--sidebar)",
+          "color-sidebar-accent": "var(--sidebar-accent)",
+          "color-sidebar-accent-foreground": "var(--sidebar-accent-foreground)",
+          "color-sidebar-border": "var(--sidebar-border)",
+          "color-sidebar-foreground": "var(--sidebar-foreground)",
+          "color-sidebar-primary": "var(--sidebar-primary)",
+          "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
+          "color-sidebar-ring": "var(--sidebar-ring)",
+          "shadow-2xs": "var(--nova-shadow-2xs, 0 1px rgb(0 0 0 / 0.05))",
+          "shadow-xs": "var(--nova-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05))",
+          "shadow-sm": "var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1))",
+          "shadow-md": "var(--nova-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))",
+          "shadow-lg": "var(--nova-shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1))",
+          "shadow-xl": "var(--nova-shadow-xl, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1))",
+          "shadow-2xl": "var(--nova-shadow-2xl, 0 25px 50px -12px rgb(0 0 0 / 0.25))",
+          "font-heading": "var(--nova-font-sans, 'Geist Variable', sans-serif)",
+          "font-sans": "var(--nova-font-sans, 'Geist Variable', sans-serif)",
+          "font-mono": "var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)",
+          "inset-shadow-2xs": "var(--nova-inset-shadow-2xs, inset 0 1px rgb(0 0 0 / 0.05))",
+          "inset-shadow-xs": "var(--nova-inset-shadow-xs, inset 0 1px 1px rgb(0 0 0 / 0.05))",
+          "inset-shadow-sm": "var(--nova-inset-shadow-sm, inset 0 2px 4px rgb(0 0 0 / 0.05))",
+          "radius-xs": "var(--nova-radius-xs, 0.125rem)",
+          "radius-sm": "var(--nova-radius-sm, calc(var(--radius) * 0.6))",
+          "radius-md": "var(--nova-radius-md, calc(var(--radius) * 0.8))",
+          "radius-lg": "var(--nova-radius-lg, var(--radius))",
+          "radius-xl": "var(--nova-radius-xl, calc(var(--radius) * 1.4))",
+          "radius-2xl": "var(--nova-radius-2xl, calc(var(--radius) * 1.8))",
+          "radius-3xl": "var(--nova-radius-3xl, calc(var(--radius) * 2.2))",
+          "radius-4xl": "var(--nova-radius-4xl, calc(var(--radius) * 2.6))"
+        }
+      },
+      "css": {
+        "@import \"../../styles/base-nova-fluent/tailwind.css\"": {}
+      },
+      "docs": "Activate with data-skin=\"fluent\" on the theme root. For dark mode add class=\"dark\" to the same element. Review your stylesheet diff for customized aliases."
+    }
+  ]
+}
