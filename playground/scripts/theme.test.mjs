@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFile, realpath } from "node:fs/promises";
 import test from "node:test";
 
-test("the Lab resolves the local theme through its public workspace export", async () => {
+test("the Playground resolves the local theme through its public workspace export", async () => {
   const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
-  assert.equal(manifest.dependencies["@apvee/base-nova-fluent"], "workspace:*");
-  const entry = new URL(import.meta.resolve("@apvee/base-nova-fluent/tailwind.css"));
+  assert.equal(manifest.dependencies["@apvee/shadcn-ui-fluent"], "workspace:*");
+  const entry = new URL(import.meta.resolve("@apvee/shadcn-ui-fluent/tailwind.css"));
   assert.equal(await realpath(entry), await realpath(new URL("../../theme/css/tailwind.css", import.meta.url)));
   const css = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
-  assert.ok(css.includes('@import "@apvee/base-nova-fluent/tailwind.css"'));
+  assert.ok(css.includes('@import "@apvee/shadcn-ui-fluent/tailwind.css"'));
 });
 
 test("every registry control is byte-identical to the files written by shadcn", async () => {
@@ -151,7 +151,7 @@ test("the variant demos forward attributes to the Base Nova slots", async (t) =>
 test("Nova uses the built-in indeterminate state only on the Progress page", async () => {
   const css = await readFile(new URL("../src/demos/upstream/progress-example.css", import.meta.url), "utf8");
   const demo = await readFile(new URL("../src/demos/upstream/progress-example.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(css + demo, /lab-progress-indeterminate/);
+  assert.doesNotMatch(css + demo, /playground-progress-indeterminate/);
   assert.ok(demo.includes('import "./progress-example.css"'));
   assert.ok(demo.includes("value={null}"));
   assert.ok(css.includes('[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));

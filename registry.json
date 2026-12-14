@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "shadcn-fluent",
-  "homepage": "https://github.com/apvee/shadcn-fluent",
+  "name": "shadcn-ui-fluent",
+  "homepage": "https://github.com/apvee/shadcn-ui-fluent",
   "items": [
     {
       "name": "theme",
@@ -12,47 +12,47 @@
         {
           "type": "registry:file",
           "path": "theme/css/tailwind.css",
-          "target": "~/styles/base-nova-fluent/tailwind.css"
+          "target": "~/styles/shadcn-ui-fluent/tailwind.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fluent.generated.css",
-          "target": "~/styles/base-nova-fluent/fluent.generated.css"
+          "target": "~/styles/shadcn-ui-fluent/fluent.generated.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/refinements.css",
-          "target": "~/styles/base-nova-fluent/refinements.css"
+          "target": "~/styles/shadcn-ui-fluent/refinements.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fields.css",
-          "target": "~/styles/base-nova-fluent/fields.css"
+          "target": "~/styles/shadcn-ui-fluent/fields.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/alerts.css",
-          "target": "~/styles/base-nova-fluent/alerts.css"
+          "target": "~/styles/shadcn-ui-fluent/alerts.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/table.css",
-          "target": "~/styles/base-nova-fluent/table.css"
+          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",
           "path": "theme/LICENSE.fluentui.txt",
-          "target": "~/styles/base-nova-fluent/LICENSE.fluentui.txt"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE.fluentui.txt"
         },
         {
           "type": "registry:file",
           "path": "theme/LICENSE.shadcn.md",
-          "target": "~/styles/base-nova-fluent/LICENSE.shadcn.md"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE.shadcn.md"
         },
         {
           "type": "registry:file",
           "path": "LICENSE",
-          "target": "~/styles/base-nova-fluent/LICENSE"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE"
         }
       ],
       "cssVars": {
@@ -113,7 +113,7 @@
         }
       },
       "css": {
-        "@import \"../styles/base-nova-fluent/tailwind.css\"": {}
+        "@import \"../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
       "docs": "Activate with data-skin=\"fluent\" on the theme root. For dark mode add class=\"dark\" to the same element. Review your stylesheet diff for customized aliases."
     },
@@ -126,47 +126,47 @@
         {
           "type": "registry:file",
           "path": "theme/css/tailwind.css",
-          "target": "~/styles/base-nova-fluent/tailwind.css"
+          "target": "~/styles/shadcn-ui-fluent/tailwind.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fluent.generated.css",
-          "target": "~/styles/base-nova-fluent/fluent.generated.css"
+          "target": "~/styles/shadcn-ui-fluent/fluent.generated.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/refinements.css",
-          "target": "~/styles/base-nova-fluent/refinements.css"
+          "target": "~/styles/shadcn-ui-fluent/refinements.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fields.css",
-          "target": "~/styles/base-nova-fluent/fields.css"
+          "target": "~/styles/shadcn-ui-fluent/fields.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/alerts.css",
-          "target": "~/styles/base-nova-fluent/alerts.css"
+          "target": "~/styles/shadcn-ui-fluent/alerts.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/table.css",
-          "target": "~/styles/base-nova-fluent/table.css"
+          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",
           "path": "theme/LICENSE.fluentui.txt",
-          "target": "~/styles/base-nova-fluent/LICENSE.fluentui.txt"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE.fluentui.txt"
         },
         {
           "type": "registry:file",
           "path": "theme/LICENSE.shadcn.md",
-          "target": "~/styles/base-nova-fluent/LICENSE.shadcn.md"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE.shadcn.md"
         },
         {
           "type": "registry:file",
           "path": "LICENSE",
-          "target": "~/styles/base-nova-fluent/LICENSE"
+          "target": "~/styles/shadcn-ui-fluent/LICENSE"
         }
       ],
       "cssVars": {
@@ -227,7 +227,7 @@
         }
       },
       "css": {
-        "@import \"../../styles/base-nova-fluent/tailwind.css\"": {}
+        "@import \"../../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
       "docs": "Activate with data-skin=\"fluent\" on the theme root. For dark mode add class=\"dark\" to the same element. Review your stylesheet diff for customized aliases."
     }

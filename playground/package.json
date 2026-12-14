@@ -1,5 +1,5 @@
 {
-  "name": "nova-fluent-lab",
+  "name": "fluent-playground",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",
-    "@apvee/base-nova-fluent": "workspace:*",
+    "@apvee/shadcn-ui-fluent": "workspace:*",
     "@base-ui/react": "1.9.0",
     "@daypicker/persian": "10.0.1",
     "@fluentui/react-components": "9.75.3",

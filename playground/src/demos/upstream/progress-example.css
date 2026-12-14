@@ -4,11 +4,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate] {
-    animation: lab-progress-slide 1.5s linear infinite;
+    animation: playground-progress-slide 1.5s linear infinite;
   }
 }
 
-@keyframes lab-progress-slide {
+@keyframes playground-progress-slide {
   from {
     transform: translateX(-100%);
   }

@@ -65,7 +65,7 @@ ${customized ? `@theme inline {
 .local { color: var(--primary); }
 `);
     const install = (...args) => execFileSync(process.execPath, [
-      "--import", mock, cli, "add", `apvee/shadcn-fluent/${name}#${"a".repeat(40)}`, "-y", ...args,
+      "--import", mock, cli, "add", `apvee/shadcn-ui-fluent/${name}#${"a".repeat(40)}`, "-y", ...args,
     ], { cwd: dir, env: { ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r" }, stdio: "pipe" });
     const before = await read(file);
     install("--dry-run");
@@ -84,7 +84,7 @@ ${customized ? `@theme inline {
     assert.equal(values["color-primary"], "var(--primary)");
     assert.match(values["font-sans"], /^var\(--nova-font-sans,/);
     assert.match(values["shadow-md"], /^var\(--nova-shadow-md,/);
-    const dest = "styles/base-nova-fluent";
+    const dest = "styles/shadcn-ui-fluent";
     const path = relative(dirname(file), dest).replaceAll("\\", "/");
     assert.deepEqual(ast.nodes.filter((node) => node.name === "import").map((node) => node.params),
       ['"tailwindcss"', '"shadcn/tailwind.css"', `"${path}/tailwind.css"`]);

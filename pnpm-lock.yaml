@@ -15,12 +15,12 @@ importers:
         specifier: 4.24.1
         version: 4.24.1
 
-  lab:
+  playground:
     dependencies:
       '@ai-sdk/react':
         specifier: 4.0.201
         version: 4.0.201(react@19.2.3)(zod@4.6.7)
-      '@apvee/base-nova-fluent':
+      '@apvee/shadcn-ui-fluent':
         specifier: workspace:*
         version: link:../theme
       '@base-ui/react':

@@ -1,6 +1,8 @@
-# Nova Theme Lab
+# Fluent Playground
 
-App Vite per provare i componenti Base Nova con [il tema Fluent UI 9](../README.md). Il Lab usa il pacchetto in [theme/](../theme/) tramite `workspace:*`. Esegui i comandi dalla radice del repository con Node 22.20.0 e pnpm 10.33.4.
+[Apri Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)
+
+App Vite per provare i componenti Base Nova con [il tema Fluent UI 9](../README.md). Il Playground usa il pacchetto in [theme/](../theme/) tramite `workspace:*`. Esegui i comandi dalla radice del repository con Node 22.20.0 e pnpm 10.33.4.
 
 ```sh
 corepack enable
@@ -8,11 +10,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Se una pagina rimane vuota e Vite risponde con `504 Outdated Optimize Dep`, ferma il server e riavvialo una volta con `pnpm --dir lab dev --force` sulla stessa porta. Ricarica la scheda. I test usano una cache separata per lasciare intatte le dipendenze del server attivo.
+Se una pagina rimane vuota e Vite risponde con `504 Outdated Optimize Dep`, ferma il server e riavvialo una volta con `pnpm --dir playground dev --force` sulla stessa porta. Ricarica la scheda. I test usano una cache separata per lasciare intatte le dipendenze del server attivo.
 
 La galleria presenta 28 composizioni adattate dalla preview ufficiale. La sidebar contiene 68 pagine, che coprono tutte le 65 voci UI del mirror e le tre composizioni documentate Data Table, Date Picker e Typography. La pagina Button mostra la matrice di aspetto e dimensione e i casi con icone. Anche Direction e Form hanno una pagina con una composizione funzionante.
 
-Il primo avvio usa Nova in chiaro. I selettori in alto salvano le preferenze nel browser. Con **Fluent UI 9** attivo, la pagina **FluentProvider** mostra un primario viola personalizzato. Apri il dialog e usa **Cambia accento** per confrontare il viola e il verde senza chiudere il dialog. Il testo nella nota rimane modificabile. Il toggle chiaro/scuro funziona anche con Nova.
+Il primo avvio usa Fluent UI 9 in chiaro. I selettori in alto salvano le preferenze nel browser. Con **Fluent UI 9** attivo, la pagina **FluentProvider** mostra un primario viola personalizzato. Apri il dialog e usa **Cambia accento** per confrontare il viola e il verde senza chiudere il dialog. Il testo nella nota rimane modificabile. Il toggle chiaro/scuro funziona anche con Nova.
 
 Nella galleria, il selettore **Accento Fluent** confronta Blu Web, Viola Teams e Arancione Office. Cambia i fallback di primario, hover, pressed e ring in chiaro e scuro. Office usa la rampa della [revisione Fluent fissata](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) e un tono più scuro per l’hover del primario in chiaro e per il primario a riposo in scuro, così l’etichetta bianca rimane leggibile. [Licenza Fluent UI](LICENSE.fluentui.txt)
 
@@ -20,7 +22,7 @@ Con Fluent UI 9, attiva **Card** accanto al selettore della densità in **Data T
 
 ## Come verificare gli esempi
 
-Parti dal [riferimento degli attributi del tema](../README.md#theme-attribute-reference). Il Lab mantiene le opzioni del tema sui componenti Base Nova. Per confrontare le rese usa le due coppie di tab nella testata, prima in chiaro e poi in scuro. Puoi aprire i percorsi indicati sotto dalla radice del server Vite.
+Parti dal [riferimento degli attributi del tema](../README.md#theme-attribute-reference). Il Playground mantiene le opzioni del tema sui componenti Base Nova. Per confrontare le rese usa le due coppie di tab nella testata, prima in chiaro e poi in scuro. Puoi aprire i percorsi indicati sotto dalla radice del server Vite.
 
 | Pagina | Cosa provare |
 |---|---|
@@ -34,7 +36,7 @@ Parti dal [riferimento degli attributi del tema](../README.md#theme-attribute-re
 | `?view=provider` | Confronta il primario normale e quello nel dialog, anche dopo aver cambiato accento. |
 | `?component=sidebar`, `?component=toast` | Confronta desktop e mobile nella Sidebar. In Toast verifica le sei posizioni e l’esempio Inverted. |
 
-## Attributi interni al Lab
+## Attributi interni al Playground
 
 Questi attributi appartengono agli esempi. Il pacchetto del tema funziona senza importarli. Per le opzioni pubbliche, incluse `data-skin`, `data-token-boundary`, `data-intent`, `data-appearance`, `data-card-selection` e la densità della tabella, usa la [guida principale](../README.md#theme-attribute-reference).
 
@@ -43,7 +45,7 @@ Questi attributi appartengono agli esempi. Il pacchetto del tema funziona senza 
 | `data-skin` sulla radice e nelle anteprime Sidebar | `App` usa `fluent` o `nova`. Il valore esplicito `nova` serve ai selettori locali della demo Progress e ai controlli degli esempi Table. Il tema distribuito si attiva solo con `fluent`. |
 | `data-gallery-accent` sulla radice | Solo nella galleria Fluent. `web` è il ripiego, `teams` e `office` selezionano gli altri preset in [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). I token del provider hanno precedenza sui fallback. |
 | `data-component` su `main` | Nome della pagina, per esempio `progress`. Assente in galleria e nella pagina provider. In Nova [la demo Progress](src/demos/upstream/progress-example.css) aggiunge localmente il movimento quando Base UI genera `data-indeterminate` e il movimento è consentito. |
-| `data-slot` su [Example](src/demos/example.tsx) e sulle sezioni Sidebar | `example-wrapper`, `example`, `example-content` identificano griglia, esempio e contenuto per il layout del Lab. |
+| `data-slot` su [Example](src/demos/example.tsx) e sulle sezioni Sidebar | `example-wrapper`, `example`, `example-content` identificano griglia, esempio e contenuto per il layout del Playground. |
 | `data-example` su [AuditExamples](src/demos/AuditExamples.tsx) | Nome della demo aggiuntiva. Identifica l’esempio montato, senza variarne lo stile. |
 | `data-rail` sull’iframe [Sidebar](src/demos/SidebarExamples.tsx) | `on` di default. `off` rimuove il bordo cliccabile su desktop. Il frame segue lo switch senza ricaricarsi. A pagina intera usa `?sidebar-preview=standard&rail=off`. La versione mobile e la barra permanente non usano il bordo. |
 | `data-toast-positions` su [ToastViewport](src/demos/ToastExample.tsx) | La presenza abilita la [dissolvenza locale](src/demos/toast-positions.css) per la demo delle posizioni in Fluent. La posizione dipende dal layout del viewport. Lo swipe e il movimento ridotto hanno regole dedicate. |
@@ -81,9 +83,9 @@ I file in `src/components/ui/` sono gli output della CLI shadcn **4.24.1** insta
 
 Le demo e le schede vengono dalla stessa revisione. Nel porting delle demo sono adattati i percorsi interni del sito, il layout della galleria e i collegamenti Next.js. Gli esempi di chat usano il trasporto simulato delle demo shadcn. Alcune immagini delle demo upstream mantengono URL esterni. Le licenze shadcn sono in [LICENSE.shadcn.md](LICENSE.shadcn.md).
 
-`node lab/scripts/import-documented-examples.mjs <checkout-shadcn>` importa le anteprime Base UI di Data Table, Date Picker e Typography dalla revisione indicata sopra. Sono incluse 25 anteprime, comprese quelle RTL. Le composizioni riusano i controlli installati. Data Table usa TanStack Table 9.0.0 e il Date Picker in linguaggio naturale usa chrono-node 2.8.4, come nel lockfile upstream.
+`node playground/scripts/import-documented-examples.mjs <checkout-shadcn>` importa le anteprime Base UI di Data Table, Date Picker e Typography dalla revisione indicata sopra. Sono incluse 25 anteprime, comprese quelle RTL. Le composizioni riusano i controlli installati. Data Table usa TanStack Table 9.0.0 e il Date Picker in linguaggio naturale usa chrono-node 2.8.4, come nel lockfile upstream.
 
-Il [pacchetto del tema](../theme/) fornisce i fallback Fluent e gli alias semantici. Il Lab importa quel pacchetto e genera separatamente i preset dimostrativi Teams e Office con `pnpm --dir lab gallery:accents`. Il portale condiviso colloca i popup nello stesso DOM del provider. Gli stati restano montati durante il cambio tema.
+Il [pacchetto del tema](../theme/) fornisce i fallback Fluent e gli alias semantici. Il Playground importa quel pacchetto e genera separatamente i preset dimostrativi Teams e Office con `pnpm --dir playground gallery:accents`. Il portale condiviso colloca i popup nello stesso DOM del provider. Gli stati restano montati durante il cambio tema.
 
 Nova usa il preset ufficiale neutral, Geist, Lucide, radius di default, menu default e accent subtle. Il tema Fluent mappa i colori, la palette dei grafici, i font, i raggi e le ombre sui token ufficiali. Le [densità delle tabelle](../README.md#table-density-and-states) seguono Fluent UI 9. L’ordinamento e la selezione restano gestiti dagli esempi.
 
@@ -91,17 +93,21 @@ La scala Fluent associa ogni raggio originale Nova al token ufficiale più vicin
 
 ## Modificare il tema
 
-Il Lab importa `@apvee/base-nova-fluent/tailwind.css` direttamente dal workspace. Puoi provare le modifiche a `theme/css/` senza creare un archivio. Per modificare i token, intervieni sui sorgenti in `theme/scripts/` e rigenera il CSS con `pnpm build:theme`. Con `pnpm build:registry` aggiorni anche gli alias in `registry.json`.
+Il Playground importa `@apvee/shadcn-ui-fluent/tailwind.css` direttamente dal workspace. Puoi provare le modifiche a `theme/css/` senza creare un archivio. Per modificare i token, intervieni sui sorgenti in `theme/scripts/` e rigenera il CSS con `pnpm build:theme`. Con `pnpm build:registry` aggiorni anche gli alias in `registry.json`.
 
 ## Verifiche
 
-Dalla radice del workspace usa questi comandi per il solo Lab.
+Dalla radice del workspace usa questi comandi per il solo Playground.
 
 ```sh
-pnpm --dir lab test
-pnpm build:lab
+pnpm --dir playground test
+pnpm build:playground
 ```
 
-I test controllano anche il collegamento al tema, gli hash dei 64 componenti shadcn e i preset di accento della galleria. La build rigenera i preset del Lab, esegue il controllo TypeScript e produce `lab/dist/`.
+I test controllano anche il collegamento al tema, gli hash dei 64 componenti shadcn e i preset di accento della galleria. La build rigenera i preset del Playground, esegue il controllo TypeScript e produce `playground/dist/`.
 
 Per includere tema e registry esegui `pnpm test`, `pnpm typecheck` e `pnpm build` dalla radice. Il [percorso di installazione locale](../README.md#try-the-registry-locally) serve a verificare gli artefatti della CLI in una seconda applicazione.
+
+## GitHub Pages
+
+Dopo i controlli su ogni push a `main`, GitHub Actions pubblica solo `playground/dist`. Le pull request e i tag eseguono i controlli senza pubblicare. Per verificare in locale gli stessi percorsi di Pages, esegui `PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build` dalla radice.

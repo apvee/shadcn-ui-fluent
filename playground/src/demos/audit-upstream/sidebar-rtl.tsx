@@ -269,7 +269,7 @@ function AppSidebar() {
   const user = {
     name: "shadcn",
     email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    avatar: import.meta.env.BASE_URL + "avatars/shadcn.jpg",
   }
 
   return (

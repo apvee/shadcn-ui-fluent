@@ -30,6 +30,7 @@ function adapt(content) {
     .replaceAll("@/app/(create)/components/icon-placeholder", "@/demos/icon-placeholder")
     .replaceAll('"@/lib/ai"', '"@/demos/mock-ai"')
     .replaceAll('"@/components/message-parts"', '"@/demos/message-parts"')
+    .replaceAll('"/avatars/shadcn.jpg"', 'import.meta.env.BASE_URL + "avatars/shadcn.jpg"')
     .replaceAll('"next/image"', '"@/demos/image"')
     .replaceAll('"@/app/(app)/create/lib/search-params"', '"@/demos/preview/parameters"')
     .replaceAll('"next/link"', '"@/demos/link"');
@@ -85,7 +86,7 @@ const components = Array.from(items.values())
   .map(({ name }) => name).sort();
 
 const examples = components.map((name) => `${name}-example`)
-  // The Lab owns its Toast route, including placement and progress previews.
+  // The Playground owns its Toast route, including placement and progress previews.
   .filter((name) => name !== "toast-example" && items.has(name));
 examples.push("sidebar-floating-example", "sidebar-icon-example", "sidebar-inset-example");
 for (const name of examples) {

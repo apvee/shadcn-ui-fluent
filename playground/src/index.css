@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@import "@apvee/base-nova-fluent/tailwind.css";
+@import "@apvee/shadcn-ui-fluent/tailwind.css";
 @import "./demos/preview/gallery-accents.generated.css";
 
 @source "./../node_modules/streamdown/dist";

@@ -174,10 +174,10 @@ function CatalogSidebar({ page, navigate }: {
 const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview");
 
 export default function App() {
-  const [skin, setSkin] = useState<Skin>(() => localStorage.getItem("nova-lab-skin") === "fluent" ? "fluent" : "nova");
-  const [mode, setMode] = useState<Mode>(() => localStorage.getItem("nova-lab-mode") === "dark" ? "dark" : "light");
+  const [skin, setSkin] = useState<Skin>(() => localStorage.getItem("shadcn-ui-fluent-skin") === "nova" ? "nova" : "fluent");
+  const [mode, setMode] = useState<Mode>(() => localStorage.getItem("shadcn-ui-fluent-mode") === "dark" ? "dark" : "light");
   const [page, setPage] = useState(currentPage);
-  const [accent, setAccent] = useState(() => galleryAccent(localStorage.getItem("nova-lab-gallery-accent")));
+  const [accent, setAccent] = useState(() => galleryAccent(localStorage.getItem("shadcn-ui-fluent-gallery-accent")));
   const showAccent = page.view === "gallery" && skin === "fluent";
   const title = page.view === "component" ? label(page.name)
     : { gallery: "Galleria", provider: "FluentProvider" }[page.view];
@@ -186,15 +186,15 @@ export default function App() {
     if (sidebarPreview) {
       // Each embedded example has its own viewport and keyboard shortcuts.
       const syncTheme = (event: StorageEvent) => {
-        if (event.key === "nova-lab-skin") setSkin(event.newValue === "fluent" ? "fluent" : "nova");
-        if (event.key === "nova-lab-mode") setMode(event.newValue === "dark" ? "dark" : "light");
+        if (event.key === "shadcn-ui-fluent-skin") setSkin(event.newValue === "nova" ? "nova" : "fluent");
+        if (event.key === "shadcn-ui-fluent-mode") setMode(event.newValue === "dark" ? "dark" : "light");
       };
       window.addEventListener("storage", syncTheme);
       return () => window.removeEventListener("storage", syncTheme);
     }
-    localStorage.setItem("nova-lab-skin", skin);
-    localStorage.setItem("nova-lab-mode", mode);
-    localStorage.setItem("nova-lab-gallery-accent", accent);
+    localStorage.setItem("shadcn-ui-fluent-skin", skin);
+    localStorage.setItem("shadcn-ui-fluent-mode", mode);
+    localStorage.setItem("shadcn-ui-fluent-gallery-accent", accent);
   }, [skin, mode, accent]);
 
   useEffect(() => {
@@ -208,7 +208,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = (sidebarPreview ? "Sidebar · " + sidebarPreview : title) + " · Nova Theme Lab";
+    document.title = (sidebarPreview ? "Sidebar · " + sidebarPreview : title) + " · Fluent Playground";
   }, [title]);
 
   function navigate(event: MouseEvent<HTMLAnchorElement>, destination: Page) {
@@ -217,12 +217,12 @@ export default function App() {
     window.history.pushState(null, "", getHref(destination));
     setPage(destination);
     window.scrollTo(0, 0);
-    document.getElementById("lab-content")?.focus({ preventScroll: true });
+    document.getElementById("playground-content")?.focus({ preventScroll: true });
   }
 
   if (sidebarPreview) {
     return (
-      <div className={`lab min-h-svh bg-background text-foreground ${mode === "dark" ? "dark" : ""}`} data-skin={skin}>
+      <div className={`playground min-h-svh bg-background text-foreground ${mode === "dark" ? "dark" : ""}`} data-skin={skin}>
         <PortalBoundary>
           <TooltipProvider>
             <Suspense fallback={<Spinner className="m-4" />}><SidebarExamples preview={sidebarPreview} /></Suspense>
@@ -234,20 +234,22 @@ export default function App() {
 
   return (
     <ThemeProvider attribute="class" forcedTheme={mode} enableSystem={false}>
-      <SidebarProvider className={`lab block min-h-screen bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
+      <SidebarProvider className={`playground block min-h-screen bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
         data-skin={skin} data-gallery-accent={showAccent ? accent : undefined}>
         <PortalBoundary>
           <TooltipProvider>
-            <a className="lab-skip" href="#lab-content">Vai al contenuto</a>
-            <header className="lab-header">
+            <a className="playground-skip" href="#playground-content">Vai al contenuto</a>
+            <header className="playground-header">
               <div className="flex items-center gap-2">
                 <SidebarTrigger aria-label="Apri catalogo" aria-haspopup="dialog" className="md:hidden" />
-                <a className="lab-brand" href="?" onClick={(event) => navigate(event, { view: "gallery" })}>
-                  <span className="lab-mark" aria-hidden="true"><i /><i /><i /></span>
-                  <span>Nova Theme Lab</span>
+                <a className="playground-brand" href="?" onClick={(event) => navigate(event, { view: "gallery" })}>
+                  <span className="playground-mark" aria-hidden="true"><i /><i /><i /></span>
+                  <span className="hidden text-muted-foreground sm:inline">shadcn/ui</span>
+                  <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">/</span>
+                  <span>Fluent Playground</span>
                 </a>
               </div>
-              <div className="lab-header-actions">
+              <div className="playground-header-actions">
                 <Tabs value={skin} onValueChange={(value) => {
                   if (value === "nova" || value === "fluent") setSkin(value);
                 }}>
@@ -268,9 +270,9 @@ export default function App() {
             </header>
             <div className="min-h-[calc(100dvh-60px)] md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
               <CatalogSidebar page={page} navigate={navigate} />
-              <main id="lab-content" tabIndex={-1} className="lab-content"
+              <main id="playground-content" tabIndex={-1} className="playground-content"
                 data-component={page.view === "component" ? page.name : undefined}>
-                <div className="lab-page-header">
+                <div className="playground-page-header">
                   <div>
                     <h1>{title}</h1>
                     {page.view === "gallery" && <p>Composizioni interattive costruite con Base UI e Nova.</p>}

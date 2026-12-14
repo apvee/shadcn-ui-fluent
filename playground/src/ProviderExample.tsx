@@ -17,7 +17,7 @@ export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
   return (
     <FluentProvider theme={customTheme}>
       <PortalBoundary>
-        <div className="lab-provider bg-background p-4 text-foreground sm:p-6">
+        <div className="playground-provider bg-background p-4 text-foreground sm:p-6">
           <Card className="max-w-xl">
             <CardHeader>
               <CardTitle>Token ereditati</CardTitle>

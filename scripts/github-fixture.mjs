@@ -3,7 +3,7 @@
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
-const prefix = `https://raw.githubusercontent.com/apvee/shadcn-fluent/${"a".repeat(40)}/`;
+const prefix = `https://raw.githubusercontent.com/apvee/shadcn-ui-fluent/${"a".repeat(40)}/`;
 globalThis.fetch = async (input) => {
   const url = new URL(input);
   if (url.href.startsWith(prefix)) {

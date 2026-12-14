@@ -20,6 +20,7 @@ function adapt(code) {
     .replaceAll("@/hooks/use-media-query", "@/demos/audit-upstream/support/use-media-query")
     .replaceAll("@/lib/ai", "@/demos/mock-ai")
     .replaceAll("@/registry/icons/__lucide__", "lucide-react")
+    .replaceAll('"/avatars/shadcn.jpg"', 'import.meta.env.BASE_URL + "avatars/shadcn.jpg"')
     .replaceAll('"next/image"', '"@/demos/image"')
     .replaceAll('"next/link"', '"@/demos/link"')
     .replaceAll('"react-day-picker/persian"', '"@daypicker/persian"')
@@ -49,7 +50,7 @@ for (const name of new Set(Object.values(manifest).flat())) {
   const file = 'examples/base/' + name + '.tsx';
   let code = adapt(await readFile(path.join(source, file), "utf8"));
   if (name === "dialog-rtl" || name === "radio-group-choice-card") {
-    // Both official previews reuse IDs that the existing lab demo already has.
+    // Both official previews reuse IDs that the existing playground demo already has.
     code = code.replace(/\b(id|htmlFor)="([^"]+)"/g, (_, prop, id) => prop + '="' + name + '-' + id + '"');
   }
   await writeFile(new URL(name + '.tsx', target), provenance(file) + defaultExport(code, file));

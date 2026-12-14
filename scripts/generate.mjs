@@ -4,7 +4,7 @@ import postcss from "postcss";
 
 const root = new URL("../", import.meta.url);
 const source = "theme";
-const destination = "styles/base-nova-fluent";
+const destination = "styles/shadcn-ui-fluent";
 const entry = "tailwind.css";
 const read = (file) => readFile(new URL(file, root), "utf8");
 
@@ -62,8 +62,8 @@ function item(name, stylesheets, prefix) {
 
 const registry = {
   $schema: "https://ui.shadcn.com/schema/registry.json",
-  name: "shadcn-fluent",
-  homepage: "https://github.com/apvee/shadcn-fluent",
+  name: "shadcn-ui-fluent",
+  homepage: "https://github.com/apvee/shadcn-ui-fluent",
   items: [
     item("theme", "src/index.css or app/globals.css", "../"),
     item("theme-src-app", "src/app/globals.css", "../../"),

@@ -38,8 +38,8 @@ const cards = [
 
 export default function Gallery() {
   return (
-    <div className="lab-gallery">
-      {cards.map((Card) => <div className="lab-gallery-item" key={Card.name}><Card /></div>)}
+    <div className="playground-gallery">
+      {cards.map((Card) => <div className="playground-gallery-item" key={Card.name}><Card /></div>)}
     </div>
   );
 }

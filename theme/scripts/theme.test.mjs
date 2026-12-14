@@ -139,7 +139,7 @@ test("Table ships through the theme entry point and uses provider-aware Fluent t
   const entry = await readFile(new URL("../css/tailwind.css", import.meta.url), "utf8");
   const table = await readFile(new URL("../css/table.css", import.meta.url), "utf8");
   assert.ok(entry.includes('@import "./table.css"'));
-  assert.doesNotMatch(table, /data-component|\.lab\b/);
+  assert.doesNotMatch(table, /data-component|\.playground\b/);
   const names = new Set(Array.from(table.matchAll(/var\(--fluent-([\w-]+)\)/g), match => match[1]));
   for (const name of ["colorBrandBackground2", "colorNeutralStroke2", "colorStrokeFocus2", "shadow4"]) {
     assert.ok(names.has(name), name);

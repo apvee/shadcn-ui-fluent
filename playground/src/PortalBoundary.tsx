@@ -8,7 +8,7 @@ import { useState, type ReactNode } from "react";
 export function PortalBoundary({ children }: { children: ReactNode }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   return (
-    <div ref={setContainer} className="lab-portal-boundary">
+    <div ref={setContainer} className="playground-portal-boundary">
       <Popover.Root open={false}>
         <Popover.Portal container={container} keepMounted>
           {children}

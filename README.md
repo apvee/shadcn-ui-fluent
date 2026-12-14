@@ -1,4 +1,6 @@
-# Fluent UI 9 for shadcn Base Nova
+# Fluent UI 9 for shadcn/ui
+
+**[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)** · [Releases](https://github.com/apvee/shadcn-ui-fluent/releases)
 
 Apply Fluent UI 9 colors, typography, radii, shadows and interaction states to an existing **shadcn/ui Base Nova** app with Tailwind CSS 4. Keep your components and switch the theme with `data-skin="fluent"`. A [FluentProvider](#wrap-the-app-in-fluentprovider) can supply your own Fluent tokens. [Standalone mode](#use-the-css-in-standalone-mode) uses the official web light and dark defaults.
 
@@ -13,20 +15,20 @@ Start with an existing app and its Base Nova components. Check [components.json]
 Check the `tailwind.css` path in `components.json`. For `src/index.css` or `app/globals.css`, run the following command from your app directory.
 
 ```sh
-npx shadcn@4.24.1 add apvee/shadcn-fluent/theme
+npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme
 ```
 
-For `src/app/globals.css`, use this command instead. It adjusts the relative import for the extra directory level (`../../styles/base-nova-fluent/tailwind.css` instead of `../styles/base-nova-fluent/tailwind.css`).
+For `src/app/globals.css`, use this command instead. It adjusts the relative import for the extra directory level (`../../styles/shadcn-ui-fluent/tailwind.css` instead of `../styles/shadcn-ui-fluent/tailwind.css`).
 
 ```sh
-npx shadcn@4.24.1 add apvee/shadcn-fluent/theme-src-app
+npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme-src-app
 ```
 
-These commands use the default branch of the [GitHub registry](https://ui.shadcn.com/docs/registry/github) once published. For reproducible installs, append `#REF` to the item name and replace `REF` with a release tag or full commit SHA. Add `--dry-run` to preview changes. Before publication, [try the registry locally](#try-the-registry-locally).
+These commands use the default branch of the [GitHub registry](https://ui.shadcn.com/docs/registry/github). For reproducible installs, append `#REF` to the item name and replace `REF` with a release tag or full commit SHA. For example, use `npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#v0.8.0"`. Add `--dry-run` to preview changes. To test local changes, [try the registry locally](#try-the-registry-locally).
 
 **Start with a clean working tree.** Review the actual Git diff after installation. CLI 4.24.1 can show a `.theme` rule in its preview even though the install updates the first `@theme inline` block. The [registry](registry.json) uses `cssVars.theme` to add or replace 53 aliases in total. Matching color, radius, shadow and font declarations, including a custom `--font-sans`, can be overwritten. These mappings also determine the fallbacks outside Fluent. Keep unrelated aliases and your Nova values in `:root` and `.dark`. Check for duplicate declarations in later blocks that might override the mappings.
 
-The CLI copies six stylesheets, the MIT license and two third-party notices into `styles/base-nova-fluent/` and adds one relative import. Check that the import resolves from your main stylesheet. For another directory depth, adjust the relative path or use the archive. Keep the aliases the CLI installed. No extra preset, theme npm package, Lab code or component replacement is required.
+The CLI copies six stylesheets, the MIT license and two third-party notices into `styles/shadcn-ui-fluent/` and adds one relative import. Check that the import resolves from your main stylesheet. For another directory depth, adjust the relative path or use the archive. Keep the aliases the CLI installed. No extra preset, theme npm package, Playground code or component replacement is required.
 
 Activate the theme on the app root, for example `<html data-skin="fluent">` or `<html data-skin="fluent" class="dark">`. With a provider, follow the [React setup and portal instructions](#wrap-the-app-in-fluentprovider). Remove the attribute to return to Nova.
 
@@ -47,6 +49,12 @@ Then run the following command **from your app**, substituting the absolute path
 ```sh
 npx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/theme.json
 ```
+
+### Upgrading from v0.7.0
+
+If you installed via the CLI, back up any changes in `styles/base-nova-fluent/`. Run the new command and keep only the import from `styles/shadcn-ui-fluent/`. Review the alias changes, move any local overrides into a separate stylesheet and remove the old folder once you have checked the result.
+
+For an archive installation, replace the previous package with [the v0.8.0 archive](https://github.com/apvee/shadcn-ui-fluent/releases/download/v0.8.0/apvee-shadcn-ui-fluent-0.8.0.tgz) and change your import to `@apvee/shadcn-ui-fluent/tailwind.css`. Both versions use the same theme CSS.
 
 ### Keep the Base Nova `components.json`
 
@@ -84,7 +92,7 @@ This example is for a Vite app. In your app, keep your existing stylesheet path 
 
 ## Manual installation from the archive
 
-Skip this section if you installed the registry item. For a separate application that needs a package import, you can optionally create a tarball from the workspace root. The Lab always uses the local workspace package.
+Skip this section if you installed the registry item. Download [the theme archive](https://github.com/apvee/shadcn-ui-fluent/releases/download/v0.8.0/apvee-shadcn-ui-fluent-0.8.0.tgz) or build it from the workspace root. The Playground always uses the local workspace package.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -95,7 +103,7 @@ pnpm --dir theme pack
 In your app, install the resulting archive. When updating, change the dependency to the new archive and review the aliases again.
 
 ```sh
-pnpm add /path/to/checkout/theme/apvee-base-nova-fluent-0.7.0.tgz
+pnpm add /path/to/apvee-shadcn-ui-fluent-0.8.0.tgz
 ```
 
 ### Override the shadcn theme
@@ -107,7 +115,7 @@ In the app’s main Tailwind stylesheet, add the theme import after the existing
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@apvee/base-nova-fluent/tailwind.css";
+@import "@apvee/shadcn-ui-fluent/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -481,23 +489,23 @@ In browsers supporting OKLab color mixing, all 26 numbered color families use Fl
 
 In a source checkout, run `pnpm --dir theme --silent report` from the workspace root after installing dependencies. The JSON includes every provider property, fallback, semantic mapping, derived shade and Tailwind override.
 
-## Nova Fluent Lab
+## Fluent Playground
 
-The [Lab](lab/README.md) is a Vite app that compares Nova and Fluent across the component catalog. Run these commands from the workspace root.
+The [Playground](playground/README.md) is a Vite app that compares Nova and Fluent across the component catalog. Run these commands from the workspace root.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The [theme](theme/) and [Lab](lab/) share one pnpm lockfile. The Lab imports `@apvee/base-nova-fluent/tailwind.css` through a `workspace:*` dependency. Edit the theme CSS directly. For changes to the typed token sources, run `pnpm build:theme` to refresh the generated CSS.
+The [theme](theme/) and [Playground](playground/) share one pnpm lockfile. The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through a `workspace:*` dependency. Edit the theme CSS directly. For changes to the typed token sources, run `pnpm build:theme` to refresh the generated CSS.
 
-Run `pnpm test` to check the theme, registry installations and Lab. Run `pnpm build` to regenerate the theme and [registry manifest](registry.json), validate both items, and build the Lab. The CLI installs only files from the theme and the project license.
+Run `pnpm test` to check the theme, registry installations and Playground. Run `pnpm build` to regenerate the theme and [registry manifest](registry.json), validate both items, and build the Playground. The CLI installs only files from the theme and the project license.
 
 See [Contributing](CONTRIBUTING.md) for the update workflow, generated files and checks to run before submitting a change.
 
 ## Compatibility and provenance
 
-The package targets shadcn CLI 4.24.1 and Base Nova revision `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`. The standalone mappings use `@fluentui/react-theme` 9.2.3. The provider example uses Fluent UI React 9.75.3. The Lab tests React 19.2.3 and Tailwind 4.3.5. The CSS alone does not establish React compatibility for the components in your app. See the [Fluent UI](theme/LICENSE.fluentui.txt) and [shadcn](theme/LICENSE.shadcn.md) notices.
+The package targets shadcn CLI 4.24.1 and Base Nova revision `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`. The standalone mappings use `@fluentui/react-theme` 9.2.3. The provider example uses Fluent UI React 9.75.3. The Playground tests React 19.2.3 and Tailwind 4.3.5. The CSS alone does not establish React compatibility for the components in your app. See the [Fluent UI](theme/LICENSE.fluentui.txt) and [shadcn](theme/LICENSE.shadcn.md) notices.
 
-Original Apvee code is available under the [MIT License](LICENSE). Third-party notices remain with the theme and Lab.
+Original Apvee code is available under the [MIT License](LICENSE). Third-party notices remain with the theme and Playground.
