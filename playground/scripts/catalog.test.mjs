@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+import manifest from "../src/demos/audit-upstream/manifest.json" with { type: "json" };
+import { componentNames, indexDemos } from "../src/demos/catalog.ts";
+import { currentPage, getHref } from "../src/navigation.ts";
+
+function files(...dirs) {
+  return dirs.flatMap(dir => readdirSync(new URL("../src/demos/" + dir, import.meta.url))
+    .filter(name => name.endsWith(".tsx")).map(name => dir + "/" + name));
+}
+
+test("every page resolves exactly once and all supplemental examples are reachable", () => {
+  const pages = indexDemos(files("upstream", "local/pages"), "-example.tsx");
+  assert.deepEqual([...pages.keys(), "sidebar"].sort(), componentNames);
+  const previews = indexDemos(files("audit-upstream", "local/previews"), ".tsx");
+  assert.deepEqual(new Set(previews.keys()), new Set(Object.values(manifest).flat()));
+  const extras = indexDemos(files("local/extras"), ".tsx");
+  for (const name of [...extras.keys(), ...Object.keys(manifest)]) {
+    assert.ok(componentNames.includes(name), name);
+  }
+  assert.ok(manifest.card.includes("card-rtl") && manifest.direction.includes("card-rtl"));
+});
+
+test("a local replacement cannot silently shadow the official demo", () => {
+  assert.throws(() => indexDemos(["upstream/field-example.tsx", "local/pages/field-example.tsx"], "-example.tsx"), /field/);
+});
+
+test("the Gallery selects all and only the available cards", () => {
+  const gallery = readFileSync(new URL("../src/demos/preview/Gallery.tsx", import.meta.url), "utf8");
+  const names = Array.from(gallery.matchAll(/from ["'].*?\/cards\/([\w-]+)["']/g), m => m[1]);
+  const cards = indexDemos(files("preview/cards", "local/cards"), ".tsx");
+  assert.deepEqual(names.sort(), [...cards.keys()].sort());
+});
+
+test("catalog links round-trip and unknown pages fall back to Introduction", () => {
+  for (const name of componentNames) {
+    const page = { view: "component", name };
+    assert.deepEqual(currentPage(getHref(page)), page);
+  }
+  assert.deepEqual(currentPage("?component=unknown"), { view: "introduction" });
+  assert.deepEqual(currentPage("?view=gallery"), { view: "gallery" });
+  assert.deepEqual(currentPage("?component=toast&view=gallery"), { view: "component", name: "toast" });
+});

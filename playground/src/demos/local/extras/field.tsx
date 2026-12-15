@@ -3,8 +3,11 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
   FieldSeparator,
 } from "@/components/ui/field"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Example, ExampleWrapper } from "@/demos/example"
 
@@ -49,6 +52,19 @@ export default function FieldSlotsExample() {
           </Field>
         </FieldGroup>
       </Example>
+      {(["vertical", "responsive"] as const).map((orientation) => (
+        <Example title={orientation === "vertical" ? "Vertical and legend" : "Responsive"} key={orientation}>
+          <FieldSet className="w-full">
+            <FieldLegend variant={orientation === "vertical" ? "legend" : "label"}>Notifications</FieldLegend>
+            <FieldGroup>
+              <Field orientation={orientation}>
+                <Checkbox id={`field-${orientation}`} />
+                <FieldLabel htmlFor={`field-${orientation}`}>Weekly summary</FieldLabel>
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+        </Example>
+      ))}
     </ExampleWrapper>
   )
 }

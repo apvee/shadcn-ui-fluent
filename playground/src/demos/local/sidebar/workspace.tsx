@@ -2,14 +2,14 @@ import { useState, type CSSProperties } from "react"
 import { FolderIcon, InboxIcon, LayoutGridIcon, PlusIcon, StarIcon } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { usePreviewRail } from "../SidebarPreviewRail"
+import { usePreviewRail } from "@/demos/SidebarPreviewRail"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupLabel,
   SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem,
   SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider,
   SidebarSeparator, SidebarTrigger, useSidebar,
 } from "@/components/ui/sidebar"
-import { SidebarPanel } from "../SidebarPanel"
+import { SidebarPanel } from "@/demos/SidebarPanel"
 
 type Layout = "right" | "fixed" | "controlled"
 

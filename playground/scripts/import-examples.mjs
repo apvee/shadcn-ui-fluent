@@ -35,7 +35,7 @@ function adapt(content) {
 const local = new Set(await readdir(join(root, "local/pages")));
 for (const name of components) {
   const example = name + "-example";
-  if (["form", "direction", "sidebar", "toast"].includes(name) || local.has(example + ".tsx")) continue;
+  if (name === "sidebar" || local.has(example + ".tsx")) continue;
   if (!examples.has(example)) throw new Error("Missing " + example + ".json");
   files.set("upstream/" + example + ".tsx", adapt(examples.get(example)));
 }

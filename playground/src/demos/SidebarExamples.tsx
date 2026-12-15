@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { RailSwitch } from "./SidebarPreviewRail"
 
-const Workspace = lazy(() => import("./audit-local/sidebar"))
+const Workspace = lazy(() => import("./local/sidebar/workspace"))
 
 const examples = [
   {

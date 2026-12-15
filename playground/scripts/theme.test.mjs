@@ -112,6 +112,17 @@ test("the introduction and variant demos render the Base Nova controls", async (
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => server.close());
+  const { Header } = await server.ssrLoadModule("/src/Header.tsx");
+  const { SidebarProvider } = await server.ssrLoadModule("/src/components/ui/sidebar.tsx");
+  const { TooltipProvider } = await server.ssrLoadModule("/src/components/ui/tooltip.tsx");
+  for (const skin of ["nova", "fluent"]) {
+    const theme = { skin, mode: "light", activeAccent: skin === "fluent" ? "web" : undefined };
+    const html = renderToStaticMarkup(createElement(SidebarProvider, null,
+      createElement(TooltipProvider, null, createElement(Header, { theme }))));
+    assert.equal(html.includes("Fluent accent"), skin === "fluent");
+    assert.ok(html.includes("md:in-data-[skin=fluent]:ps-(--space-x-md)"));
+  }
+
   const { Introduction } = await server.ssrLoadModule("/src/Introduction.tsx");
   const repository = "https://github.com/apvee/shadcn-ui-fluent";
   const introduction = renderToStaticMarkup(createElement(Introduction, { repository }));
@@ -145,7 +156,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
 
   for (const [demo, exportName, count] of [
-    ["audit-local/table", "default", 2],
+    ["local/extras/table", "default", 2],
     ["local/documented/data-table-demo", "DataTableDemo", 1],
     ["local/documented/data-table-rtl", "DataTableRtl", 1],
   ]) {
@@ -187,10 +198,4 @@ test("Nova uses the built-in indeterminate state only on the Progress page", asy
   assert.ok(demo.includes("value={null}"));
   assert.ok(css.includes('[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
   assert.ok(css.includes("prefers-reduced-motion: no-preference"));
-});
-
-test("the Playground header uses scoped spacing only inside Fluent", async () => {
-  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(app, /--fluent-|--nova-fallback-/);
-  assert.match(app, /md:in-data-\[skin=fluent\]:ps-\(--space-x-md\)/);
 });

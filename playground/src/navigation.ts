@@ -1,0 +1,30 @@
+import type { MouseEvent } from "react";
+import { componentNames, type ComponentName } from "./demos/catalog.ts";
+
+export type Navigate = (event: MouseEvent<HTMLAnchorElement>, destination: Page) => void;
+
+export const views = { introduction: "Introduction", gallery: "Gallery" };
+export type Page = { view: keyof typeof views } | { view: "component"; name: ComponentName };
+
+const specialNames: Partial<Record<ComponentName, string>> = {
+  "input-otp": "Input OTP",
+  "kbd": "Kbd",
+  "sonner": "Sonner",
+};
+
+export function label(name: ComponentName) {
+  return specialNames[name] ?? name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
+}
+
+export function currentPage(search: string): Page {
+  const params = new URLSearchParams(search);
+  const name = componentNames.find((entry) => entry === params.get("component"));
+  if (name) return { view: "component", name };
+  const view = params.get("view");
+  return { view: view === "gallery" ? view : "introduction" };
+}
+
+export function getHref(page: Page) {
+  if (page.view === "component") return "?component=" + page.name;
+  return page.view === "introduction" ? "?" : "?view=" + page.view;
+}
