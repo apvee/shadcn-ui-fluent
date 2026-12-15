@@ -1,4 +1,4 @@
-import { ActivateAgentDialog } from "./cards/activate-agent-dialog";
+import { ActivateAgentDialog } from "../local/cards/activate-agent-dialog";
 import { AnalyticsCard } from "./cards/analytics-card";
 import { AnomalyAlert } from "./cards/anomaly-alert";
 import { BarChartCard } from "./cards/bar-chart-card";
@@ -23,7 +23,7 @@ import { Shortcuts } from "./cards/shortcuts";
 import { SkeletonLoading } from "./cards/skeleton-loading";
 import { SleepReport } from "./cards/sleep-report";
 import { UIElements } from "./cards/ui-elements";
-import { UsageCard } from "./cards/usage-card";
+import { UsageCard } from "../local/cards/usage-card";
 import { Visitors } from "./cards/visitors";
 import { WeeklyFitnessSummary } from "./cards/weekly-fitness-summary";
 

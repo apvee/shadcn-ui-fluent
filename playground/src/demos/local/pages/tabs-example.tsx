@@ -1,3 +1,4 @@
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/tabs-example.tsx). MIT, see LICENSE.shadcn.md.
 import {
   Example,
   ExampleWrapper,

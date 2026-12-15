@@ -1,3 +1,4 @@
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/message-scroller-example.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
 import * as React from "react"

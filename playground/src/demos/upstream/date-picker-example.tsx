@@ -7,7 +7,7 @@ import { DatePickerWithRange as Preview3 } from "@/demos/documented/date-picker-
 import { DatePickerSimple as Preview4 } from "@/demos/documented/date-picker-dob";
 import { DatePickerInput as Preview5 } from "@/demos/documented/date-picker-input";
 import { DatePickerTime as Preview6 } from "@/demos/documented/date-picker-time";
-import { DatePickerNaturalLanguage as Preview7 } from "@/demos/documented/date-picker-natural-language";
+import { DatePickerNaturalLanguage as Preview7 } from "@/demos/local/documented/date-picker-natural-language";
 import { DatePickerRtl as Preview8 } from "@/demos/documented/date-picker-rtl";
 
 export default function DocumentedExamples() {

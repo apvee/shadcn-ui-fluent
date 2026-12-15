@@ -11,22 +11,22 @@ const examples = [
   {
     id: "standard", title: "Standard", setting: 'variant="sidebar"',
     description: "The sidebar sits against the left edge. Close it to give the content the full width.",
-    Demo: lazy(() => import("./upstream/sidebar-example")),
+    Demo: lazy(() => import("./local/sidebar/sidebar-example")),
   },
   {
     id: "floating", title: "Floating", setting: 'variant="floating"',
     description: "The sidebar floats away from the edges with rounded corners and a shadow. Open a section menu to explore its actions.",
-    Demo: lazy(() => import("./upstream/sidebar-floating-example")),
+    Demo: lazy(() => import("./local/sidebar/sidebar-floating-example")),
   },
   {
     id: "inset", title: "Inset", setting: 'variant="inset"',
     description: "The main content sits in an inset panel. The sidebar shares the window background.",
-    Demo: lazy(() => import("./upstream/sidebar-inset-example")),
+    Demo: lazy(() => import("./local/sidebar/sidebar-inset-example")),
   },
   {
     id: "icon", title: "Icon", setting: 'collapsible="icon"',
     description: "Collapse the sidebar to icons, then hover over an item.",
-    Demo: lazy(() => import("./upstream/sidebar-icon-example")),
+    Demo: lazy(() => import("./local/sidebar/sidebar-icon-example")),
   },
   {
     id: "right", title: "Right", setting: 'side="right"',
@@ -46,7 +46,7 @@ const examples = [
   {
     id: "rtl", title: "RTL", setting: 'dir="rtl"',
     description: "Switch between English, Arabic and Hebrew to compare text direction and sidebar placement.",
-    Demo: lazy(() => import("./audit-upstream/sidebar-rtl")),
+    Demo: lazy(() => import("./local/sidebar/sidebar-rtl")),
   },
 ]
 

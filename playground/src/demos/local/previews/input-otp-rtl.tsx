@@ -1,4 +1,4 @@
-// Imported from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/input-otp-rtl.tsx).
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/input-otp-rtl.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
 import * as React from "react"

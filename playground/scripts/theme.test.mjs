@@ -136,7 +136,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
     assert.ok(alerts.some(tag => tag.includes(`data-intent="${intent}"`)), intent);
   }
 
-  const fieldDemo = await server.ssrLoadModule("/src/demos/upstream/field-example.tsx");
+  const fieldDemo = await server.ssrLoadModule("/src/demos/local/pages/field-example.tsx");
   const fieldTags = renderToStaticMarkup(createElement(fieldDemo.default)).match(/<[^>]+>/g);
   for (const name of ["input", "textarea", "select", "native-select", "switch", "slider", "otp"]) {
     const id = `${name}-invalid-error`;
@@ -146,8 +146,8 @@ test("the introduction and variant demos render the Base Nova controls", async (
 
   for (const [demo, exportName, count] of [
     ["audit-local/table", "default", 2],
-    ["documented/data-table-demo", "DataTableDemo", 1],
-    ["documented/data-table-rtl", "DataTableRtl", 1],
+    ["local/documented/data-table-demo", "DataTableDemo", 1],
+    ["local/documented/data-table-rtl", "DataTableRtl", 1],
   ]) {
     const controls = await renderSlots(demo, "switch", undefined, exportName);
     assert.equal(controls.length, 1, demo);
@@ -180,8 +180,8 @@ test("the introduction and variant demos render the Base Nova controls", async (
 });
 
 test("Nova uses the built-in indeterminate state only on the Progress page", async () => {
-  const css = await readFile(new URL("../src/demos/upstream/progress-example.css", import.meta.url), "utf8");
-  const demo = await readFile(new URL("../src/demos/upstream/progress-example.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/demos/local/pages/progress-example.css", import.meta.url), "utf8");
+  const demo = await readFile(new URL("../src/demos/local/pages/progress-example.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(css + demo, /playground-progress-indeterminate/);
   assert.ok(demo.includes('import "./progress-example.css"'));
   assert.ok(demo.includes("value={null}"));

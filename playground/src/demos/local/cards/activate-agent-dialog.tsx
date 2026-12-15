@@ -1,3 +1,4 @@
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/registry/bases/base/blocks/preview/cards/activate-agent-dialog.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"

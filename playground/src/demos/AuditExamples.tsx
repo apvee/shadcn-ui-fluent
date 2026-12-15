@@ -13,7 +13,7 @@ function lazyByName(files: Record<string, () => Promise<{ default: ComponentType
   )
 }
 
-const documented = lazyByName(import.meta.glob<{ default: ComponentType }>("./audit-upstream/*.tsx"))
+const documented = lazyByName(import.meta.glob<{ default: ComponentType }>(["./audit-upstream/*.tsx", "./local/previews/*.tsx"]))
 const local = lazyByName(import.meta.glob<{ default: ComponentType }>("./audit-local/*.tsx"))
 
 const documentedByPage: Readonly<Record<string, readonly string[]>> = manifest

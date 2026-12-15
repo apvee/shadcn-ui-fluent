@@ -34,7 +34,7 @@ type ComponentName = typeof componentNames[number];
 const views = { introduction: "Introduction", gallery: "Gallery" };
 type Page = { view: keyof typeof views } | { view: "component"; name: ComponentName };
 
-const files = import.meta.glob<{ default: ComponentType }>("./demos/upstream/*.tsx");
+const files = import.meta.glob<{ default: ComponentType }>(["./demos/upstream/*.tsx", "./demos/local/pages/*.tsx"]);
 const examples = Object.fromEntries(
   Object.entries(files).map(([file, loader]) => [file.split("/").at(-1)?.replace(/-example\.tsx$/, ""), lazy(loader)]),
 );

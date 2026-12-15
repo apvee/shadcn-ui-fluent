@@ -1,4 +1,4 @@
-// Imported from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/radio-group-choice-card.tsx).
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/radio-group-choice-card.tsx). MIT, see LICENSE.shadcn.md.
 import {
   Field,
   FieldContent,

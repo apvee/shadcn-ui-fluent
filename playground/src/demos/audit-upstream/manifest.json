@@ -45,7 +45,6 @@
   "select": ["select-rtl"],
   "separator": ["separator-rtl"],
   "sheet": ["sheet-rtl"],
-  "sidebar": ["sidebar-rtl"],
   "skeleton": ["skeleton-rtl"],
   "slider": ["slider-rtl"],
   "spinner": ["spinner-rtl"],

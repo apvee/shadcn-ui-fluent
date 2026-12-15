@@ -1,0 +1,61 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { dirname, join, posix } from "node:path";
+
+export function verifyRevision(checkout, revision) {
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: checkout, encoding: "utf8" }).trim();
+  if (head !== revision) throw new Error("Expected shadcn at " + revision);
+}
+
+// The JSON directory can come from a different checkout. Pin the actual inputs,
+// excluding unrelated blocks and formatting of the JSON envelope.
+export async function readRegistry(root, expectedDigest) {
+  const { items } = JSON.parse(await readFile(join(root, "registry.json"), "utf8"));
+  const components = items.filter(item => item.type === "registry:ui").map(item => item.name).sort();
+  const names = items.filter(item => item.type === "registry:example" || item.name === "example")
+    .map(item => item.name).sort();
+  const examples = new Map();
+  for (const name of names) {
+    if (!/^[a-z0-9-]+$/.test(name) || examples.has(name)) throw new Error("Invalid example: " + name);
+    const file = join(root, name + ".json");
+    const item = JSON.parse(await readFile(file, "utf8"));
+    const source = item.files?.[0];
+    if (item.name !== name || !source?.path?.startsWith("registry/base-nova/") || !source.content) {
+      throw new Error("Invalid Base Nova source: " + file);
+    }
+    examples.set(name, source.content);
+  }
+  const digest = createHash("sha256").update(JSON.stringify([components, ...examples])).digest("hex");
+  if (digest !== expectedDigest) throw new Error("Unexpected Base Nova digest for " + root + ": " + digest);
+  return { components, examples };
+}
+
+// Collect outputs in memory. Validate the whole batch before writing any file.
+export async function updateDemos(root, files) {
+  const directories = ["upstream", "documented", "preview/cards", "audit-upstream", "audit-upstream/support"];
+  const shared = ["example.tsx", "mock-ai.ts", "message-parts.tsx", "catalog.generated.ts"];
+  for (const file of files.keys()) {
+    if (shared.includes(file)) continue;
+    if (!directories.includes(posix.dirname(file)) || !/^[a-z0-9.-]+\.tsx?$/.test(posix.basename(file))) {
+      throw new Error("Not an imported destination: " + file);
+    }
+  }
+
+  const icons = new Set();
+  function collect(code) {
+    for (const [, icon] of code.matchAll(/lucide="([A-Za-z0-9]+)"/g)) icons.add(icon);
+  }
+  for (const content of files.values()) collect(content);
+  for (const file of await readdir(join(root, "local"), { recursive: true })) {
+    if (file.endsWith(".tsx")) collect(await readFile(join(root, "local", file), "utf8"));
+  }
+  const list = [...icons].sort().map(icon => "  " + icon).join(",\n");
+  for (const [file, content] of files) {
+    const dest = join(root, file);
+    await mkdir(dirname(dest), { recursive: true });
+    await writeFile(dest, content);
+  }
+  await writeFile(join(root, "icons.generated.ts"),
+    `import {\n${list}\n} from "lucide-react";\n\nexport const demoIcons = {\n${list}\n};\n`);
+}
