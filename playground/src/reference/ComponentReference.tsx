@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +82,19 @@ function FluentExtensions({ name }: { name: string }) {
   );
 }
 
+function PropertyTrigger({ label, count, className = "" }: { label: string; count: number; className?: string }) {
+  return (
+    <AccordionTrigger className={`items-center gap-3 hover:no-underline ${className}`}>
+      <span className="min-w-0 flex-1 text-start">
+        {label.split(/(?<=[a-z])(?=[A-Z])/).map((word, index) => (
+          <Fragment key={index}>{index > 0 && <wbr />}{word}</Fragment>
+        ))}
+      </span>
+      <Badge variant="secondary" className="tabular-nums">{count} {count === 1 ? "prop" : "props"}</Badge>
+    </AccordionTrigger>
+  );
+}
+
 function ReferenceBody({ name, data }: { name: string; data: Awaited<ReturnType<typeof load>> }) {
   const [query, setQuery] = useState("");
   const filter = query.trim().toLowerCase();
@@ -107,16 +120,14 @@ function ReferenceBody({ name, data }: { name: string; data: Awaited<ReturnType<
           <InputGroupInput type="search" aria-label="Search props" placeholder="Search props across all parts"
             value={query} onChange={event => setQuery(event.currentTarget.value)} />
         </InputGroup>
-        <span role="status" className="text-sm text-muted-foreground">
+        <span role="status" className={data.parts.length === 1 && count ? "sr-only" : "text-sm text-muted-foreground"}>
           {count ? `${count} ${count === 1 ? "property" : "properties"} across ${parts.length} ${parts.length === 1 ? "part" : "parts"}` : "No matching props."}
         </span>
       </div>
       <Accordion key={filter} multiple defaultValue={expanded}>
         {parts.map(part => (
           <AccordionItem key={part.name} value={part.name}>
-            <AccordionTrigger className="py-4 text-base">
-              <span>{part.name}</span><span className="mr-auto text-xs text-muted-foreground">{part.props.length + part.native.length}</span>
-            </AccordionTrigger>
+            <PropertyTrigger label={part.name} count={part.props.length + part.native.length} className="py-4 text-base" />
             <AccordionContent>
               {part.note && <p className="mb-3 text-muted-foreground">{part.note}</p>}
               {part.props.length > 0 && <Properties rows={part.props} />}
@@ -124,7 +135,7 @@ function ReferenceBody({ name, data }: { name: string; data: Awaited<ReturnType<
                 ? <Properties rows={part.native} />
                 : <Accordion>
                     <AccordionItem>
-                      <AccordionTrigger>Shared attributes and events ({part.native.length})</AccordionTrigger>
+                      <PropertyTrigger label="Shared attributes and events" count={part.native.length} />
                       <AccordionContent><Properties rows={part.native} /></AccordionContent>
                     </AccordionItem>
                   </Accordion>)}
