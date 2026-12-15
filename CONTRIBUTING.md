@@ -12,10 +12,18 @@ pnpm dev
 
 - **Theme** — Keep reusable styles in [theme/css](theme/css/). Scope Fluent rules to `data-skin="fluent"`. Prefer existing shadcn slots and state attributes. Check [the attribute reference](README.md#theme-attribute-reference) before adding a new public option.
 - **Tokens** — Edit the typed sources in [theme/scripts](theme/scripts/). Use the pinned Fluent exports for provider references and light and dark fallbacks. Run `pnpm build:theme` to regenerate `fluent.generated.css`.
-- **Registry** — [The generator](scripts/generate.mjs) follows the imports from [tailwind.css](theme/css/tailwind.css) and collects the inline aliases. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
+- **Registry** — [The generator](scripts/generate.mjs) follows imports from [tailwind.css](theme/css/tailwind.css) for file discovery. Both generators read the same `themeAliases` from [tailwind.ts](theme/scripts/tailwind.ts). Use dashless registry keys and typed Fluent token names. The CSS generator adds the leading dashes. The registry tests independently compare the shipped CSS with both items. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
 - **Playground** — Put examples and demo-only styles in [playground](playground/). The workspace dependency loads the local theme directly. Edit [the gallery generator](playground/scripts/generate-gallery-accents.ts) for accent presets and run `pnpm --dir playground gallery:accents`. Keep the installed shadcn components unchanged.
 
 Commit the generated files alongside their sources. Keep build output, package archives and local environment files out of Git. When updating upstream components, record the pinned revision and verify the installed files against the [component hashes](playground/src/demos/registry-install.json). Preserve third-party notices.
+
+## Required cleanup for every change
+
+Before finishing each task, review the files you touched. Remove obsolete code, unused imports, redundant overrides, stale comments and temporary debugging changes. Update affected tests and documentation. Check public exports, generated references and downstream consumers before removing anything that appears unused.
+
+Keep experiments in a dedicated temporary directory. Remove the files and stop the processes you created for the experiment, including after a failed check. Preserve existing workspace changes and services the user asked to keep running.
+
+Compare `git status --short --untracked-files=all` before and after the task. Review staged and unstaged diffs and run `git diff --check` and `git diff --cached --check`. Account for every changed file, including regenerated sources. Resolve any accidental changes from the task before considering it complete.
 
 ## Before opening a pull request
 
@@ -29,8 +37,14 @@ Run the tests before the build so stale generated files are visible. Review the 
 
 For dependency changes, commit the updated lockfile and run `pnpm audit`. Review the affected dependency paths and verify the affected examples after an update.
 
-For visual changes, follow the [Playground checks](playground/README.md#come-verificare-gli-esempi). Compare Nova and Fluent in both light and dark modes. Include keyboard focus, disabled and invalid states where applicable. For token changes, verify that changing the provider accent also updates an open dialog.
+For visual changes, follow the [Playground checks](playground/README.md#things-to-try). Compare Nova and Fluent in both light and dark modes. Include keyboard focus, disabled and invalid states where applicable. For token changes, verify that changing the provider accent also updates an open dialog.
 
 If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository.
 
 Describe the change, list the checks you ran and include screenshots for visible changes. Update both the [main README](README.md) and [package README](theme/README.md) when changing public behavior.
+
+## Theme overrides
+
+Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. If no equivalent preserves the role across custom providers, add a typed entry to `overrideTokens` in [tailwind.ts](theme/scripts/tailwind.ts). Use its `--nova-<role>` property in the override. Keep component state local. The generator is responsible for provider references and fallbacks.
+
+Run `pnpm build:theme` and `pnpm --dir theme test`. The checks cover direct provider references, local name collisions, missing private variables and unused roles. Any necessary direct reference needs a reproducible case, an explanation beside the declaration and a test restricted to the specific file, selector, property and token.

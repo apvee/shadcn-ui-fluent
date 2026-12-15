@@ -5,6 +5,7 @@ test-results/
 .cache/
 .vite/
 coverage/
+/docs/superpowers/
 *.tsbuildinfo
 *.tgz
 *.log

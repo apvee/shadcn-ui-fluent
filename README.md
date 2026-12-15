@@ -24,15 +24,23 @@ For `src/app/globals.css`, use this command instead. It adjusts the relative imp
 npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme-src-app
 ```
 
-These commands use the default branch of the [GitHub registry](https://ui.shadcn.com/docs/registry/github). For reproducible installs, append `#REF` to the item name and replace `REF` with a release tag or full commit SHA. For example, use `npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#v0.8.0"`. Add `--dry-run` to preview changes. To test local changes, [try the registry locally](#try-the-registry-locally).
+These commands use the default branch of the [GitHub registry](https://ui.shadcn.com/docs/registry/github). For reproducible installs, append `#REF` to the item name and replace `REF` with a release tag or full commit SHA. Use `npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#REF"` with the ref that matches the documentation you are reading. Add `--dry-run` to preview changes. To test local changes, [try the registry locally](#try-the-registry-locally).
 
 **Start with a clean working tree.** Review the actual Git diff after installation. CLI 4.24.1 can show a `.theme` rule in its preview even though the install updates the first `@theme inline` block. The [registry](registry.json) uses `cssVars.theme` to add or replace 53 aliases in total. Matching color, radius, shadow and font declarations, including a custom `--font-sans`, can be overwritten. These mappings also determine the fallbacks outside Fluent. Keep unrelated aliases and your Nova values in `:root` and `.dark`. Check for duplicate declarations in later blocks that might override the mappings.
 
-The CLI copies six stylesheets, the MIT license and two third-party notices into `styles/shadcn-ui-fluent/` and adds one relative import. Check that the import resolves from your main stylesheet. For another directory depth, adjust the relative path or use the archive. Keep the aliases the CLI installed. No extra preset, theme npm package, Playground code or component replacement is required.
+The CLI copies ten stylesheets, the MIT license and two third-party notices into `styles/shadcn-ui-fluent/` and adds one relative import. Check that the import resolves from your main stylesheet. For another directory depth, adjust the relative path or use the archive. Keep the aliases the CLI installed. No extra preset, theme npm package, Playground code or component replacement is required.
 
 Activate the theme on the app root, for example `<html data-skin="fluent">` or `<html data-skin="fluent" class="dark">`. With a provider, follow the [React setup and portal instructions](#wrap-the-app-in-fluentprovider). Remove the attribute to return to Nova.
 
 For an update, repeat the command, changing the ref if you pinned one. Review any conflicts in copied files before accepting replacements. Keep your own overrides in a separate stylesheet and recheck the alias diff on every update. Avoid blanket `--overwrite`.
+
+### Updating the split stylesheets
+
+The v0.8.0 release uses the earlier five-file layout. Follow these steps when upgrading a registry installation to the ten-file layout in this checkout. Archive users can replace the package and keep the same CSS import.
+
+Keep a single import of `tailwind.css`. The registry CLI can keep the previous entry file when it encounters a conflict. After updating, check that the installed entry imports `fluent.generated.css`, `feedback.css`, `surfaces.css`, `navigation.css`, `calendar.css`, `actions.css`, `focus.css`, `fields.css` and `table.css` in that order.
+
+If the old entry remains, merge the new import list into it. Move any local changes from `alerts.css` and `refinements.css` into an application stylesheet loaded after the theme. Remove direct imports of those two files, then delete the unused copies after checking your diff. The new package and registry omit both files.
 
 ### Try the registry locally
 
@@ -54,7 +62,7 @@ npx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/theme.json
 
 If you installed via the CLI, back up any changes in `styles/base-nova-fluent/`. Run the new command and keep only the import from `styles/shadcn-ui-fluent/`. Review the alias changes, move any local overrides into a separate stylesheet and remove the old folder once you have checked the result.
 
-For an archive installation, replace the previous package with [the v0.8.0 archive](https://github.com/apvee/shadcn-ui-fluent/releases/download/v0.8.0/apvee-shadcn-ui-fluent-0.8.0.tgz) and change your import to `@apvee/shadcn-ui-fluent/tailwind.css`. Both versions use the same theme CSS.
+For an archive installation, replace the previous package with the archive for your target release and change your import to `@apvee/shadcn-ui-fluent/tailwind.css`.
 
 ### Keep the Base Nova `components.json`
 
@@ -92,7 +100,7 @@ This example is for a Vite app. In your app, keep your existing stylesheet path 
 
 ## Manual installation from the archive
 
-Skip this section if you installed the registry item. Download [the theme archive](https://github.com/apvee/shadcn-ui-fluent/releases/download/v0.8.0/apvee-shadcn-ui-fluent-0.8.0.tgz) or build it from the workspace root. The Playground always uses the local workspace package.
+Skip this section if you installed the registry item. Download the matching theme archive from [Releases](https://github.com/apvee/shadcn-ui-fluent/releases). To try unreleased changes, build the archive from the workspace root. The Playground always uses the local workspace package.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -100,10 +108,10 @@ pnpm build:theme
 pnpm --dir theme pack
 ```
 
-In your app, install the resulting archive. When updating, change the dependency to the new archive and review the aliases again.
+In your app, install the resulting archive. Replace `VERSION` with the version in the filename. When updating, change the dependency to the new archive and review the aliases again.
 
 ```sh
-pnpm add /path/to/apvee-shadcn-ui-fluent-0.8.0.tgz
+pnpm add /path/to/apvee-shadcn-ui-fluent-VERSION.tgz
 ```
 
 ### Override the shadcn theme
@@ -132,7 +140,7 @@ The package supplies its own `@theme inline` mappings. In the app’s existing `
 | Font aliases | `--font-sans`, `--font-heading`, `--font-mono` |
 | Shadow scale | `--shadow-2xs` through `--shadow-2xl` and the inset shadow scale |
 
-Check both [tailwind.css](theme/css/tailwind.css) and [fluent.generated.css](theme/css/fluent.generated.css) for the exact `@theme inline` names. Leave ordinary `@theme` defaults in the imported files. The declarations in `:root` and `.dark` serve a different purpose. They hold the app’s Nova values and remain available when Nova is selected.
+The generated [fluent.generated.css](theme/css/fluent.generated.css) contains all 53 inline aliases shared with the registry. Leave ordinary `@theme` defaults in the imported files. The declarations in `:root` and `.dark` serve a different purpose. They hold the app’s Nova values and remain available when Nova is selected.
 
 Replace the original radius alias `--radius-lg: var(--radius)` in `@theme inline` with the package mapping by removing that local declaration. Keep the Nova `--radius` value in `:root`. The package then controls `rounded-lg` inside the Fluent scope and uses the Nova radius elsewhere.
 
@@ -294,7 +302,7 @@ Set `data-intent` on `Alert` (slot `alert`). The default is neutral `info`. With
 </>
 ```
 
-Choose the announcement role and icon separately. `AlertDialog` has its own styling.
+Choose the announcement role and icon separately. Alert and the default Button both use `rounded-lg` (8 px in the standard Fluent themes). AlertDialog uses `rounded-xl` (12 px).
 
 ### Card
 
@@ -386,7 +394,7 @@ Table and Data Table use the same `Table` (slot `table`). Put both attributes on
 |---|---|---|
 | Omitted, `medium` or unknown | 44 px | `--radius-xl` (12 px) |
 | `small` | 34 px | `--radius-lg` (8 px) |
-| `extra-small` | 24 px | `--radius-sm` (6 px) |
+| `extra-small` | 24 px | `--radius-sm` (4 px) |
 
 The two compact sizes have explicit selectors. Medium is the base rule. Rows grow with their contents. Medium and Small use 1 px separators. Extra small uses smaller type and no separator. The header uses 32 px and a Base Nova checkbox needs at least 32 px of vertical space. Additional clipping wrappers may hide the shadow.
 
@@ -461,15 +469,21 @@ Use ordinary Tailwind utilities. No custom merge configuration is needed. The th
 |---|---|---|
 | `bg-primary`, `ring-ring` | `colorBrandBackground`, `colorCompoundBrandStroke` | Follow the provider accent |
 | `bg-card`, `border-border` | `colorNeutralBackground1`, `colorNeutralStroke1` | Neutral surfaces |
+| `bg-destructive` | `colorStatusDangerBackground3` | Solid danger fill, independent of the red chart series |
 | `text-destructive-foreground` | `colorNeutralForegroundOnBrand` | Uses the Nova primary foreground if the destructive foreground is absent |
 | `bg-blue-500`, `text-blue-700`, `fill-blue-500` | Blue palette anchor | The hue stays blue even with a purple brand |
 | `text-sm`, `font-semibold` | `fontSizeBase300`, `lineHeightBase300`, `fontWeightSemibold` | 14/20 px and weight 600 by default |
+| `rounded-sm`, `rounded-md` | `borderRadiusMedium`, `borderRadiusLarge` | 4 and 6 px by default |
 | `rounded-lg`, `rounded-xl` | `borderRadiusXLarge`, `borderRadius2XLarge` | 8 and 12 px by default |
-| `shadow-md`, `inset-shadow-sm` | `shadow8`, derived inset | Insets use stroke, spacing and neutral shadow tokens |
+| `shadow-md`, `inset-shadow-sm` | `shadow8`, derived inset | Inset blur scales with the thin stroke and uses the neutral key shadow color |
 | `ease-in-out`, `transition` | `curveEasyEase`, `durationNormal` | Explicit numeric durations such as `duration-150` keep their literal value |
 | `border-(length:--stroke-thin)`, `duration-(--duration-fast)` | `strokeWidthThin`, `durationFast` | Native Tailwind CSS variable syntax |
 
-The radius scale from xs through 4xl is 2, 6, 8, 8, 12, 16, 24 and 24 px with the standard web themes. It preserves the closest Fluent steps to Nova. Text sizes xs through 5xl use paired Fluent sizes and line heights. Larger sizes scale Hero1000. Additional weights derive from regular and bold. Explicit leading and tracking utilities retain their relative Tailwind values. Spin, ping, pulse and bounce keep Tailwind keyframes. Use `motion-reduce:animate-none` for decorative movement.
+The radius scale from xs through 4xl is 2, 4, 6, 8, 12, 16, 24 and 24 px with the standard web themes. The `rounded-sm`, `rounded-md` and `rounded-lg` utilities use distinct Fluent tokens for small, medium and large controls. Text sizes xs through 5xl use paired Fluent sizes and line heights. Larger sizes scale Hero1000. Additional weights derive from regular and bold. Explicit leading and tracking utilities retain their relative Tailwind values. Spin, ping, pulse and bounce keep Tailwind keyframes. Use `motion-reduce:animate-none` for decorative movement.
+
+Horizontal Button Groups mirror their outer corners and shared borders in an RTL container. Set `dir="rtl"` on the group or a parent. Vertical groups keep their top and bottom corners.
+
+Destructive buttons and badges on translucent surfaces and destructive menu items use `colorStatusDangerForeground2` at rest. Field error text and invalid borders follow Fluent Field and Input (`colorPaletteRedForeground1` and `colorPaletteRedBorder2`). Override those separately from status colors. Alert dialog padding follows the vertical and horizontal XXL tokens independently.
 
 ### Spacing and scoped overrides
 

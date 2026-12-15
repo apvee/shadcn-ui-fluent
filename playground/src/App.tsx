@@ -255,7 +255,7 @@ export default function App() {
         <PortalBoundary>
           <TooltipProvider>
             <a className="playground-skip" href="#playground-content">Skip to content</a>
-            <header className="sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:ps-[var(--fluent-spacingHorizontalM,0.5rem)] md:pe-4">
+            <header className="sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-data-[skin=fluent]:ps-(--space-x-md) md:pe-4">
               <div className="flex items-center gap-2">
                 <SidebarTrigger aria-label="Open catalog" aria-haspopup="dialog" className="md:hidden" />
                 <a className="flex items-center gap-2.5 text-base whitespace-nowrap" aria-label={playgroundTitle}
@@ -263,8 +263,8 @@ export default function App() {
                   <span aria-hidden="true" className="grid size-7 shrink-0 grid-rows-3 gap-0.5 rounded-lg bg-primary p-1.5 *:rounded-xs *:bg-primary-foreground">
                     <i /><i className="w-3/4" /><i className="w-1/2" />
                   </span>
-                  <span className="hidden font-medium text-muted-foreground md:inline">shadcn/ui</span>
-                  <Separator orientation="vertical" aria-hidden="true" className="hidden h-5 data-vertical:self-center md:block" />
+                  <span className="hidden font-medium text-muted-foreground lg:inline">shadcn/ui</span>
+                  <Separator orientation="vertical" aria-hidden="true" className="hidden h-5 data-vertical:self-center lg:block" />
                   <span className="font-semibold tracking-tight">Fluent Playground</span>
                 </a>
               </div>

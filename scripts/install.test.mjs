@@ -107,3 +107,22 @@ ${customized ? `@theme inline {
     }
   });
 }
+
+test("package CSS and both registry items expose the same typed aliases", async () => {
+  const { themeAliases } = await import("../theme/scripts/tailwind.ts");
+  const aliases = {};
+  for (const { path } of registry.items[0].files.filter(file => file.path.endsWith(".css"))) {
+    const ast = postcss.parse(await readFile(join(root, path), "utf8"));
+    ast.walkAtRules("theme", rule => {
+      if (rule.params !== "inline") return;
+      rule.walkDecls(/^--/, ({ prop, value }) => {
+        const name = prop.slice(2);
+        assert.ok(!Object.hasOwn(aliases, name), prop);
+        aliases[name] = value;
+      });
+    });
+  }
+  assert.equal(Object.keys(aliases).length, 53);
+  assert.deepEqual(aliases, themeAliases);
+  for (const item of registry.items) assert.deepEqual(item.cssVars, { theme: aliases });
+});

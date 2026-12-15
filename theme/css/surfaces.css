@@ -1,0 +1,169 @@
+[data-skin="fluent"] [data-slot="card"]:is(
+  .ring-1.ring-foreground\/10, [data-appearance="filled-alternative"]
+):not(:focus-visible, [data-appearance="outline"], [data-appearance="subtle"]):where(:not(:has([data-card-selection]:disabled))) {
+  box-shadow: var(--nova-shadow-sm);
+
+  &:is(a[href]:hover > *, :hover:has([data-card-selection]:enabled)) {
+    box-shadow: var(--nova-shadow-md);
+  }
+}
+
+[data-skin="fluent"] [data-slot="card"] {
+  &[data-size="sm"] {
+    border-radius: var(--radius-lg);
+  }
+
+  &[data-appearance="filled-alternative"] {
+    background-color: var(--secondary);
+  }
+
+  &:is([data-appearance="outline"], [data-appearance="subtle"]):not(:focus-visible) {
+    box-shadow: none;
+  }
+
+  &[data-appearance="outline"] {
+    position: relative;
+    background-color: var(--nova-transparent);
+  }
+
+  &:is([data-appearance="outline"], :has([data-card-selection]:checked, [data-card-selection]:disabled))::after {
+    position: absolute;
+    inset: 0;
+    border: var(--stroke-thin) solid var(--border);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  &[data-appearance="subtle"] {
+    background-color: var(--nova-subtle);
+  }
+
+  &:where(a[href] > *, :has([data-card-selection]:enabled)) {
+    --nova-card-hover: var(--nova-background-hover);
+    --nova-card-pressed: var(--nova-background-pressed);
+    --nova-card-hover-text: var(--nova-foreground-hover);
+
+    &[data-appearance="filled-alternative"] {
+      --nova-card-hover: var(--nova-secondary-hover);
+      --nova-card-pressed: var(--nova-secondary-pressed);
+      --nova-card-hover-text: var(--nova-subdued-foreground-hover);
+    }
+
+    &[data-appearance="outline"] {
+      --nova-card-hover: var(--nova-transparent-hover);
+      --nova-card-pressed: var(--nova-transparent-pressed);
+
+      &:is(a:hover > *)::after {
+        border-color: var(--nova-border-hover);
+      }
+
+      &:is(a:active > *)::after {
+        border-color: var(--nova-border-pressed);
+      }
+    }
+
+    &[data-appearance="subtle"] {
+      --nova-card-hover: var(--accent);
+      --nova-card-pressed: var(--nova-subtle-pressed);
+    }
+
+    &:is(a:hover > *, :hover:has([data-card-selection]:enabled)) {
+      background-color: var(--nova-card-hover);
+      color: var(--nova-card-hover-text);
+    }
+
+    &:is(a:active > *, :active:has([data-card-selection]:enabled)) {
+      background-color: var(--nova-card-pressed);
+    }
+  }
+
+  &:has([data-card-selection]:enabled:checked) {
+    --nova-card-selected: var(--nova-background-selected);
+    --nova-card-selected-text: var(--nova-foreground-selected);
+    background-color: var(--nova-card-selected);
+
+    &[data-appearance="filled-alternative"] {
+      --nova-card-selected: var(--nova-secondary-selected);
+      --nova-card-selected-text: var(--nova-subdued-foreground-selected);
+    }
+
+    &[data-appearance="outline"] {
+      --nova-card-selected: var(--nova-transparent-selected);
+    }
+
+    &[data-appearance="subtle"] {
+      --nova-card-selected: var(--nova-subtle-selected);
+    }
+
+    &:hover {
+      color: var(--nova-card-selected-text);
+    }
+
+    &::after {
+      border-color: var(--nova-border-selected);
+    }
+  }
+
+  &:has([data-card-selection]:disabled) {
+    cursor: not-allowed;
+    color: var(--nova-disabled-foreground);
+    background-color: var(--nova-disabled);
+    box-shadow: var(--nova-shadow-xs);
+
+    &::after {
+      border-color: var(--nova-disabled-border);
+    }
+
+    &[data-appearance="outline"] {
+      background-color: var(--nova-transparent);
+      box-shadow: none;
+    }
+  }
+}
+
+[data-skin="fluent"] :is([data-slot="card-footer"], [data-slot="dialog-footer"]) {
+  &.border-t {
+    border-top-width: 0;
+  }
+
+  &.bg-muted\/50 {
+    background-color: transparent;
+  }
+}
+
+[data-skin="fluent"] [data-slot="code-block"][data-variant="default"].border-input:not(:has(> [data-slot="code-block-content"]:focus-visible)) {
+  border-color: var(--border);
+}
+
+/* Use Fluent DialogSurface styling with Nova's alert sizes and slots. */
+[data-skin="fluent"] :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+  background-color: var(--nova-overlay);
+  backdrop-filter: none;
+}
+
+[data-skin="fluent"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  box-shadow: var(--nova-shadow-2xl);
+}
+
+[data-skin="fluent"] [data-slot="alert-dialog-content"] {
+  border: var(--stroke-thin) solid var(--nova-transparent-border);
+  padding: var(--space-y-2xl) var(--space-x-2xl);
+}
+
+[data-skin="fluent"] [data-slot="alert-dialog-title"] {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-skin="fluent"] [data-slot="alert-dialog-description"] {
+  color: var(--foreground);
+}
+
+[data-skin="fluent"] [data-slot="alert-dialog-footer"] {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  background-color: transparent;
+}

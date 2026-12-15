@@ -1,0 +1,88 @@
+@media (forced-colors: none) {
+  [data-skin="fluent"] [data-slot="calendar"] {
+    isolation: isolate;
+
+    /* Day buttons use z-10. Raise the endpoint cells that contain their rings. */
+    & :is(.rdp-range_start, .rdp-range_end) {
+      z-index: 11;
+    }
+
+    & .rdp-day:focus-within {
+      z-index: 12;
+    }
+
+    & :is(.rdp-range_start, .rdp-range_end),
+    & :is(.rdp-range_start, .rdp-range_end)::after,
+    & [data-range-middle="true"] {
+      background-color: var(--nova-primary-inverted-selected);
+    }
+
+    & [data-range-middle="true"] {
+      color: var(--nova-foreground-static);
+    }
+
+    & :is([data-range-start="true"], [data-range-end="true"]) {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    & [data-selected-single="true"] {
+      background-color: var(--nova-primary-inverted-selected);
+      color: var(--nova-foreground-static);
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: var(--stroke-thin) solid var(--nova-primary-border);
+        border-radius: inherit;
+        content: "";
+        pointer-events: none;
+      }
+    }
+
+    & .rdp-today:not(.rdp-outside, [data-selected="true"]):has(> button:enabled) {
+      background-color: transparent;
+    }
+
+    & .rdp-today:not(.rdp-outside) > button:enabled {
+      color: var(--primary-foreground);
+      font-weight: var(--font-weight-semibold);
+
+      &::before {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: -1;
+        /* Keep the calendar marker aligned to the day number at both label densities. */
+        width: min(20px, 100%);
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background-color: var(--primary);
+        content: "";
+        pointer-events: none;
+      }
+
+      &:is([data-range-start="true"], [data-range-end="true"])::before {
+        border: var(--stroke-thin) solid var(--primary-foreground);
+      }
+
+      /* Custom days place a secondary label below the date number. */
+      &:has(> span)::before {
+        top: calc(50% - .625rem);
+      }
+
+      & > span {
+        color: var(--muted-foreground);
+      }
+
+      &:is([data-selected-single="true"], [data-range-middle="true"]) > span {
+        color: var(--nova-foreground-static);
+      }
+
+      &:is([data-range-start="true"], [data-range-end="true"]) > span {
+        color: inherit;
+      }
+    }
+  }
+}

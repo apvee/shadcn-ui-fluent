@@ -32,7 +32,7 @@
 .playground-introduction a { text-decoration: underline; text-underline-offset: .2em; font-weight: 500; }
 .playground-introduction pre, .playground-introduction p code { background-color: var(--muted); font-size: .875rem; }
 .playground-introduction pre { overflow-x: auto; padding: 1rem; border-radius: var(--radius); }
-.playground-introduction p code { padding: .125rem .25rem; border-radius: .25rem; overflow-wrap: anywhere; }
+.playground-introduction p code { padding: .125rem .25rem; border-radius: var(--nova-radius-control, .25rem); overflow-wrap: anywhere; }
 .playground-gallery { columns: 19rem; column-gap: 1rem; }
 .playground-gallery-item { display: inline-block; vertical-align: top; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
 .playground-content [data-slot="example-wrapper"] { min-height: 0; padding: clamp(.55rem, 2vw, 1.5rem); gap: 1rem; }
@@ -59,4 +59,35 @@
 @media (width < 23rem) {
   .playground-header-actions { gap: .25rem; }
   .playground-header-actions [data-slot="tabs-trigger"] { padding-inline: .25rem; }
+}
+
+/* The imported tooltip diagram has two fixed 224px panels. Stack them when
+   the example itself is narrow, even when the viewport has room for a sidebar. */
+.playground-content [data-example="chart-tooltip"] [data-slot="example-content"] {
+  container: tooltip-demo / inline-size;
+}
+@container tooltip-demo (width < 448px) {
+  .playground-content [data-example="chart-tooltip"] .aspect-video {
+    grid-template-columns: auto;
+    aspect-ratio: auto;
+  }
+}
+
+/* Anchor the absolute screen-reader suffix to its truncated title. */
+.playground-content[data-component="trace"] [data-slot="trace-title"] {
+  position: relative;
+}
+
+/* Long API names and avatar menus must fit narrow panes with enlarged text. */
+.playground-content [aria-labelledby="api-reference"] [data-slot="accordion-trigger"] {
+  overflow-wrap: anywhere;
+}
+.playground-content[data-component="dropdown-menu"] [data-slot="example-content"] > .flex:has([data-slot="avatar"]) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.playground-content[data-component="tabs"] [data-slot="example-content"] > :has([data-slot="tabs-list"]) {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
 }
