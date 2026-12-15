@@ -75,8 +75,8 @@ test("semantic spacing composes with the installed cn helper", async () => {
       assert.equal(cn(semantic, base), base);
     }
   }
-  assert.equal(cn("border-(length:--fluent-strokeWidthThin)", "border-primary"),
-    "border-(length:--fluent-strokeWidthThin) border-primary");
+  assert.equal(cn("border-(length:--stroke-thin)", "border-primary"),
+    "border-(length:--stroke-thin) border-primary");
 });
 
 test("the provider demo changes the whole primary interaction palette", async () => {
@@ -187,4 +187,10 @@ test("Nova uses the built-in indeterminate state only on the Progress page", asy
   assert.ok(demo.includes("value={null}"));
   assert.ok(css.includes('[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
   assert.ok(css.includes("prefers-reduced-motion: no-preference"));
+});
+
+test("the Playground header uses scoped spacing only inside Fluent", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /--fluent-|--nova-fallback-/);
+  assert.match(app, /md:in-data-\[skin=fluent\]:ps-\(--space-x-md\)/);
 });

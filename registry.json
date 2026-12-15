@@ -21,18 +21,38 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/refinements.css",
-          "target": "~/styles/shadcn-ui-fluent/refinements.css"
+          "path": "theme/css/feedback.css",
+          "target": "~/styles/shadcn-ui-fluent/feedback.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/surfaces.css",
+          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/navigation.css",
+          "target": "~/styles/shadcn-ui-fluent/navigation.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/calendar.css",
+          "target": "~/styles/shadcn-ui-fluent/calendar.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/actions.css",
+          "target": "~/styles/shadcn-ui-fluent/actions.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/focus.css",
+          "target": "~/styles/shadcn-ui-fluent/focus.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fields.css",
           "target": "~/styles/shadcn-ui-fluent/fields.css"
-        },
-        {
-          "type": "registry:file",
-          "path": "theme/css/alerts.css",
-          "target": "~/styles/shadcn-ui-fluent/alerts.css"
         },
         {
           "type": "registry:file",
@@ -135,18 +155,38 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/refinements.css",
-          "target": "~/styles/shadcn-ui-fluent/refinements.css"
+          "path": "theme/css/feedback.css",
+          "target": "~/styles/shadcn-ui-fluent/feedback.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/surfaces.css",
+          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/navigation.css",
+          "target": "~/styles/shadcn-ui-fluent/navigation.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/calendar.css",
+          "target": "~/styles/shadcn-ui-fluent/calendar.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/actions.css",
+          "target": "~/styles/shadcn-ui-fluent/actions.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/focus.css",
+          "target": "~/styles/shadcn-ui-fluent/focus.css"
         },
         {
           "type": "registry:file",
           "path": "theme/css/fields.css",
           "target": "~/styles/shadcn-ui-fluent/fields.css"
-        },
-        {
-          "type": "registry:file",
-          "path": "theme/css/alerts.css",
-          "target": "~/styles/shadcn-ui-fluent/alerts.css"
         },
         {
           "type": "registry:file",

@@ -60,7 +60,9 @@ test("each composition and source has its own contract", () => {
 test("theme attributes stay separate from the registry props and example-only attributes", () => {
   const read = path => readFileSync(new URL("../../" + path, import.meta.url),"utf8")
   const guide = read("README.md")
-  const css = ["alerts","refinements","fields","table"].map(file => read("theme/css/" + file + ".css")).join("\n")
+  const css = JSON.parse(read("registry.json")).items[0].files
+    .filter(({ path }) => path.endsWith(".css"))
+    .map(({ path }) => read(path)).join("\n")
   assert.deepEqual(Object.keys(extensions).sort(), [
     "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea",
   ])

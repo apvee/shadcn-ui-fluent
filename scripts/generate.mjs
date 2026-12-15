@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import postcss from "postcss";
+import { themeAliases } from "../theme/scripts/tailwind.ts";
 
 const root = new URL("../", import.meta.url);
 const source = "theme";
@@ -8,10 +9,8 @@ const destination = "styles/shadcn-ui-fluent";
 const entry = "tailwind.css";
 const read = (file) => readFile(new URL(file, root), "utf8");
 
-// The package defines the import graph and the aliases. Never promote scoped
-// Fluent values or ordinary @theme defaults into the host's @theme inline.
+// Collect only files reachable from the package entry point.
 const cssFiles = new Set();
-const theme = {};
 async function collect(file) {
   if (cssFiles.has(file)) return;
   cssFiles.add(file);
@@ -22,13 +21,6 @@ async function collect(file) {
       const match = /^"\.\/([\w.-]+\.css)"$/.exec(node.params);
       assert.ok(match, `Review unsupported theme import: ${node.params}`);
       await collect(match[1]);
-    }
-    if (node.name === "theme" && node.params === "inline") {
-      node.walkDecls(/^--/, ({ prop, value }) => {
-        const key = prop.slice(2);
-        assert.ok(!Object.hasOwn(theme, key), `Duplicate theme alias: ${prop}`);
-        theme[key] = value;
-      });
     }
   }
 }
@@ -54,7 +46,7 @@ function item(name, stylesheets, prefix) {
     title: `Fluent UI 9 for Base Nova (${stylesheets})`,
     description: `Tailwind CSS 4. Replaces matching @theme inline aliases in ${stylesheets}.`,
     files,
-    cssVars: { theme },
+    cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
     docs: 'Activate with data-skin="fluent" on the theme root. For dark mode add class="dark" to the same element. Review your stylesheet diff for customized aliases.',
   };

@@ -18,11 +18,11 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 ## Compare themes
 
-The Playground opens in Fluent UI 9 light mode on the first visit. Use the tabs in the header to switch between Nova and Fluent UI 9 and between light and dark modes. The browser remembers your preferences.
+The Playground opens in Fluent UI 9 on reload. The first visit uses light mode. Use the tabs in the header to switch between Nova and Fluent UI 9 and between light and dark modes. The browser remembers the light or dark mode and accent.
 
 - On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
 - In **Introduction**, expand **Try a nested palette and dialog**, select Fluent UI 9 and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
-- In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 6 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
+- In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
 ### Things to try
 
@@ -31,7 +31,9 @@ Append these queries to the Playground URL. See the [theme attribute reference](
 | Page | Checks |
 |---|---|
 | `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. In Form, try `taken@example.com` and then Reset. |
-| `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. |
+| `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. Check that the corners match a default Button. |
+| `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
+| `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |
 | `?component=card` | Compare Filled, Filled alternative, Outline and Subtle. Follow a link, select a checkbox and compare disabled cards. |
 | `?component=input`, `?component=combobox`, `?component=select`, `?component=native-select` | Compare all four appearances. Press Tab to check keyboard focus and inspect invalid and disabled states. |
 | `?component=textarea`, `?component=input-group` | Underline applies to single-line fields only. Try the Reset button in a textarea group. |
@@ -104,7 +106,7 @@ The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. T
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#table-density-and-states) to Fluent UI 9. Examples manage sorting and selection.
 
-At a 16 px root font size, the Fluent scale maps each Nova radius to the nearest official token, preferring the smaller radius on ties. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 6, 8, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
+At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
 
 ## Edit and verify
 
@@ -117,10 +119,16 @@ pnpm --dir playground test
 pnpm build:playground
 ```
 
-Tests verify the theme dependency, all 64 shadcn component hashes the global accent presets and the component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+Tests verify the theme dependency, all 64 shadcn component hashes, the global accent presets and the component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
 
 For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
 
 ## GitHub Pages
 
 After checks pass on a push to `main`, GitHub Actions publishes only `playground/dist`. Pull requests and tags run checks without deploying. To reproduce the Pages paths locally, run `PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build` from the workspace root.
+
+### Narrow layouts and token changes
+
+Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. At 768px verify that the catalog and header actions remain accessible in both skins. The secondary shadcn/ui wordmark appears from the native `lg` breakpoint.
+
+In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Both primary buttons should update, the note and focus should remain intact and Escape should return focus to the trigger.

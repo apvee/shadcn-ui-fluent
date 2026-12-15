@@ -1,7 +1,7 @@
 /* Match CollapseDelayed's visible fade for the single-toast position preview. */
 [data-skin="fluent"] [data-slot="toast-viewport"][data-toast-positions] > [data-slot="toast"]:not([data-swipe-direction]) {
   opacity: 1;
-  transition: opacity var(--fluent-durationSlower) var(--fluent-curveEasyEase) var(--fluent-durationNormal);
+  transition: opacity var(--nova-duration-slower) var(--default-transition-timing-function) var(--duration-normal);
 
   &:is([data-starting-style], [data-ending-style]) {
     transform: none;

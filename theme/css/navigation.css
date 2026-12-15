@@ -1,0 +1,95 @@
+@media (forced-colors: none) {
+  [data-skin="fluent"] [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]:not(:focus-visible) {
+    border-color: var(--border);
+  }
+}
+
+[data-skin="fluent"] [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"] {
+  @media (forced-colors: none) {
+    &::after {
+      background-color: var(--ring);
+    }
+
+    &[data-active]:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+      &:hover::after {
+        background-color: var(--nova-ring-hover);
+      }
+
+      &:active::after {
+        background-color: var(--nova-ring-pressed);
+      }
+    }
+
+    &:where(:disabled, [aria-disabled="true"], [data-disabled])::after {
+      background-color: var(--nova-disabled-foreground);
+    }
+  }
+
+  @media (forced-colors: active) {
+    &::after {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+
+    &:is(:disabled, [aria-disabled="true"], [data-disabled])::after {
+      background-color: GrayText;
+    }
+  }
+}
+
+/* Fluent's overlay-expanded navigation uses the medium inset. These utility
+   classes identify Nova's horizontal offsets and leave the vertical ones alone. */
+[data-skin="fluent"] [data-slot="carousel-previous"].-left-12 {
+  left: var(--space-x-md);
+}
+
+[data-skin="fluent"] [data-slot="carousel-next"].-right-12 {
+  right: var(--space-x-md);
+}
+
+/* Keep Nova's compact spacing in icon mode and inside header/footer groups. */
+[data-skin="fluent"] [data-slot="sidebar"]:not([data-state="collapsed"]) {
+  & :is([data-sidebar="header"], [data-sidebar="footer"], [data-sidebar="content"] > [data-sidebar="group"]) {
+    padding-inline: var(--space-x-md);
+  }
+
+  & [data-sidebar="content"] > [data-sidebar="separator"] {
+    inline-size: auto;
+    margin-inline: var(--space-x-md);
+  }
+}
+
+[data-skin="fluent"] [data-sidebar="menu-sub"]:is([dir="rtl"], [dir="rtl"] *) {
+  border-left-width: 0;
+  border-inline-start-width: var(--stroke-thin);
+}
+
+[data-skin="fluent"] :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]):is([dir="rtl"], [dir="rtl"] *) {
+  right: auto;
+  inset-inline-end: var(--space-x-xs);
+}
+
+[data-skin="fluent"] [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
+  padding-inline-end: var(--space-x-3xl);
+}
+
+@media (forced-colors: none) {
+  [data-skin="fluent"] [data-slot="navigation-menu-link"]:where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    &:hover {
+      background-color: var(--nova-navigation-hover);
+    }
+
+    &:active {
+      background-color: var(--nova-navigation-pressed);
+    }
+  }
+
+  /* Nova's default outline arrows take the Fluent CarouselButton subtle appearance. */
+  [data-skin="fluent"] :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
+    border-radius: var(--nova-radius-control);
+
+    &:not(:focus-visible) {
+      border-color: var(--nova-transparent-border);
+    }
+  }
+}

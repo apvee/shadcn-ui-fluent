@@ -1,0 +1,358 @@
+[data-skin="fluent"] .group\/button {
+  transition-property: background, border, color;
+  transition-duration: var(--nova-duration-faster);
+  transition-timing-function: var(--default-transition-timing-function);
+
+  &.active\:not-aria-\[haspopup\]\:translate-y-px:active:not([aria-haspopup]) {
+    --tw-translate-y: 0px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* Nova defaults to horizontal without an orientation attribute. Its last
+   slot uses rounded-r-lg!, so mirror that edge in the same cascade layer. */
+@layer utilities {
+  [data-skin="fluent"] [data-slot="button-group"]:not([data-orientation="vertical"]):is([dir="rtl"], [dir="rtl"] *) {
+    & > :nth-child(1 of [data-slot]):has(~ [data-slot]) {
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    }
+
+    & > [data-slot] ~ :nth-last-child(1 of [data-slot]) {
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg) !important;
+    }
+
+    & > [data-slot] ~ [data-slot].border {
+      border-inline-start-width: 0;
+      border-inline-end-width: var(--stroke-thin);
+    }
+  }
+}
+
+/* Composed triggers keep data-sidebar and may also match .group\/button.
+   Sidebar motion must win over the base button before shared hover states apply. */
+[data-skin="fluent"] :is(
+  [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
+  [data-sidebar="menu-action"], [data-sidebar="group-action"]
+) {
+  color: var(--nova-subdued-foreground);
+  --nova-action-hover: var(--nova-secondary-hover);
+  --nova-action-pressed: var(--nova-secondary-pressed);
+  --nova-action-hover-text: var(--nova-subdued-foreground-hover);
+  --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+  transition-property: background-color, color, width, height, padding, transform, rotate;
+  transition-duration: var(--nova-duration-faster);
+  transition-timing-function: var(--nova-ease-linear);
+
+  &:where([data-sidebar="menu-action"], [data-sidebar="group-action"]) {
+    --nova-action-hover: var(--accent);
+    --nova-action-pressed: var(--nova-subtle-pressed);
+  }
+
+  &[data-sidebar="menu-sub-button"] {
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  /* In icon mode the selected child is hidden, but still in the open group. */
+  &:where([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):where(
+    [data-active]:not([data-active="false"]), [aria-current="page"],
+    [data-collapsible="icon"] [aria-expanded]:has(+ * [data-sidebar="menu-sub-button"][data-active])
+  ) {
+    /* Reveal the indicator on the leading side only. Keep collapsed labels
+       clipped and leave room for Nova's 1px outline on the other edges. */
+    --nova-nav-offset: -6px;
+    position: relative;
+    overflow: visible;
+    clip-path: inset(-1px -1px -1px var(--nova-nav-offset));
+    background-color: var(--nova-secondary-selected);
+    font-weight: var(--font-weight-semibold);
+
+    /* The production CSS transform rewrites :dir() to a language test. */
+    &:is([dir="rtl"], [dir="rtl"] *) {
+      clip-path: inset(-1px var(--nova-nav-offset) -1px -1px);
+    }
+
+    /* Fluent Nav starts 6px outside the row (10px padding minus 16px offset). */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: var(--nova-nav-offset);
+      inset-block: 0;
+      margin-block: auto;
+      inline-size: 4px;
+      block-size: 20px;
+      border-radius: var(--nova-radius-circular);
+      background-color: var(--nova-brand-foreground);
+      pointer-events: none;
+    }
+
+    & > svg:first-child:not(.ml-auto, .ms-auto) {
+      color: var(--nova-subdued-foreground-brand-selected);
+    }
+  }
+
+  /* Base UI opens menus on pointer-down. Tooltips also set data-popup-open. */
+  &:where([aria-haspopup="menu"][data-popup-open]) {
+    background-color: var(--nova-subtle-selected);
+    --nova-action-hover: var(--nova-action-pressed);
+    --nova-action-hover-text: var(--nova-action-pressed-text);
+  }
+
+  &:focus-visible {
+    --tw-ring-shadow: 0 0 transparent;
+    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline-offset: calc(-1 * var(--stroke-thick));
+  }
+
+  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    color: var(--nova-disabled-foreground);
+    background-color: transparent;
+    opacity: 1;
+
+    & > svg:first-child:not(.ml-auto, .ms-auto) { color: inherit; }
+    &::before { background-color: currentColor; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+
+  @media (forced-colors: active) {
+    &::before {
+      border: var(--stroke-thick) solid Highlight;
+    }
+  }
+}
+
+@media (forced-colors: none) {
+  /* Match Secondary across standalone and grouped outline toggles. */
+  [data-skin="fluent"] :is(
+    .group\/button.bg-secondary,
+    :is([data-slot="toggle"], [data-slot="toggle-group-item"]).border-input
+  ) {
+    &:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+      --nova-action-stroke: var(--border);
+      background-color: var(--background);
+      color: var(--foreground);
+
+      &:where(.group\/button[aria-expanded="true"]) {
+        background-color: var(--nova-background-selected);
+      }
+
+      &:hover {
+        --nova-action-stroke: var(--nova-border-hover);
+        background-color: var(--nova-background-hover);
+        color: var(--nova-foreground-hover);
+      }
+
+      &:is(:active:is(:hover, :focus-visible), :where([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"]) {
+        --nova-action-stroke: var(--nova-border-pressed);
+        background-color: var(--nova-background-pressed);
+        color: var(--nova-foreground-pressed);
+      }
+
+      &:where(:not(:focus-visible, [aria-invalid="true"])) {
+        border-color: var(--nova-action-stroke);
+      }
+    }
+
+    &:where(:disabled, [aria-disabled="true"], [data-disabled]) {
+      background-color: var(--nova-disabled);
+      color: var(--nova-disabled-foreground);
+      border-color: var(--nova-disabled-border);
+      opacity: 1;
+    }
+  }
+
+  /* A translucent destructive surface needs foreground ink, unlike a solid fill. */
+  [data-skin="fluent"] :where(.group\/button, [data-slot="badge"]):where(.bg-destructive\/10.text-destructive):where(
+    :not(:disabled, [aria-disabled="true"], [data-disabled])
+  ) {
+    color: var(--nova-danger-foreground-strong);
+  }
+
+  /* The pinned Nova variants identify themselves through their utility classes.
+     Default toggles share the Ghost tokens, including when selected. */
+  [data-skin="fluent"] :is(
+    .group\/button:where(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
+    .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
+  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    --nova-action-hover: var(--nova-primary-hover);
+    --nova-action-pressed: var(--nova-primary-pressed);
+    --nova-action-hover-text: var(--primary-foreground);
+    --nova-action-pressed-text: var(--primary-foreground);
+
+    &:is(.aria-expanded\:bg-muted, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+      --nova-action-rest: var(--nova-subtle);
+      --nova-action-rest-text: var(--nova-subdued-foreground);
+      --nova-action-expanded: var(--nova-subtle-selected);
+      --nova-action-hover: var(--accent);
+      --nova-action-pressed: var(--nova-subtle-pressed);
+      --nova-action-hover-text: var(--nova-subdued-foreground-hover);
+      --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+    }
+
+    &.aria-expanded\:bg-muted.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+      --nova-action-rest: var(--nova-transparent);
+      --nova-action-rest-text: var(--foreground);
+      --nova-action-expanded: var(--nova-transparent-selected);
+      --nova-action-hover: var(--nova-transparent-hover);
+      --nova-action-pressed: var(--nova-transparent-pressed);
+      --nova-action-hover-text: var(--nova-foreground-hover);
+      --nova-action-pressed-text: var(--nova-foreground-pressed);
+    }
+
+    &.bg-destructive\/10 {
+      --nova-action-hover: var(--nova-danger);
+      --nova-action-pressed: var(--nova-danger-pressed);
+      --nova-action-hover-text: var(--nova-danger-foreground);
+      --nova-action-pressed-text: var(--nova-danger-foreground-strong);
+    }
+
+    &.hover\:underline {
+      --nova-action-rest: var(--nova-transparent);
+      --nova-action-rest-text: var(--nova-link);
+      --nova-action-hover: var(--nova-transparent);
+      --nova-action-pressed: var(--nova-transparent);
+      --nova-action-hover-text: var(--nova-link-hover);
+      --nova-action-pressed-text: var(--nova-link-pressed);
+    }
+
+    &:where(.aria-expanded\:bg-muted, .hover\:underline, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+      background-color: var(--nova-action-rest);
+      color: var(--nova-action-rest-text);
+    }
+
+    &:where(.aria-expanded\:bg-muted[aria-expanded="true"]) {
+      background-color: var(--nova-action-expanded);
+    }
+
+    &.aria-expanded\:bg-muted.border-border:not(
+      [aria-invalid="true"], [data-slot="carousel-previous"], [data-slot="carousel-next"]
+    ) {
+      &:where(:not(:focus-visible)) {
+        border-color: var(--border);
+
+        &:hover {
+          border-color: var(--nova-border-hover);
+        }
+      }
+
+      &:active:is(:hover, :focus-visible) {
+        border-color: var(--nova-border-pressed);
+      }
+    }
+  }
+
+  [data-skin="fluent"] .group\/button.bg-primary:where(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: var(--nova-disabled);
+    color: var(--nova-disabled-foreground);
+    border-color: var(--nova-transparent-border);
+    opacity: 1;
+  }
+
+  [data-skin="fluent"] :is(
+    .group\/button:where(.aria-expanded\:bg-muted),
+    .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
+  ):where(
+    :disabled, [aria-disabled="true"], [data-disabled]
+  ) {
+    background-color: var(--nova-transparent);
+    color: var(--nova-disabled-foreground);
+    border-color: var(--nova-transparent-border);
+    opacity: 1;
+
+    &.group\/button.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+      border-color: var(--nova-disabled-border);
+    }
+  }
+
+  [data-skin="fluent"] :where(
+    [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+    [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
+  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    --nova-action-hover: var(--nova-background-hover);
+    --nova-action-pressed: var(--nova-background-pressed);
+    --nova-action-hover-text: var(--nova-subdued-foreground-hover);
+    --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+
+    &:where([data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]) {
+      --nova-action-hover-text: var(--nova-foreground-hover);
+      --nova-action-pressed-text: var(--nova-foreground-pressed);
+    }
+
+    &[data-variant="destructive"] {
+      /* Keep Nova's text utility replaceable and let its icon follow each state. */
+      &:where([class~="data-[variant=destructive]:text-destructive"]) {
+        color: var(--nova-danger-foreground-strong);
+      }
+      & > svg {
+        --destructive: currentColor;
+      }
+
+      --nova-action-hover: var(--nova-danger);
+      --nova-action-pressed: var(--nova-danger-pressed);
+      --nova-action-hover-text: var(--nova-danger-foreground);
+      --nova-action-pressed-text: var(--nova-danger-foreground-strong);
+    }
+
+    &:is(
+      :focus, [data-highlighted],
+      :where([data-slot="command-item"])[data-selected="true"],
+      :where([data-slot="dropdown-menu-sub-trigger"])[data-popup-open]
+    ) {
+      background-color: var(--nova-action-hover);
+      color: var(--nova-action-hover-text);
+    }
+  }
+
+  [data-skin="fluent"] :where(
+    .group\/button:is(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
+    .bg-transparent:is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.border-input),
+    [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
+    [data-sidebar="menu-action"], [data-sidebar="group-action"],
+    [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+    [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
+  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    &:hover {
+      background-color: var(--nova-action-hover);
+      color: var(--nova-action-hover-text);
+    }
+
+    &:is(:active:is(:hover, :focus-visible), :where([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"]) {
+      background-color: var(--nova-action-pressed);
+      color: var(--nova-action-pressed-text);
+    }
+  }
+}
+
+[data-skin="fluent"] :where(
+  [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"],
+  [data-slot^="dropdown-menu-"]:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
+) {
+  --accent-foreground: currentColor;
+
+  &:where([data-slot="command-item"][data-selected="true"]) > :is(svg, [data-slot="command-shortcut"]) {
+    color: inherit;
+  }
+
+  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    color: var(--nova-disabled-foreground);
+    opacity: 1;
+  }
+
+  @media (forced-colors: active) {
+    &:where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))):is(
+      :hover, :focus, [data-highlighted],
+      :where([data-slot="command-item"])[data-selected="true"],
+      :where([data-slot="dropdown-menu-sub-trigger"])[data-popup-open]
+    ) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
