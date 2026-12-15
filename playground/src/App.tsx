@@ -183,7 +183,9 @@ const accentKey = "shadcn-ui-fluent-gallery-accent";
 const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview");
 
 export default function App() {
-  const [skin, setSkin] = useState<Skin>(() => localStorage.getItem("shadcn-ui-fluent-skin") === "nova" ? "nova" : "fluent");
+  const [skin, setSkin] = useState<Skin>(() =>
+    sidebarPreview && localStorage.getItem("shadcn-ui-fluent-skin") === "nova" ? "nova" : "fluent"
+  );
   const [mode, setMode] = useState<Mode>(() => localStorage.getItem("shadcn-ui-fluent-mode") === "dark" ? "dark" : "light");
   const [page, setPage] = useState(currentPage);
   const [accent, setAccent] = useState(() => galleryAccent(localStorage.getItem(accentKey)));
