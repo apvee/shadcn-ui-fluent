@@ -4,9 +4,7 @@
 import * as React from "react"
 
 import {
-  useTranslation,
-  type Language,
-  type Translations,
+  useTranslation, type Translations
 } from "@/demos/documented/language-selector"
 import {
   Select,

@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { Button } from "@/components/ui/button"

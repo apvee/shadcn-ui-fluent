@@ -1,7 +1,6 @@
 // Imported from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/empty-rtl.tsx).
 "use client"
 
-import * as React from "react"
 import { FolderCodeIcon as IconFolderCode } from "lucide-react"
 import { ArrowUpRightIcon } from "lucide-react"
 

@@ -69,6 +69,26 @@ test("a local destination cancels the entire update, including earlier entries",
   assert.equal(await readFile(join(root, "example.tsx"), "utf8"), "original");
 });
 
+test("a refresh removes only unused imports and restores them when upstream uses them", async t => {
+  const root = await fixture(t);
+  const file = "upstream/sample-example.tsx";
+  const code = `// Imported from shadcn/ui
+"use client"
+import * as React from "react"
+import "./style.css"
+import { Button, Badge, type Props } from "./controls"
+export default function Sample(props: Props) { return <Button {...props} /> }
+`;
+  const refresh = async source => {
+    await updateDemos(root, new Map([[file, source]]));
+    return readFile(join(root, file), "utf8");
+  };
+  const cleaned = await refresh(code);
+  assert.equal(cleaned, code.replace('import * as React from "react"\n', "").replace("Badge, ", ""));
+  assert.equal(await refresh(cleaned), cleaned);
+  assert.equal(await refresh(code + "export { Badge, React }\n"), code + "export { Badge, React }\n");
+});
+
 test("a second import preserves local files and includes local and imported icons", async t => {
   const root = await fixture(t);
   const files = new Map([["example.tsx", '<IconPlaceholder lucide="CopyIcon" />']]);

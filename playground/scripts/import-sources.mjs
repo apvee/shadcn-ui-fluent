@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
+import ts from "typescript";
 
 export function verifyRevision(checkout, revision) {
   const git = (...args) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
@@ -39,6 +40,38 @@ export async function readRegistry(root, expectedDigest) {
   return { components, examples };
 }
 
+// Only inspect the adapted sources in this batch. The installed UI and local
+// overrides never enter the language service.
+function removeUnusedImports(files) {
+  const service = ts.createLanguageService({
+    getCompilationSettings: () => ({ jsx: ts.JsxEmit.ReactJSX, noLib: true, noResolve: true, types: [] }),
+    getCurrentDirectory: () => "",
+    getDefaultLibFileName: ts.getDefaultLibFilePath,
+    getScriptFileNames: () => [...files.keys()],
+    getScriptVersion: () => "1",
+    getScriptSnapshot: file => files.has(file) ? ts.ScriptSnapshot.fromString(files.get(file)) : undefined,
+    fileExists: file => files.has(file),
+    readFile: file => files.get(file),
+  });
+  const cleaned = new Map(files);
+  const format = { ...ts.getDefaultFormatCodeSettings("\n"), indentSize: 2 };
+  try {
+    for (const [fileName, source] of files) {
+      const edits = service.organizeImports({ type: "file", fileName, mode: ts.OrganizeImportsMode.RemoveUnused }, format, {});
+      if (!edits.length) continue;
+      let code = source;
+      // Apply from the end so earlier offsets still refer to the original source.
+      for (const { span, newText } of edits[0].textChanges.toReversed()) {
+        code = code.slice(0, span.start) + newText + code.slice(span.start + span.length);
+      }
+      cleaned.set(fileName, code);
+    }
+    return cleaned;
+  } finally {
+    service.dispose();
+  }
+}
+
 // Collect outputs in memory. Validate the whole batch before writing any file.
 export async function updateDemos(root, files) {
   const directories = ["upstream", "documented", "preview/cards", "audit-upstream", "audit-upstream/support"];
@@ -50,16 +83,17 @@ export async function updateDemos(root, files) {
     }
   }
 
+  const cleaned = removeUnusedImports(files);
   const icons = new Set();
   function collect(code) {
     for (const [, icon] of code.matchAll(/lucide="([A-Za-z0-9]+)"/g)) icons.add(icon);
   }
-  for (const content of files.values()) collect(content);
+  for (const content of cleaned.values()) collect(content);
   for (const file of await readdir(join(root, "local"), { recursive: true })) {
     if (file.endsWith(".tsx")) collect(await readFile(join(root, "local", file), "utf8"));
   }
   const list = [...icons].sort().map(icon => "  " + icon).join(",\n");
-  for (const [file, content] of files) {
+  for (const [file, content] of cleaned) {
     const dest = join(root, file);
     await mkdir(dirname(dest), { recursive: true });
     await writeFile(dest, content);

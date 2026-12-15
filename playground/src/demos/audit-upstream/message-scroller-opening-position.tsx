@@ -4,7 +4,6 @@
 import * as React from "react"
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,

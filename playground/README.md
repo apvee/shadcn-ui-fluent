@@ -124,6 +124,8 @@ git diff -- playground
 
 The importer checks the checkout commit, local edits in the source paths and the SHA-256 digest of the UI names and example sources, including the shared wrapper. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
 
+After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on the incoming files in memory. Each refresh starts from the original imports, so an import becomes available again if upstream starts using it. Keep side effects explicit with bare imports such as `import "./style.css"`. Compare the local [Message page](src/demos/local/pages/message-example.tsx) and [Input Group RTL preview](src/demos/local/previews/input-group-rtl.tsx) manually when updating shadcn.
+
 ### Add or customize an example
 
 [ComponentPage](src/demos/ComponentPage.tsx) resolves pages by file name. Keep a single main example per component. The eight Sidebar previews have their own [frame host](src/demos/SidebarExamples.tsx).
@@ -152,6 +154,8 @@ pnpm build:playground
 ```
 
 Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+
+The test suite includes `pnpm --dir playground check:unused`. It enables TypeScript’s unused local and parameter checks. The only allowed diagnostic is TS6133 on the original React import in [Scroll Area](src/components/ui/scroll-area.tsx). When a shadcn update removes that diagnostic, the [test](scripts/unused.test.mjs) fails so you can remove the exception and require zero diagnostics.
 
 For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
 

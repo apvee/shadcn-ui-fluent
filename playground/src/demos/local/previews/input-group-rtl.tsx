@@ -1,7 +1,6 @@
-// Imported from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/input-group-rtl.tsx).
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/input-group-rtl.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
-import * as React from "react"
 import { Search } from "lucide-react"
 
 import {
@@ -73,7 +72,7 @@ const translations: Translations = {
 }
 
 export function InputGroupRtl() {
-  const { dir, t } = useTranslation(translations, "ar")
+  const { t } = useTranslation(translations, "ar")
 
   return (
     <div className="grid w-full max-w-sm gap-6">

@@ -8,6 +8,7 @@
     "reference": "node scripts/reference/generate.mjs",
     "gallery:accents": "node scripts/generate-gallery-accents.ts",
     "typecheck": "tsc --noEmit",
+    "check:unused": "node --test scripts/unused.test.mjs",
     "build": "pnpm reference && pnpm gallery:accents && pnpm typecheck && vite build",
     "test": "node --test scripts/*.test.mjs"
   },

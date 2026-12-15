@@ -1,7 +1,4 @@
-import type { UIMessage } from "ai"
-
-import { createChat } from "@/demos/mock-ai"
-import { type MessagePartRenderProps } from "@/demos/message-parts"
+// Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/message-example.tsx). MIT, see LICENSE.shadcn.md.
 import {
   Example,
   ExampleWrapper,
@@ -44,94 +41,6 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { IconPlaceholder } from "@/demos/icon-placeholder"
 
-type MessagePartsData = {
-  deployment: {
-    status: "healthy" | "degraded"
-    region: string
-    latency: number
-  }
-}
-
-type MessagePartsTools = {
-  getDeploymentHealth: {
-    input: {
-      project: string
-      region: string
-    }
-    output: {
-      status: "healthy" | "degraded"
-      p95: number
-      errors: number
-      recommendation: string
-    }
-  }
-}
-
-type MessagePartsMessage = UIMessage<
-  unknown,
-  MessagePartsData,
-  MessagePartsTools
->
-
-const messagePartsChat = createChat<MessagePartsMessage>()
-  .user("Can you review this screenshot and check the deployment?", {
-    files: [
-      {
-        mediaType: "image/jpeg",
-        filename: "checkout-error.jpg",
-        url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80",
-      },
-    ],
-  })
-  .assistant(({ writer }) => {
-    writer.reasoning(
-      "The user included an image and asked for deployment status, so I should inspect the screenshot context and call the deployment health tool before answering."
-    )
-
-    const deployment = writer.tool("getDeploymentHealth", {
-      title: "Checking deployment health",
-      input: {
-        project: "checkout",
-        region: "iad1",
-      },
-    })
-
-    deployment.output({
-      status: "healthy",
-      p95: 186,
-      errors: 2,
-      recommendation: "Keep the deployment live and monitor error rate.",
-    })
-
-    writer.data({
-      type: "data-deployment",
-      id: "deployment-health",
-      data: {
-        status: "healthy",
-        region: "iad1",
-        latency: 186,
-      },
-    })
-    writer.text(
-      "The deployment looks healthy. P95 latency is **186ms** with **2 recent errors**, so I would keep it live and monitor error rate for the next 15 minutes."
-    )
-    writer.sourceUrl({
-      sourceId: "source-deployment-docs",
-      title: "Deployment health checks",
-      url: "https://vercel.com/docs/deployments",
-    })
-    writer.sourceDocument({
-      sourceId: "source-runbook",
-      title: "Checkout release runbook",
-      filename: "checkout-release-runbook.md",
-      mediaType: "text/markdown",
-    })
-  })
-
-const messagePartsMessages = messagePartsChat.get()
-
-type MessagePartsPart = MessagePartsMessage["parts"][number]
-
 export default function MessageExample() {
   return (
     <ExampleWrapper>
@@ -144,26 +53,6 @@ export default function MessageExample() {
       <MessageAttachment />
       <MessageAttachmentGroup />
     </ExampleWrapper>
-  )
-}
-
-function MessageTextPart({
-  part,
-  message,
-}: MessagePartRenderProps<MessagePartsPart, MessagePartsMessage>) {
-  if (part.type !== "text") {
-    return null
-  }
-
-  return (
-    <Bubble
-      align={message.role === "user" ? "end" : "start"}
-      variant={message.role === "user" ? "default" : "ghost"}
-    >
-      <BubbleContent>
-        <span className="whitespace-pre-wrap">{part.text}</span>
-      </BubbleContent>
-    </Bubble>
   )
 }
 
