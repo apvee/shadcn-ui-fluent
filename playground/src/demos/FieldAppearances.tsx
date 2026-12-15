@@ -17,23 +17,26 @@ const appearances = [
   { title: "Filled darker", appearance: "filled-darker" },
 ];
 
-const states = [
+const states: { title: string; invalid?: boolean; disabled?: boolean; readOnly?: boolean }[] = [
   { title: "Editable" },
   { title: "Error", invalid: true },
   { title: "Disabled", disabled: true },
 ];
 
+const textStates = [...states, { title: "Read only", readOnly: true }];
+
 const cities = ["Milan", "Rome", "Turin"];
 const selectItems = cities.map((city) => ({ label: city, value: city }));
 
-function AppearanceField({ kind, id, appearance, invalid, disabled }: {
+function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: {
   kind: FieldKind;
   id: string;
   appearance?: string;
+  readOnly?: boolean;
   invalid?: boolean;
   disabled?: boolean;
 }) {
-  const fieldProps = { id, "aria-invalid": invalid, disabled };
+  const fieldProps = { id, "aria-invalid": invalid, disabled, readOnly };
 
   if (kind === "input") {
     return <Input {...fieldProps} data-appearance={appearance} defaultValue="Milan" />;
@@ -102,6 +105,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled }: {
 }
 
 export default function FieldAppearances({ kind }: { kind: FieldKind }) {
+  const examples = kind === "input" || kind === "textarea" ? textStates : states;
   const multiline = kind === "textarea" || kind === "input-group-textarea";
   const title = kind === "input-group-textarea" ? "Fluent appearances with a textarea and an add-on" : "Fluent appearances";
 
@@ -115,12 +119,12 @@ export default function FieldAppearances({ kind }: { kind: FieldKind }) {
                 <h3 className="text-sm font-semibold">{title}</h3>
                 {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">data-appearance="{appearance}"</code>}
               </div>
-              {states.map(({ title: stateTitle, invalid, disabled }, stateIndex) => {
+              {examples.map(({ title: stateTitle, invalid, disabled, readOnly }, stateIndex) => {
                 const id = `${kind}-appearance-${appearanceIndex}-${stateIndex}`;
                 return (
                   <Field key={stateTitle} data-invalid={invalid} data-disabled={disabled}>
                     <FieldLabel htmlFor={id}>{stateTitle}</FieldLabel>
-                    <AppearanceField kind={kind} id={id} appearance={appearance} invalid={invalid} disabled={disabled} />
+                    <AppearanceField kind={kind} id={id} appearance={appearance} invalid={invalid} disabled={disabled} readOnly={readOnly} />
                   </Field>
                 );
               })}

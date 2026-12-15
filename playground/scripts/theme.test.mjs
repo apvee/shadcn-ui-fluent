@@ -141,6 +141,10 @@ test("the introduction and variant demos render the Base Nova controls", async (
     return (html.match(/<[^>]+>/g) ?? []).filter(tag => tag.includes(`data-slot="${slot}"`));
   }
 
+  const collapsible = await renderSlots("local/pages/collapsible-example", "input");
+  const ids = collapsible.map(tag => tag.match(/ id="([^"]+)"/)?.[1]).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, "each radius control needs its own label target");
+
   const alerts = await renderSlots("AlertIntents", "alert");
   assert.equal(alerts.length, 4);
   for (const intent of ["info", "success", "warning", "error"]) {
@@ -180,12 +184,16 @@ test("the introduction and variant demos render the Base Nova controls", async (
     combobox: "input-group-control", "input-group": "input-group", "input-group-textarea": "input-group",
   })) {
     const tags = await renderSlots("FieldAppearances", slot, { kind });
-    assert.equal(tags.length, kind.endsWith("textarea") ? 9 : 12, kind);
-    assert.equal(tags.filter(tag => !tag.includes("data-appearance=")).length, 3, kind);
+    const text = kind === "input" || kind === "textarea";
+    const states = text ? 4 : 3;
+    const appearances = kind.endsWith("textarea") ? 3 : 4;
+    assert.equal(tags.length, appearances * states, kind);
+    assert.equal(tags.filter(tag => !tag.includes("data-appearance=")).length, states, kind);
+    if (text) assert.equal(tags.filter(tag => /readonly/i.test(tag)).length, appearances);
     if (kind === "combobox") assert.ok(tags.every(tag => tag.includes('role="combobox"')));
     for (const value of ["underline", "filled-lighter", "filled-darker"]) {
       const count = tags.filter(tag => tag.includes(`data-appearance="${value}"`)).length;
-      assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : 3, kind);
+      assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : states, kind);
     }
   }
 });

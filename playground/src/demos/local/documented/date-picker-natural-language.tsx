@@ -65,7 +65,6 @@ export function DatePickerNaturalLanguage() {
             <PopoverTrigger
               render={
                 <InputGroupButton
-                  id="date-picker"
                   variant="ghost"
                   size="icon-xs"
                   aria-label="Select date"

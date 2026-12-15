@@ -44,6 +44,17 @@ export default function NavigationMenuStatesExample() {
           </NavigationMenuList>
         </NavigationMenu>
       </Example>
+      <Example title="Vertical navigation">
+        <NavigationMenu orientation="vertical" aria-label="Component guides">
+          <NavigationMenuList className="flex-col items-stretch">
+            {["Button", "Checkbox", "Switch"].map((name) => (
+              <NavigationMenuItem key={name}>
+                <NavigationMenuLink href={`?component=${name.toLowerCase()}`}>{name}</NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+      </Example>
     </ExampleWrapper>
   )
 }

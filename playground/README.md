@@ -35,9 +35,11 @@ Append these queries to the Playground URL. See the [theme attribute reference](
 | `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
 | `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |
 | `?component=card` | Compare Filled, Filled alternative, Outline and Subtle. Follow a link, select a checkbox and compare disabled cards. |
-| `?component=input`, `?component=combobox`, `?component=select`, `?component=native-select` | Compare all four appearances. Press Tab to check keyboard focus and inspect invalid and disabled states. |
+| `?component=input`, `?component=combobox`, `?component=select`, `?component=native-select` | Compare all four appearances. Press Tab to check keyboard focus and inspect invalid and disabled states. In Input and Textarea, try editing a read-only value. |
 | `?component=textarea`, `?component=input-group` | Underline applies to single-line fields only. Try the Reset button in a textarea group. |
 | `?component=table`, `?component=data-table` | Try all densities in Fluent, enable Card and select rows. Check that pagination and filters stay outside the card. |
+| `?component=navigation-menu`, `?component=collapsible` | Use the arrow keys in the vertical menu. Expand the bottom corners and focus each radius input by its label. |
+| `?component=message`, `?component=drawer` | Switch between Arabic, Hebrew and English. Check the message alignment and the side from which the drawer opens. |
 | `?component=progress` | Compare a numeric value with `value={null}` and try reduced motion. |
 | `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
 | `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
@@ -61,12 +63,12 @@ These attributes describe how the examples work. You can install the theme indep
 |---|---|
 | `data-skin` on the root and Sidebar previews | The app sets `fluent` or `nova`. Progress and Table examples use the explicit `nova` value locally. The theme activates only for `fluent`. |
 | `data-gallery-accent` on the root | Present on every Fluent page and in all eight Sidebar preview frames. Defaults to `web`. The `teams` and `office` presets come from [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). Provider tokens take precedence over fallbacks. |
-| `data-component` on `main` | The component name, such as `progress`. Omitted in Introduction and Gallery. In Nova, the [Progress demo](src/demos/upstream/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
+| `data-component` on `main` | The component name, such as `progress`. Omitted in Introduction and Gallery. In Nova, the [Progress demo](src/demos/local/pages/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
 | `data-slot` on [Example](src/demos/example.tsx) and Sidebar sections | The layout uses `example-wrapper`, `example` and `example-content` for the grid, example and content. |
-| `data-example` on [AuditExamples](src/demos/AuditExamples.tsx) | Identifies the mounted example without changing its styles. |
+| `data-example` on [ComponentPage](src/demos/ComponentPage.tsx) | Identifies the mounted example without changing its styles. |
 | `data-rail` on the [Sidebar iframe](src/demos/SidebarExamples.tsx) | Defaults to `on`. The `off` value removes the clickable desktop rail without reloading the frame. For a full page, use `?sidebar-preview=standard&rail=off`. Mobile and permanent sidebars omit the rail. |
-| `data-toast-positions` on [ToastViewport](src/demos/ToastExample.tsx) | Enables the [local fade](src/demos/toast-positions.css) for Fluent toast positions. The viewport layout controls placement. Swipe and reduced motion have separate rules. |
-| `data-demo-appearance` on [Toast](src/demos/audit-local/toast.tsx) | The `inverted` value enables [inverted colors](src/demos/audit-local/toast.css) in Fluent. Omit it for the default appearance. |
+| `data-toast-positions` on [ToastViewport](src/demos/local/pages/toast-example.tsx) | Enables the [local fade](src/demos/local/pages/toast-positions.css) for Fluent toast positions. The viewport layout controls placement. Swipe and reduced motion have separate rules. |
+| `data-demo-appearance` on [Toast](src/demos/local/extras/toast.tsx) | The `inverted` value enables [inverted colors](src/demos/local/extras/toast.css) in Fluent. Omit it for the default appearance. |
 | `data-testid` on [Button](src/ProviderExample.tsx) | Tests use `provider-primary` and `provider-portal-primary` to identify the two buttons. These identifiers do not affect styling. |
 
 Each line below illustrates a separate example. The surrounding components supply `skin`, `accent`, `showAccent`, `name` and `toast`.
@@ -90,7 +92,7 @@ The shadcn demos retain their own conventions. These attributes belong to the ex
 
 - RTL examples use `data-name="language-selector"` for the language picker and `data-lang` for Arabic (`ar`) and Hebrew (`he`). Date Picker sets `data-empty` when no date is selected.
 - Message Scroller uses boolean flags for the send and stop actions (`data-hidden`), the anchor message (`data-current`) and active indicators (`data-on`). The chat state uses `data-status`. The Markdown renderer marks code blocks with `data-block`.
-- Shortcuts uses `data-size="xs"` on ItemGroup. Bar Visualizer uses `data-highlighted` on bars and `data-state` for audio status. The gallery does not mount this example.
+- Shortcuts uses `data-size="xs"` on ItemGroup.
 - Compositions use `data-icon` with `inline-start` or `inline-end`, `data-disabled` and `data-invalid` on Field, `data-state="selected"` on rows and the standard `checkbox-group`, `calendar` and `input-group-control` slots. The `calendar-hijri` demo uses `data-day`, `data-selected-single`, `data-range-start`, `data-range-middle` and `data-range-end` to track dates and ranges.
 - Other attributes generated by shadcn, Base UI and dependencies describe control state such as focus, open popups and scrolling. File identifiers like `data-table-demo` and the message type `data-deployment` are application strings.
 
@@ -100,7 +102,37 @@ The 64 files in `src/components/ui/` are the original shadcn CLI **4.24.1** outp
 
 The demos and gallery cards come from the same revision. Adaptations include internal paths, gallery layout and Next.js links. Chat examples use the mock transport from shadcn. Some upstream images use external URLs. See the [shadcn license](LICENSE.shadcn.md).
 
-Run `node playground/scripts/import-documented-examples.mjs <checkout-shadcn>` to import the 25 Base UI documentation previews for Data Table, Date Picker and Typography, including RTL examples, from the pinned revision. These examples reuse the installed controls. Data Table uses TanStack Table 9.0.0 and the natural language date picker uses chrono-node 2.8.4, matching the upstream lockfile.
+### Refresh official demos
+
+Development, tests and builds use the versioned examples. Only a refresh needs a separate local [shadcn/ui checkout](https://github.com/shadcn-ui/ui) at the [pinned revision](src/demos/registry-install.json) and the Base Nova JSON files generated from it.
+
+In that checkout, install the locked dependencies and run the [upstream registry build](https://github.com/shadcn-ui/ui/blob/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/scripts/build-registry.mts) with the [pinned tools](../registry/upstream.json). The targeted build writes `apps/v4/public/r/styles/base-nova/`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --dir apps/v4 registry:build --registry base-nova
+```
+
+Return to this repository. Use absolute paths and start with a clean checkout so you can review the generated changes.
+
+```sh
+UI=/absolute/path/to/shadcn-ui
+pnpm --dir playground import:examples "$UI/apps/v4/public/r/styles/base-nova" "$UI"
+pnpm --dir playground test
+git diff -- playground
+```
+
+The importer checks the checkout commit and the SHA-256 digest of the UI names and example sources, including the shared wrapper. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
+
+### Add or customize an example
+
+[ComponentPage](src/demos/ComponentPage.tsx) resolves pages by file name. Keep a single main example per component. The eight Sidebar previews have their own [frame host](src/demos/SidebarExamples.tsx).
+
+- For a customized main example, move `upstream/<name>-example.tsx` to `local/pages/` under `src/demos/`. Record the original path, revision and license. The importer skips the local version. Compare it manually with future upstream changes.
+- For an extra section, add `local/extras/<name>.tsx` with a default export. To share a preview across pages, add its ID to the [manifest](src/demos/audit-upstream/manifest.json). Place custom previews in `local/previews/`. IDs ending in `-rtl` get language and direction controls.
+- Keep custom Data Table, Date Picker and Typography previews in `local/documented/` with their original file names and named exports. The importer wires them into the documentation pages.
+- Register each card in [Gallery](src/demos/preview/Gallery.tsx). Import official cards from `./cards/` and custom ones from `../local/cards/`. Remove the source file when retiring a card.
+- A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
 The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. A shared portal keeps popups inside the provider DOM. Switching themes preserves component state.
 
@@ -119,7 +151,7 @@ pnpm --dir playground test
 pnpm build:playground
 ```
 
-Tests verify the theme dependency, all 64 shadcn component hashes, the global accent presets and the component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
 
 For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
 
