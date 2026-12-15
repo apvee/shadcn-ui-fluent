@@ -24,21 +24,40 @@ test("every registry control is byte-identical to the files written by shadcn", 
   }
 });
 
-test("gallery accents supply Fluent primary, interaction, ring and sidebar fallbacks in each mode", async () => {
+test("playground accents change only the 16 Fluent brand fallbacks in each mode", async () => {
+  const { galleryAccent } = await import("../src/demos/preview/gallery-accents.ts");
+  const { teamsLightTheme, teamsDarkTheme } = await import("@fluentui/react-theme");
+  assert.equal(galleryAccent(null), "web");
+  assert.equal(galleryAccent("unknown"), "web");
   const css = await readFile(new URL("../src/demos/preview/gallery-accents.generated.css", import.meta.url), "utf8");
+  const tokens = [
+    "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
+    "colorBrandBackground2", "colorBrandBackgroundInvertedSelected",
+    "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
+    "colorBrandStroke1", "colorBrandStroke2Contrast", "colorCompoundBrandBackground",
+    "colorCompoundBrandStroke", "colorCompoundBrandStrokeHover", "colorCompoundBrandStrokePressed",
+    "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
+  ];
   for (const accent of ["teams", "office"]) {
+    assert.equal(galleryAccent(accent), accent);
     const palette = [];
     for (const mode of ["", ".dark"]) {
       const marker = `[data-skin="fluent"][data-gallery-accent="${accent}"]${mode} {`;
       assert.ok(css.includes(marker), marker);
       const block = css.split(marker)[1].split("}")[0];
-      palette.push([
-        "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
-        "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
-        "colorCompoundBrandStroke", "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
-      ].map((token) => {
+      assert.equal(block.match(/--[\w-]+:/g)?.length, tokens.length);
+      const teams = mode ? teamsDarkTheme : teamsLightTheme;
+      palette.push(tokens.map((token) => {
         const value = block.match(new RegExp(`--nova-fallback-${token}: (#[a-f0-9]{6});`, "i"));
         assert.ok(value, token);
+        if (accent === "teams") assert.equal(value[1], teams[token], token);
+        else assert.notEqual(value[1], teams[token], token);
+        if (!mode && token === "colorBrandForegroundLink") {
+          const [red, green, blue] = value[1].slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
+            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+          const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+          assert.ok(1.05 / (luminance + 0.05) >= 4.5, accent);
+        }
         return value[1];
       }));
     }
@@ -83,7 +102,7 @@ test("the payment tables announce the same order as their sort arrow", async () 
   assert.deepEqual(tableSort("desc"), { ariaSort: "descending", Icon: ArrowDown });
 });
 
-test("the variant demos forward attributes to the Base Nova slots", async (t) => {
+test("the introduction and variant demos render the Base Nova controls", async (t) => {
   const { createServer } = await import("vite");
   const { createElement } = await import("react");
   const { renderToStaticMarkup } = await import("react-dom/server");
@@ -93,6 +112,18 @@ test("the variant demos forward attributes to the Base Nova slots", async (t) =>
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => server.close());
+  const { Introduction } = await server.ssrLoadModule("/src/Introduction.tsx");
+  const repository = "https://github.com/apvee/shadcn-ui-fluent";
+  const introduction = renderToStaticMarkup(createElement(Introduction, { repository }));
+  for (const href of ["?view=gallery", repository + "/blob/main/README.md#wrap-the-app-in-fluentprovider", repository + "/blob/main/README.md#install-into-an-existing-base-nova-app"]) {
+    assert.ok(introduction.includes(`href="${href}"`), href);
+  }
+  assert.doesNotMatch(introduction, /view=provider/);
+  assert.match(introduction, /data-token-boundary/);
+  assert.match(introduction, /<label [^>]*for="project-name"/);
+  assert.match(introduction, /<input [^>]*id="project-name"/);
+  assert.match(introduction, /<button [^>]*type="reset"/);
+
   async function renderSlots(name, slot, props, exportName = "default") {
     const demo = await server.ssrLoadModule(`/src/demos/${name}.tsx`);
     const html = renderToStaticMarkup(createElement(demo[exportName], props));

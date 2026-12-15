@@ -1,0 +1,397 @@
+{
+  "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+  "tables": {
+    "alert-dialog": {
+      "AlertDialogContent": {
+        "size": "\"default\""
+      }
+    },
+    "alert": {
+      "Alert": {
+        "variant": "\"default\""
+      },
+      "AlertTitle": {
+        "className": null
+      },
+      "AlertDescription": {
+        "className": null
+      },
+      "AlertAction": {
+        "className": null
+      }
+    },
+    "aspect-ratio": {
+      "AspectRatio": {
+        "ratio": null,
+        "className": null
+      }
+    },
+    "attachment": {
+      "Attachment": {
+        "state": "\"done\"",
+        "size": "\"default\"",
+        "orientation": "\"horizontal\"",
+        "className": null
+      },
+      "AttachmentMedia": {
+        "variant": "\"icon\"",
+        "className": null
+      },
+      "AttachmentContent": {
+        "className": null
+      },
+      "AttachmentTitle": {
+        "className": null
+      },
+      "AttachmentDescription": {
+        "className": null
+      },
+      "AttachmentActions": {
+        "className": null
+      },
+      "AttachmentAction": {
+        "size": "\"icon-xs\""
+      },
+      "AttachmentTrigger": {
+        "render": null
+      },
+      "AttachmentGroup": {
+        "className": null
+      }
+    },
+    "avatar": {
+      "Avatar": {
+        "size": "\"default\"",
+        "className": null
+      },
+      "AvatarImage": {
+        "src": null,
+        "alt": null,
+        "className": null
+      },
+      "AvatarFallback": {
+        "className": null
+      },
+      "AvatarBadge": {
+        "className": null
+      },
+      "AvatarGroup": {
+        "className": null
+      },
+      "AvatarGroupCount": {
+        "className": null
+      }
+    },
+    "badge": {
+      "Badge": {
+        "variant": "\"default\"",
+        "className": null
+      }
+    },
+    "breadcrumb": {
+      "Breadcrumb": {
+        "className": null
+      },
+      "BreadcrumbList": {
+        "className": null
+      },
+      "BreadcrumbItem": {
+        "className": null
+      },
+      "BreadcrumbLink": {
+        "className": null
+      },
+      "BreadcrumbPage": {
+        "className": null
+      },
+      "BreadcrumbSeparator": {
+        "children": null,
+        "className": null
+      },
+      "BreadcrumbEllipsis": {
+        "className": null
+      }
+    },
+    "bubble": {
+      "Bubble": {
+        "variant": "\"default\"",
+        "align": "\"start\"",
+        "className": null
+      },
+      "BubbleContent": {
+        "render": null,
+        "className": null
+      },
+      "BubbleReactions": {
+        "side": "\"bottom\"",
+        "align": "\"end\"",
+        "className": null
+      },
+      "BubbleGroup": {
+        "className": null
+      }
+    },
+    "button-group": {
+      "ButtonGroup": {
+        "orientation": "\"horizontal\""
+      },
+      "ButtonGroupSeparator": {
+        "orientation": "\"vertical\""
+      },
+      "ButtonGroupText": {
+        "render": null
+      }
+    },
+    "button": {
+      "Button": {
+        "variant": "\"default\"",
+        "size": "\"default\""
+      }
+    },
+    "card": {
+      "Card": {
+        "size": "\"default\"",
+        "className": null
+      },
+      "CardHeader": {
+        "className": null
+      },
+      "CardTitle": {
+        "className": null
+      },
+      "CardDescription": {
+        "className": null
+      },
+      "CardAction": {
+        "className": null
+      },
+      "CardContent": {
+        "className": null
+      },
+      "CardFooter": {
+        "className": null
+      }
+    },
+    "chart": {
+      "ChartTooltipContent": {
+        "labelKey": null,
+        "nameKey": null,
+        "indicator": null,
+        "hideLabel": null,
+        "hideIndicator": null
+      }
+    },
+    "code-block": {
+      "CodeBlock": {
+        "variant": "\"default\"",
+        "size": "\"default\"",
+        "className": null
+      },
+      "CodeBlockHeader": {
+        "className": null
+      },
+      "CodeBlockTitle": {
+        "className": null
+      },
+      "CodeBlockActions": {
+        "className": null
+      },
+      "CodeBlockCopyButton": {
+        "value": null,
+        "className": null
+      },
+      "CodeBlockContent": {
+        "children": null,
+        "wrap": "false",
+        "lineNumbers": "false",
+        "startLine": "1",
+        "tabIndex": "0",
+        "className": null
+      },
+      "CodeBlockLine": {
+        "variant": "\"default\"",
+        "className": null
+      },
+      "CodeBlockFooter": {
+        "className": null
+      }
+    },
+    "empty": {
+      "Empty": {
+        "className": null
+      },
+      "EmptyHeader": {
+        "className": null
+      },
+      "EmptyMedia": {
+        "variant": "default",
+        "className": null
+      },
+      "EmptyTitle": {
+        "className": null
+      },
+      "EmptyDescription": {
+        "className": null
+      },
+      "EmptyContent": {
+        "className": null
+      }
+    },
+    "field": {
+      "FieldSet": {
+        "className": null
+      },
+      "FieldLegend": {
+        "variant": "\"legend\"",
+        "className": null
+      },
+      "FieldGroup": {
+        "className": null
+      },
+      "Field": {
+        "orientation": "\"vertical\"",
+        "className": null,
+        "data-invalid": null
+      },
+      "FieldContent": {
+        "className": null
+      },
+      "FieldLabel": {
+        "className": null
+      },
+      "FieldTitle": {
+        "className": null
+      },
+      "FieldDescription": {
+        "className": null
+      },
+      "FieldSeparator": {
+        "className": null
+      },
+      "FieldError": {
+        "errors": null,
+        "className": null
+      }
+    },
+    "input-group": {
+      "InputGroup": {
+        "className": null
+      },
+      "InputGroupAddon": {
+        "align": "\"inline-start\"",
+        "className": null
+      },
+      "InputGroupButton": {
+        "size": "\"xs\"",
+        "variant": "\"ghost\"",
+        "className": null
+      },
+      "InputGroupInput": {
+        "className": null
+      },
+      "InputGroupTextarea": {
+        "className": null
+      }
+    },
+    "item": {
+      "Item": {
+        "variant": "\"default\"",
+        "size": "\"default\"",
+        "render": null
+      },
+      "ItemMedia": {
+        "variant": "\"default\""
+      }
+    },
+    "kbd": {
+      "Kbd": {
+        "className": null
+      },
+      "KbdGroup": {
+        "className": null
+      }
+    },
+    "marker": {
+      "Marker": {
+        "variant": "\"default\"",
+        "render": null,
+        "className": null
+      },
+      "MarkerIcon": {
+        "className": null
+      },
+      "MarkerContent": {
+        "className": null
+      }
+    },
+    "message": {
+      "Message": {
+        "align": "\"start\"",
+        "className": null
+      },
+      "MessageGroup": {
+        "className": null
+      },
+      "MessageAvatar": {
+        "className": null
+      },
+      "MessageContent": {
+        "className": null
+      },
+      "MessageHeader": {
+        "className": null
+      },
+      "MessageFooter": {
+        "className": null
+      }
+    },
+    "native-select": {
+      "NativeSelectOption": {
+        "value": null,
+        "disabled": "false"
+      },
+      "NativeSelectOptGroup": {
+        "label": null,
+        "disabled": "false"
+      }
+    },
+    "sidebar": {
+      "Sidebar": {
+        "side": null,
+        "variant": null,
+        "collapsible": null
+      }
+    },
+    "trace": {
+      "Trace": {
+        "className": null
+      },
+      "TraceLine": {
+        "status": null,
+        "className": null
+      },
+      "TraceIcon": {
+        "className": null
+      },
+      "TraceTitle": {
+        "className": null
+      },
+      "TraceDescription": {
+        "className": null
+      },
+      "TraceCollapsible": {
+        "open": null,
+        "defaultOpen": "false",
+        "onOpenChange": null,
+        "className": null
+      },
+      "TraceCollapsibleTrigger": {
+        "className": null
+      },
+      "TraceCollapsibleContent": {
+        "keepMounted": "false",
+        "className": null
+      }
+    }
+  }
+}

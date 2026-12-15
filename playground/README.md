@@ -20,8 +20,8 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 The Playground opens in Fluent UI 9 light mode on the first visit. Use the tabs in the header to switch between Nova and Fluent UI 9 and between light and dark modes. The browser remembers your preferences.
 
-- In **Gallery**, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
-- In **FluentProvider**, select Fluent UI 9 and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
+- On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
+- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent UI 9 and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
 - In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 6 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
 ### Things to try
@@ -37,8 +37,19 @@ Append these queries to the Playground URL. See the [theme attribute reference](
 | `?component=textarea`, `?component=input-group` | Underline applies to single-line fields only. Try the Reset button in a textarea group. |
 | `?component=table`, `?component=data-table` | Try all densities in Fluent, enable Card and select rows. Check that pagination and filters stay outside the card. |
 | `?component=progress` | Compare a numeric value with `value={null}` and try reduced motion. |
-| `?view=provider` | Compare primary buttons on the page and in the dialog before and after changing the accent. |
+| `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
 | `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
+
+## Component API Reference
+
+Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The **Fluent extensions** section describes the theme attributes separately from the component API. The examples use the same background as the page in both skins.
+
+The reference is generated locally before development and production builds. No network request to a documentation site is needed to read the properties. To refresh after editing a wrapper or updating dependencies, run `pnpm --dir playground reference` and restart Vite. Data is generated under `playground/.cache/reference/`, outside the theme and registry.
+
+- [The generator](scripts/reference/generate.mjs) inspects the exported JSX signatures, overloads and unions with TypeScript. It uses installed declarations, JSDoc, Base UI Markdown and the [pinned shadcn prop tables](scripts/reference/shadcn.json). The reference shows declared defaults, including wrapper overrides. A conditional requirement depends on the selected variant. Shared attributes come from the applicable React element type.
+- Data Table and Date Picker list the controls used in their compositions. Typography lists native elements. Form uses Base UI directly. The reference covers component props. Package hooks and imperative methods are outside its scope.
+- For a shadcn update, check out the exact revision in [registry-install.json](src/demos/registry-install.json) in a separate clone of [shadcn/ui](https://github.com/shadcn-ui/ui). From the workspace root, run `node playground/scripts/reference/import-docs.mjs /path/to/ui`. Review the metadata diff and [wrapper notes](src/reference/sources.ts), then run the tests and build. The importer reads tables without evaluating MDX.
+- The in-page notices include licenses for documentation extracted from installed packages. The GitHub symbol comes from [shadcn/ui](https://github.com/shadcn-ui/ui/blob/70304de0518ed66f019ffdc2df51c1703cef23c4/apps/v4/components/icons.tsx) under the [MIT license](LICENSE.shadcn.md).
 
 ## Internal Playground attributes
 
@@ -47,8 +58,8 @@ These attributes describe how the examples work. You can install the theme indep
 | Attribute and location | Values and behavior |
 |---|---|
 | `data-skin` on the root and Sidebar previews | The app sets `fluent` or `nova`. Progress and Table examples use the explicit `nova` value locally. The theme activates only for `fluent`. |
-| `data-gallery-accent` on the root | Only present in the Fluent gallery. Defaults to `web`. The `teams` and `office` presets come from [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). Provider tokens take precedence over fallbacks. |
-| `data-component` on `main` | The component name, such as `progress`. Omitted in Gallery and FluentProvider. In Nova, the [Progress demo](src/demos/upstream/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
+| `data-gallery-accent` on the root | Present on every Fluent page and in all eight Sidebar preview frames. Defaults to `web`. The `teams` and `office` presets come from [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). Provider tokens take precedence over fallbacks. |
+| `data-component` on `main` | The component name, such as `progress`. Omitted in Introduction and Gallery. In Nova, the [Progress demo](src/demos/upstream/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
 | `data-slot` on [Example](src/demos/example.tsx) and Sidebar sections | The layout uses `example-wrapper`, `example` and `example-content` for the grid, example and content. |
 | `data-example` on [AuditExamples](src/demos/AuditExamples.tsx) | Identifies the mounted example without changing its styles. |
 | `data-rail` on the [Sidebar iframe](src/demos/SidebarExamples.tsx) | Defaults to `on`. The `off` value removes the clickable desktop rail without reloading the frame. For a full page, use `?sidebar-preview=standard&rail=off`. Mobile and permanent sidebars omit the rail. |
@@ -106,7 +117,7 @@ pnpm --dir playground test
 pnpm build:playground
 ```
 
-Tests verify the theme dependency, all 64 shadcn component hashes and the gallery accent presets. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+Tests verify the theme dependency, all 64 shadcn component hashes the global accent presets and the component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
 
 For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
 

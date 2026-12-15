@@ -96,7 +96,7 @@ export default function SidebarExamples({ preview }: { preview?: string }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-10">
+    <div className="grid grid-cols-1 gap-10 p-3 sm:p-6">
       <nav aria-label="Sidebar examples" className="flex flex-wrap gap-2">
         {examples.map(({ id, title }) => (
           <a key={id} href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>{title}</a>

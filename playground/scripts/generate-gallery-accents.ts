@@ -14,15 +14,18 @@ const customAccents = {
   teams: [teamsLightTheme, teamsDarkTheme],
   // Use darker stops from the same Office ramp behind Nova's white primary label.
   office: [
-    { ...createLightTheme(office), colorBrandBackgroundHover: office[60] },
+    { ...createLightTheme(office), colorBrandForegroundLink: office[80], colorBrandBackgroundHover: office[60] },
     { ...createDarkTheme(office), colorBrandBackground: office[60] },
   ],
 } satisfies Record<Exclude<GalleryAccent, "web">, [Theme, Theme]>;
 
 const accentTokens = [
   "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
+  "colorBrandBackground2", "colorBrandBackgroundInvertedSelected",
   "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
-  "colorCompoundBrandStroke", "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
+  "colorBrandStroke1", "colorBrandStroke2Contrast", "colorCompoundBrandBackground",
+  "colorCompoundBrandStroke", "colorCompoundBrandStrokeHover", "colorCompoundBrandStrokePressed",
+  "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
 ] satisfies (keyof Theme)[];
 
 function rule(selector: string, theme: Theme) {
