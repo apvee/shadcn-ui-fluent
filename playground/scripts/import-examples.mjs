@@ -52,5 +52,5 @@ for (const [, name] of gallery.matchAll(/from ["']\.\/cards\/([a-z0-9-]+)["']/g)
 }
 
 await importAuditExamples(source, root, files, pin.revision);
-await importDocumentedExamples(source, root, files);
+await importDocumentedExamples(source, root, files, local);
 await updateDemos(root, files);

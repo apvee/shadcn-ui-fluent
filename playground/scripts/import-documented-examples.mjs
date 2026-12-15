@@ -10,7 +10,7 @@ function adapt(code) {
     .replaceAll("@/components/language-selector", "@/demos/documented/language-selector");
 }
 
-export async function importDocumentedExamples(source, root, files) {
+export async function importDocumentedExamples(source, root, files, localPages) {
   const local = new Set(await readdir(path.join(root, "local/documented")));
   for (const page of pages) {
     const docs = await readFile(path.join(source, "content/docs/components/base", `${page}.mdx`), "utf8");
@@ -38,6 +38,7 @@ export async function importDocumentedExamples(source, root, files) {
         "      </Example>",
       ].join("\n"));
     }
+    if (localPages.has(page + "-example.tsx")) continue;
     const rtlImport = names.some((name) => name.endsWith("-rtl"))
       ? 'import { DocumentedRtl } from "@/demos/DocumentedRtl";\n'
       : "";

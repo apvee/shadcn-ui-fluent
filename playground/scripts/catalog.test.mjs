@@ -18,6 +18,7 @@ test("every page resolves exactly once and all supplemental examples are reachab
   const extras = indexDemos(files("local/extras"), ".tsx");
   for (const name of [...extras.keys(), ...Object.keys(manifest)]) {
     assert.ok(componentNames.includes(name), name);
+    assert.notEqual(name, "sidebar", "register Sidebar examples in SidebarExamples.tsx");
   }
   assert.ok(manifest.card.includes("card-rtl") && manifest.direction.includes("card-rtl"));
 });

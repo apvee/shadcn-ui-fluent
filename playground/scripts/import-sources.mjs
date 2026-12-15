@@ -4,8 +4,16 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 
 export function verifyRevision(checkout, revision) {
-  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: checkout, encoding: "utf8" }).trim();
+  const git = (...args) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
+  const head = git("rev-parse", "HEAD");
   if (head !== revision) throw new Error("Expected shadcn at " + revision);
+  // The registry build itself writes generated files elsewhere in apps/v4.
+  const changes = git("status", "--porcelain", "--untracked-files=all", "--",
+    "apps/v4/content/docs/components/base", "apps/v4/examples/base",
+    "apps/v4/registry/bases/base/blocks/preview/cards", "apps/v4/hooks/use-media-query.tsx",
+    "apps/v4/components/language-selector.tsx", "apps/v4/components/message-animated.tsx",
+    "apps/v4/components/message-parts.tsx", "apps/v4/lib/ai.ts", "apps/v4/lib/message-animations.ts");
+  if (changes) throw new Error("Modified shadcn sources at " + revision + ":\n" + changes);
 }
 
 // The JSON directory can come from a different checkout. Pin the actual inputs,

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { importDocumentedExamples } from "./import-documented-examples.mjs";
 import { readRegistry, updateDemos, verifyRevision } from "./import-sources.mjs";
 
 async function fixture(t) {
@@ -13,8 +15,39 @@ async function fixture(t) {
   return root;
 }
 
-test("a mismatched checkout cannot be labelled with the pinned revision", () => {
-  assert.throws(() => verifyRevision(new URL("..", import.meta.url), "wrong-revision"), /Expected shadcn/);
+test("the pinned revision must match the checkout and its imported sources", async t => {
+  const root = await fixture(t);
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const source = "apps/v4/lib/ai.ts";
+  await mkdir(join(root, "apps/v4/lib"), { recursive: true });
+  await writeFile(join(root, source), "original");
+  git("init", "-q");
+  git("add", source);
+  git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "fixture", "--no-gpg-sign");
+  const head = git("rev-parse", "HEAD");
+  assert.throws(() => verifyRevision(root, "wrong-revision"), /Expected shadcn/);
+  verifyRevision(root, head);
+  await writeFile(join(root, source), "modified");
+  assert.throws(() => verifyRevision(root, head), /ai\.ts/);
+  git("add", source);
+  assert.throws(() => verifyRevision(root, head), /ai\.ts/);
+});
+
+test("a custom documentation page keeps its official previews without a duplicate main demo", async t => {
+  const root = await fixture(t);
+  for (const dir of ["local/documented", "content/docs/components/base", "examples/base", "components"]) {
+    await mkdir(join(root, dir), { recursive: true });
+  }
+  await writeFile(join(root, "components/language-selector.tsx"), "export {}");
+  for (const page of ["data-table", "date-picker", "typography"]) {
+    await writeFile(join(root, "content/docs/components/base", page + ".mdx"), `<ComponentPreview name="${page}-demo" />`);
+    await writeFile(join(root, "examples/base", page + "-demo.tsx"), "export function Demo() {}");
+  }
+  const files = new Map();
+  await importDocumentedExamples(root, root, files, new Set(["typography-example.tsx"]));
+  assert.ok(files.has("documented/typography-demo.tsx"));
+  assert.ok(files.has("upstream/date-picker-example.tsx"));
+  assert.ok(!files.has("upstream/typography-example.tsx"));
 });
 
 test("incomplete or modified Base Nova sources fail before publication", async t => {

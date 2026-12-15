@@ -122,7 +122,7 @@ pnpm --dir playground test
 git diff -- playground
 ```
 
-The importer checks the checkout commit and the SHA-256 digest of the UI names and example sources, including the shared wrapper. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
+The importer checks the checkout commit, local edits in the source paths and the SHA-256 digest of the UI names and example sources, including the shared wrapper. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
 
 ### Add or customize an example
 
