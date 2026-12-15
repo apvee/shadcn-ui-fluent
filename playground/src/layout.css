@@ -1,3 +1,8 @@
+/* Reserve space for the page scrollbar when a Fluent menu locks scrolling. */
+html:has(#root > .playground[data-skin="fluent"]) {
+  scrollbar-gutter: stable;
+}
+
 .playground {
   font-family: var(--nova-font-sans, "Geist Variable", sans-serif);
 }
