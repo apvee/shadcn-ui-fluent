@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, CopyIcon, FileCode2Icon, XIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, FileCode2Icon, Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { highlightCode } from "@/lib/highlighter";
 import { loadSource } from "./sources";
@@ -27,7 +28,7 @@ function Code({ source, full }: { source: Source; full: boolean }) {
     <pre ref={pre} data-source-code="" dir="ltr" aria-label="TSX source" tabIndex={0}
       className="relative max-h-96 overflow-auto py-2 text-xs leading-5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
       <code>{(lines ?? text.split(/\r?\n/)).map((line, index) => {
-        const number = index + (full ? 1 : source.start);
+        const number = index + 1;
         const selected = full && number >= source.start && number <= source.end;
         return (
           <span key={index} data-highlighted={selected || undefined}
@@ -77,37 +78,66 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
     }
   }
 
-  return (
-    <Tabs ref={viewer} className="min-w-0 scroll-mt-36 gap-0" value={view}
-      onValueChange={value => {
-        setView(value);
-        setFeedback("");
-      }}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2.5">
-        <TabsList aria-label="Source range">
-          <TabsTrigger value="example">Example</TabsTrigger>
-          <TabsTrigger value="file">Full file</TabsTrigger>
-        </TabsList>
-        <div className="ms-auto flex items-center gap-1">
-          <Button size="sm" variant="outline" aria-label="Copy code" disabled={!source} onClick={copy}>
-            {feedback === "Copied" ? <CheckIcon /> : <CopyIcon />}
-            <span className="max-sm:sr-only">{feedback === "Copied" ? feedback : "Copy"}</span>
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Close source" onClick={close}><XIcon /></Button>
+  const needsHelpers = source && /from ["'](@\/demos\/|\.)|import ["']\./.test(source.snippet);
+  function content(expanded: boolean) {
+    return (
+      <Tabs ref={expanded ? undefined : viewer} className="min-w-0 scroll-mt-36 gap-0" value={view}
+        onValueChange={value => {
+          setView(value);
+          setFeedback("");
+        }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2.5">
+          <TabsList aria-label="Source range">
+            <TabsTrigger value="example">Example</TabsTrigger>
+            <TabsTrigger value="file">Full file</TabsTrigger>
+          </TabsList>
+          <div className="ms-auto flex items-center gap-1">
+            <Button size="sm" variant="outline" aria-label="Copy code" disabled={!source} onClick={copy}>
+              {feedback === "Copied" ? <CheckIcon /> : <CopyIcon />}
+              <span className="max-sm:sr-only">{feedback === "Copied" ? feedback : "Copy"}</span>
+            </Button>
+            {expanded ? (
+              <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Restore code" />}>
+                <Minimize2Icon />
+              </DialogClose>
+            ) : (
+              <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Expand code" />}>
+                <Maximize2Icon />
+              </DialogTrigger>
+            )}
+            <Button variant="ghost" size="icon-sm" aria-label="Close source" onClick={close}><XIcon /></Button>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-3 text-xs">
-        <FileCode2Icon className="size-4 text-primary" aria-hidden="true" />
-        <code className="[overflow-wrap:anywhere]">{file.split("/").at(-1)}</code>
-        {source && <span className="ms-auto text-muted-foreground">{title} · L{source.start}–{source.end}</span>}
-      </div>
-      <div role="status" className={feedback && feedback !== "Copied" ? "p-3 text-sm" : "sr-only"}>{feedback}</div>
-      {["example", "file"].map(value => (
-        <TabsContent key={value} value={value} tabIndex={-1}>
-          {source ? <Code source={source} full={value === "file"} />
-            : <p role="status" className="p-3 text-sm">{failed ? "Unable to load source. Reload the page to try again." : "Loading source…"}</p>}
-        </TabsContent>
-      ))}
-    </Tabs>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-3 text-xs">
+          <FileCode2Icon className="size-4 text-primary" aria-hidden="true" />
+          <code className="[overflow-wrap:anywhere]">{file.split("/").at(-1)}</code>
+          {source && <span className="ms-auto text-muted-foreground">
+            {view === "file" ? `Playground source · L${source.start}–${source.end}`
+              : needsHelpers ? "Uses Playground helpers" : "Reusable TSX"}
+          </span>}
+        </div>
+        <div role="status" className={feedback && feedback !== "Copied" ? "p-3 text-sm" : "sr-only"}>{feedback}</div>
+        {["example", "file"].map(value => (
+          <TabsContent key={value} value={value} tabIndex={-1}>
+            {source ? <Code source={source} full={value === "file"} />
+              : <p role="status" className="p-3 text-sm">{failed ? "Unable to load source. Reload the page to try again." : "Loading source…"}</p>}
+          </TabsContent>
+        ))}
+      </Tabs>
+    );
+  }
+
+  return (
+    <Dialog>
+      {content(false)}
+      <DialogContent showCloseButton={false} aria-describedby={undefined}
+        onKeyDown={event => {
+          if (event.key === "Escape") event.stopPropagation();
+        }}
+        className="playground-expanded-source">
+        <DialogTitle className="sr-only">{title} source code</DialogTitle>
+        {content(true)}
+      </DialogContent>
+    </Dialog>
   );
 }

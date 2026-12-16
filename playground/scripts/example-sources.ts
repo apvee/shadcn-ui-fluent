@@ -1,13 +1,17 @@
 import ts from "typescript";
 import type { Plugin } from "vite";
+import { snippetBuilder } from "./example-snippet.ts";
 
-type Range = { start: number; end: number };
+type Range = { start: number; end: number; snippet: string };
 
 // Use the original TSX, before JSX compilation or minification. Line numbers are one-based.
 export function indexSource(code: string) {
   const file = ts.createSourceFile("example.tsx", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const line = (position: number) => file.getLineAndCharacterOfPosition(position).line + 1;
-  const range = (node: ts.Node) => ({ start: line(node.getStart()), end: line(node.end) });
+  const snippet = snippetBuilder(file);
+  const range = (node: ts.Node, fn: ts.FunctionDeclaration, call?: ts.JsxElement) => ({
+    start: line(node.getStart()), end: line(node.end), snippet: snippet(fn, call),
+  });
   const examples: Record<string, Range> = Object.create(null);
   let fallback: Range | undefined;
 
@@ -25,11 +29,11 @@ export function indexSource(code: string) {
       const value = title && ts.isJsxAttribute(title) && title.initializer;
       if (value && ts.isStringLiteral(value)) {
         if (examples[value.text]) throw new Error("Duplicate example title: " + value.text);
-        examples[value.text] = range(calls.length === 1 ? fn : call);
+        examples[value.text] = range(calls.length === 1 ? fn : call, fn, call);
       } else {
         // Several rendered variants can come from the same map expression.
         if (fallback) throw new Error("Ambiguous dynamic example");
-        fallback = range(fn);
+        fallback = range(fn, fn, call);
       }
     }
   }
@@ -38,7 +42,7 @@ export function indexSource(code: string) {
     const exported = file.statements.filter(ts.isFunctionDeclaration).filter(
       fn => fn.modifiers?.some(mod => mod.kind === ts.SyntaxKind.ExportKeyword)
     );
-    if (exported.length === 1) fallback = range(exported[0]);
+    if (exported.length === 1) fallback = range(exported[0], exported[0]);
   }
   return { code, examples, fallback };
 }

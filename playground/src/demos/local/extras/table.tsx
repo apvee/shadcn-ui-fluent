@@ -16,7 +16,6 @@ const reports = ["Monthly summary", "Open invoices", "Budget forecast"]
 export default function TableSelection() {
   const [size, setSize] = useState("medium")
   const [card, setCard] = useState(false)
-  const [selected, setSelected] = useState<string[]>([reports[0]])
 
   return (
     <ExampleWrapper className="min-h-0">
@@ -31,22 +30,7 @@ export default function TableSelection() {
               <TableHead>Report</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {reports.map((report) => (
-              <TableRow key={report} data-state={selected.includes(report) ? "selected" : undefined}>
-                <TableCell>
-                  <Checkbox
-                    aria-label={`Select ${report}`}
-                    checked={selected.includes(report)}
-                    onCheckedChange={(checked) => setSelected((previous) =>
-                      checked ? [...previous, report] : previous.filter((entry) => entry !== report)
-                    )}
-                  />
-                </TableCell>
-                <TableCell>{report}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
+          <SelectedRows />
         </Table>
       </Example>
       <Example fluent title="Text only" containerClassName="in-[[data-skin=nova]]:hidden">
@@ -64,5 +48,27 @@ export default function TableSelection() {
         </Table>
       </Example>
     </ExampleWrapper>
+  )
+}
+
+function SelectedRows() {
+  const [selected, setSelected] = useState<string[]>([reports[0]])
+  return (
+    <TableBody>
+      {reports.map((report) => (
+        <TableRow key={report} data-state={selected.includes(report) ? "selected" : undefined}>
+          <TableCell>
+            <Checkbox
+              aria-label={`Select ${report}`}
+              checked={selected.includes(report)}
+              onCheckedChange={(checked) => setSelected((previous) =>
+                checked ? [...previous, report] : previous.filter((entry) => entry !== report)
+              )}
+            />
+          </TableCell>
+          <TableCell>{report}</TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
   )
 }

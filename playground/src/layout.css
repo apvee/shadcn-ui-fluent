@@ -128,3 +128,15 @@ html:has(#root > .playground[data-skin="fluent"]) {
   max-width: 100%;
   overflow-x: auto;
 }
+
+.playground .playground-expanded-source {
+  width: calc(100% - 2rem);
+  max-width: none;
+  height: calc(100dvh - 2rem);
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+}
+.playground-expanded-source [data-slot="tabs"] { width: 100%; min-height: 0; }
+.playground-expanded-source [data-slot="tabs-content"] { min-height: 0; }
+.playground-expanded-source [data-source-code] { height: 100%; max-height: none; }

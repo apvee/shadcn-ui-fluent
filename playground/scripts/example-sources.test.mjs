@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import ts from "typescript";
 import { indexSource } from "./example-sources.ts";
 
 const root = new URL("../src/demos/", import.meta.url);
@@ -33,8 +34,11 @@ test("catalog files have valid source ranges including cards, frame demos and RT
     const ranges = Object.values(source.examples);
     if (source.fallback) ranges.push(source.fallback);
     assert.ok(ranges.length, file);
-    for (const { start, end } of ranges) {
+    for (const { start, end, snippet } of ranges) {
       assert.ok(start >= 1 && end >= start && end <= source.code.split("\n").length, file);
+      const parsed = ts.createSourceFile(file, snippet, ts.ScriptTarget.Latest);
+      assert.deepEqual(parsed.parseDiagnostics.map(error => error.messageText), [], file);
+      assert.doesNotMatch(snippet, /<Example(?:Wrapper)?\b|<IconPlaceholder\b/, file);
     }
   }
 });
@@ -56,8 +60,45 @@ test("the viewer loads the original file and selected lines through Vite", async
     const source = await loadSource(file, title);
     assert.equal(source.code, read(file));
     assert.ok(source.snippet.includes(signature));
-    assert.equal(source.snippet, source.code.split("\n").slice(source.start - 1, source.end).join("\n"));
+    assert.match(source.snippet, /import /);
+    assert.doesNotMatch(source.snippet, /<Example\b/);
   }
   await assert.rejects(loadSource("upstream/bubble-example.tsx", "Missing"), /Missing example/);
   await assert.rejects(loadSource("example.tsx", "Grouped"), /Missing demo file/);
+});
+
+test("Example includes its dependencies and Lucide icons without the Playground layout", () => {
+  const page = indexSource(read("upstream/alert-example.tsx"));
+  const basic = page.examples.Basic.snippet;
+  assert.match(basic, /import .*AlertDescription.* from "@\/components\/ui\/alert"/);
+  assert.match(basic, /export function AlertExample1/);
+  assert.doesNotMatch(basic, /AlertAction|AlertExample2|<Example|@\/demos/);
+  const icons = page.examples["With Icons"].snippet;
+  assert.match(icons, /import .*CircleAlertIcon.* from "lucide-react"/);
+  assert.match(icons, /<CircleAlertIcon/);
+  assert.doesNotMatch(icons, /IconPlaceholder|tabler=/);
+});
+
+test("snippets keep shared helpers, data and dynamic generators without sibling examples", () => {
+  const alert = indexSource(read("AlertIntents.tsx")).examples["Fluent intents"].snippet;
+  assert.match(alert, /const examples =/);
+  assert.match(alert, /import .*InfoFilled/);
+  const cards = indexSource(read("CardAppearances.tsx"));
+  assert.match(cards.examples["Clickable cards"].snippet, /const appearances =/);
+  assert.doesNotMatch(cards.examples["Clickable cards"].snippet, /selectionExamples|Weekly report/);
+  assert.match(cards.fallback.snippet, /selectionExamples.map/);
+  assert.match(indexSource(read("local/extras/toast.tsx")).examples["Inverted appearance (Fluent)"].snippet, /function InvertedToasts/);
+});
+
+test("the selected table keeps shared density controls and no sibling selection state", () => {
+  const { snippet } = indexSource(read("local/extras/table.tsx")).examples["Text only"];
+  assert.match(snippet, /<TableDensity /);
+  assert.doesNotMatch(snippet, /setSelected/);
+});
+
+test("unwraps a single element at the original indentation and keeps keys on mapped groups", () => {
+  const page = indexSource(read("upstream/alert-example.tsx"));
+  assert.match(page.examples.Basic.snippet, /\n    <div [^>]+>\n      <Alert>/);
+  const chart = indexSource(read("local/extras/chart.tsx")).fallback.snippet;
+  assert.match(chart, /key=\{title\}/);
 });

@@ -14,6 +14,5 @@ export async function loadSource(file: string, title: string) {
   const { code, examples, fallback } = await load();
   const range = Object.hasOwn(examples, title) ? examples[title] : fallback;
   if (!range) throw new Error(`Missing example "${title}" in ${file}`);
-  const snippet = code.split(/\r?\n/).slice(range.start - 1, range.end).join("\n");
-  return { code, snippet, ...range };
+  return { code, ...range };
 }

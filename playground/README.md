@@ -44,9 +44,13 @@ Append these queries to the Playground URL. See the [theme attribute reference](
 | `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
 | `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
 
-## Example source
+## Navigation and example source
 
-Choose **View source** beside a demo to read its local TSX while the preview stays interactive. **Example** shows the function, the shared generator for a dynamic variant, or the relevant JSX when one function renders several examples. **Full file** includes imports and helpers and highlights the selected lines. **Copy** copies the current view without line numbers. Press Escape within the viewer to return to its trigger.
+Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are optional. Use the arrow keys to move through results, Enter to open one and Escape to clear the filter.
+
+**On this page** lists the visible demos in page order. Use the link icon beside **View source** to share a specific example, such as `?component=alert#fluent-intents`. Keep titles unique within a page. Use the `fluent` prop on local examples that demonstrate Fluent extensions. The badge identifies the feature independently of the selected skin.
+
+**Example** includes the selected component, imports and local declarations, without the Playground layout. Dynamic variants share their generator. **Uses Playground helpers** identifies snippets with additional project imports or local styles. **Full file** shows the original TSX and highlights the selected lines. **Copy** copies the current view without line numbers. Expand the code to read it in a dialog. Escape restores the inline viewer, then returns to the example trigger.
 
 [The Vite plugin](scripts/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
 
