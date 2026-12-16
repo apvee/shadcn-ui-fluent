@@ -43,3 +43,13 @@ test("catalog links round-trip and unknown pages fall back to Introduction", () 
   assert.deepEqual(currentPage("?view=gallery"), { view: "gallery" });
   assert.deepEqual(currentPage("?component=toast&view=gallery"), { view: "component", name: "toast" });
 });
+
+test("catalog search ignores spaces, hyphens and case, retaining partial matches", async () => {
+  const { searchComponents } = await import("../src/navigation.ts");
+  for (const query of ["inputotp", " Input OTP ", "INPUT-otp"]) {
+    assert.deepEqual(searchComponents(query), ["input-otp"]);
+  }
+  assert.deepEqual(searchComponents("input"), ["input", "input-group", "input-otp"]);
+  assert.deepEqual(searchComponents("  "), componentNames);
+  assert.deepEqual(searchComponents("no-result-here"), []);
+});

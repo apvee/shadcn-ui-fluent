@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Kbd } from "@/components/ui/kbd";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
@@ -8,7 +9,7 @@ import {
   SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import { componentNames } from "./demos/catalog";
-import { getHref, label, views, type Navigate, type Page } from "./navigation";
+import { getHref, label, searchComponents, views, type Navigate, type Page } from "./navigation";
 
 export function CatalogSidebar({ page, navigate }: {
   page: Page;
@@ -17,8 +18,8 @@ export function CatalogSidebar({ page, navigate }: {
   const { isMobile, setOpenMobile } = useSidebar();
   const [search, setSearch] = useState("");
   const [list, setList] = useState<HTMLDivElement | null>(null);
-  const query = search.trim().toLowerCase();
-  const names = componentNames.filter(name => label(name).toLowerCase().includes(query));
+  const input = useRef<HTMLInputElement>(null);
+  const names = searchComponents(search);
 
   useEffect(() => {
     setOpenMobile(false);
@@ -27,7 +28,7 @@ export function CatalogSidebar({ page, navigate }: {
   useEffect(() => {
     // History navigation can land on a component excluded by the current filter.
     if (page.view === "component") {
-      setSearch(value => label(page.name).toLowerCase().includes(value.trim().toLowerCase()) ? value : "");
+      setSearch(value => searchComponents(value).includes(page.name) ? value : "");
     }
   }, [page]);
 
@@ -38,18 +39,44 @@ export function CatalogSidebar({ page, navigate }: {
     const observer = new ResizeObserver(() => active.scrollIntoView({ block: "nearest" }));
     observer.observe(list);
     return () => observer.disconnect();
-  }, [list, page, query]);
+  }, [list, page, search]);
 
   useEffect(() => {
-    if (isMobile) return;
     // The desktop catalog has no toggle. Keep the provider's window shortcut
     // from cancelling the browser default or writing a sidebar_state cookie.
-    function keepBrowserShortcut(event: KeyboardEvent) {
-      if (event.key === "b" && (event.ctrlKey || event.metaKey)) event.stopPropagation();
+    function shortcut(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.defaultPrevented) return;
+      if (!isMobile && event.key === "b") event.stopPropagation();
+      if (event.key.toLowerCase() !== "k" || event.isComposing) return;
+      if (event.target instanceof HTMLElement && event.target !== input.current &&
+        event.target.closest('input, textarea, select, [contenteditable=true], [role=dialog], [role=alertdialog]')) return;
+      event.preventDefault();
+      if (isMobile && !input.current) setOpenMobile(true);
+      else input.current?.select();
     }
-    document.addEventListener("keydown", keepBrowserShortcut);
-    return () => document.removeEventListener("keydown", keepBrowserShortcut);
-  }, [isMobile]);
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, [isMobile, setOpenMobile]);
+
+  function move(event: ReactKeyboardEvent) {
+    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const links = Array.from(list?.querySelectorAll("a") ?? []);
+    const index = links.findIndex(link => link === event.target);
+    if (event.target !== input.current && index < 0) return;
+    if (event.key === "Escape" && (search || index >= 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setSearch("");
+      input.current?.focus();
+    } else if (event.key === "Enter" && index < 0) {
+      event.preventDefault();
+      links[0]?.click();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const next = index + (event.key === "ArrowDown" ? 1 : -1);
+      (links[next] ?? input.current)?.focus();
+    }
+  }
 
   function pageLink(destination: Page, title: string, active: boolean) {
     return (
@@ -70,7 +97,7 @@ export function CatalogSidebar({ page, navigate }: {
 
   return (
     <Sidebar variant="inset" className="top-14 h-auto pt-0">
-      <nav aria-label="Catalog" className="flex min-h-0 flex-1 flex-col">
+      <nav aria-label="Catalog" onKeyDown={move} className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="shrink-0 gap-1">
           <SidebarMenu className="mb-3">
             {(["introduction", "gallery"] as const).map((view) => (
@@ -83,15 +110,21 @@ export function CatalogSidebar({ page, navigate }: {
           <InputGroup>
             <InputGroupAddon><SearchIcon /></InputGroupAddon>
             <InputGroupInput
+              ref={input}
+              autoFocus={isMobile}
+              aria-keyshortcuts="Meta+k Control+k"
               type="search"
               aria-label="Search components"
-              placeholder="Search components"
+              placeholder="Search"
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
                 list?.scrollTo(0, 0);
               }}
             />
+            {!search && <InputGroupAddon align="inline-end" aria-hidden="true">
+              <Kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</Kbd>
+            </InputGroupAddon>}
           </InputGroup>
         </SidebarHeader>
         <SidebarContent ref={setList} className="playground-catalog-list overscroll-contain">

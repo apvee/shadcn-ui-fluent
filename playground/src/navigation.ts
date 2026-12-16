@@ -16,6 +16,12 @@ export function label(name: ComponentName) {
   return specialNames[name] ?? name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
 }
 
+export function searchComponents(search: string) {
+  const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, "");
+  const query = normalize(search);
+  return componentNames.filter(name => normalize(label(name)).includes(query));
+}
+
 export function currentPage(search: string): Page {
   const params = new URLSearchParams(search);
   const name = componentNames.find((entry) => entry === params.get("component"));
