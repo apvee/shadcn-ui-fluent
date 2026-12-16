@@ -18,14 +18,14 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
   return (
     <article className="playground-introduction">
       <p className="text-lg leading-relaxed">
-        Explore Fluent UI 9 on the shadcn/ui Base Nova components you already use.
+        Explore Fluent Design on the shadcn/ui Base Nova components you already use.
         The theme changes their appearance while keeping the same markup, props and keyboard behavior.
       </p>
 
       <section>
         <h2>Compare the same controls</h2>
         <p>
-          Edit the project name, then switch between Nova and Fluent UI 9 in the header.
+          Edit the project name, then switch between Nova and Fluent Design in the header.
           Your text stays in place. Try a different Fluent accent and tab through the controls to compare focus indicators.
         </p>
         <form className="flex max-w-md items-end gap-2 py-2" onSubmit={(event) => event.preventDefault()}>
@@ -44,7 +44,7 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
-          Base Nova keeps the layout and spacing familiar. Fluent UI 9 tokens set colors,
+          Base Nova keeps the layout and spacing familiar. Fluent Design tokens set colors,
           typography, corner radii and shadows. Microsoft Copilot inspired the softer shapes of controls
           and panels. A few targeted CSS rules refine details like hover and pressed states.
           The goal is a visual balance between Nova and Fluent, without aiming for a pixel-perfect match.
@@ -81,7 +81,7 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>Share a palette with FluentProvider</h2>
         <p>
-          The light and dark web palettes work with CSS alone. If your app already uses Fluent UI 9,
+          The light and dark web palettes work with CSS alone. If your app already uses Fluent UI React,
           wrap the interface in <code>FluentProvider</code> to share its tokens. Keep the provider theme
           and the <code>dark</code> class in sync.
         </p>
@@ -107,7 +107,7 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <details onToggle={(event) => setShowExample(event.currentTarget.open)}>
           <summary className="font-medium">Try a nested palette and dialog</summary>
           <p className="my-3">
-            Choose Fluent UI 9, open the dialog and select Change accent. The buttons inside this
+            Choose Fluent Design, open the dialog and select Change accent. The buttons inside this
             example switch between purple and green while the header keeps its own accent.
           </p>
           {showExample && (

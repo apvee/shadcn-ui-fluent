@@ -112,6 +112,17 @@ test("the introduction and variant demos render the Base Nova controls", async (
     optimizeDeps: { noDiscovery: true },
   });
   t.after(() => server.close());
+  const { Header } = await server.ssrLoadModule("/src/Header.tsx");
+  const { SidebarProvider } = await server.ssrLoadModule("/src/components/ui/sidebar.tsx");
+  const { TooltipProvider } = await server.ssrLoadModule("/src/components/ui/tooltip.tsx");
+  for (const skin of ["nova", "fluent"]) {
+    const theme = { skin, mode: "light", activeAccent: skin === "fluent" ? "web" : undefined };
+    const html = renderToStaticMarkup(createElement(SidebarProvider, null,
+      createElement(TooltipProvider, null, createElement(Header, { theme }))));
+    assert.equal(html.includes("Fluent accent"), skin === "fluent");
+    assert.ok(html.includes("md:in-data-[skin=fluent]:ps-(--space-x-md)"));
+  }
+
   const { Introduction } = await server.ssrLoadModule("/src/Introduction.tsx");
   const repository = "https://github.com/apvee/shadcn-ui-fluent";
   const introduction = renderToStaticMarkup(createElement(Introduction, { repository }));
@@ -130,13 +141,17 @@ test("the introduction and variant demos render the Base Nova controls", async (
     return (html.match(/<[^>]+>/g) ?? []).filter(tag => tag.includes(`data-slot="${slot}"`));
   }
 
+  const collapsible = await renderSlots("local/pages/collapsible-example", "input");
+  const ids = collapsible.map(tag => tag.match(/ id="([^"]+)"/)?.[1]).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, "each radius control needs its own label target");
+
   const alerts = await renderSlots("AlertIntents", "alert");
   assert.equal(alerts.length, 4);
   for (const intent of ["info", "success", "warning", "error"]) {
     assert.ok(alerts.some(tag => tag.includes(`data-intent="${intent}"`)), intent);
   }
 
-  const fieldDemo = await server.ssrLoadModule("/src/demos/upstream/field-example.tsx");
+  const fieldDemo = await server.ssrLoadModule("/src/demos/local/pages/field-example.tsx");
   const fieldTags = renderToStaticMarkup(createElement(fieldDemo.default)).match(/<[^>]+>/g);
   for (const name of ["input", "textarea", "select", "native-select", "switch", "slider", "otp"]) {
     const id = `${name}-invalid-error`;
@@ -145,9 +160,9 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
 
   for (const [demo, exportName, count] of [
-    ["audit-local/table", "default", 2],
-    ["documented/data-table-demo", "DataTableDemo", 1],
-    ["documented/data-table-rtl", "DataTableRtl", 1],
+    ["local/extras/table", "default", 2],
+    ["local/documented/data-table-demo", "DataTableDemo", 1],
+    ["local/documented/data-table-rtl", "DataTableRtl", 1],
   ]) {
     const controls = await renderSlots(demo, "switch", undefined, exportName);
     assert.equal(controls.length, 1, demo);
@@ -169,28 +184,26 @@ test("the introduction and variant demos render the Base Nova controls", async (
     combobox: "input-group-control", "input-group": "input-group", "input-group-textarea": "input-group",
   })) {
     const tags = await renderSlots("FieldAppearances", slot, { kind });
-    assert.equal(tags.length, kind.endsWith("textarea") ? 9 : 12, kind);
-    assert.equal(tags.filter(tag => !tag.includes("data-appearance=")).length, 3, kind);
+    const text = kind === "input" || kind === "textarea";
+    const states = text ? 4 : 3;
+    const appearances = kind.endsWith("textarea") ? 3 : 4;
+    assert.equal(tags.length, appearances * states, kind);
+    assert.equal(tags.filter(tag => !tag.includes("data-appearance=")).length, states, kind);
+    if (text) assert.equal(tags.filter(tag => /readonly/i.test(tag)).length, appearances);
     if (kind === "combobox") assert.ok(tags.every(tag => tag.includes('role="combobox"')));
     for (const value of ["underline", "filled-lighter", "filled-darker"]) {
       const count = tags.filter(tag => tag.includes(`data-appearance="${value}"`)).length;
-      assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : 3, kind);
+      assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : states, kind);
     }
   }
 });
 
 test("Nova uses the built-in indeterminate state only on the Progress page", async () => {
-  const css = await readFile(new URL("../src/demos/upstream/progress-example.css", import.meta.url), "utf8");
-  const demo = await readFile(new URL("../src/demos/upstream/progress-example.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../src/demos/local/pages/progress-example.css", import.meta.url), "utf8");
+  const demo = await readFile(new URL("../src/demos/local/pages/progress-example.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(css + demo, /playground-progress-indeterminate/);
   assert.ok(demo.includes('import "./progress-example.css"'));
   assert.ok(demo.includes("value={null}"));
   assert.ok(css.includes('[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
   assert.ok(css.includes("prefers-reduced-motion: no-preference"));
-});
-
-test("the Playground header uses scoped spacing only inside Fluent", async () => {
-  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(app, /--fluent-|--nova-fallback-/);
-  assert.match(app, /md:in-data-\[skin=fluent\]:ps-\(--space-x-md\)/);
 });

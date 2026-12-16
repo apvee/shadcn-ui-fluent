@@ -1,13 +1,12 @@
 // Import only prop names and defaults. Neither MDX nor remote code runs at build time.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
-import { execFileSync } from "node:child_process"
+import { verifyRevision } from "../import-sources.mjs"
 
 const checkout = process.argv[2]
 if (!checkout) throw new Error("Pass the shadcn checkout as the first argument")
 const { revision } = JSON.parse(readFileSync(new URL("../../src/demos/registry-install.json", import.meta.url)))
-const head = execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], { encoding: "utf8" }).trim()
-if (head !== revision) throw new Error("Expected shadcn at " + revision)
+verifyRevision(checkout, revision)
 
 const directory = resolve(checkout, "apps/v4/content/docs/components/base")
 const tables = {}

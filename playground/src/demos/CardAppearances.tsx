@@ -8,15 +8,10 @@ const appearances = [
   { id: "card-example-subtle", title: "Subtle", appearance: "subtle" },
 ];
 
-const selectionExamples = [
-  { title: "Selectable cards", disabled: false },
-  { title: "Disabled cards", disabled: true },
-];
-
 export default function CardAppearances() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Fluent appearances">
+      <Example fluent title="Fluent appearances">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <Card key={id} id={id} tabIndex={-1} data-appearance={appearance}>
@@ -29,7 +24,7 @@ export default function CardAppearances() {
           ))}
         </div>
       </Example>
-      <Example title="Clickable cards">
+      <Example fluent title="Clickable cards">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <a key={id} href={`#${id}`} aria-label={`Go to the ${title} example`}
@@ -44,32 +39,39 @@ export default function CardAppearances() {
           ))}
         </div>
       </Example>
-      {selectionExamples.map(({ title: sectionTitle, disabled }) => (
-        <Example key={sectionTitle} title={sectionTitle}>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {appearances.map(({ id, title, appearance }) => {
-              const checkboxId = `${id}-${disabled ? "disabled" : "selection"}`;
-              return (
-                <Card key={id} data-appearance={appearance} className="relative">
-                  <CardHeader>
-                    <CardTitle>
-                      <label htmlFor={checkboxId}
-                        className={disabled ? undefined : "cursor-pointer after:absolute after:inset-0"}>
-                        {title}
-                      </label>
-                    </CardTitle>
-                    <CardAction>
-                      <input id={checkboxId} type="checkbox" data-card-selection disabled={disabled}
-                        className="relative z-10 size-4 accent-primary disabled:cursor-not-allowed" />
-                    </CardAction>
-                  </CardHeader>
-                  <CardContent>Weekly report</CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </Example>
-      ))}
+      <Example fluent title="Selectable cards">
+        <SelectionCards />
+      </Example>
+      <Example fluent title="Disabled cards">
+        <SelectionCards disabled />
+      </Example>
     </ExampleWrapper>
+  );
+}
+
+function SelectionCards({ disabled = false }: { disabled?: boolean }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {appearances.map(({ id, title, appearance }) => {
+        const checkboxId = `${id}-${disabled ? "disabled" : "selection"}`;
+        return (
+          <Card key={id} data-appearance={appearance} className="relative">
+            <CardHeader>
+              <CardTitle>
+                <label htmlFor={checkboxId}
+                  className={disabled ? undefined : "cursor-pointer after:absolute after:inset-0"}>
+                  {title}
+                </label>
+              </CardTitle>
+              <CardAction>
+                <input id={checkboxId} type="checkbox" data-card-selection disabled={disabled}
+                  className="relative z-10 size-4 accent-primary disabled:cursor-not-allowed" />
+              </CardAction>
+            </CardHeader>
+            <CardContent>Weekly report</CardContent>
+          </Card>
+        );
+      })}
+    </div>
   );
 }

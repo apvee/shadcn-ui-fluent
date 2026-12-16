@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm reference && vite",
+    "import:examples": "node scripts/import-examples.mjs",
     "reference": "node scripts/reference/generate.mjs",
     "gallery:accents": "node scripts/generate-gallery-accents.ts",
     "typecheck": "tsc --noEmit",
+    "check:unused": "node --test scripts/unused.test.mjs",
     "build": "pnpm reference && pnpm gallery:accents && pnpm typecheck && vite build",
-    "test": "node --test scripts/theme.test.mjs scripts/reference.test.mjs"
+    "test:browser": "node --test scripts/browser.test.ts",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",
@@ -53,6 +56,7 @@
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "@vitejs/plugin-react": "6.3.1",
+    "playwright": "1.60.0",
     "shadcn": "4.24.1",
     "typescript": "5.9.3",
     "vite": "8.4.2"

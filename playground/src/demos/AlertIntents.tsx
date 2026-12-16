@@ -15,7 +15,7 @@ const examples = [
 export default function AlertIntents() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Fluent intents">
+      <Example fluent title="Fluent intents">
         <div className="grid gap-3 sm:grid-cols-2">
           {examples.map(({ intent, Icon, title, message }) => (
             <div key={intent} className="grid gap-1">

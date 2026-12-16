@@ -14,11 +14,9 @@ import {
 import {
   Table,
   TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
+  TableCell, TableHead,
   TableHeader,
-  TableRow,
+  TableRow
 } from "@/components/ui/table"
 
 const INVOICE_ITEMS = [

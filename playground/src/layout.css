@@ -1,3 +1,8 @@
+/* Reserve space for the page scrollbar when a Fluent menu locks scrolling. */
+html:has(#root > .playground[data-skin="fluent"]) {
+  scrollbar-gutter: stable;
+}
+
 .playground {
   font-family: var(--nova-font-sans, "Geist Variable", sans-serif);
 }
@@ -21,8 +26,37 @@
   cursor: pointer;
 }
 
-.playground-content { min-width: 0; width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
+.playground-catalog-list {
+  --catalog-thumb: color-mix(in srgb, var(--sidebar-foreground) 28%, transparent);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--catalog-thumb) transparent;
+  scroll-padding-block: .25rem;
+}
+.playground-catalog-list:is(:hover, :focus-within) {
+  --catalog-thumb: color-mix(in srgb, var(--sidebar-foreground) 55%, transparent);
+}
+/* Override SidebarContent's hidden scrollbar only in the catalog. */
+@supports selector(::-webkit-scrollbar) {
+  .playground-catalog-list { scrollbar-width: auto; scrollbar-color: auto; }
+  .playground-catalog-list::-webkit-scrollbar { display: block; width: 6px; }
+  .playground-catalog-list::-webkit-scrollbar-thumb { background: var(--catalog-thumb); border-radius: 6px; }
+}
+
+.playground-content { scroll-margin-top: 9rem; }
 .playground-content:focus { outline: none; }
+.playground-content :is([data-example-title], #api-reference) { scroll-margin-top: 9rem; }
+@media (min-width: 64rem) {
+  .playground-page-header:has(button) {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 19;
+    background: var(--background);
+    padding-block: .75rem;
+    margin-block: -.75rem .75rem;
+  }
+}
+.playground-page { width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
 .playground-page-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.5rem; }
 .playground-page-header h1 { font-size: clamp(1.7rem, 3.2vw, 2.8rem); line-height: 1.12; font-weight: 650; letter-spacing: -.025em; }
 .playground-page-header p { color: var(--muted-foreground); font-size: .92rem; margin-top: .6rem; }
@@ -35,12 +69,15 @@
 .playground-introduction p code { padding: .125rem .25rem; border-radius: var(--nova-radius-control, .25rem); overflow-wrap: anywhere; }
 .playground-gallery { columns: 19rem; column-gap: 1rem; }
 .playground-gallery-item { display: inline-block; vertical-align: top; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
+.playground-gallery-item > [data-source-file] { margin-top: .5rem; }
 .playground-content [data-slot="example-wrapper"] { min-height: 0; padding: clamp(.55rem, 2vw, 1.5rem); gap: 1rem; }
+/* Let the second card fill its row when the first opens a full-width viewer. */
+.playground-content [data-slot="example-wrapper"]:has(> [data-source-file]) { grid-auto-flow: row dense; }
 .playground-content div:has(> [data-slot="example-wrapper"]) { background-color: transparent; }
 .playground-content [data-slot="example-content"] { padding: clamp(.8rem, 2vw, 1.6rem); }
 
 /* Measure the room left for examples after the catalog and page padding. */
-.playground-content > .bg-muted { container: examples / inline-size; }
+.playground-page > .bg-muted { container: examples / inline-size; }
 
 @container examples (width < 45rem) {
   .playground-content [data-slot="example-wrapper"] { grid-template-columns: minmax(0, 1fr); }
@@ -59,6 +96,14 @@
 @media (width < 23rem) {
   .playground-header-actions { gap: .25rem; }
   .playground-header-actions [data-slot="tabs-trigger"] { padding-inline: .25rem; }
+  .playground-header-actions #gallery-accent {
+    flex: 1;
+    min-width: 0;
+    max-width: 8.25rem;
+    padding-inline: .25rem;
+    gap: .125rem;
+  }
+  #gallery-accent [data-slot="select-value"] { font-size: .75rem; }
 }
 
 /* The imported tooltip diagram has two fixed 224px panels. Stack them when
@@ -90,4 +135,26 @@
   position: relative;
   max-width: 100%;
   overflow-x: auto;
+}
+
+.playground-source { position: static; width: 100%; max-width: none; padding: 0; }
+html:has(.playground-source:modal) { overflow: hidden; }
+.playground-source:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: none;
+  width: calc(100% - 2rem);
+  height: calc(100dvh - 2rem);
+  display: flex;
+  overflow: hidden;
+}
+.playground-source:modal [data-slot="tabs"] { width: 100%; min-height: 0; }
+.playground-source:modal [data-slot="tabs-content"] { min-height: 0; }
+.playground-source:modal [data-source-code] { height: 100%; max-height: none; }
+
+/* Reserve the trigger's space until Suspense has mounted the examples. */
+.playground-page:not(:has([data-example-title])) .playground-index-trigger { visibility: hidden; }
+@media (min-width: 64rem) {
+  .playground-content .playground-gallery-item[data-example-title] { scroll-margin-top: 11rem; }
 }

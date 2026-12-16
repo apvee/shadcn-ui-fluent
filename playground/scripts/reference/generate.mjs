@@ -2,15 +2,13 @@ import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import ts from "typescript"
-import { componentNames } from "../../src/demos/catalog.generated.ts"
-import { documentedComponentNames } from "../../src/demos/documented/catalog.generated.ts"
+import { componentNames as names } from "../../src/demos/catalog.ts"
 import { fallback } from "./copy.mjs"
 import { documentation } from "../../src/reference/sources.ts"
 import snapshot from "./shadcn.json" with { type: "json" }
 
 const root = fileURLToPath(new URL("../../", import.meta.url))
 const ui = resolve(root, "src/components/ui")
-const names = [...componentNames, ...documentedComponentNames].sort()
 const read = path => readFileSync(resolve(root, path), "utf8")
 const revision = JSON.parse(read("src/demos/registry-install.json")).revision
 const { dependencies, devDependencies } = JSON.parse(read("package.json"))
@@ -183,9 +181,11 @@ function getRows(signatures, file, checker, documented, part) {
 export function generate() {
   const options = ts.parseJsonConfigFileContent(ts.readConfigFile(resolve(root, "tsconfig.json"),ts.sys.readFile).config,ts.sys,root).options
   const files = readdirSync(ui).filter(f => f.endsWith(".tsx")).map(f => resolve(ui,f))
-  const form = resolve(root, "src/demos/ComposedExamples.tsx")
-  const demos = resolve(root,"src/demos/documented")
-  const typography = readdirSync(demos).filter(name => name.startsWith("typography-")).sort().map(f => resolve(demos,f))
+  const form = resolve(root, "src/demos/local/pages/form-example.tsx")
+  const typography = ["documented", "local/documented"].flatMap(dir => {
+    const demos = resolve(root, "src/demos", dir)
+    return readdirSync(demos).filter(name => name.startsWith("typography-")).map(f => resolve(demos, f))
+  }).sort()
   const program = ts.createProgram([...files, form, ...typography], options)
   const checker = program.getTypeChecker()
   const modules = {}
@@ -232,7 +232,7 @@ export function generate() {
     ts.forEachChild(node,visit)
   }
   for (const file of program.getSourceFiles()) {
-    if (file.fileName.includes("/demos/documented/typography-")) visit(file)
+    if (typography.includes(file.fileName)) visit(file)
   }
   for (const [name,sig] of tags) collect("typography",name,[sig],sig.getDeclaration()?.getSourceFile() ?? program.getSourceFile(form))
 

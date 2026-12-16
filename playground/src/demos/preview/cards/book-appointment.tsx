@@ -19,7 +19,6 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@/components/ui/toggle-group"
-import { IconPlaceholder } from "@/demos/icon-placeholder"
 
 export function BookAppointment() {
   return (

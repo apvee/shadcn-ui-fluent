@@ -26,7 +26,7 @@ const table: Extension[] = [
   },
   {
     target: "Table", attribute: "data-appearance", values: ["card"],
-    description: "The default is flat. Card adds a shadow and rounds the table container to 12, 8 or 6 px according to density. Keep filters and pagination outside. Use aria-selected on TableRow for selected rows.",
+    description: "The default is flat. Card adds a shadow and rounds the table container to 12, 8 or 4 px by default, depending on density. Keep filters and pagination outside. Use aria-selected on TableRow for selected rows.",
     example: '<Table data-appearance="card" data-size="extra-small">…</Table>',
   },
 ];

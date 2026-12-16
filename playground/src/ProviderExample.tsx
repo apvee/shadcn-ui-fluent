@@ -22,7 +22,7 @@ export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
             <CardHeader>
               <CardTitle>Inherited tokens</CardTitle>
               <CardDescription>
-                Select Fluent UI 9 to see the custom primary color and popup backgrounds.
+                Select Fluent Design to see the custom primary color and popup backgrounds.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-3">
