@@ -102,3 +102,9 @@ test("unwraps a single element at the original indentation and keeps keys on map
   const chart = indexSource(read("local/extras/chart.tsx")).fallback.snippet;
   assert.match(chart, /key=\{title\}/);
 });
+
+test("the viewer flags Playground imports, including hooks, independently of the example text", () => {
+  const block = indexSource(read("upstream/code-block-example.tsx"));
+  assert.equal(block.examples["Line Numbers"].needsHelpers, true);
+  assert.equal(indexSource(read("upstream/alert-example.tsx")).examples.Basic.needsHelpers, false);
+});

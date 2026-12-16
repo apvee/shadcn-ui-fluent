@@ -104,6 +104,7 @@ export function snippetBuilder(file: ts.SourceFile) {
     const extraIcons = [...icons].filter(icon => !imports.has(icon));
     if (keyedFragment) header.push('import { Fragment } from "react";');
     if (extraIcons.length) header.push(`import { ${extraIcons.join(", ")} } from "lucide-react";`);
-    return [header.join("\n"), ...body].filter(Boolean).join("\n\n");
+    const needsHelpers = header.some(line => /(?:from|import) ["'](@\/(?!components\/ui\/)|\.)/.test(line));
+    return { snippet: [header.join("\n"), ...body].filter(Boolean).join("\n\n"), needsHelpers };
   };
 }

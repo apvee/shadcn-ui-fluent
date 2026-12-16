@@ -68,13 +68,13 @@ export function CatalogSidebar({ page, navigate }: {
       event.stopPropagation();
       setSearch("");
       input.current?.focus();
-    } else if (event.key === "Enter" && index < 0) {
+    } else if (event.key === "Enter" && index < 0 && search.trim()) {
       event.preventDefault();
       links[0]?.click();
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    } else if (links.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
-      const next = index + (event.key === "ArrowDown" ? 1 : -1);
-      (links[next] ?? input.current)?.focus();
+      const next = event.key === "ArrowDown" ? index + 1 : index <= 0 ? links.length - 1 : index - 1;
+      links[next % links.length].focus();
     }
   }
 

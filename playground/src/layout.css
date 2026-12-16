@@ -140,3 +140,9 @@ html:has(#root > .playground[data-skin="fluent"]) {
 .playground-expanded-source [data-slot="tabs"] { width: 100%; min-height: 0; }
 .playground-expanded-source [data-slot="tabs-content"] { min-height: 0; }
 .playground-expanded-source [data-source-code] { height: 100%; max-height: none; }
+
+/* Reserve the trigger's space until Suspense has mounted the examples. */
+.playground-page:not(:has([data-example-title])) .playground-index-trigger { visibility: hidden; }
+@media (min-width: 64rem) {
+  .playground-content .playground-gallery-item[data-example-title] { scroll-margin-top: 11rem; }
+}

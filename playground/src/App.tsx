@@ -85,7 +85,7 @@ export default function App() {
                     </div>
                     {page.view !== "introduction" && (
                       <div className="flex flex-wrap items-center gap-1">
-                        <OnThisPage reference={page.view === "component"} />
+                        <OnThisPage />
                         {page.view === "component" && <>
                           <a className={buttonVariants({ variant: "link", size: "sm" })} href="#api-reference">API Reference</a>
                           <a className={buttonVariants({ variant: "link", size: "sm" })} href={documentation(page.name)}>

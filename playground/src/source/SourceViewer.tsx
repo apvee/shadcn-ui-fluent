@@ -8,7 +8,7 @@ import { loadSource } from "./sources";
 
 type Source = Awaited<ReturnType<typeof loadSource>>;
 
-function Code({ source, full }: { source: Source; full: boolean }) {
+function Code({ source, full, position }: { source: Source; full: boolean; position?: number }) {
   const pre = useRef<HTMLPreElement>(null);
   const text = full ? source.code : source.snippet;
   const [lines, setLines] = useState<ReactNode[]>();
@@ -20,9 +20,10 @@ function Code({ source, full }: { source: Source; full: boolean }) {
     return () => { current = false; };
   }, [text]);
   useLayoutEffect(() => {
-    const target = pre.current?.querySelector<HTMLElement>("[data-highlighted]");
-    if (pre.current && target) pre.current.scrollTop = target.offsetTop - 48;
-  }, [lines]);
+    if (!pre.current) return;
+    const target = pre.current.querySelector<HTMLElement>("[data-highlighted]");
+    pre.current.scrollTop = position ?? (target ? target.offsetTop - 48 : 0);
+  }, [lines, position]);
 
   return (
     <pre ref={pre} data-source-code="" dir="ltr" aria-label="TSX source" tabIndex={0}
@@ -47,6 +48,8 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
   const [view, setView] = useState("example");
   const [feedback, setFeedback] = useState("");
   const viewer = useRef<HTMLDivElement>(null);
+  const expandedViewer = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<number>();
 
   useEffect(() => {
     let current = true;
@@ -78,12 +81,12 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
     }
   }
 
-  const needsHelpers = source && /from ["'](@\/demos\/|\.)|import ["']\./.test(source.snippet);
   function content(expanded: boolean) {
     return (
-      <Tabs ref={expanded ? undefined : viewer} className="min-w-0 scroll-mt-36 gap-0" value={view}
+      <Tabs ref={expanded ? expandedViewer : viewer} className="min-w-0 scroll-mt-36 gap-0" value={view}
         onValueChange={value => {
           setView(value);
+          setPosition(undefined);
           setFeedback("");
         }}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2.5">
@@ -113,13 +116,13 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
           <code className="[overflow-wrap:anywhere]">{file.split("/").at(-1)}</code>
           {source && <span className="ms-auto text-muted-foreground">
             {view === "file" ? `Playground source · L${source.start}–${source.end}`
-              : needsHelpers ? "Uses Playground helpers" : "Reusable TSX"}
+              : source.needsHelpers ? "Uses Playground helpers" : "Reusable TSX"}
           </span>}
         </div>
         <div role="status" className={feedback && feedback !== "Copied" ? "p-3 text-sm" : "sr-only"}>{feedback}</div>
         {["example", "file"].map(value => (
           <TabsContent key={value} value={value} tabIndex={-1}>
-            {source ? <Code source={source} full={value === "file"} />
+            {source ? <Code source={source} full={value === "file"} position={position} />
               : <p role="status" className="p-3 text-sm">{failed ? "Unable to load source. Reload the page to try again." : "Loading source…"}</p>}
           </TabsContent>
         ))}
@@ -128,7 +131,10 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
   }
 
   return (
-    <Dialog>
+    <Dialog onOpenChange={open => {
+      const current = open ? viewer : expandedViewer;
+      setPosition(current.current?.querySelector("pre")?.scrollTop);
+    }}>
       {content(false)}
       <DialogContent showCloseButton={false} aria-describedby={undefined}
         onKeyDown={event => {

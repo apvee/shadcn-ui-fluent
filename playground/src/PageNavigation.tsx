@@ -3,7 +3,7 @@ import { ArrowUpIcon, ChevronDownIcon, ListIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export function ExampleTitle({ title, fluent }: { title: string; fluent: boolean }) {
@@ -31,34 +31,41 @@ export function RestoreFragment() {
   return null;
 }
 
-type Entry = { id: string; title: string; fluent: boolean };
+type Entry = { id: string; title: string; fluent: boolean; current: boolean };
 
-export function OnThisPage({ reference }: { reference: boolean }) {
+export function OnThisPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   function readExamples(open: boolean) {
     if (!open) return;
     // Read only when opening so dynamically rendered and skin-specific examples stay in sync.
-    const examples = document.querySelectorAll<HTMLElement>("#playground-content [data-example-title]");
-    setEntries(Array.from(examples).filter(node => node.getClientRects().length).map(node => ({
-      id: node.id, title: node.dataset.exampleTitle!, fluent: node.hasAttribute("data-fluent-example"),
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>("#playground-content [data-example-title], #api-reference"))
+      .filter(node => node.getClientRects().length);
+    if (!nodes.length) return;
+    const offset = parseFloat(getComputedStyle(nodes[0]).scrollMarginTop) + 4;
+    const current = nodes.reduce((best, node) => {
+      const top = node.getBoundingClientRect().top;
+      const previous = best.getBoundingClientRect().top;
+      if (top === previous) return location.hash === "#" + node.id ? node : best;
+      return top <= offset && (previous > offset || top > previous) ? node : best;
+    });
+    setEntries(nodes.map(node => ({
+      id: node.id, title: node.dataset.exampleTitle ?? "API Reference",
+      fluent: node.hasAttribute("data-fluent-example"), current: node === current,
     })));
   }
   return (
     <DropdownMenu modal={false} onOpenChange={readExamples}>
-      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+      <DropdownMenuTrigger render={<Button className="playground-index-trigger" variant="outline" size="sm" />}>
         <ListIcon /> On this page <ChevronDownIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="max-h-80 w-64 max-w-[90vw]" aria-label="On this page">
-        {entries.map(({ id, title, fluent }) => (
+        {entries.map(({ id, title, fluent, current }) => (
           <DropdownMenuItem key={id} render={<a href={"#" + id} />}
-            aria-current={location.hash === "#" + id ? "location" : undefined} className="aria-[current=location]:bg-accent">
+            aria-current={current ? "location" : undefined}
+            className={`aria-[current=location]:bg-accent ${id === "api-reference" ? "mt-1 border-t" : ""}`}>
             <ExampleTitle title={title} fluent={fluent} />
           </DropdownMenuItem>
         ))}
-        {reference && <>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem render={<a href="#api-reference" />}>API Reference</DropdownMenuItem>
-        </>}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -2,7 +2,7 @@ import ts from "typescript";
 import type { Plugin } from "vite";
 import { snippetBuilder } from "./example-snippet.ts";
 
-type Range = { start: number; end: number; snippet: string };
+type Range = { start: number; end: number; snippet: string; needsHelpers: boolean };
 
 // Use the original TSX, before JSX compilation or minification. Line numbers are one-based.
 export function indexSource(code: string) {
@@ -10,7 +10,7 @@ export function indexSource(code: string) {
   const line = (position: number) => file.getLineAndCharacterOfPosition(position).line + 1;
   const snippet = snippetBuilder(file);
   const range = (node: ts.Node, fn: ts.FunctionDeclaration, call?: ts.JsxElement) => ({
-    start: line(node.getStart()), end: line(node.end), snippet: snippet(fn, call),
+    start: line(node.getStart()), end: line(node.end), ...snippet(fn, call),
   });
   const examples: Record<string, Range> = Object.create(null);
   let fallback: Range | undefined;
