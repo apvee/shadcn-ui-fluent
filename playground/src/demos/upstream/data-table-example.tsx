@@ -7,10 +7,10 @@ import { DataTableRtl as Preview2 } from "@/demos/local/documented/data-table-rt
 export default function DocumentedExamples() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Demo">
+      <Example title="Demo" source="local/documented/data-table-demo.tsx">
         <Preview1 />
       </Example>
-      <Example title="RTL" className="[&>div]:grid-cols-1">
+      <Example title="RTL" source="local/documented/data-table-rtl.tsx" className="[&>div]:grid-cols-1">
         <DocumentedRtl><Preview2 /></DocumentedRtl>
       </Example>
     </ExampleWrapper>

@@ -40,7 +40,6 @@ for (const name of components) {
   files.set("upstream/" + example + ".tsx", adapt(examples.get(example)));
 }
 files.set("catalog.generated.ts", `export const componentNames = ${JSON.stringify(components, null, 2)} as const;\n`);
-files.set("example.tsx", adapt(examples.get("example")));
 files.set("mock-ai.ts", await readFile(join(source, "lib/ai.ts"), "utf8"));
 files.set("message-parts.tsx", await readFile(join(source, "components/message-parts.tsx"), "utf8"));
 

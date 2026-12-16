@@ -1,12 +1,13 @@
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
+import { exampleSources } from "./scripts/example-sources.ts"
 import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig({
   base: process.env.PLAYGROUND_BASE || "/",
-  plugins: [react(), tailwindcss()],
+  plugins: [exampleSources(), react(), tailwindcss()],
   build: {
     rolldownOptions: {
       output: {

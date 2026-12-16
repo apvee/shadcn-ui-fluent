@@ -46,7 +46,7 @@ test("a custom documentation page keeps its official previews without a duplicat
   const files = new Map();
   await importDocumentedExamples(root, root, files, new Set(["typography-example.tsx"]));
   assert.ok(files.has("documented/typography-demo.tsx"));
-  assert.ok(files.has("upstream/date-picker-example.tsx"));
+  assert.match(files.get("upstream/date-picker-example.tsx"), /source="documented\/date-picker-demo.tsx"/);
   assert.ok(!files.has("upstream/typography-example.tsx"));
 });
 
@@ -63,9 +63,11 @@ test("incomplete or modified Base Nova sources fail before publication", async t
 test("a local destination cancels the entire update, including earlier entries", async t => {
   const root = await fixture(t);
   await writeFile(join(root, "example.tsx"), "original");
+  await assert.rejects(updateDemos(root, new Map([["example.tsx", "replacement"]])), /example\.tsx/);
   await assert.rejects(updateDemos(root, new Map([
-    ["example.tsx", "changed"], ["local/sidebar.tsx", "replacement"],
+    ["message-parts.tsx", "changed"], ["local/sidebar.tsx", "replacement"],
   ])), /local\/sidebar/);
+  await assert.rejects(readFile(join(root, "message-parts.tsx")), { code: "ENOENT" });
   assert.equal(await readFile(join(root, "example.tsx"), "utf8"), "original");
 });
 
@@ -91,7 +93,7 @@ export default function Sample(props: Props) { return <Button {...props} /> }
 
 test("a second import preserves local files and includes local and imported icons", async t => {
   const root = await fixture(t);
-  const files = new Map([["example.tsx", '<IconPlaceholder lucide="CopyIcon" />']]);
+  const files = new Map([["message-parts.tsx", '<IconPlaceholder lucide="CopyIcon" />']]);
   await updateDemos(root, files);
   const icons = await readFile(join(root, "icons.generated.ts"), "utf8");
   assert.match(icons, /PanelLeftIcon/);

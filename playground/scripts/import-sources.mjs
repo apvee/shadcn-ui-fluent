@@ -75,7 +75,7 @@ function removeUnusedImports(files) {
 // Collect outputs in memory. Validate the whole batch before writing any file.
 export async function updateDemos(root, files) {
   const directories = ["upstream", "documented", "preview/cards", "audit-upstream", "audit-upstream/support"];
-  const shared = ["example.tsx", "mock-ai.ts", "message-parts.tsx", "catalog.generated.ts"];
+  const shared = ["mock-ai.ts", "message-parts.tsx", "catalog.generated.ts"];
   for (const file of files.keys()) {
     if (shared.includes(file)) continue;
     if (!directories.includes(posix.dirname(file)) || !/^[a-z0-9.-]+\.tsx?$/.test(posix.basename(file))) {

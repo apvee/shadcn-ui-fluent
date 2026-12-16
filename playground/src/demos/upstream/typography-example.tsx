@@ -20,49 +20,49 @@ import { TypographyRtl as Preview15 } from "@/demos/local/documented/typography-
 export default function DocumentedExamples() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Demo">
+      <Example title="Demo" source="local/documented/typography-demo.tsx">
         <Preview1 />
       </Example>
-      <Example title="H1">
+      <Example title="H1" source="documented/typography-h1.tsx">
         <Preview2 />
       </Example>
-      <Example title="H2">
+      <Example title="H2" source="local/documented/typography-h2.tsx">
         <Preview3 />
       </Example>
-      <Example title="H3">
+      <Example title="H3" source="documented/typography-h3.tsx">
         <Preview4 />
       </Example>
-      <Example title="H4">
+      <Example title="H4" source="documented/typography-h4.tsx">
         <Preview5 />
       </Example>
-      <Example title="P">
+      <Example title="P" source="documented/typography-p.tsx">
         <Preview6 />
       </Example>
-      <Example title="Blockquote">
+      <Example title="Blockquote" source="documented/typography-blockquote.tsx">
         <Preview7 />
       </Example>
-      <Example title="Table">
+      <Example title="Table" source="documented/typography-table.tsx">
         <Preview8 />
       </Example>
-      <Example title="List">
+      <Example title="List" source="documented/typography-list.tsx">
         <Preview9 />
       </Example>
-      <Example title="Inline Code">
+      <Example title="Inline Code" source="documented/typography-inline-code.tsx">
         <Preview10 />
       </Example>
-      <Example title="Lead">
+      <Example title="Lead" source="documented/typography-lead.tsx">
         <Preview11 />
       </Example>
-      <Example title="Large">
+      <Example title="Large" source="documented/typography-large.tsx">
         <Preview12 />
       </Example>
-      <Example title="Small">
+      <Example title="Small" source="documented/typography-small.tsx">
         <Preview13 />
       </Example>
-      <Example title="Muted">
+      <Example title="Muted" source="documented/typography-muted.tsx">
         <Preview14 />
       </Example>
-      <Example title="RTL">
+      <Example title="RTL" source="local/documented/typography-rtl.tsx">
         <DocumentedRtl><Preview15 /></DocumentedRtl>
       </Example>
     </ExampleWrapper>

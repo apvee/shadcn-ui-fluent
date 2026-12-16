@@ -13,28 +13,28 @@ import { DatePickerRtl as Preview8 } from "@/demos/documented/date-picker-rtl";
 export default function DocumentedExamples() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Demo">
+      <Example title="Demo" source="documented/date-picker-demo.tsx">
         <Preview1 />
       </Example>
-      <Example title="Basic">
+      <Example title="Basic" source="documented/date-picker-basic.tsx">
         <Preview2 />
       </Example>
-      <Example title="Range">
+      <Example title="Range" source="documented/date-picker-range.tsx">
         <Preview3 />
       </Example>
-      <Example title="Dob">
+      <Example title="Dob" source="documented/date-picker-dob.tsx">
         <Preview4 />
       </Example>
-      <Example title="Input">
+      <Example title="Input" source="documented/date-picker-input.tsx">
         <Preview5 />
       </Example>
-      <Example title="Time">
+      <Example title="Time" source="documented/date-picker-time.tsx">
         <Preview6 />
       </Example>
-      <Example title="Natural Language">
+      <Example title="Natural Language" source="local/documented/date-picker-natural-language.tsx">
         <Preview7 />
       </Example>
-      <Example title="RTL">
+      <Example title="RTL" source="documented/date-picker-rtl.tsx">
         <DocumentedRtl><Preview8 /></DocumentedRtl>
       </Example>
     </ExampleWrapper>

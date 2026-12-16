@@ -31,9 +31,10 @@ export async function importDocumentedExamples(source, root, files, localPages) 
       const label = rtl ? "RTL" : variant.replace(/(^|-)([a-z])/g, (_, separator, char) =>
         (separator ? " " : "") + char.toUpperCase());
       if (!isLocal) files.set(`documented/${name}.tsx`, generated + adapt(code));
-      imports.push(`import { ${exported} as ${alias} } from "@/demos/${isLocal ? "local/" : ""}documented/${name}";`);
+      const sourceFile = `${isLocal ? "local/" : ""}documented/${name}`;
+      imports.push(`import { ${exported} as ${alias} } from "@/demos/${sourceFile}";`);
       examples.push([
-        `      <Example title="${label}"${page === "data-table" && rtl ? ' className="[&>div]:grid-cols-1"' : ""}>`,
+        `      <Example title="${label}" source="${sourceFile}.tsx"${page === "data-table" && rtl ? ' className="[&>div]:grid-cols-1"' : ""}>`,
         rtl ? `        <DocumentedRtl><${alias} /></DocumentedRtl>` : `        <${alias} />`,
         "      </Example>",
       ].join("\n"));

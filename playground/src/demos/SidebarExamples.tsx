@@ -3,7 +3,14 @@ import { ArrowUpRightIcon, MonitorIcon, SmartphoneIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { SourceGroup, useExampleSource } from "@/source/SourceGroup"
 import { RailSwitch } from "./SidebarPreviewRail"
+
+const files = import.meta.glob<{ default: React.ComponentType }>("./local/sidebar/*.tsx")
+function preview(name: string) {
+  const file = "local/sidebar/" + name + ".tsx"
+  return { file, Demo: lazy(files["./" + file]) }
+}
 
 const Workspace = lazy(() => import("./local/sidebar/workspace"))
 
@@ -11,47 +18,48 @@ const examples = [
   {
     id: "standard", title: "Standard", setting: 'variant="sidebar"',
     description: "The sidebar sits against the left edge. Close it to give the content the full width.",
-    Demo: lazy(() => import("./local/sidebar/sidebar-example")),
+    ...preview("sidebar-example"),
   },
   {
     id: "floating", title: "Floating", setting: 'variant="floating"',
     description: "The sidebar floats away from the edges with rounded corners and a shadow. Open a section menu to explore its actions.",
-    Demo: lazy(() => import("./local/sidebar/sidebar-floating-example")),
+    ...preview("sidebar-floating-example"),
   },
   {
     id: "inset", title: "Inset", setting: 'variant="inset"',
     description: "The main content sits in an inset panel. The sidebar shares the window background.",
-    Demo: lazy(() => import("./local/sidebar/sidebar-inset-example")),
+    ...preview("sidebar-inset-example"),
   },
   {
     id: "icon", title: "Icon", setting: 'collapsible="icon"',
     description: "Collapse the sidebar to icons, then hover over an item.",
-    Demo: lazy(() => import("./local/sidebar/sidebar-icon-example")),
+    ...preview("sidebar-icon-example"),
   },
   {
     id: "right", title: "Right", setting: 'side="right"',
     description: "The sidebar opens on the right. Try both submenu sizes.",
-    Demo: () => <Workspace layout="right" />,
+    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="right" />,
   },
   {
     id: "fixed", title: "Permanent", setting: 'collapsible="none"',
     description: "The sidebar stays visible next to the content even when the window narrows.",
-    Demo: () => <Workspace layout="fixed" />,
+    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="fixed" />,
   },
   {
     id: "controlled", title: "Controlled", setting: 'open={open}',
     description: "On desktop, change the width or disable the clickable rail. The toggle button and Ctrl/⌘ + B still work.",
-    Demo: () => <Workspace layout="controlled" />,
+    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="controlled" />,
   },
   {
     id: "rtl", title: "RTL", setting: 'dir="rtl"',
     description: "Switch between English, Arabic and Hebrew to compare text direction and sidebar placement.",
-    Demo: lazy(() => import("./local/sidebar/sidebar-rtl")),
+    ...preview("sidebar-rtl"),
   },
 ]
 
 function PreviewSection({ example }: { example: typeof examples[number] }) {
   const { id, title, description } = example
+  const { button, panel } = useExampleSource(title, example.file)
   const [mobile, setMobile] = useState(false)
   const [railEnabled, setRailEnabled] = useState(true)
   const href = "?sidebar-preview=" + id
@@ -62,6 +70,7 @@ function PreviewSection({ example }: { example: typeof examples[number] }) {
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
             <Badge variant="secondary"><code>{example.setting}</code></Badge>
+            {button}
           </div>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
@@ -85,6 +94,7 @@ function PreviewSection({ example }: { example: typeof examples[number] }) {
       </div>
       <iframe title={`Sidebar ${title}`} src={href} loading="lazy" data-rail={railEnabled ? "on" : "off"}
         className={`mx-auto block h-[clamp(36rem,72dvh,52rem)] w-full rounded-xl border bg-background ${mobile ? "@min-[770px]:max-w-[390px]" : ""}`} />
+      {panel}
     </section>
   )
 }
@@ -102,7 +112,7 @@ export default function SidebarExamples({ preview }: { preview?: string }) {
           <a key={id} href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>{title}</a>
         ))}
       </nav>
-      {examples.map(example => <PreviewSection key={example.id} example={example} />)}
+      <SourceGroup>{examples.map(example => <PreviewSection key={example.id} example={example} />)}</SourceGroup>
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import type { ComponentType } from "react";
+import { SourceGroup, useExampleSource } from "@/source/SourceGroup";
 import { ActivateAgentDialog } from "../local/cards/activate-agent-dialog";
 import { AnalyticsCard } from "./cards/analytics-card";
 import { AnomalyAlert } from "./cards/anomaly-alert";
@@ -36,10 +38,33 @@ const cards = [
   NoTeamMembers, SkeletonLoading, NotFound,
 ];
 
+// Match by component identity. Production builds can minify component names.
+const modules = import.meta.glob<Record<string, ComponentType>>(["./cards/*.tsx", "../local/cards/*.tsx"], { eager: true });
+const items = cards.map(Card => {
+  const path = Object.keys(modules).find(key => Object.values(modules[key]).includes(Card));
+  if (!path) throw new Error("Missing Gallery source: " + Card.name);
+  const file = path.startsWith("./") ? "preview/" + path.slice(2) : path.slice(3);
+  const title = file.split("/").at(-1)!.replace(".tsx", "").replaceAll("-", " ");
+  return { Card, file, title };
+});
+
+function GalleryItem({ Card, file, title }: typeof items[number]) {
+  const { button, panel } = useExampleSource(title, file);
+  return (
+    <div className="playground-gallery-item">
+      <div className="mb-1 flex justify-end">{button}</div>
+      <Card />
+      {panel}
+    </div>
+  );
+}
+
 export default function Gallery() {
   return (
-    <div className="playground-gallery">
-      {cards.map((Card) => <div className="playground-gallery-item" key={Card.name}><Card /></div>)}
-    </div>
+    <SourceGroup>
+      <div className="playground-gallery">
+        {items.map(item => <GalleryItem key={item.file} {...item} />)}
+      </div>
+    </SourceGroup>
   );
 }

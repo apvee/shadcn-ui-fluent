@@ -44,6 +44,12 @@ Append these queries to the Playground URL. See the [theme attribute reference](
 | `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
 | `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
 
+## Example source
+
+Choose **View source** beside a demo to read its local TSX while the preview stays interactive. **Example** shows the function, the shared generator for a dynamic variant, or the relevant JSX when one function renders several examples. **Full file** includes imports and helpers and highlights the selected lines. **Copy** copies the current view without line numbers. Press Escape within the viewer to return to its trigger.
+
+[The Vite plugin](scripts/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
+
 ## Component API Reference
 
 Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The **Fluent extensions** section describes the theme attributes separately from the component API. The examples use the same background as the page in both skins.
@@ -122,7 +128,7 @@ pnpm --dir playground test
 git diff -- playground
 ```
 
-The importer checks the checkout commit, local edits in the source paths and the SHA-256 digest of the UI names and example sources, including the shared wrapper. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
+The importer checks the checkout commit, local edits in the source paths and the SHA-256 digest of the UI names and example sources, including the shared wrapper. The local [example wrapper](src/demos/example.tsx) owns the source controls and stays outside the import destinations. Compare it with the original wrapper when upgrading. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
 
 After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on the incoming files in memory. Each refresh starts from the original imports, so an import becomes available again if upstream starts using it. Keep side effects explicit with bare imports such as `import "./style.css"`. Compare the local [Message page](src/demos/local/pages/message-example.tsx) and [Input Group RTL preview](src/demos/local/previews/input-group-rtl.tsx) manually when updating shadcn.
 
