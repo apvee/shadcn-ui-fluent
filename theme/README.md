@@ -1,8 +1,8 @@
-# Fluent UI 9 for shadcn/ui
+# Fluent Design for shadcn/ui
 
 **[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)** · [Releases](https://github.com/apvee/shadcn-ui-fluent/releases)
 
-Apply Fluent UI 9 colors, typography, radii, shadows and interaction states to an existing **shadcn/ui Base Nova** app with Tailwind CSS 4. Keep your components and switch the theme with `data-skin="fluent"`. A [FluentProvider](#wrap-the-app-in-fluentprovider) can supply your own Fluent tokens. [Standalone mode](#use-the-css-in-standalone-mode) uses the official web light and dark defaults.
+Apply Fluent Design colors, typography, radii, shadows and interaction states to an existing **shadcn/ui Base Nova** app with Tailwind CSS 4. Keep your components and switch the theme with `data-skin="fluent"`. A [FluentProvider](#wrap-the-app-in-fluentprovider) can supply your own Fluent tokens. [Standalone mode](#use-the-css-in-standalone-mode) uses the official web light and dark defaults.
 
 [Installation](#install-into-an-existing-base-nova-app) · [Standalone](#use-the-css-in-standalone-mode) · [FluentProvider](#wrap-the-app-in-fluentprovider) · [Portals](#keep-overlays-in-the-provider) · [Attribute reference](#theme-attribute-reference) · [Migration](#migrating-from-050)
 
@@ -137,7 +137,7 @@ Use one class-based `dark` variant declaration in the Tailwind entry point. For 
 
 ## Wrap the app in FluentProvider
 
-Use this optional setup when Fluent UI 9 owns the theme. Reuse an existing root provider if you have one. The example uses React, React DOM, Base UI (`@base-ui/react` 1.9.0) and the main stylesheet configured above. Add Fluent UI React if needed. [Fluent UI React setup](https://fluent2.microsoft.design/get-started/develop/)
+Use this optional setup to share Fluent Design tokens through `FluentProvider`. Reuse an existing root provider if you have one. The example uses React, React DOM, Base UI (`@base-ui/react` 1.9.0) and the main stylesheet configured above. Add Fluent UI React if needed. [Fluent UI React setup](https://fluent2.microsoft.design/get-started/develop/)
 
 ```sh
 pnpm add @fluentui/react-components@9.75.3

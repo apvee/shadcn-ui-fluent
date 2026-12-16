@@ -1,7 +1,7 @@
 {
   "name": "@apvee/shadcn-ui-fluent",
   "version": "0.9.0",
-  "description": "Fluent UI 9 theme for shadcn/ui Base Nova and Tailwind CSS 4",
+  "description": "Fluent Design theme for shadcn/ui Base Nova and Tailwind CSS 4",
   "type": "module",
   "exports": {
     "./tailwind.css": "./css/tailwind.css"

@@ -10,7 +10,7 @@ import { galleryAccent, galleryAccents } from "./demos/preview/gallery-accents";
 import type { Navigate } from "./navigation";
 import type { PlaygroundTheme } from "./usePlaygroundTheme";
 
-export const playgroundTitle = "shadcn/ui | Fluent Playground";
+export const playgroundTitle = "shadcn/ui Fluent | Playground";
 export const repository = "https://github.com/apvee/shadcn-ui-fluent";
 
 export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: Navigate }) {
@@ -22,9 +22,12 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
         <a className="flex items-center gap-2.5 text-base whitespace-nowrap md:ms-2" aria-label={playgroundTitle}
           href="?" onClick={(event) => navigate(event, { view: "introduction" })}>
           <img src={import.meta.env.BASE_URL + "favicon.svg"} width={24} height={24} alt="" className="shrink-0" />
-          <span className="hidden font-medium text-muted-foreground lg:inline">shadcn/ui</span>
-          <Separator orientation="vertical" aria-hidden="true" className="hidden h-5 data-vertical:self-center lg:block" />
-          <span className="font-semibold tracking-tight">Fluent Playground</span>
+          <span>
+            <span className="hidden font-medium text-muted-foreground lg:inline">shadcn/ui </span>
+            <span className="font-bold tracking-tight">Fluent</span>
+          </span>
+          <Separator orientation="vertical" aria-hidden="true" className="h-5 data-vertical:self-center" />
+          <span className="font-bold tracking-tight">Playground</span>
         </a>
       </div>
       <div className="playground-header-actions col-span-full row-start-2 flex flex-wrap items-center gap-1.5 md:col-auto md:row-auto md:flex-nowrap md:gap-2">
@@ -33,7 +36,7 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
         }}>
           <TabsList aria-label="Theme">
             <TabsTrigger value="nova">Nova</TabsTrigger>
-            <TabsTrigger value="fluent"><span>Fluent<span className="max-[23rem]:sr-only"> UI 9</span></span></TabsTrigger>
+            <TabsTrigger value="fluent"><span>Fluent<span className="max-[25rem]:sr-only md:max-[52rem]:sr-only"> Design</span></span></TabsTrigger>
           </TabsList>
         </Tabs>
         <Tabs value={mode} onValueChange={(value) => {

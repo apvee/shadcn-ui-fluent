@@ -6,7 +6,7 @@
     {
       "name": "theme",
       "type": "registry:theme",
-      "title": "Fluent UI 9 for Base Nova (src/index.css or app/globals.css)",
+      "title": "Fluent Design for Base Nova (src/index.css or app/globals.css)",
       "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/index.css or app/globals.css.",
       "files": [
         {
@@ -140,7 +140,7 @@
     {
       "name": "theme-src-app",
       "type": "registry:theme",
-      "title": "Fluent UI 9 for Base Nova (src/app/globals.css)",
+      "title": "Fluent Design for Base Nova (src/app/globals.css)",
       "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/app/globals.css.",
       "files": [
         {

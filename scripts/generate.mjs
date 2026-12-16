@@ -43,7 +43,7 @@ function item(name, stylesheets, prefix) {
   return {
     name,
     type: "registry:theme",
-    title: `Fluent UI 9 for Base Nova (${stylesheets})`,
+    title: `Fluent Design for Base Nova (${stylesheets})`,
     description: `Tailwind CSS 4. Replaces matching @theme inline aliases in ${stylesheets}.`,
     files,
     cssVars: { theme: themeAliases },
