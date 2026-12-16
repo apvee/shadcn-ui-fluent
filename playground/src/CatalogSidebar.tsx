@@ -53,8 +53,8 @@ export function CatalogSidebar({ page, navigate }: {
   }
 
   return (
-    <Sidebar collapsible={isMobile ? "offcanvas" : "none"} className="h-auto w-full border-e border-sidebar-border">
-      <nav aria-label="Catalog" className="flex min-h-0 flex-1 flex-col md:sticky md:top-14 md:max-h-[calc(100dvh-3.5rem)]">
+    <Sidebar variant="inset" className="top-14 h-auto pt-0">
+      <nav aria-label="Catalog" className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="shrink-0 gap-1">
           <SidebarMenu className="mb-3">
             {(["introduction", "gallery"] as const).map((view) => (

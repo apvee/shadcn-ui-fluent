@@ -26,8 +26,8 @@ html:has(#root > .playground[data-skin="fluent"]) {
   cursor: pointer;
 }
 
-.playground-content { min-width: 0; width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
 .playground-content:focus { outline: none; }
+.playground-page { width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
 .playground-page-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.5rem; }
 .playground-page-header h1 { font-size: clamp(1.7rem, 3.2vw, 2.8rem); line-height: 1.12; font-weight: 650; letter-spacing: -.025em; }
 .playground-page-header p { color: var(--muted-foreground); font-size: .92rem; margin-top: .6rem; }
@@ -48,7 +48,7 @@ html:has(#root > .playground[data-skin="fluent"]) {
 .playground-content [data-slot="example-content"] { padding: clamp(.8rem, 2vw, 1.6rem); }
 
 /* Measure the room left for examples after the catalog and page padding. */
-.playground-content > .bg-muted { container: examples / inline-size; }
+.playground-page > .bg-muted { container: examples / inline-size; }
 
 @container examples (width < 45rem) {
   .playground-content [data-slot="example-wrapper"] { grid-template-columns: minmax(0, 1fr); }
