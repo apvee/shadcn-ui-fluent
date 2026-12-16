@@ -1,5 +1,7 @@
 import { lazy, Suspense, useContext, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { CodeXmlIcon } from "lucide-react";
+import { CodeXmlIcon, LinkIcon } from "lucide-react";
+import { toast } from "sonner";
+import { exampleAnchor } from "@/navigation";
 import { Group, SourceFile } from "./context";
 
 function SourceUnavailable({ close }: { close: () => void }) {
@@ -24,7 +26,7 @@ export function SourceGroup({ children }: { children: ReactNode }) {
 }
 
 // Keep the trigger in the title and the viewer in the grid, outside the live example.
-export function useExampleSource(title?: string, source?: string) {
+export function useExampleSource(title?: string, source?: string, existingId?: string) {
   const parent = useContext(SourceFile);
   const file = source ?? parent;
   const group = useContext(Group);
@@ -32,6 +34,7 @@ export function useExampleSource(title?: string, source?: string) {
   const trigger = useRef<HTMLButtonElement>(null);
   if (!file || !title || !group) return {};
   const open = group.active === id;
+  const anchor = { id: exampleAnchor(title, existingId), "data-example-title": title, tabIndex: -1 };
   const close = () => {
     group.select(null);
     trigger.current?.focus();
@@ -42,13 +45,30 @@ export function useExampleSource(title?: string, source?: string) {
       close();
     }
   }
+  async function copyLink() {
+    const url = new URL(location.href);
+    url.hash = anchor.id;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      toast.success("Link copied");
+    } catch {
+      window.prompt("Copy link to " + title, url.href);
+    }
+  }
   return {
+    anchor,
     button: (
-      <button type="button" ref={trigger} onKeyDown={onKeyDown} aria-expanded={open} aria-controls={open ? id : undefined}
-        aria-label={`View source for ${title}`} onClick={() => group.select(open ? null : id)}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-primary hover:underline aria-expanded:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
-        <CodeXmlIcon className="size-4" aria-hidden="true" /> View source
-      </button>
+      <div className="flex items-center gap-0.5">
+        <button type="button" aria-label={`Copy link to ${title}`} title="Copy link" onClick={copyLink}
+          className="rounded-md p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+          <LinkIcon className="size-4" aria-hidden="true" />
+        </button>
+        <button type="button" ref={trigger} onKeyDown={onKeyDown} aria-expanded={open} aria-controls={open ? id : undefined}
+          aria-label={`View source for ${title}`} onClick={() => group.select(open ? null : id)}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-primary hover:underline aria-expanded:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
+          <CodeXmlIcon className="size-4" aria-hidden="true" /> View source
+        </button>
+      </div>
     ),
     panel: open && (
       <section id={id} ref={focusViewer} tabIndex={-1} onKeyDown={onKeyDown}

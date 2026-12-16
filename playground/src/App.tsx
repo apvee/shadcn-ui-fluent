@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ComponentPage, SidebarExamples } from "./demos/ComponentPage";
 import { CatalogSidebar } from "./CatalogSidebar";
+import { BackToTop, OnThisPage, RestoreFragment } from "./PageNavigation";
 import { Header, playgroundTitle, repository } from "./Header";
 import { currentPage, getHref, label, views, type Page } from "./navigation";
 import { usePlaygroundTheme } from "./usePlaygroundTheme";
@@ -28,12 +29,14 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setPage(currentPage(location.search));
+      const next = currentPage(location.search);
+      if (getHref(next) === getHref(page)) return;
+      setPage(next);
       document.getElementById("playground-content")?.focus({ preventScroll: true });
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     const section = sidebarPreview ? "Sidebar · " + sidebarPreview : page.view === "introduction" ? "" : title;
@@ -80,33 +83,41 @@ export default function App() {
                       <h1 id="playground-title">{title}</h1>
                       {page.view === "gallery" && <p>Explore interactive examples built with Base UI and Nova.</p>}
                     </div>
-                    {page.view === "component" && (
-                      <div className="flex flex-wrap gap-1">
-                        <a className={buttonVariants({ variant: "link", size: "sm" })} href="#api-reference">API Reference</a>
-                        <a className={buttonVariants({ variant: "link", size: "sm" })} href={documentation(page.name)}>
-                          Documentation <ArrowUpRightIcon data-icon="inline-end" />
-                        </a>
+                    {page.view !== "introduction" && (
+                      <div className="flex flex-wrap items-center gap-1">
+                        <OnThisPage reference={page.view === "component"} />
+                        {page.view === "component" && <>
+                          <a className={buttonVariants({ variant: "link", size: "sm" })} href="#api-reference">API Reference</a>
+                          <a className={buttonVariants({ variant: "link", size: "sm" })} href={documentation(page.name)}>
+                            Documentation <ArrowUpRightIcon data-icon="inline-end" />
+                          </a>
+                        </>}
                       </div>
                     )}
                   </div>
                   {page.view === "introduction" && <Introduction mode={mode} repository={repository} navigate={navigate} />}
-                  {page.view === "gallery" && <Suspense fallback={<GallerySkeleton />}><Gallery /></Suspense>}
+                  {page.view === "gallery" && <Suspense fallback={<GallerySkeleton />}><Gallery /><RestoreFragment /></Suspense>}
                   {page.view === "component" && (
                     <div key={page.name} className="rounded-2xl bg-muted [&_[data-slot=example-content]]:rounded-xl [&_[data-slot=example-content]]:bg-background">
                       <Suspense fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
                         <ComponentPage name={page.name} />
+                        <RestoreFragment />
                       </Suspense>
                     </div>
                   )}
                   {page.view === "component" && (
                     <section className="mx-auto mt-12 max-w-5xl border-t pt-8" aria-labelledby="api-reference">
-                      <h2 id="api-reference" tabIndex={-1} className="scroll-mt-32 text-2xl font-semibold">API Reference</h2>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 id="api-reference" tabIndex={-1} className="text-2xl font-semibold">API Reference</h2>
+                        <a className={buttonVariants({ variant: "link", size: "sm" })} href="#playground-content">Back to examples</a>
+                      </div>
                       <Suspense fallback={<ReferenceSkeleton />}>
                         <ComponentReference key={page.name} name={page.name} />
                       </Suspense>
                     </section>
                   )}
                 </div>
+                <BackToTop />
               </SidebarInset>
             </div>
             <Toaster theme={mode} />

@@ -111,7 +111,7 @@ export default function FieldAppearances({ kind }: { kind: FieldKind }) {
 
   return (
     <ExampleWrapper>
-      <Example title={title} containerClassName="md:col-span-2">
+      <Example fluent title={title} containerClassName="md:col-span-2">
         <div className={`grid w-full grid-cols-2 gap-4 ${multiline ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {appearances.map(({ title, appearance }, appearanceIndex) => multiline && appearance === "underline" ? null : (
             <section aria-label={title} className="grid min-w-0 content-start gap-3" key={title}>

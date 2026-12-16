@@ -49,7 +49,7 @@ export default function TableSelection() {
           </TableBody>
         </Table>
       </Example>
-      <Example title="Text only" containerClassName="in-[[data-skin=nova]]:hidden">
+      <Example fluent title="Text only" containerClassName="in-[[data-skin=nova]]:hidden">
         <Table data-size={size} data-appearance={card ? "card" : undefined}>
           <TableHeader>
             <TableRow><TableHead>Report</TableHead></TableRow>

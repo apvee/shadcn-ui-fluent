@@ -16,7 +16,7 @@ const selectionExamples = [
 export default function CardAppearances() {
   return (
     <ExampleWrapper className="md:grid-cols-1">
-      <Example title="Fluent appearances">
+      <Example fluent title="Fluent appearances">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <Card key={id} id={id} tabIndex={-1} data-appearance={appearance}>
@@ -29,7 +29,7 @@ export default function CardAppearances() {
           ))}
         </div>
       </Example>
-      <Example title="Clickable cards">
+      <Example fluent title="Clickable cards">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <a key={id} href={`#${id}`} aria-label={`Go to the ${title} example`}
@@ -45,7 +45,7 @@ export default function CardAppearances() {
         </div>
       </Example>
       {selectionExamples.map(({ title: sectionTitle, disabled }) => (
-        <Example key={sectionTitle} title={sectionTitle}>
+        <Example fluent key={sectionTitle} title={sectionTitle}>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {appearances.map(({ id, title, appearance }) => {
               const checkboxId = `${id}-${disabled ? "disabled" : "selection"}`;

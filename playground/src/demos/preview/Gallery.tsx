@@ -49,9 +49,9 @@ const items = cards.map(Card => {
 });
 
 function GalleryItem({ Card, file, title }: typeof items[number]) {
-  const { button, panel } = useExampleSource(title, file);
+  const { anchor, button, panel } = useExampleSource(title, file);
   return (
-    <div className="playground-gallery-item">
+    <div {...anchor} className="playground-gallery-item">
       <div className="mb-1 flex justify-end">{button}</div>
       <Card />
       {panel}

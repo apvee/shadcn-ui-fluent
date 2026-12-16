@@ -22,6 +22,12 @@ export function searchComponents(search: string) {
   return componentNames.filter(name => normalize(label(name)).includes(query));
 }
 
+// Keep Sidebar's public fragments. A bare title such as "simple" may already name an input.
+export function exampleAnchor(title: string, existing?: string) {
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return existing ?? (slug.startsWith("fluent-") ? slug : "example-" + slug);
+}
+
 export function currentPage(search: string): Page {
   const params = new URLSearchParams(search);
   const name = componentNames.find((entry) => entry === params.get("component"));

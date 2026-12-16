@@ -20,7 +20,7 @@ export default function ToastExamples() {
 
   return (
     <ExampleWrapper className="min-h-0">
-      <Example title="Inverted appearance (Fluent)">
+      <Example fluent title="Inverted appearance (Fluent)">
         <ToastProvider toastManager={manager} limit={1}>
           <Button variant="outline" onClick={() => manager.add({
             title: "Report is ready",

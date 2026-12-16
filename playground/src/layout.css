@@ -43,7 +43,19 @@ html:has(#root > .playground[data-skin="fluent"]) {
   .playground-catalog-list::-webkit-scrollbar-thumb { background: var(--catalog-thumb); border-radius: 6px; }
 }
 
+.playground-content { scroll-margin-top: 9rem; }
 .playground-content:focus { outline: none; }
+.playground-content :is([data-example-title], #api-reference) { scroll-margin-top: 9rem; }
+@media (min-width: 64rem) {
+  .playground-page-header:has(button) {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 19;
+    background: var(--background);
+    padding-block: .75rem;
+    margin-block: -.75rem .75rem;
+  }
+}
 .playground-page { width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
 .playground-page-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.5rem; }
 .playground-page-header h1 { font-size: clamp(1.7rem, 3.2vw, 2.8rem); line-height: 1.12; font-weight: 650; letter-spacing: -.025em; }

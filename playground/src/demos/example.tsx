@@ -1,6 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/example.tsx). MIT, see LICENSE.shadcn.md.
 import { SourceGroup, useExampleSource } from "@/source/SourceGroup"
 import { cn } from "cn"
+import { ExampleTitle } from "@/PageNavigation"
 
 function ExampleWrapper({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -23,6 +24,7 @@ function ExampleWrapper({ className, ...props }: React.ComponentProps<"div">) {
 function Example({
   title,
   source,
+  fluent = false,
   children,
   className,
   containerClassName,
@@ -30,13 +32,16 @@ function Example({
 }: React.ComponentProps<"div"> & {
   title?: string
   source?: string
+  fluent?: boolean
   containerClassName?: string
 }) {
-  const { button, panel } = useExampleSource(title, source)
+  const { anchor, button, panel } = useExampleSource(title, source, props.id)
   return (
     <>
       <div
         data-slot="example"
+        {...anchor}
+        data-fluent-example={fluent || undefined}
         className={cn(
           "mx-auto flex w-full max-w-lg min-w-0 flex-col gap-1 self-stretch lg:max-w-none",
           containerClassName
@@ -45,7 +50,9 @@ function Example({
       >
         {title && (
           <div className="flex flex-wrap items-center justify-between gap-x-2 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-            <span className="py-1.5 [overflow-wrap:anywhere]">{title}</span>
+            <span className="flex flex-wrap items-center gap-2 py-1.5 [overflow-wrap:anywhere]">
+              <ExampleTitle title={title} fluent={fluent} />
+            </span>
             {button}
           </div>
         )}

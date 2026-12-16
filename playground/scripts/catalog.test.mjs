@@ -53,3 +53,11 @@ test("catalog search ignores spaces, hyphens and case, retaining partial matches
   assert.deepEqual(searchComponents("  "), componentNames);
   assert.deepEqual(searchComponents("no-result-here"), []);
 });
+
+test("links to examples avoid form IDs and preserve existing Sidebar fragments", async () => {
+  const { exampleAnchor } = await import("../src/navigation.ts");
+  assert.equal(exampleAnchor("Fluent intents"), "fluent-intents");
+  assert.equal(exampleAnchor("Digits Only"), "example-digits-only");
+  assert.equal(exampleAnchor("Variants & Sizes"), "example-variants-sizes");
+  assert.equal(exampleAnchor("Permanent", "fixed"), "fixed");
+});

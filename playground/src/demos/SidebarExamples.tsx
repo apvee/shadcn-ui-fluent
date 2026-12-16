@@ -59,12 +59,12 @@ const examples = [
 
 function PreviewSection({ example }: { example: typeof examples[number] }) {
   const { id, title, description } = example
-  const { button, panel } = useExampleSource(title, example.file)
+  const { anchor, button, panel } = useExampleSource(title, example.file, id)
   const [mobile, setMobile] = useState(false)
   const [railEnabled, setRailEnabled] = useState(true)
   const href = "?sidebar-preview=" + id
   return (
-    <section id={id} aria-label={title} data-slot="example" className="@container min-w-0 scroll-mt-24 space-y-3">
+    <section {...anchor} aria-label={title} data-slot="example" className="@container min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -107,11 +107,6 @@ export default function SidebarExamples({ preview }: { preview?: string }) {
 
   return (
     <div className="grid grid-cols-1 gap-10 p-3 sm:p-6">
-      <nav aria-label="Sidebar examples" className="flex flex-wrap gap-2">
-        {examples.map(({ id, title }) => (
-          <a key={id} href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>{title}</a>
-        ))}
-      </nav>
       <SourceGroup>{examples.map(example => <PreviewSection key={example.id} example={example} />)}</SourceGroup>
     </div>
   )
