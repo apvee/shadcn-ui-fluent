@@ -27,6 +27,7 @@ const FieldAppearances = lazy(() => import("./FieldAppearances"));
 
 function exampleTitle(page: string, name: string) {
   if (name === "calendar-hijri") return "Persian (Jalali) Calendar";
+  if (page === "direction" && name === "card-rtl") return "Card RTL";
   if (name.endsWith("-rtl")) return "RTL";
   const suffix = name.startsWith(page + "-") ? name.slice(page.length + 1) : name;
   return suffix.replace(/(^|-)([a-z])/g, (_, separator, char) =>

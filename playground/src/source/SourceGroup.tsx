@@ -13,6 +13,11 @@ function SourceUnavailable({ close }: { close: () => void }) {
 
 const SourceViewer = lazy(() => import("./SourceViewer").catch(() => ({ default: SourceUnavailable })));
 
+// Move keyboard navigation past the live demo, which may contain a whole iframe.
+function focusViewer(section: HTMLElement | null) {
+  section?.focus();
+}
+
 export function SourceGroup({ children }: { children: ReactNode }) {
   const [active, select] = useState<string | null>(null);
   return <Group value={{ active, select }}>{children}</Group>;
@@ -46,8 +51,9 @@ export function useExampleSource(title?: string, source?: string) {
       </button>
     ),
     panel: open && (
-      <section id={id} onKeyDown={onKeyDown} aria-label={`${title} source code`} data-source-file={file}
-        className="col-span-full min-w-0 scroll-mt-36 overflow-hidden rounded-xl border bg-card text-card-foreground">
+      <section id={id} ref={focusViewer} tabIndex={-1} onKeyDown={onKeyDown}
+        aria-label={`${title} source code`} data-source-file={file}
+        className="col-span-full min-w-0 scroll-mt-36 overflow-hidden rounded-xl border bg-card text-card-foreground focus-visible:ring-2 focus-visible:ring-ring">
         <Suspense fallback={<p role="status" className="p-4 text-sm">Loading source…</p>}>
           <SourceViewer key={file + title} file={file} title={title} close={close} />
         </Suspense>

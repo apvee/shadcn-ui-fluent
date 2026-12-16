@@ -61,8 +61,11 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
     }
   }, [feedback]);
   useLayoutEffect(() => {
-    if (source) viewer.current?.scrollIntoView({ block: "nearest" });
-  }, [source]);
+    const section = viewer.current?.closest("[data-source-file]");
+    if ((source || failed) && section?.matches(":focus-within")) {
+      section.scrollIntoView({ block: "nearest" });
+    }
+  }, [source, failed]);
 
   async function copy() {
     if (!source) return;
