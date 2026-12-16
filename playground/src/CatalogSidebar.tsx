@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { SearchIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
@@ -16,13 +16,29 @@ export function CatalogSidebar({ page, navigate }: {
 }) {
   const { isMobile, setOpenMobile } = useSidebar();
   const [search, setSearch] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
+  const [list, setList] = useState<HTMLDivElement | null>(null);
   const query = search.trim().toLowerCase();
   const names = componentNames.filter(name => label(name).toLowerCase().includes(query));
 
   useEffect(() => {
     setOpenMobile(false);
   }, [page, isMobile, setOpenMobile]);
+
+  useEffect(() => {
+    // History navigation can land on a component excluded by the current filter.
+    if (page.view === "component") {
+      setSearch(value => label(page.name).toLowerCase().includes(value.trim().toLowerCase()) ? value : "");
+    }
+  }, [page]);
+
+  useEffect(() => {
+    const active = list?.querySelector('[aria-current="page"]');
+    if (!list || !active) return;
+    // The mobile sheet mounts its list on open. Observe its size, not manual scrolling.
+    const observer = new ResizeObserver(() => active.scrollIntoView({ block: "nearest" }));
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [list, page, query]);
 
   useEffect(() => {
     if (isMobile) return;
@@ -73,12 +89,12 @@ export function CatalogSidebar({ page, navigate }: {
               value={search}
               onChange={(event) => {
                 setSearch(event.currentTarget.value);
-                listRef.current?.scrollTo(0, 0);
+                list?.scrollTo(0, 0);
               }}
             />
           </InputGroup>
         </SidebarHeader>
-        <SidebarContent ref={listRef} className="overscroll-contain">
+        <SidebarContent ref={setList} className="playground-catalog-list overscroll-contain">
           <SidebarGroup className="pt-1">
             {names.length ? (
               <SidebarMenu>
