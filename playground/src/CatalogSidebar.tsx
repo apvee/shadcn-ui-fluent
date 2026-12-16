@@ -60,7 +60,8 @@ export function CatalogSidebar({ page, navigate }: {
 
   function move(event: ReactKeyboardEvent) {
     if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const links = Array.from(list?.querySelectorAll("a") ?? []);
+    if (!list || !["Escape", "Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+    const links = Array.from(list.getElementsByTagName("a"));
     const index = links.findIndex(link => link === event.target);
     if (event.target !== input.current && index < 0) return;
     if (event.key === "Escape" && (search || index >= 0)) {

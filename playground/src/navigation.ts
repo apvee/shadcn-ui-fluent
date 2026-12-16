@@ -16,10 +16,12 @@ export function label(name: ComponentName) {
   return specialNames[name] ?? name.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
 }
 
+const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, "");
+const searchLabels = componentNames.map(name => normalize(label(name)));
+
 export function searchComponents(search: string) {
-  const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, "");
   const query = normalize(search);
-  return componentNames.filter(name => normalize(label(name)).includes(query));
+  return query ? componentNames.filter((_, index) => searchLabels[index].includes(query)) : componentNames;
 }
 
 // Keep Sidebar's public fragments. A bare title such as "simple" may already name an input.

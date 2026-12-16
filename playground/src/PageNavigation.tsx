@@ -38,17 +38,23 @@ export function OnThisPage() {
   function readExamples(open: boolean) {
     if (!open) return;
     // Read only when opening so dynamically rendered and skin-specific examples stay in sync.
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>("#playground-content [data-example-title], #api-reference"))
-      .filter(node => node.getClientRects().length);
-    if (!nodes.length) return;
-    const offset = parseFloat(getComputedStyle(nodes[0]).scrollMarginTop) + 4;
-    const current = nodes.reduce((best, node) => {
-      const top = node.getBoundingClientRect().top;
-      const previous = best.getBoundingClientRect().top;
-      if (top === previous) return location.hash === "#" + node.id ? node : best;
-      return top <= offset && (previous > offset || top > previous) ? node : best;
-    });
-    setEntries(nodes.map(node => ({
+    const nodes = document.querySelectorAll<HTMLElement>("#playground-content [data-example-title], #api-reference");
+    const visible = [];
+    let current: HTMLElement | undefined;
+    let currentTop = -Infinity;
+    let offset = 0;
+    for (const node of nodes) {
+      const rect = node.getClientRects()[0];
+      if (!rect) continue;
+      if (!visible.length) offset = parseFloat(getComputedStyle(node).scrollMarginTop) + 4;
+      visible.push(node);
+      if (rect.top <= offset && (rect.top > currentTop || (rect.top === currentTop && location.hash === "#" + node.id))) {
+        current = node;
+        currentTop = rect.top;
+      }
+    }
+    current ??= visible[0];
+    setEntries(visible.map(node => ({
       id: node.id, title: node.dataset.exampleTitle ?? "API Reference",
       fluent: node.hasAttribute("data-fluent-example"), current: node === current,
     })));

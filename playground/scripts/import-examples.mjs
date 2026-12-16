@@ -1,3 +1,4 @@
+import { galleryCards } from "../src/demos/preview/cards.ts";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { importAuditExamples } from "./import-audit-examples.mjs";
@@ -43,11 +44,10 @@ files.set("catalog.generated.ts", `export const componentNames = ${JSON.stringif
 files.set("mock-ai.ts", await readFile(join(source, "lib/ai.ts"), "utf8"));
 files.set("message-parts.tsx", await readFile(join(source, "components/message-parts.tsx"), "utf8"));
 
-// Gallery imports are the selection. A new upstream card should not become an orphan.
-const gallery = await readFile(join(root, "preview/Gallery.tsx"), "utf8");
-for (const [, name] of gallery.matchAll(/from ["']\.\/cards\/([a-z0-9-]+)["']/g)) {
-  const card = join(source, "registry/bases/base/blocks/preview/cards", name + ".tsx");
-  files.set("preview/cards/" + name + ".tsx", adapt(await readFile(card, "utf8")));
+for (const file of galleryCards) {
+  if (!file.startsWith("preview/cards/")) continue;
+  const card = join(source, "registry/bases/base/blocks", file);
+  files.set(file, adapt(await readFile(card, "utf8")));
 }
 
 await importAuditExamples(source, root, files, pin.revision);

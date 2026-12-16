@@ -83,6 +83,21 @@ export async function updateDemos(root, files) {
     }
   }
 
+  const stale = [];
+  for (const dir of directories) {
+    const entries = await readdir(join(root, dir), { withFileTypes: true }).catch(error => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    });
+    for (const entry of entries) {
+      const file = posix.join(dir, entry.name);
+      if (entry.isFile() && /\.tsx?$/.test(entry.name) && !files.has(file)) stale.push(file);
+    }
+  }
+  if (stale.length) {
+    throw new Error("Review and move or remove obsolete imports before retrying:\n" + stale.sort().join("\n"));
+  }
+
   const cleaned = removeUnusedImports(files);
   const icons = new Set();
   function collect(code) {

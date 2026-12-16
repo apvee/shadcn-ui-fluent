@@ -102,3 +102,19 @@ test("a second import preserves local files and includes local and imported icon
   assert.equal(await readFile(join(root, "icons.generated.ts"), "utf8"), icons);
   assert.equal(await readFile(join(root, "local/sidebar.tsx"), "utf8"), '<IconPlaceholder lucide="PanelLeftIcon" />');
 });
+
+test("stale imports stop the refresh before writes and leave local files alone", async t => {
+  const root = await fixture(t);
+  for (const dir of ["preview/cards", "audit-upstream/support"]) {
+    await mkdir(join(root, dir), { recursive: true });
+    await writeFile(join(root, dir, "old.tsx"), "original");
+  }
+  await assert.rejects(updateDemos(root, new Map([["mock-ai.ts", "replacement"]])), error => {
+    assert.match(error.message, /audit-upstream\/support\/old.tsx/);
+    assert.match(error.message, /preview\/cards\/old.tsx/);
+    assert.doesNotMatch(error.message, /local\//);
+    return true;
+  });
+  await assert.rejects(readFile(join(root, "mock-ai.ts")), { code: "ENOENT" });
+  assert.equal(await readFile(join(root, "preview/cards/old.tsx"), "utf8"), "original");
+});

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import test from "node:test";
 import manifest from "../src/demos/audit-upstream/manifest.json" with { type: "json" };
 import { componentNames, indexDemos } from "../src/demos/catalog.ts";
@@ -27,11 +27,10 @@ test("a local replacement cannot silently shadow the official demo", () => {
   assert.throws(() => indexDemos(["upstream/field-example.tsx", "local/pages/field-example.tsx"], "-example.tsx"), /field/);
 });
 
-test("the Gallery selects all and only the available cards", () => {
-  const gallery = readFileSync(new URL("../src/demos/preview/Gallery.tsx", import.meta.url), "utf8");
-  const names = Array.from(gallery.matchAll(/from ["'].*?\/cards\/([\w-]+)["']/g), m => m[1]);
+test("the Gallery selects all and only the available cards", async () => {
+  const { galleryCards } = await import("../src/demos/preview/cards.ts");
   const cards = indexDemos(files("preview/cards", "local/cards"), ".tsx");
-  assert.deepEqual(names.sort(), [...cards.keys()].sort());
+  assert.deepEqual([...galleryCards].sort(), [...cards.values()].sort());
 });
 
 test("catalog links round-trip and unknown pages fall back to Introduction", () => {
@@ -50,7 +49,7 @@ test("catalog search ignores spaces, hyphens and case, retaining partial matches
     assert.deepEqual(searchComponents(query), ["input-otp"]);
   }
   assert.deepEqual(searchComponents("input"), ["input", "input-group", "input-otp"]);
-  assert.deepEqual(searchComponents("  "), componentNames);
+  assert.equal(searchComponents("  "), componentNames);
   assert.deepEqual(searchComponents("no-result-here"), []);
 });
 
