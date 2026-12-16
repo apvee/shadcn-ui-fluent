@@ -96,6 +96,14 @@ html:has(#root > .playground[data-skin="fluent"]) {
 @media (width < 23rem) {
   .playground-header-actions { gap: .25rem; }
   .playground-header-actions [data-slot="tabs-trigger"] { padding-inline: .25rem; }
+  .playground-header-actions #gallery-accent {
+    flex: 1;
+    min-width: 0;
+    max-width: 8.25rem;
+    padding-inline: .25rem;
+    gap: .125rem;
+  }
+  #gallery-accent [data-slot="select-value"] { font-size: .75rem; }
 }
 
 /* The imported tooltip diagram has two fixed 224px panels. Stack them when

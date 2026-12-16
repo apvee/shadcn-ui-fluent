@@ -36,7 +36,7 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
         }}>
           <TabsList aria-label="Theme">
             <TabsTrigger value="nova">Nova</TabsTrigger>
-            <TabsTrigger value="fluent"><span>Fluent<span className="max-[25rem]:sr-only md:max-[52rem]:sr-only"> Design</span></span></TabsTrigger>
+            <TabsTrigger value="fluent"><span>Fluent<span className="max-[25rem]:sr-only"> Design</span></span></TabsTrigger>
           </TabsList>
         </Tabs>
         <Tabs value={mode} onValueChange={(value) => {

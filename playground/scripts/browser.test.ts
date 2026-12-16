@@ -68,6 +68,7 @@ test("search, keyboard navigation, links and variant copy work together", async 
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /function InviteTeam/);
   await page.keyboard.press("Control+k");
   const search = page.getByLabel("Search components");
+  assert.ok(await search.evaluate(el => document.activeElement === el));
   await search.fill("input group");
   await search.press("ArrowDown");
   await page.keyboard.press("Enter");
@@ -82,11 +83,23 @@ test("search, keyboard navigation, links and variant copy work together", async 
 test("the header fits both skins across responsive breakpoints", async t => {
   const page = await open(t, "");
   const header = page.locator("header.sticky");
+  await header.getByLabel("Fluent accent").click();
+  await page.getByRole("option", { name: "Teams purple" }).click();
   for (const skin of ["Fluent Design", "Nova"]) {
     await header.getByRole("tab", { name: skin }).click();
-    for (const width of [320, 368, 390, 768, 896, 1024, 1366]) {
+    for (const width of [320, 368, 390, 400, 768, 896, 1024, 1366]) {
       await page.setViewportSize({ width, height: 850 });
       assert.ok(await header.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), skin + " " + width);
+      const actions = header.locator(".playground-header-actions");
+      assert.ok(await actions.evaluate(el => el.clientHeight <= 40), skin + " wrapped at " + width);
+      if (skin === "Fluent Design") {
+        const value = header.locator("[data-slot=select-value]");
+        assert.ok(await value.evaluate(el => el.scrollWidth <= el.clientWidth), "Accent clipped at " + width);
+      }
+      if (width >= 400) {
+        const suffix = header.getByText("Design", { exact: true });
+        assert.ok(await suffix.evaluate(el => el.getBoundingClientRect().width > 1), "Design hidden at " + width);
+      }
     }
   }
 });
@@ -103,4 +116,22 @@ test("Sidebar variants copy the displayed layout and retain the original full fi
   await page.getByLabel("Copy code", { exact: true }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
     readFileSync(new URL("../src/demos/local/sidebar/workspace.tsx", import.meta.url), "utf8"));
+});
+
+test("the page index follows the current fragment after navigation", async t => {
+  const page = await open(t, "?component=alert#fluent-intents");
+  const index = page.getByRole("button", { name: "On this page" });
+  await index.click();
+  const current = page.locator('[aria-current="location"]');
+  assert.equal(await current.getAttribute("href"), "#fluent-intents");
+  await page.getByRole("menuitem", { name: "API Reference" }).click();
+  await page.waitForURL(/#api-reference$/);
+  await current.waitFor({ state: "detached" });
+  await page.waitForFunction(() => {
+    const target = document.getElementById("api-reference")!;
+    return Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)) < 2;
+  });
+  await index.click();
+  await page.getByRole("menu", { name: "On this page" }).waitFor();
+  assert.equal(await current.getAttribute("href"), "#api-reference");
 });
