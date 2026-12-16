@@ -52,19 +52,26 @@ export default function FieldSlotsExample() {
           </Field>
         </FieldGroup>
       </Example>
-      {(["vertical", "responsive"] as const).map((orientation) => (
-        <Example title={orientation === "vertical" ? "Vertical and legend" : "Responsive"} key={orientation}>
-          <FieldSet className="w-full">
-            <FieldLegend variant={orientation === "vertical" ? "legend" : "label"}>Notifications</FieldLegend>
-            <FieldGroup>
-              <Field orientation={orientation}>
-                <Checkbox id={`field-${orientation}`} />
-                <FieldLabel htmlFor={`field-${orientation}`}>Weekly summary</FieldLabel>
-              </Field>
-            </FieldGroup>
-          </FieldSet>
-        </Example>
-      ))}
+      <Example title="Vertical and legend">
+        <NotificationField orientation="vertical" />
+      </Example>
+      <Example title="Responsive">
+        <NotificationField orientation="responsive" />
+      </Example>
     </ExampleWrapper>
+  )
+}
+
+function NotificationField({ orientation }: { orientation: "vertical" | "responsive" }) {
+  return (
+    <FieldSet className="w-full">
+      <FieldLegend variant={orientation === "vertical" ? "legend" : "label"}>Notifications</FieldLegend>
+      <FieldGroup>
+        <Field orientation={orientation}>
+          <Checkbox id={`field-${orientation}`} />
+          <FieldLabel htmlFor={`field-${orientation}`}>Weekly summary</FieldLabel>
+        </Field>
+      </FieldGroup>
+    </FieldSet>
   )
 }

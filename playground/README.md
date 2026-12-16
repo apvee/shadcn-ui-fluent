@@ -1,8 +1,8 @@
-# shadcn/ui | Fluent Playground
+# shadcn/ui Fluent | Playground
 
 [Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)
 
-Compare Base Nova and [the Fluent UI 9 theme](../README.md) in a Vite app. The gallery contains 28 compositions adapted from the official preview. The sidebar links to 68 pages covering all 65 UI entries in the mirror plus Data Table, Date Picker and Typography. The Button page compares variants, sizes and icons. Direction and Form include working examples.
+Compare Base Nova and [the Fluent Design theme](../README.md) in a Vite app. The gallery contains 28 compositions adapted from the official preview. The sidebar links to 68 pages covering all 65 UI entries in the mirror plus Data Table, Date Picker and Typography. The Button page compares variants, sizes and icons. Direction and Form include working examples.
 
 ## Run locally
 
@@ -18,10 +18,10 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 ## Compare themes
 
-The Playground opens in Fluent UI 9 on reload. The first visit uses light mode. Use the tabs in the header to switch between Nova and Fluent UI 9 and between light and dark modes. The browser remembers the light or dark mode and accent.
+The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the tabs in the header to switch between Nova and Fluent Design and between light and dark modes. The browser remembers the light or dark mode and accent.
 
 - On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
-- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent UI 9 and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
+- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
 - In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
 ### Things to try
@@ -50,7 +50,7 @@ Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are opti
 
 **On this page** lists the visible demos in page order. Use the link icon beside **View source** to share a specific example, such as `?component=alert#fluent-intents`. Keep titles unique within a page. Use the `fluent` prop on local examples that demonstrate Fluent extensions. The badge identifies the feature independently of the selected skin.
 
-**Example** includes the selected component, imports and local declarations, without the Playground layout. Dynamic variants share their generator. **Uses Playground helpers** identifies snippets with additional project imports or local styles. **Full file** shows the original TSX and highlights the selected lines. **Copy** copies the current view without line numbers. Expand the code to read it in a dialog. Escape restores the inline viewer, then returns to the example trigger.
+**Example** includes the selected component, imports and local declarations, without the Playground layout. Shared templates include the selected field type or sidebar layout. **Uses Playground helpers** identifies snippets with additional project imports or local styles. **Full file** shows the original TSX and highlights the selected lines. **Copy** copies the current view without line numbers. Expand the code to read it in a dialog. Escape restores the inline viewer, then returns to the example trigger.
 
 [The Vite plugin](scripts/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
 
@@ -134,6 +134,8 @@ git diff -- playground
 
 The importer checks the checkout commit, local edits in the source paths and the SHA-256 digest of the UI names and example sources, including the shared wrapper. The local [example wrapper](src/demos/example.tsx) owns the source controls and stays outside the import destinations. Compare it with the original wrapper when upgrading. A mismatch stops the refresh before writes. For an intentional upstream update, review the new sources and the reported digest before changing the pins. The component hashes cover the installed controls separately. Repeat the import with the same inputs and check that the diff stays identical.
 
+If an imported file is missing from the new selection, the refresh stops before writing anything. Review the listed files and move customizations to `local/` or remove obsolete files before retrying.
+
 After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on the incoming files in memory. Each refresh starts from the original imports, so an import becomes available again if upstream starts using it. Keep side effects explicit with bare imports such as `import "./style.css"`. Compare the local [Message page](src/demos/local/pages/message-example.tsx) and [Input Group RTL preview](src/demos/local/previews/input-group-rtl.tsx) manually when updating shadcn.
 
 ### Add or customize an example
@@ -143,12 +145,12 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 - For a customized main example, move `upstream/<name>-example.tsx` to `local/pages/` under `src/demos/`. Record the original path, revision and license. The importer skips the local version. Compare it manually with future upstream changes.
 - For an extra section, add `local/extras/<name>.tsx` with a default export. To share a preview across pages, add its ID to the [manifest](src/demos/audit-upstream/manifest.json). Place custom previews in `local/previews/`. IDs ending in `-rtl` get language and direction controls.
 - Keep custom Data Table, Date Picker and Typography previews in `local/documented/` with their original file names and named exports. The importer wires them into the documentation pages.
-- Register each card in [Gallery](src/demos/preview/Gallery.tsx). Import official cards from `./cards/` and custom ones from `../local/cards/`. Remove the source file when retiring a card.
+- List each card in [Gallery order](src/demos/preview/cards.ts) with its path under `src/demos/`. The importer refreshes `preview/cards/` entries and leaves `local/cards/` untouched. Remove the source file when retiring a card.
 - A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
 The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. A shared portal keeps popups inside the provider DOM. Switching themes preserves component state.
 
-Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#table-density-and-states) to Fluent UI 9. Examples manage sorting and selection.
+Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#table-density-and-states) to Fluent Design. Examples manage sorting and selection.
 
 At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
 
@@ -161,6 +163,13 @@ From the workspace root, run these checks for the Playground alone.
 ```sh
 pnpm --dir playground test
 pnpm build:playground
+```
+
+To run the Chromium regressions against the production build, use the same `PLAYGROUND_BASE` as the build. Install Chromium once.
+
+```sh
+pnpm --dir playground exec playwright install chromium
+pnpm --dir playground test:browser
 ```
 
 Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.

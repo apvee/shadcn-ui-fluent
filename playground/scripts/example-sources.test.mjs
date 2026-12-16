@@ -19,8 +19,8 @@ test("an example selects its own function or the relevant JSX when a function re
 });
 
 test("dynamic titles share the generating function, duplicate titles in a file fail", () => {
-  const chart = indexSource(read("local/extras/chart.tsx"));
-  assert.match(chart.code.split("\n")[chart.fallback.start - 1], /function ChartOptions/);
+  const page = indexSource('function Page() { return items.map(title => <Example key={title} title={title}>{title}</Example>) }');
+  assert.match(page.fallback.snippet, /<Fragment key=\{title\}>/);
   const demo = '<Example title="Same">ok</Example>';
   assert.throws(() => indexSource('function Page() {return <>' + demo + demo + '</>}'), /Same/);
 });
@@ -64,6 +64,9 @@ test("the viewer loads the original file and selected lines through Vite", async
     assert.doesNotMatch(source.snippet, /<Example\b/);
   }
   await assert.rejects(loadSource("upstream/bubble-example.tsx", "Missing"), /Missing example/);
+  for (const page of ["data-table", "date-picker", "typography"]) {
+    await assert.rejects(loadSource("upstream/" + page + "-example.tsx", "Demo"), /Missing demo file/);
+  }
   await assert.rejects(loadSource("example.tsx", "Grouped"), /Missing demo file/);
 });
 
@@ -86,7 +89,7 @@ test("snippets keep shared helpers, data and dynamic generators without sibling 
   const cards = indexSource(read("CardAppearances.tsx"));
   assert.match(cards.examples["Clickable cards"].snippet, /const appearances =/);
   assert.doesNotMatch(cards.examples["Clickable cards"].snippet, /selectionExamples|Weekly report/);
-  assert.match(cards.fallback.snippet, /selectionExamples.map/);
+  assert.match(cards.examples["Selectable cards"].snippet, /<SelectionCards \/>/);
   assert.match(indexSource(read("local/extras/toast.tsx")).examples["Inverted appearance (Fluent)"].snippet, /function InvertedToasts/);
 });
 
@@ -96,15 +99,26 @@ test("the selected table keeps shared density controls and no sibling selection 
   assert.doesNotMatch(snippet, /setSelected/);
 });
 
-test("unwraps a single element at the original indentation and keeps keys on mapped groups", () => {
+test("unwraps a single element at the original indentation", () => {
   const page = indexSource(read("upstream/alert-example.tsx"));
   assert.match(page.examples.Basic.snippet, /\n    <div [^>]+>\n      <Alert>/);
-  const chart = indexSource(read("local/extras/chart.tsx")).fallback.snippet;
-  assert.match(chart, /key=\{title\}/);
 });
 
 test("the viewer flags Playground imports, including hooks, independently of the example text", () => {
   const block = indexSource(read("upstream/code-block-example.tsx"));
   assert.equal(block.examples["Line Numbers"].needsHelpers, true);
   assert.equal(indexSource(read("upstream/alert-example.tsx")).examples.Basic.needsHelpers, false);
+});
+
+test("local variants render only the selected example", () => {
+  for (const [file, title, prop, sibling] of [
+    ["CardAppearances", "Disabled cards", "<SelectionCards disabled />", "<SelectionCards />"],
+    ["local/extras/chart", "Tooltip without a label", "<TooltipChart hideLabel />", "hideIndicator />"],
+    ["local/extras/field", "Responsive", 'orientation="responsive"', 'orientation="vertical"'],
+    ["local/pages/direction-example", "RTL", 'direction="rtl"', 'direction="ltr"'],
+  ]) {
+    const { snippet } = indexSource(read(file + ".tsx")).examples[title];
+    assert.ok(snippet.includes(prop), title);
+    assert.ok(!snippet.includes(sibling), title);
+  }
 });

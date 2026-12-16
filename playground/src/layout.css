@@ -129,17 +129,21 @@ html:has(#root > .playground[data-skin="fluent"]) {
   overflow-x: auto;
 }
 
-.playground .playground-expanded-source {
+.playground-source { position: static; width: 100%; max-width: none; padding: 0; }
+html:has(.playground-source:modal) { overflow: hidden; }
+.playground-source:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: none;
   width: calc(100% - 2rem);
-  max-width: none;
   height: calc(100dvh - 2rem);
-  padding: 0;
   display: flex;
   overflow: hidden;
 }
-.playground-expanded-source [data-slot="tabs"] { width: 100%; min-height: 0; }
-.playground-expanded-source [data-slot="tabs-content"] { min-height: 0; }
-.playground-expanded-source [data-source-code] { height: 100%; max-height: none; }
+.playground-source:modal [data-slot="tabs"] { width: 100%; min-height: 0; }
+.playground-source:modal [data-slot="tabs-content"] { min-height: 0; }
+.playground-source:modal [data-source-code] { height: 100%; max-height: none; }
 
 /* Reserve the trigger's space until Suspense has mounted the examples. */
 .playground-page:not(:has([data-example-title])) .playground-index-trigger { visibility: hidden; }

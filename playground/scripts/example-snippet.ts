@@ -27,9 +27,7 @@ export function snippetBuilder(file: ts.SourceFile) {
       }
     }
 
-    // Preserve the original TSX and whitespace outside the playground-only elements.
-    function render(node: ts.Node): string {
-      if (ts.isIdentifier(node)) dependency(node);
+    function replacement(node: ts.Node): string | undefined {
       if (ts.isJsxElement(node)) {
         const tag = node.openingElement.tagName.getText();
         if (tag === "Example" || tag === "ExampleWrapper") {
@@ -64,13 +62,25 @@ export function snippetBuilder(file: ts.SourceFile) {
           return "<" + name + attrs.map(p => " " + render(p)).join("") + ' aria-hidden="true" />';
         }
       }
-      const startOf = (n: ts.Node) => ts.isJsxText(n) ? n.pos : n.getStart();
-      let start = startOf(node);
+    }
+
+    // Visit identifiers for dependencies, but slice the source only where the JSX changes.
+    function render(node: ts.Node): string {
+      let start = ts.isJsxText(node) ? node.pos : node.getStart();
       let text = "";
-      ts.forEachChild(node, child => {
-        text += file.text.slice(start, startOf(child)) + render(child);
-        start = child.end;
-      });
+      function visit(child: ts.Node) {
+        if (ts.isIdentifier(child)) return dependency(child);
+        if (ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)) {
+          const value = replacement(child);
+          if (value !== undefined) {
+            text += file.text.slice(start, child.getStart()) + value;
+            start = child.end;
+            return;
+          }
+        }
+        ts.forEachChild(child, visit);
+      }
+      visit(node);
       return text + file.text.slice(start, node.end);
     }
 

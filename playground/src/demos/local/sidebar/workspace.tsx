@@ -13,7 +13,7 @@ import { SidebarPanel } from "@/demos/SidebarPanel"
 
 type Layout = "right" | "fixed" | "controlled"
 
-export default function SidebarExamples({ layout = "controlled" }: { layout?: Layout }) {
+export function SidebarExamples({ layout }: { layout: Layout }) {
   const [open, setOpen] = useState(true)
   const { rail, railSwitch } = usePreviewRail()
   const [width, setWidth] = useState("16rem")
@@ -132,3 +132,5 @@ function WorkspaceMenu({ page, onSelect, loading }: { page: string; onSelect: (n
     </>
   )
 }
+
+export default SidebarExamples

@@ -104,13 +104,14 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
   );
 }
 
-export default function FieldAppearances({ kind }: { kind: FieldKind }) {
+export function FieldAppearances({ kind }: { kind: FieldKind }) {
   const examples = kind === "input" || kind === "textarea" ? textStates : states;
   const multiline = kind === "textarea" || kind === "input-group-textarea";
 
   return (
     <ExampleWrapper>
       <Example fluent containerClassName="md:col-span-2"
+        usage={`<FieldAppearances kind="${kind}" />`}
         title={kind === "input-group-textarea" ? "Fluent appearances with a textarea and an add-on" : "Fluent appearances"}>
         <div className={`grid w-full grid-cols-2 gap-4 ${multiline ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {appearances.map(({ title, appearance }, appearanceIndex) => multiline && appearance === "underline" ? null : (
@@ -135,3 +136,5 @@ export default function FieldAppearances({ kind }: { kind: FieldKind }) {
     </ExampleWrapper>
   );
 }
+
+export default FieldAppearances;

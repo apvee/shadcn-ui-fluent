@@ -24,6 +24,7 @@ function ExampleWrapper({ className, ...props }: React.ComponentProps<"div">) {
 function Example({
   title,
   source,
+  usage,
   fluent = false,
   children,
   className,
@@ -32,10 +33,11 @@ function Example({
 }: React.ComponentProps<"div"> & {
   title?: string
   source?: string
+  usage?: string
   fluent?: boolean
   containerClassName?: string
 }) {
-  const { anchor, button, panel } = useExampleSource(title, source, props.id)
+  const { anchor, button, panel } = useExampleSource(title, source, props.id, usage)
   return (
     <>
       <div

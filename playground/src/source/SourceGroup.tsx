@@ -26,7 +26,7 @@ export function SourceGroup({ children }: { children: ReactNode }) {
 }
 
 // Keep the trigger in the title and the viewer in the grid, outside the live example.
-export function useExampleSource(title?: string, source?: string, existingId?: string) {
+export function useExampleSource(title?: string, source?: string, existingId?: string, usage?: string) {
   const parent = useContext(SourceFile);
   const file = source ?? parent;
   const group = useContext(Group);
@@ -75,7 +75,7 @@ export function useExampleSource(title?: string, source?: string, existingId?: s
         aria-label={`${title} source code`} data-source-file={file}
         className="col-span-full min-w-0 scroll-mt-36 overflow-hidden rounded-xl border bg-card text-card-foreground focus-visible:ring-2 focus-visible:ring-ring">
         <Suspense fallback={<p role="status" className="p-4 text-sm">Loading source…</p>}>
-          <SourceViewer key={file + title} file={file} title={title} close={close} />
+          <SourceViewer key={file + title} file={file} title={title} usage={usage} close={close} />
         </Suspense>
       </section>
     ),

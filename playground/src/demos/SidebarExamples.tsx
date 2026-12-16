@@ -14,6 +14,14 @@ function preview(name: string) {
 
 const Workspace = lazy(() => import("./local/sidebar/workspace"))
 
+function workspace(layout: React.ComponentProps<typeof Workspace>["layout"]) {
+  return {
+    id: layout, file: "local/sidebar/workspace.tsx",
+    Demo: () => <Workspace layout={layout} />,
+    usage: `<SidebarExamples layout="${layout}" />`,
+  }
+}
+
 const examples = [
   {
     id: "standard", title: "Standard", setting: 'variant="sidebar"',
@@ -36,19 +44,16 @@ const examples = [
     ...preview("sidebar-icon-example"),
   },
   {
-    id: "right", title: "Right", setting: 'side="right"',
+    ...workspace("right"), title: "Right", setting: 'side="right"',
     description: "The sidebar opens on the right. Try both submenu sizes.",
-    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="right" />,
   },
   {
-    id: "fixed", title: "Permanent", setting: 'collapsible="none"',
+    ...workspace("fixed"), title: "Permanent", setting: 'collapsible="none"',
     description: "The sidebar stays visible next to the content even when the window narrows.",
-    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="fixed" />,
   },
   {
-    id: "controlled", title: "Controlled", setting: 'open={open}',
+    ...workspace("controlled"), title: "Controlled", setting: 'open={open}',
     description: "On desktop, change the width or disable the clickable rail. The toggle button and Ctrl/⌘ + B still work.",
-    file: "local/sidebar/workspace.tsx", Demo: () => <Workspace layout="controlled" />,
   },
   {
     id: "rtl", title: "RTL", setting: 'dir="rtl"',
@@ -59,7 +64,7 @@ const examples = [
 
 function PreviewSection({ example }: { example: typeof examples[number] }) {
   const { id, title, description } = example
-  const { anchor, button, panel } = useExampleSource(title, example.file, id)
+  const { anchor, button, panel } = useExampleSource(title, example.file, id, "usage" in example ? example.usage : undefined)
   const [mobile, setMobile] = useState(false)
   const [railEnabled, setRailEnabled] = useState(true)
   const href = "?sidebar-preview=" + id

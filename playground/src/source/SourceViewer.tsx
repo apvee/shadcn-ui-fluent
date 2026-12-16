@@ -1,14 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, CopyIcon, FileCode2Icon, Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { highlightCode } from "@/lib/highlighter";
 import { loadSource } from "./sources";
 
 type Source = Awaited<ReturnType<typeof loadSource>>;
 
-function Code({ source, full, position }: { source: Source; full: boolean; position?: number }) {
+const Code = memo(function Code({ source, full }: { source: Source; full: boolean }) {
   const pre = useRef<HTMLPreElement>(null);
   const text = full ? source.code : source.snippet;
   const [lines, setLines] = useState<ReactNode[]>();
@@ -22,8 +21,8 @@ function Code({ source, full, position }: { source: Source; full: boolean; posit
   useLayoutEffect(() => {
     if (!pre.current) return;
     const target = pre.current.querySelector<HTMLElement>("[data-highlighted]");
-    pre.current.scrollTop = position ?? (target ? target.offsetTop - 48 : 0);
-  }, [lines, position]);
+    pre.current.scrollTop = target ? target.offsetTop - 48 : 0;
+  }, [lines]);
 
   return (
     <pre ref={pre} data-source-code="" dir="ltr" aria-label="TSX source" tabIndex={0}
@@ -40,24 +39,27 @@ function Code({ source, full, position }: { source: Source; full: boolean; posit
       })}</code>
     </pre>
   );
-}
+});
 
-export default function SourceViewer({ file, title, close }: { file: string; title: string; close: () => void }) {
+export default function SourceViewer({ file, title, usage, close }: {
+  file: string; title: string; usage?: string; close: () => void;
+}) {
   const [source, setSource] = useState<Source>();
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState("example");
   const [feedback, setFeedback] = useState("");
-  const viewer = useRef<HTMLDivElement>(null);
-  const expandedViewer = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<number>();
+  const viewer = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [inlineHeight, setInlineHeight] = useState<number>();
+  const expanded = inlineHeight !== undefined;
 
   useEffect(() => {
     let current = true;
-    loadSource(file, title).then(result => {
+    loadSource(file, title, usage).then(result => {
       if (current) setSource(result);
     }).catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, [file, title]);
+  }, [file, title, usage]);
   useEffect(() => {
     if (feedback) {
       const timeout = setTimeout(() => setFeedback(""), 2200);
@@ -81,69 +83,70 @@ export default function SourceViewer({ file, title, close }: { file: string; tit
     }
   }
 
-  function content(expanded: boolean) {
-    return (
-      <Tabs ref={expanded ? expandedViewer : viewer} className="min-w-0 scroll-mt-36 gap-0" value={view}
-        onValueChange={value => {
-          setView(value);
-          setPosition(undefined);
-          setFeedback("");
-        }}>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2.5">
-          <TabsList aria-label="Source range">
-            <TabsTrigger value="example">Example</TabsTrigger>
-            <TabsTrigger value="file">Full file</TabsTrigger>
-          </TabsList>
-          <div className="ms-auto flex items-center gap-1">
-            <Button size="sm" variant="outline" aria-label="Copy code" disabled={!source} onClick={copy}>
-              {feedback === "Copied" ? <CheckIcon /> : <CopyIcon />}
-              <span className="max-sm:sr-only">{feedback === "Copied" ? feedback : "Copy"}</span>
-            </Button>
-            {expanded ? (
-              <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Restore code" />}>
-                <Minimize2Icon />
-              </DialogClose>
-            ) : (
-              <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label="Expand code" />}>
-                <Maximize2Icon />
-              </DialogTrigger>
-            )}
-            <Button variant="ghost" size="icon-sm" aria-label="Close source" onClick={close}><XIcon /></Button>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-3 text-xs">
-          <FileCode2Icon className="size-4 text-primary" aria-hidden="true" />
-          <code className="[overflow-wrap:anywhere]">{file.split("/").at(-1)}</code>
-          {source && <span className="ms-auto text-muted-foreground">
-            {view === "file" ? `Playground source · L${source.start}–${source.end}`
-              : source.needsHelpers ? "Uses Playground helpers" : "Reusable TSX"}
-          </span>}
-        </div>
-        <div role="status" className={feedback && feedback !== "Copied" ? "p-3 text-sm" : "sr-only"}>{feedback}</div>
-        {["example", "file"].map(value => (
-          <TabsContent key={value} value={value} tabIndex={-1}>
-            {source ? <Code source={source} full={value === "file"} position={position} />
-              : <p role="status" className="p-3 text-sm">{failed ? "Unable to load source. Reload the page to try again." : "Loading source…"}</p>}
-          </TabsContent>
-        ))}
-      </Tabs>
-    );
+  // Promote the same DOM to the top layer. Leave its space in the grid to avoid a page jump.
+  function resize() {
+    const dialog = viewer.current!;
+    setInlineHeight(expanded ? undefined : dialog.offsetHeight);
+    dialog.close();
+    if (expanded) dialog.show();
+    else dialog.showModal();
+    toggle.current?.focus({ preventScroll: true });
   }
 
   return (
-    <Dialog onOpenChange={open => {
-      const current = open ? viewer : expandedViewer;
-      setPosition(current.current?.querySelector("pre")?.scrollTop);
-    }}>
-      {content(false)}
-      <DialogContent showCloseButton={false} aria-describedby={undefined}
+    <div style={{ height: inlineHeight }}>
+      <dialog ref={viewer} open role={expanded ? "dialog" : "presentation"}
+        aria-label={expanded ? title + " source code" : undefined}
+        className="playground-source bg-card text-card-foreground modal:rounded-xl modal:border modal:shadow-lg backdrop:bg-black/50"
+        onCancel={event => { event.preventDefault(); resize(); }}
         onKeyDown={event => {
-          if (event.key === "Escape") event.stopPropagation();
+          if (expanded && event.key === "Escape") event.stopPropagation();
         }}
-        className="playground-expanded-source">
-        <DialogTitle className="sr-only">{title} source code</DialogTitle>
-        {content(true)}
-      </DialogContent>
-    </Dialog>
+        onClick={event => {
+          if (expanded && event.target === event.currentTarget) resize();
+        }}>
+        <Tabs className="min-w-0 gap-0" value={view}
+          onValueChange={value => {
+            setView(value);
+            setFeedback("");
+          }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-2.5">
+            <TabsList aria-label="Source range">
+              <TabsTrigger value="example">Example</TabsTrigger>
+              <TabsTrigger value="file">Full file</TabsTrigger>
+            </TabsList>
+            <div className="ms-auto flex items-center gap-1">
+              <Button size="sm" variant="outline" aria-label="Copy code" disabled={!source} onClick={copy}>
+                {feedback === "Copied" ? <CheckIcon /> : <CopyIcon />}
+                <span className="max-sm:sr-only">{feedback === "Copied" ? feedback : "Copy"}</span>
+              </Button>
+              <Button ref={toggle} variant="ghost" size="icon-sm" aria-label={expanded ? "Restore code" : "Expand code"}
+                onClick={resize}>
+                {expanded ? <Minimize2Icon /> : <Maximize2Icon />}
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Close source" onClick={() => {
+                if (expanded) viewer.current?.close();
+                close();
+              }}><XIcon /></Button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-3 text-xs">
+            <FileCode2Icon className="size-4 text-primary" aria-hidden="true" />
+            <code className="[overflow-wrap:anywhere]">{file.split("/").at(-1)}</code>
+            {source && <span className="ms-auto text-muted-foreground">
+              {view === "file" ? `Playground source · L${source.start}–${source.end}`
+                : source.needsHelpers ? "Uses Playground helpers" : "Reusable TSX"}
+            </span>}
+          </div>
+          <div role="status" className={feedback && feedback !== "Copied" ? "p-3 text-sm" : "sr-only"}>{feedback}</div>
+          {["example", "file"].map(value => (
+            <TabsContent key={value} value={value} tabIndex={-1}>
+              {source ? <Code source={source} full={value === "file"} />
+                : <p role="status" className="p-3 text-sm">{failed ? "Unable to load source. Reload the page to try again." : "Loading source…"}</p>}
+            </TabsContent>
+          ))}
+        </Tabs>
+      </dialog>
+    </div>
   );
 }
