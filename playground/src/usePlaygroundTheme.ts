@@ -18,7 +18,8 @@ function preference(key: string) {
 export function usePlaygroundTheme(sidebarPreview: string | null) {
   const host = sidebarPreview ? window.frameElement?.closest(".playground") : null;
   const [skin, setSkin] = useState<Skin>(() =>
-    sidebarPreview && (host ? host.getAttribute("data-skin") : preference(skinKey)) === "nova" ? "nova" : "fluent"
+    host ? (host.classList.contains("fluent") ? "fluent" : "nova")
+      : sidebarPreview && preference(skinKey) === "nova" ? "nova" : "fluent"
   );
   const [mode, setMode] = useState<Mode>(() =>
     (host ? host.classList.contains("dark") : preference(modeKey) === "dark") ? "dark" : "light"
@@ -32,12 +33,12 @@ export function usePlaygroundTheme(sidebarPreview: string | null) {
     if (host) {
       // Embedded previews follow only their own catalog, even across multiple tabs.
       const syncHost = () => {
-        setSkin(host.getAttribute("data-skin") === "nova" ? "nova" : "fluent");
+        setSkin(host.classList.contains("fluent") ? "fluent" : "nova");
         setMode(host.classList.contains("dark") ? "dark" : "light");
         setAccent(galleryAccent(host.getAttribute("data-gallery-accent")));
       };
       const observer = new MutationObserver(syncHost);
-      observer.observe(host, { attributeFilter: ["data-skin", "class", "data-gallery-accent"] });
+      observer.observe(host, { attributeFilter: ["class", "data-gallery-accent"] });
       syncHost();
       return () => observer.disconnect();
     }

@@ -1,11 +1,12 @@
+import { cn } from "cn";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Example, ExampleWrapper } from "./example";
 
 const appearances = [
   { id: "card-example-filled", title: "Filled", appearance: undefined },
-  { id: "card-example-filled-alternative", title: "Filled alternative", appearance: "filled-alternative" },
-  { id: "card-example-outline", title: "Outline", appearance: "outline" },
-  { id: "card-example-subtle", title: "Subtle", appearance: "subtle" },
+  { id: "card-example-filled-alternative", title: "Filled alternative", appearance: "fluent-card-filled-alternative" },
+  { id: "card-example-outline", title: "Outline", appearance: "fluent-card-outline" },
+  { id: "card-example-subtle", title: "Subtle", appearance: "fluent-card-subtle" },
 ];
 
 export default function CardAppearances() {
@@ -14,10 +15,10 @@ export default function CardAppearances() {
       <Example fluent title="Fluent appearances">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
-            <Card key={id} id={id} tabIndex={-1} data-appearance={appearance}>
+            <Card key={id} id={id} tabIndex={-1} className={appearance}>
               <CardHeader>
                 <CardTitle>{title}</CardTitle>
-                {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">data-appearance="{appearance}"</code>}
+                {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{appearance}</code>}
               </CardHeader>
               <CardContent>Weekly report</CardContent>
             </Card>
@@ -29,7 +30,7 @@ export default function CardAppearances() {
           {appearances.map(({ id, title, appearance }) => (
             <a key={id} href={`#${id}`} aria-label={`Go to the ${title} example`}
               className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-              <Card data-appearance={appearance}>
+              <Card className={appearance}>
                 <CardHeader>
                   <CardTitle>{title}</CardTitle>
                 </CardHeader>
@@ -55,7 +56,7 @@ function SelectionCards({ disabled = false }: { disabled?: boolean }) {
       {appearances.map(({ id, title, appearance }) => {
         const checkboxId = `${id}-${disabled ? "disabled" : "selection"}`;
         return (
-          <Card key={id} data-appearance={appearance} className="relative">
+          <Card key={id} className={cn("relative", appearance)}>
             <CardHeader>
               <CardTitle>
                 <label htmlFor={checkboxId}

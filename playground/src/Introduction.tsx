@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
+import { FluentUtilitiesGuide } from "./FluentUtilitiesGuide";
 import { InteractionGuide } from "./InteractionGuide";
 import { RestoreFragment } from "./PageNavigation";
 import type { Navigate } from "./navigation";
@@ -39,12 +40,18 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <h2>Use the theme in your app</h2>
         <p>
           Follow the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a>,
-          then add <code>data-skin="fluent"</code> to the app root or a section.
-          Add the <code>dark</code> class to the same element for dark mode. Remove the attribute to return to Nova.
+          then add the <code>fluent</code> class to the app root or a section.
+          Add the <code>dark</code> class to the same element for dark mode. Remove only <code>fluent</code> to return to Nova in the same mode.
         </p>
-        <pre><code>{`<section data-skin="fluent">
+        <pre><code>{`<section className="fluent">
   <Button>Continue</Button>
 </section>`}</code></pre>
+        <p>
+          Keep independent previews as siblings under a neutral parent. Use no theme classes for Nova light,
+          <code> dark</code> for Nova dark, <code>fluent</code> for Fluent light and <code>fluent dark</code> for Fluent dark.
+          A nested section inherits Fluent. A dark ancestor still activates Tailwind dark variants even inside a light section.
+          Each separate document or shadow root needs its own CSS, scope and portal destination.
+        </p>
         <p>
           Keep your Base Nova <code>components.json</code>. The registry installs the CSS and maps
           Tailwind utilities such as <code>bg-primary</code> to theme variables. Review the changes
@@ -57,10 +64,12 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <p>
           Open a component and follow <strong>API Reference</strong> to search its parts by prop name.
           Each part lists its own options alongside properties inherited from React or its underlying library.
-          Look for <strong>Fluent extensions</strong> to see which attributes change its appearance.
-          For example, <code>{'<Card data-appearance="outline">'}</code> adds a stroke in Fluent mode.
+          Look for <strong>Fluent extensions</strong> to see which classes change its appearance.
+          For example, <code>{'<Card className="fluent-card-outline">'}</code> adds a stroke in Fluent mode.
         </p>
       </section>
+
+      <FluentUtilitiesGuide />
 
       <section>
         <h2>Share a palette with FluentProvider</h2>
@@ -71,8 +80,8 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         </p>
         <pre><code>{`import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components"
 
-<FluentProvider theme={dark ? webDarkTheme : webLightTheme}>
-  <div data-skin="fluent" className={dark ? "dark" : ""}>
+<FluentProvider theme={isDark ? webDarkTheme : webLightTheme}>
+  <div className={isDark ? "fluent dark" : "fluent"}>
     <App />
   </div>
 </FluentProvider>`}</code></pre>
@@ -85,7 +94,7 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <h3 className="font-semibold">Keep dialogs and menus in scope</h3>
         <p>
           A popup mounted on the document body can fall outside a themed section. Place its portal
-          container inside the same provider and skin as its trigger. See the{" "}
+          container inside the same provider and themed section as its trigger. See the{" "}
           <a href={`${repository}/blob/main/README.md#wrap-the-app-in-fluentprovider`}>React and portal setup</a>.
         </p>
         <details onToggle={(event) => setShowExample(event.currentTarget.open)}>

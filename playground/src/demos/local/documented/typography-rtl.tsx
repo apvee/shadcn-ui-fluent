@@ -153,7 +153,7 @@ export function TypographyRtl() {
         {t.kingThought}{" "}
         <a
           href="#"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium in-[.playground:not(.fluent)]:text-primary fluent-link fluent-focus underline underline-offset-4"
         >
           {t.brilliantPlan}
         </a>

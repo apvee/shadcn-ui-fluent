@@ -16,7 +16,7 @@ export const repository = "https://github.com/apvee/shadcn-ui-fluent";
 export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: Navigate }) {
   const { skin, setSkin, mode, setMode, activeAccent, setAccent } = theme;
   return (
-    <header className="@container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:border-b-0 md:bg-sidebar md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-data-[skin=fluent]:ps-(--space-x-md) md:pe-4">
+    <header className="@container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:border-b-0 md:bg-sidebar md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-[.fluent]:ps-(--space-x-md) md:pe-4">
       <div className="flex items-center gap-2">
         <SidebarTrigger aria-label="Open catalog" aria-haspopup="dialog" className="md:hidden" />
         <a className="flex items-center gap-2.5 text-base whitespace-nowrap md:ms-2" aria-label={playgroundTitle}

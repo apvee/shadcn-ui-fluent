@@ -89,4 +89,4 @@ export const fallbackOwner = (key: Token) => isAccent(key) ? key : defaults.get(
 const ordered = new Set([...owners.values(), ...tokenKeys]);
 const ids = new Map(Array.from(ordered, (key, index) => [key, index]));
 export const fallbackName = (key: Token) =>
-  isAccent(key) ? `--nova-fallback-${key}` : `--nova-f-${ids.get(key)}`;
+  isAccent(key) ? `--nova-fallback-${key}` : `--nova-${ids.get(key)}`;

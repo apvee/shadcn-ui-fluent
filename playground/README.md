@@ -28,7 +28,7 @@ The Playground opens in Fluent Design on reload. The first visit uses light mode
 
 ### Things to try
 
-Append these queries to the Playground URL. See the [theme attribute reference](../README.md#theme-attribute-reference) for the public options.
+Append these queries to the Playground URL. See the [class reference](../README.md#class-reference) for the public options.
 
 | Page | Checks |
 |---|---|
@@ -58,7 +58,7 @@ Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are opti
 
 ## Component API Reference
 
-Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The **Fluent extensions** section describes the theme attributes separately from the component API. The examples use the same background as the page in both skins.
+Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The **Fluent extensions** section describes the theme classes separately from the component API. The examples use the same background as the page in both skins.
 
 The reference is generated locally before development and production builds. No network request to a documentation site is needed to read the properties. To refresh after editing a wrapper or updating dependencies, run `pnpm --dir playground reference` and restart Vite. Data is generated under `playground/.cache/reference/`, outside the theme and registry.
 
@@ -67,36 +67,11 @@ The reference is generated locally before development and production builds. No 
 - For a shadcn update, check out the exact revision in [registry-install.json](src/demos/registry-install.json) in a separate clone of [shadcn/ui](https://github.com/shadcn-ui/ui). From the workspace root, run `node playground/scripts/reference/import-docs.mjs /path/to/ui`. Review the metadata diff and [wrapper notes](src/reference/sources.ts), then run the tests and build. The importer reads tables without evaluating MDX.
 - The in-page notices include licenses for documentation extracted from installed packages. The GitHub symbol comes from [shadcn/ui](https://github.com/shadcn-ui/ui/blob/70304de0518ed66f019ffdc2df51c1703cef23c4/apps/v4/components/icons.tsx) under the [MIT license](LICENSE.shadcn.md).
 
-## Internal Playground attributes
+## Theme classes in the Playground
 
-These attributes describe how the examples work. You can install the theme independently. The [main guide](../README.md#theme-attribute-reference) covers public options including `data-skin`, `data-token-boundary`, `data-typography`, `data-intent`, `data-appearance`, `data-card-selection` and table density.
+The theme switch toggles `fluent` on the root. The independent `dark` class controls the color mode. Changing the skin leaves the component tree mounted. Gallery accents are local preview settings.
 
-| Attribute and location | Values and behavior |
-|---|---|
-| `data-skin` on the root and Sidebar previews | The app sets `fluent` or `nova`. Progress and Table examples use the explicit `nova` value locally. The theme activates only for `fluent`. |
-| `data-gallery-accent` on the root | Present on every Fluent page and in all eight Sidebar preview frames. Defaults to `web`. The `teams` and `office` presets come from [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). Provider tokens take precedence over fallbacks. |
-| `data-component` on `main` | The component name, such as `progress`. Omitted in Introduction and Gallery. In Nova, the [Progress demo](src/demos/local/pages/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
-| `data-slot` on [Example](src/demos/example.tsx) and Sidebar sections | The layout uses `example-wrapper`, `example` and `example-content` for the grid, example and content. |
-| `data-example` on [ComponentPage](src/demos/ComponentPage.tsx) | Identifies the mounted example without changing its styles. |
-| `data-rail` on the [Sidebar iframe](src/demos/SidebarExamples.tsx) | Defaults to `on`. The `off` value removes the clickable desktop rail without reloading the frame. For a full page, use `?sidebar-preview=standard&rail=off`. Mobile and permanent sidebars omit the rail. |
-| `data-toast-positions` on [ToastViewport](src/demos/local/pages/toast-example.tsx) | Enables the [local fade](src/demos/local/pages/toast-positions.css) for Fluent toast positions. The viewport layout controls placement. Swipe and reduced motion have separate rules. |
-| `data-demo-appearance` on [Toast](src/demos/local/extras/toast.tsx) | The `inverted` value enables [inverted colors](src/demos/local/extras/toast.css) in Fluent. Omit it for the default appearance. |
-| `data-testid` on [Button](src/ProviderExample.tsx) | Tests use `provider-primary` and `provider-portal-primary` to identify the two buttons. These identifiers do not affect styling. |
-
-Each line below illustrates a separate example. The surrounding components supply `skin`, `accent`, `showAccent`, `name` and `toast`.
-
-```tsx
-<>
-  <div data-skin={skin} data-gallery-accent={showAccent ? accent : undefined} />
-  <main data-component="progress"><Progress value={null} aria-label="Loading" /></main>
-  <Example data-example={name} />
-  <section data-slot="example"><iframe title="Sidebar" src="?sidebar-preview=standard" data-rail="off" /></section>
-  <ToastViewport data-toast-positions="" />
-  <Toast toast={toast} data-demo-appearance="inverted"><ToastTitle>Report ready</ToastTitle></Toast>
-  <Button data-testid="provider-primary">Primary action</Button>
-  <Button data-testid="provider-portal-primary">Dialog action</Button>
-</>
-```
+The [class reference](../README.md#class-reference) lists the 13 component modifiers, 17 typography roles and 17 custom utilities. See the [utility examples](src/FluentUtilitiesGuide.tsx) and [transcript](src/TranscriptExample.tsx) for native controls alongside stock components. Keep class names literal in scanned files. Check keyboard navigation, focus, contrast and the Nova view after editing the examples.
 
 ### Attributes in imported examples
 
@@ -152,7 +127,7 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 
 The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. A shared portal keeps popups inside the provider DOM. Switching themes preserves component state.
 
-Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#table-density-and-states) to Fluent Design. Examples manage sorting and selection.
+Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
 
 At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
 

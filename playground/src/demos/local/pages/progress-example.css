@@ -1,9 +1,9 @@
-[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate] {
+.playground:not(.fluent) [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate] {
   width: 35%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate] {
+  .playground:not(.fluent) [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate] {
     animation: playground-progress-slide 1.5s linear infinite;
   }
 }

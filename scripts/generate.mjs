@@ -48,7 +48,7 @@ function item(name, stylesheets, prefix) {
     files,
     cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
-    docs: 'Activate with data-skin="fluent" on the theme root. For dark mode add class="dark" to the same element. Review your stylesheet diff for customized aliases.',
+    docs: 'Use class="fluent" on the app or section root, or class="fluent dark" for dark mode. Remove only fluent to restore Nova on an independent root without changing the mode. Review your stylesheet diff for customized aliases.',
   };
 }
 

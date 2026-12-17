@@ -99,6 +99,8 @@ test("Example includes its dependencies and Lucide icons without the Playground 
 test("snippets keep shared helpers, data and dynamic generators without sibling examples", () => {
   const alert = indexSource(read("AlertIntents.tsx")).examples["Fluent intents"].snippet;
   assert.match(alert, /const examples =/);
+  assert.match(alert, /fluent-intent-info/);
+  assert.match(indexSource(read("FieldAppearances.tsx")).fallback.snippet, /fluent-field-filled-darker/);
   assert.match(alert, /import .*InfoFilled/);
   const cards = indexSource(read("CardAppearances.tsx"));
   assert.match(cards.examples["Clickable cards"].snippet, /const appearances =/);
@@ -110,6 +112,8 @@ test("snippets keep shared helpers, data and dynamic generators without sibling 
 test("the selected table keeps shared density controls and no sibling selection state", () => {
   const { snippet } = indexSource(read("local/extras/table.tsx")).examples["Text only"];
   assert.match(snippet, /<TableDensity /);
+  assert.match(snippet, /import .*tableClassName.* from "@\/demos\/TableDensity"/);
+  assert.match(snippet, /className=\{tableClassName\(size, card\)\}/);
   assert.doesNotMatch(snippet, /setSelected/);
 });
 

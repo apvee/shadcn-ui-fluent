@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { MapPin } from "lucide-react";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -12,9 +13,9 @@ type FieldKind = "input" | "combobox" | "select" | "textarea" | "input-group" | 
 
 const appearances = [
   { title: "Outline", appearance: undefined },
-  { title: "Underline", appearance: "underline" },
-  { title: "Filled lighter", appearance: "filled-lighter" },
-  { title: "Filled darker", appearance: "filled-darker" },
+  { title: "Underline", appearance: "fluent-field-underline" },
+  { title: "Filled lighter", appearance: "fluent-field-filled-lighter" },
+  { title: "Filled darker", appearance: "fluent-field-filled-darker" },
 ];
 
 const states: { title: string; invalid?: boolean; disabled?: boolean; readOnly?: boolean }[] = [
@@ -39,16 +40,16 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
   const fieldProps = { id, "aria-invalid": invalid, disabled, readOnly };
 
   if (kind === "input") {
-    return <Input {...fieldProps} data-appearance={appearance} defaultValue="Milan" />;
+    return <Input {...fieldProps} className={appearance} defaultValue="Milan" />;
   }
 
   if (kind === "textarea") {
-    return <Textarea {...fieldProps} data-appearance={appearance} defaultValue="Notes from the visit to Milan" />;
+    return <Textarea {...fieldProps} className={appearance} defaultValue="Notes from the visit to Milan" />;
   }
 
   if (kind === "input-group") {
     return (
-      <InputGroup data-appearance={appearance}>
+      <InputGroup className={appearance}>
         <InputGroupInput {...fieldProps} defaultValue="Milan" />
         <InputGroupAddon><MapPin aria-hidden="true" /></InputGroupAddon>
       </InputGroup>
@@ -59,7 +60,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
     const descriptionId = `${id}-description`;
     return (
       <form>
-        <InputGroup data-appearance={appearance}>
+        <InputGroup className={appearance}>
           <InputGroupTextarea {...fieldProps} aria-describedby={descriptionId} defaultValue="Notes from the visit to Milan" />
           <InputGroupAddon align="block-end" className="flex-wrap justify-between">
             <InputGroupText id={descriptionId}>Visible to the team</InputGroupText>
@@ -72,7 +73,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
 
   if (kind === "native-select") {
     return (
-      <NativeSelect {...fieldProps} data-appearance={appearance} className="w-full" defaultValue="Milan">
+      <NativeSelect {...fieldProps} className={cn("w-full", appearance)} defaultValue="Milan">
         {cities.map((city) => <NativeSelectOption key={city} value={city}>{city}</NativeSelectOption>)}
       </NativeSelect>
     );
@@ -81,7 +82,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
   if (kind === "combobox") {
     return (
       <Combobox items={cities} defaultValue="Milan" disabled={disabled}>
-        <ComboboxInput {...fieldProps} data-appearance={appearance} className="w-full" />
+        <ComboboxInput {...fieldProps} className={cn("w-full", appearance)} />
         <ComboboxContent>
           <ComboboxEmpty>No cities found.</ComboboxEmpty>
           <ComboboxList>
@@ -94,7 +95,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
 
   return (
     <Select items={selectItems} defaultValue="Milan" disabled={disabled}>
-      <SelectTrigger {...fieldProps} data-appearance={appearance} className="w-full"><SelectValue /></SelectTrigger>
+      <SelectTrigger {...fieldProps} className={cn("w-full", appearance)}><SelectValue /></SelectTrigger>
       <SelectContent>
         <SelectGroup>
           {cities.map((city) => <SelectItem key={city} value={city}>{city}</SelectItem>)}
@@ -114,11 +115,11 @@ export function FieldAppearances({ kind }: { kind: FieldKind }) {
         usage={`<FieldAppearances kind="${kind}" />`}
         title={kind === "input-group-textarea" ? "Fluent appearances with a textarea and an add-on" : "Fluent appearances"}>
         <div className={`grid w-full grid-cols-2 gap-4 ${multiline ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-          {appearances.map(({ title, appearance }, appearanceIndex) => multiline && appearance === "underline" ? null : (
+          {appearances.map(({ title, appearance }, appearanceIndex) => multiline && appearance === "fluent-field-underline" ? null : (
             <section aria-label={title} className="grid min-w-0 content-start gap-3" key={title}>
               <div>
                 <h3 className="text-sm font-semibold">{title}</h3>
-                {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">data-appearance="{appearance}"</code>}
+                {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{appearance}</code>}
               </div>
               {examples.map(({ title: stateTitle, invalid, disabled, readOnly }, stateIndex) => {
                 const id = `${kind}-appearance-${appearanceIndex}-${stateIndex}`;

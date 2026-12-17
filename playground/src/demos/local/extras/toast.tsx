@@ -43,7 +43,7 @@ function InvertedToasts() {
   const { toasts } = useToastManager()
 
   return toasts.map((toast) => (
-    <Toast key={toast.id} toast={toast} data-demo-appearance="inverted">
+    <Toast key={toast.id} toast={toast} className="demo-toast-inverted">
       <ToastContent>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <ToastTitle />

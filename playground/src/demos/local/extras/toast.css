@@ -1,6 +1,6 @@
-[data-skin="fluent"] [data-slot="toast"][data-demo-appearance="inverted"] {
-  color: var(--nova-inverted-foreground);
-  background-color: var(--nova-inverted);
+.fluent [data-slot="toast"].demo-toast-inverted {
+  color: var(--fluent-colorNeutralForegroundInverted2);
+  background-color: var(--fluent-colorNeutralBackgroundInverted);
 
   & :is([data-slot="toast-description"], [data-slot="toast-close"]) {
     color: inherit;

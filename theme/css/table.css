@@ -1,39 +1,39 @@
 /* Fluent Table's native cell heights are minimums. Keep explicit utilities
    (for example h-24 on an empty state) and let larger content grow. */
 @layer components {
-  [data-skin="fluent"] [data-slot="table-cell"] {
+  .fluent [data-slot="table-cell"] {
     height: var(--nova-table-height);
     box-sizing: content-box;
   }
 }
 
 /* Keep the surface on the scroll container so the corners stay in view. */
-[data-skin="fluent"] [data-slot="table-container"]:has(> [data-slot="table"][data-appearance="card"]) {
+.fluent [data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card) {
   background-color: var(--card);
   border-radius: var(--radius-xl);
   box-shadow: var(--nova-shadow-sm);
 
-  &:has(> [data-slot="table"][data-size="small"]) {
+  &:has(> [data-slot="table"].fluent-table-small) {
     border-radius: var(--radius-lg);
   }
 
-  &:has(> [data-slot="table"][data-size="extra-small"]) {
+  &:has(> [data-slot="table"].fluent-table-extra-small) {
     border-radius: var(--radius-sm);
   }
 }
 
-[data-skin="fluent"] [data-slot="table"] {
+.fluent [data-slot="table"] {
   --nova-table-height: 44px;
   --nova-table-stroke: var(--stroke-thin);
   color: var(--foreground);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
 
-  &[data-size="small"] {
+  &.fluent-table-small {
     --nova-table-height: 34px;
   }
 
-  &[data-size="extra-small"] {
+  &.fluent-table-extra-small {
     --nova-table-height: 24px;
     --nova-table-stroke: 0px;
     font-size: var(--text-xs);
@@ -41,7 +41,7 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="table-row"] {
+.fluent [data-slot="table-row"] {
   border-bottom: var(--nova-table-stroke) solid var(--nova-border-subtle);
 
   &:hover {
@@ -49,7 +49,7 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="table-body"] > [data-slot="table-row"] {
+.fluent [data-slot="table-body"] > [data-slot="table-row"] {
   &:hover {
     color: var(--nova-foreground-hover);
     background-color: var(--accent);
@@ -76,7 +76,7 @@
   }
 }
 
-[data-skin="fluent"] :is([data-slot="table-head"], [data-slot="table-cell"]) {
+.fluent :is([data-slot="table-head"], [data-slot="table-cell"]) {
   padding: 0 var(--space-x-sm);
 
   /* Base Nova extends a checkbox's hit area beyond its visible square. */
@@ -96,7 +96,7 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="table-head"] {
+.fluent [data-slot="table-head"] {
   height: var(--nova-table-height);
   box-sizing: content-box;
   font-weight: var(--font-weight-normal);
@@ -154,12 +154,12 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="table-footer"] {
+.fluent [data-slot="table-footer"] {
   border-top: var(--nova-table-stroke) solid var(--nova-border-subtle);
   background-color: var(--secondary);
 }
 
-[data-skin="fluent"] [data-slot="table-caption"] {
+.fluent [data-slot="table-caption"] {
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);

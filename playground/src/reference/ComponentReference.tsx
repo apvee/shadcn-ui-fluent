@@ -67,12 +67,12 @@ function FluentExtensions({ name }: { name: string }) {
   return (
     <section className="my-6 space-y-4">
       <h3 className="text-xl font-semibold">Fluent extensions</h3>
-      <p className="text-sm text-muted-foreground">These styles apply only inside <code>data-skin="fluent"</code>.</p>
+      <p className="text-sm text-muted-foreground">Place <code>fluent</code> on an ancestor. Choose at most one class per option.</p>
       {entries.map(entry => (
-        <div key={entry.attribute} className="space-y-2 py-2 text-sm [overflow-wrap:anywhere]">
-          <h4 className="font-semibold">{entry.target} · <code>{entry.attribute}</code></h4>
+        <div key={entry.target + (entry.kind === "class" ? entry.axis : entry.attribute)} className="space-y-2 py-2 text-sm [overflow-wrap:anywhere]">
+          <h4 className="font-semibold">{entry.target} · {entry.kind === "class" ? entry.axis + " classes" : <code>{entry.attribute}</code>}</h4>
           <div className="flex flex-wrap gap-2">
-            {entry.values.map(value => <Badge key={value} variant="secondary">{value}</Badge>)}
+            {entry.values.map(value => <Badge key={value} variant="secondary" className="max-w-full whitespace-normal">{value}</Badge>)}
           </div>
           <p>{entry.description}</p>
           <pre className="rounded-lg bg-muted p-3 text-xs leading-5 whitespace-pre-wrap"><code>{entry.example}</code></pre>

@@ -31,21 +31,33 @@ test("the browser stylesheet offers official fallbacks and provider-first aliase
 test("compact fallback names are unique across the full provider catalog", () => {
   const keys = Object.keys(tokens);
   assert.equal(new Set(keys.map(fallbackName)).size, keys.length);
-  assert.match(fallbackName("colorPaletteRedBackground3"), /^--nova-f-\d+$/);
+  assert.match(fallbackName("colorPaletteRedBackground3"), /^--nova-\d+$/);
+  assert.equal(accentTokens.length, 20);
   for (const key of accentTokens) assert.equal(fallbackName(key), "--nova-fallback-" + key);
 });
 
 test("private fallback declarations use consecutive IDs without gaps for shared defaults", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const ids = new Set(Array.from(css.matchAll(/^  --nova-f-(\d+):/gm), match => match[1]));
-  assert.ok(ids.size > 0);
+  const ids = new Set(Array.from(css.matchAll(/^  --nova-(\d+):/gm), match => match[1]));
+  assert.equal(ids.size, 236);
   let next = 0;
   for (const id of ids) assert.equal(id, String(next++));
 });
 
+test("numeric fallback names are reserved for shared defaults", () => {
+  const script = `
+    import { overrideTokens } from "./tailwind.ts";
+    overrideTokens["42"] = "shadow2";
+    await import("./generate-theme.ts");
+  `;
+  assert.throws(() => execFileSync(process.execPath, ["--input-type=module", "-e", script, "--", "--report"], {
+    cwd: new URL(".", import.meta.url), stdio: "pipe",
+  }), /Duplicate theme role: --nova-42/);
+});
+
 test("all Fluent tokens retain their official values and provider-first aliases", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const skin = '[data-skin="fluent"]';
+  const skin = ".fluent";
   const boundary = `:is(${skin}, ${skin} .fui-FluentProvider, ${skin} [data-token-boundary])`;
   const blocks = Array.from(css.matchAll(/^(.+) \{\n([^}]+)\n\}/gm));
 
@@ -60,6 +72,9 @@ test("all Fluent tokens retain their official values and provider-first aliases"
     return values;
   }
 
+  const palette = postcss.parse(css).nodes.find(node => node.name === "supports");
+  assert.equal(palette.nodes[0].selector, boundary);
+  assert.equal(palette.nodes[0].nodes.length, 286);
   const light = declarations(skin, "--nova-");
   const dark = declarations(`${skin}.dark`, "--nova-");
   const aliases = declarations(boundary, "--fluent-");
@@ -84,7 +99,7 @@ test("all Fluent tokens retain their official values and provider-first aliases"
     assert.notEqual(expectedLight, undefined, `Missing official light fallback for ${key}`);
     assert.notEqual(expectedDark, undefined, `Missing official dark fallback for ${key}`);
     const alias = aliases.get(`--fluent-${key}`);
-    const named = alias?.match(/, var\((--nova-(?:fallback-[\w-]+|f-\d+))\)\)$/)?.[1];
+    const named = alias?.match(/, var\((--nova-(?:fallback-[\w-]+|\d+))\)\)$/)?.[1];
     if (accentTokens.includes(key)) {
       assert.equal(named, `--nova-fallback-${key}`, key);
     } else {
@@ -155,22 +170,31 @@ test("Tailwind preserves structural classes and exposes semantic values", async 
   assert.doesNotMatch(css, /^  --(?:spacing|breakpoint|container)(?:-|:)/m);
 });
 
-test("all 17 opt-in text roles use Fluent provider aliases below Tailwind utilities", async () => {
-  const root = postcss.parse(await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8"));
-  const roles = new Map();
-  root.walkRules(rule => {
-    if (!rule.selector.includes("data-typography")) return;
-    assert.equal(rule.parent.name, "layer");
-    assert.equal(rule.parent.params, "components");
-    roles.set(rule.selector, Object.fromEntries(rule.nodes.map(d => [d.prop, d.value])));
+function utilityRules(stylesheet) {
+  const rules = new Map();
+  postcss.parse(stylesheet).walkAtRules("utility", utility => {
+    if (!utility.params.startsWith("fluent-")) return;
+    assert.equal(utility.parent.type, "root", utility.params);
+    assert.ok(!rules.has(utility.params), "Duplicate " + utility.params);
+    assert.equal(utility.nodes.length, 1, utility.params);
+    const [scope] = utility.nodes;
+    assert.equal(scope.selector, ":where(.fluent) &" + (utility.params.startsWith("fluent-focus") ? ":focus-visible" : ""));
+    rules.set(utility.params, scope);
   });
+  return rules;
+}
+
+test("all official roles emit four scoped longhands", () => {
+  const roles = utilityRules(styles.get("fluent.generated.css"));
   assert.equal(roles.size, 17);
   for (const [name, style] of Object.entries(typographyStyles)) {
     const role = name.replace(/([A-Z0-9])/g, "-$1").toLowerCase();
-    const actual = roles.get(`[data-skin="fluent"] [data-typography="${role}"]`);
+    const actual = roles.get("fluent-type-" + role);
+    assert.equal(actual?.nodes.length, 4, role);
+    const declarations = Object.fromEntries(actual.nodes.map(d => [d.prop, d.value]));
     for (const [property, value] of Object.entries(style)) {
       const css = property.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
-      assert.equal(actual?.[css], value.replace("var(--", "var(--fluent-"), role + " " + css);
+      assert.equal(declarations[css], value.replace("var(--", "var(--fluent-"), role + " " + css);
     }
   }
 });
@@ -224,7 +248,8 @@ test("theme CSS stays below the distribution size budgets", t => {
     gzip: gzipSync(code, { level: 9 }).length,
     brotli: brotliCompressSync(code, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
   };
-  const limits = { source: 200_000, minified: 175_000, gzip: 24_000, brotli: 20_000 };
+  // Includes all 34 registrations. The v1 graph measures 24,399 gzip / 20,275 Brotli.
+  const limits = { source: 200_000, minified: 175_000, gzip: 24_500, brotli: 20_400 };
   t.diagnostic("Theme CSS bytes " + JSON.stringify(sizes));
   const failures = Object.entries(limits)
     .filter(([name, limit]) => sizes[name] >= limit)
@@ -236,7 +261,10 @@ test("the theme imports every stylesheet once and preserves cascade constraints"
   const files = await readdir(new URL("../css/", import.meta.url), { recursive: true });
   const order = [...styles.keys()];
   assert.deepEqual(new Set(["tailwind.css", ...order]), new Set(files.filter(file => file.endsWith(".css"))));
-  assert.equal(order[0], "fluent.generated.css");
+  assert.deepEqual(order, [
+    "fluent.generated.css", "feedback.css", "calendar.css", "navigation.css", "surfaces.css",
+    "table.css", "actions.css", "focus.css", "fields.css",
+  ]);
   assert.ok(order.includes("focus.css") && order.indexOf("focus.css") < order.indexOf("fields.css"));
   for (const [family, slot] of Object.entries({
     actions: "toggle", feedback: "alert", surfaces: "card", navigation: "sidebar", calendar: "calendar",
@@ -261,21 +289,160 @@ test("Table ships through the theme entry point and uses provider-aware Fluent t
   }
 });
 
-test("Fluent variants use slot-scoped attributes without legacy class aliases", () => {
-  const variants = [
-    ["table", "appearance", ["card"]],
-    ["feedback", "intent", ["info", "success", "warning", "error"]],
-    ["surfaces", "appearance", ["filled-alternative", "outline", "subtle"]],
-    ["fields", "appearance", ["underline", "filled-lighter", "filled-darker"]],
-  ];
-  for (const [file, attribute, values] of variants) {
-    const css = styles.get(file + ".css");
+const nativeClasses = {
+  feedback: ["fluent-intent-info", "fluent-intent-success", "fluent-intent-warning", "fluent-intent-error"],
+  surfaces: ["fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle"],
+  fields: ["fluent-field-underline", "fluent-field-filled-lighter", "fluent-field-filled-darker"],
+  table: ["fluent-table-card", "fluent-table-small", "fluent-table-extra-small"],
+};
+
+test("only the class scope and 13 native modifiers reach automatic selectors", () => {
+  for (const [file, css] of styles) {
+    const native = new Set(Array.from(css.matchAll(/\.(fluent-[\w-]+)/g), match => match[1]));
+    assert.deepEqual(native, new Set(nativeClasses[file.replace(".css", "")]), file);
+    assert.doesNotMatch(css, /\[data-(?:skin|intent|typography|appearance)\b/, file);
     assert.doesNotMatch(css, /\.(?:alert-(?:info|success|warning|error)|card-(?:filled-alternative|outline|subtle)|field-(?:underline|filled-lighter|filled-darker))\b/);
-    for (const value of values) {
-      const selector = `[data-${attribute}="${value}"]`;
-      assert.ok(css.includes(selector), `${file}.css missing ${selector}`);
+  }
+  assert.doesNotMatch(styles.get("table.css"), /\[data-size\b/);
+});
+
+test("explicit info cancels destructive fallback", () => {
+  const alerts = styles.get("feedback.css");
+  assert.ok(alerts.includes(".text-destructive:not(.fluent-intent-info, .fluent-intent-success, .fluent-intent-warning)"));
+  assert.match(alerts, /&\.fluent-intent-warning\s*\{\s*--nova-alert-icon: var\(--nova-warning-icon\)/);
+});
+
+test("Card surface does not suppress checked and disabled borders", () => {
+  const cards = styles.get("surfaces.css");
+  assert.equal(cards.match(/\.fluent-card-/g)?.length, 16);
+  assert.ok(cards.includes("&:is(.fluent-card-outline, :has([data-card-selection]:checked, [data-card-selection]:disabled))::after"));
+});
+
+test("field classes reach the painted frame", () => {
+  const fields = styles.get("fields.css");
+  for (const name of nativeClasses.fields) {
+    const frames = fields.match(/\[data-slot="native-select-wrapper"\][^\n]+ > \[data-slot="native-select"\]/g);
+    assert.ok(frames?.some(selector => selector.includes("." + name)), name);
+  }
+  assert.ok(fields.includes(':not([data-slot="textarea"], [data-slot="input-group"]:has(> textarea))'));
+});
+
+test("Table resets its container and nested density", () => {
+  const table = styles.get("table.css");
+  assert.ok(table.includes('[data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card)'));
+  assert.match(table, /\.fluent \[data-slot="table"\] \{\s*--nova-table-height: 44px;\s*--nova-table-stroke: var\(--stroke-thin\)/);
+  for (const [size, height] of [["small", 34], ["extra-small", 24]]) {
+    assert.ok(table.includes(`:has(> [data-slot="table"].fluent-table-${size})`));
+    assert.ok(table.includes(`&.fluent-table-${size} {\n    --nova-table-height: ${height}px;`));
+  }
+});
+
+const customUtilities = {
+  surfaces: [
+    "fluent-surface-inverted", "fluent-surface-brand-subtle", "fluent-foreground-brand",
+    "fluent-border-subtle", "fluent-border-interactive",
+  ],
+  feedback: [
+    "fluent-status-success", "fluent-status-warning", "fluent-status-error",
+    "fluent-foreground-success", "fluent-foreground-warning", "fluent-foreground-error",
+  ],
+  fields: ["fluent-foreground-invalid"],
+  actions: ["fluent-link", "fluent-interactive", "fluent-interactive-subtle"],
+  focus: ["fluent-focus", "fluent-focus-inset"],
+};
+
+test("custom names have one scoped owner", () => {
+  for (const [file, names] of Object.entries(customUtilities)) {
+    assert.deepEqual(new Set(utilityRules(styles.get(file + ".css")).keys()), new Set(names), file);
+  }
+  const graph = utilityRules([...styles.values()].join(""));
+  assert.equal(graph.size, 34);
+  assert.equal(new Set([...graph.keys(), ...Object.values(nativeClasses).flat()]).size, 47);
+});
+
+test("surfaces and statuses pair their paints while foregrounds own only ink", () => {
+  const rules = utilityRules(overrides);
+  function expectPaint(name, declarations) {
+    const rule = rules.get("fluent-" + name);
+    assert.ok(rule, name);
+    assert.equal(rule.nodes.length, Object.keys(declarations).length, name);
+    assert.deepEqual(Object.fromEntries(rule.nodes.map(d => [d.prop, d.value])), declarations, name);
+  }
+  for (const [name, role] of Object.entries({
+    success: "success-foreground", warning: "warning-foreground", error: "danger-foreground-strong",
+    invalid: "invalid-foreground", brand: "brand-foreground",
+  })) expectPaint("foreground-" + name, { color: `var(--nova-${role})` });
+  for (const [status, role] of [["success", "success"], ["warning", "warning"], ["error", "danger"]]) {
+    expectPaint("status-" + status, {
+      "background-color": `var(--nova-${role})`,
+      color: `var(--nova-${role}-foreground)`,
+      border: `var(--stroke-thin) solid var(--nova-${role}-border)`,
+    });
+  }
+  expectPaint("surface-inverted", {
+    "background-color": "var(--nova-inverted)", color: "var(--nova-inverted-foreground)",
+  });
+  expectPaint("surface-brand-subtle", {
+    "background-color": "var(--nova-primary-subtle)", color: "var(--foreground)",
+  });
+  expectPaint("border-subtle", { "border-color": "var(--nova-border-subtle)" });
+});
+
+test("custom actions respect state priority without owning layout or hit testing", () => {
+  const rules = utilityRules(overrides);
+  for (const [name, properties] of [
+    ["fluent-interactive", ["background-color", "color"]],
+    ["fluent-interactive-subtle", ["background-color", "color"]],
+    ["fluent-border-interactive", ["border-color"]],
+    ["fluent-link", ["color", "text-decoration-line"]],
+  ]) {
+    const rule = rules.get(name);
+    assert.ok(rule, name);
+    const seen = new Set();
+    rule.walkDecls(decl => { seen.add(decl.prop); });
+    assert.deepEqual(seen, new Set(properties), name);
+    const states = [];
+    rule.walkRules(state => { states.push(state.selector); });
+    const [active, disabled] = states.slice(-2);
+    assert.match(active, /:active/);
+    assert.match(active, /:focus-visible/);
+    for (const condition of [":disabled", '[aria-disabled="true"]', '[data-disabled]:not([data-disabled="false"])']) {
+      assert.ok(disabled.includes(condition), name);
+    }
+    const hover = rule.nodes.find(node => node.name === "media");
+    assert.equal(hover?.params, "(hover: hover)");
+    assert.ok(hover.nodes[0].selector.includes(":hover"));
+    if (name !== "fluent-link") {
+      for (const state of ['aria-pressed="true"', 'aria-selected="true"', 'aria-current="page"', 'aria-current="location"']) {
+        assert.ok(states[0].includes(state), name);
+      }
     }
   }
+});
+
+test("focus utilities keep distinct offsets and system highlight", () => {
+  const rules = utilityRules(overrides);
+  for (const [name, offset] of [["fluent-focus", "2px"], ["fluent-focus-inset", "calc(-1 * var(--stroke-thick))"]]) {
+    const rule = rules.get(name);
+    assert.ok(rule, name);
+    assert.equal(rule.nodes.find(node => node.prop === "outline").value, "var(--stroke-thick) solid var(--nova-focus-outline)");
+    assert.equal(rule.nodes.find(node => node.prop === "outline-offset").value, offset);
+    const forced = rule.nodes.find(node => node.name === "media" && node.params === "(forced-colors: active)");
+    assert.equal(forced?.nodes[0].prop, "outline-color");
+    assert.equal(forced?.nodes[0].value, "Highlight");
+  }
+});
+
+test("Tailwind registers only optional classes, including responsive candidates", async () => {
+  const { compile } = await import("tailwindcss");
+  const theme = await readFile(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
+  const compiler = await compile(theme + [...styles.values()].join("") + "\n@tailwind utilities;");
+  const names = [...Object.values(customUtilities).flat(), ...utilityRules(styles.get("fluent.generated.css")).keys()];
+  const prefixed = [...names, ...Object.values(nativeClasses).flat()].map(name => "md:" + name);
+  const compiled = compiler.build(prefixed);
+  const actual = [...compiled.matchAll(/:where\(\.fluent\) \.md\\:(fluent-[\w-]+)(?::focus-visible)?\s*\{/g)].map(match => match[1]);
+  assert.deepEqual(actual.sort(), names.sort());
+  for (const name of names) assert.ok(!compiled.includes("." + name + " {"), name);
 });
 
 test("destructive fills, validation and charts follow independent Fluent roles", async () => {
@@ -316,6 +483,33 @@ test("override geometry follows scoped scales and preserves independent axes", (
   assert.match(fields, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
 });
 
+function contrast(ink, surface) {
+  const luminance = hex => [1, 3, 5].reduce((sum, offset, index) => {
+    const c = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    return sum + linear * [0.2126, 0.7152, 0.0722][index];
+  }, 0);
+  const [dark, light] = [ink, surface].map(luminance).sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("pressed links keep readable foreground on neutral surfaces", () => {
+  // The official pressed link token remains a public input but fails on dark panels.
+  const background = webDarkTheme.colorNeutralBackground1;
+  assert.ok(contrast(webDarkTheme.colorBrandForegroundLinkPressed, background) < 4.5);
+  for (const theme of [webLightTheme, webDarkTheme]) {
+    for (const ink of [
+      theme.colorBrandForegroundLink, theme.colorBrandForegroundLinkHover,
+      theme.colorNeutralForeground1, theme.colorPaletteRedForeground1,
+    ]) assert.ok(contrast(ink, theme.colorNeutralBackground1) >= 4.5, ink);
+  }
+  assert.match(styles.get("surfaces.css"), /a\[href\]:not\([^}]+&:hover \{[^}]+\}\s*&:active \{ color: var\(--foreground\)/);
+  assert.match(styles.get("actions.css"), /&\.hover\\:underline \{[^}]+--nova-action-pressed-text: var\(--foreground\)/);
+  const link = utilityRules(overrides).get("fluent-link");
+  assert.ok(link.nodes.some(node => node.prop === "text-decoration-line" && node.value === "underline"));
+  assert.equal(link.nodes.find(node => node.selector?.includes(":active"))?.nodes[0].value, "var(--foreground)");
+});
+
 test("destructive actions use foreground ink on subtle surfaces", () => {
   const css = styles.get("actions.css");
   assert.ok(css.includes('[class~="data-[variant=destructive]:text-destructive"]'));
@@ -324,19 +518,13 @@ test("destructive actions use foreground ink on subtle surfaces", () => {
   assert.match(css, /& > svg \{\s*--destructive: currentColor;/);
   assert.ok(css.includes(String.raw`.bg-destructive\/10.text-destructive`));
   for (const theme of [webLightTheme, webDarkTheme]) {
-    const luminance = hex => [1, 3, 5].reduce((sum, offset, index) => {
-      const c = parseInt(hex.slice(offset, offset + 2), 16) / 255;
-      const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      return sum + linear * [0.2126, 0.7152, 0.0722][index];
-    }, 0);
     for (const [ink, surface] of [
       [theme.colorNeutralForegroundOnBrand, theme.colorStatusDangerBackground3],
       [theme.colorStatusDangerForeground2, theme.colorNeutralBackground1],
       [theme.colorStatusDangerForeground1, theme.colorStatusDangerBackground1],
       [theme.colorStatusDangerForeground2, theme.colorStatusDangerBackground2],
     ]) {
-      const [dark, light] = [ink, surface].map(luminance).sort((a, b) => a - b);
-      assert.ok((light + 0.05) / (dark + 0.05) >= 4.5, `${ink} on ${surface}`);
+      assert.ok(contrast(ink, surface) >= 4.5, `${ink} on ${surface}`);
     }
   }
 });
@@ -364,6 +552,11 @@ test("private roles resolve locally without adding Tailwind utilities", async ()
   }
 });
 
+function checkGeometryAndColor(decl, file, where) {
+  if (file !== "index.css") assert.doesNotMatch(decl.value, /#[\da-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i, where);
+  if (/^(padding|margin)$/.test(decl.prop)) assert.doesNotMatch(decl.value, /^var\(--space-x-[\w-]+\)$/, where);
+}
+
 function inspectOverrides(css, file, used, declared = new Set()) {
   postcss.parse(css, { from: file }).walkDecls(decl => {
     const where = file + ":" + decl.source.start.line + " " + decl.prop;
@@ -372,7 +565,7 @@ function inspectOverrides(css, file, used, declared = new Set()) {
       declared.add(decl.prop);
     }
     function check(name) {
-      assert.ok(!providerProperties.has(name) && !/^--(?:fluent-|nova-fallback-|nova-f-)/.test(name),
+      assert.ok(!providerProperties.has(name) && !/^--(?:fluent-|nova-(?:fallback-|f-|\d+$))/.test(name),
         where + " directly uses " + name);
     }
     check(decl.prop);
@@ -380,8 +573,7 @@ function inspectOverrides(css, file, used, declared = new Set()) {
       check(name);
       if (name.startsWith("--nova-")) used.add(name);
     }
-    if (file !== "playground/src/index.css") assert.doesNotMatch(decl.value, /#[\da-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i, where);
-    if (/^(padding|margin)$/.test(decl.prop)) assert.doesNotMatch(decl.value, /^var\(--space-x-[\w-]+\)$/, where);
+    checkGeometryAndColor(decl, file, where);
   });
 }
 
@@ -394,6 +586,11 @@ function checkConsumers(roles, used, declared) {
 
 test("override guard catches raw provider names, nested fallbacks and unused roles", () => {
   const used = new Set();
+  for (const name of ["--nova-42", "--nova-f-42", "--fluent-shadow4", "--colorNeutralStroke1"]) {
+    for (const decl of [name + ": red", "color: var(--color, var(" + name + "))"]) {
+      assert.throws(() => inspectOverrides("a { " + decl + " }", "sample.css", used), /directly uses/);
+    }
+  }
   assert.throws(() => inspectOverrides("a { --nova-link: red }", "sample.css", used), /shadows a private role/);
   assert.throws(() => checkConsumers({}, new Set(["--nova-typo"]), new Set()), /Unknown variable/);
   for (const value of [
@@ -414,21 +611,48 @@ test("all handwritten theme styles consume scoped roles and every private role i
   const declared = new Set();
   const generated = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
   postcss.parse(generated).walkDecls(/^--nova-/, decl => declared.add(decl.prop));
-  for (const path of ["theme/css/", "playground/src/"]) {
-    const dir = new URL("../../" + path, import.meta.url);
-    for (const file of await readdir(dir, { recursive: true })) {
-      if (!file.endsWith(".css") || file.startsWith("demos/upstream/") ||
-          file === "fluent.generated.css" || file === "demos/preview/gallery-accents.generated.css") continue;
-      inspectOverrides(await readFile(new URL(file, dir), "utf8"), path + file, used, declared);
-    }
+  for (const [file, css] of styles) {
+    if (file !== "fluent.generated.css") inspectOverrides(css, file, used, declared);
   }
   checkConsumers(overrideTokens, used, declared);
+});
+
+function checkAppReferences(source, file) {
+  const privateName = source.match(/--nova-[\w-]+/);
+  assert.ok(!privateName, file + " consumes " + privateName?.[0]);
+  for (const [, token] of source.matchAll(/--fluent-([\w-]+)/g)) {
+    assert.ok(Object.hasOwn(tokens, token), file + " unknown Fluent alias " + token);
+  }
+  if (!file.endsWith(".css") || file.startsWith("demos/upstream/")) return;
+  postcss.parse(source, { from: file }).walkDecls(decl => {
+    const where = file + ":" + decl.source.start.line + " " + decl.prop;
+    for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/gi)) {
+      assert.ok(!providerProperties.has(name), where + " directly uses " + name);
+    }
+    checkGeometryAndColor(decl, file, where);
+  });
+}
+
+test("app examples can read public aliases but cannot rely on private implementation names", async () => {
+  checkAppReferences("a { color: var(--fluent-colorBrandForeground1) }", "valid.css");
+  for (const source of ["a { --nova-42: red }", 'className="text-(--nova-link)"', "var(--a, var(--nova-f-42))"]) {
+    assert.throws(() => checkAppReferences(source, "bad.tsx"), /bad.tsx consumes --nova-/);
+  }
+  for (const bad of [
+    "color: var(--colorNeutralStroke1)", "color: var(--fluent-colorBrandbackground)",
+    "color: #888", "padding: var(--space-x-md)",
+  ]) assert.throws(() => checkAppReferences("a { " + bad + " }", "bad.css"), /bad.css/);
+  const dir = new URL("../../playground/src/", import.meta.url);
+  for (const file of await readdir(dir, { recursive: true })) {
+    if (!/\.(?:css|tsx?)$/.test(file) || file === "demos/preview/gallery-accents.generated.css") continue;
+    checkAppReferences(await readFile(new URL(file, dir), "utf8"), file);
+  }
 });
 
 test("Nova owns the default popover surface on toasts and alert dialogs", () => {
   const rules = postcss.parse(overrides).nodes;
   for (const slot of ["toast", "alert-dialog-content"]) {
-    const selector = '[data-skin="fluent"] [data-slot="' + slot + '"]';
+    const selector = '.fluent [data-slot="' + slot + '"]';
     const rule = rules.find(node => node.selector === selector);
     assert.ok(rule, selector);
     assert.ok(!rule.nodes.some(node => ["background-color", "color"].includes(node.prop)), slot);

@@ -1,4 +1,4 @@
-[data-skin="fluent"] .group\/button {
+.fluent .group\/button {
   transition-property: background, border, color;
   transition-duration: var(--nova-duration-faster);
   transition-timing-function: var(--default-transition-timing-function);
@@ -15,7 +15,7 @@
 /* Nova defaults to horizontal without an orientation attribute. Its last
    slot uses rounded-r-lg!, so mirror that edge in the same cascade layer. */
 @layer utilities {
-  [data-skin="fluent"] [data-slot="button-group"]:not([data-orientation="vertical"]):is([dir="rtl"], [dir="rtl"] *) {
+  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]):is([dir="rtl"], [dir="rtl"] *) {
     & > :nth-child(1 of [data-slot]):has(~ [data-slot]) {
       border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     }
@@ -33,7 +33,7 @@
 
 /* Composed triggers keep data-sidebar and may also match .group\/button.
    Sidebar motion must win over the base button before shared hover states apply. */
-[data-skin="fluent"] :is(
+.fluent :is(
   [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
   [data-sidebar="menu-action"], [data-sidebar="group-action"]
 ) {
@@ -129,7 +129,7 @@
 
 @media (forced-colors: none) {
   /* Match Secondary across standalone and grouped outline toggles. */
-  [data-skin="fluent"] :is(
+  .fluent :is(
     .group\/button.bg-secondary,
     :is([data-slot="toggle"], [data-slot="toggle-group-item"]).border-input
   ) {
@@ -170,7 +170,7 @@
   }
 
   /* A translucent destructive surface needs foreground ink, unlike a solid fill. */
-  [data-skin="fluent"] :where(.group\/button, [data-slot="badge"]):where(.bg-destructive\/10.text-destructive):where(
+  .fluent :where(.group\/button, [data-slot="badge"]):where(.bg-destructive\/10.text-destructive):where(
     :not(:disabled, [aria-disabled="true"], [data-disabled])
   ) {
     color: var(--nova-danger-foreground-strong);
@@ -178,7 +178,7 @@
 
   /* The pinned Nova variants identify themselves through their utility classes.
      Default toggles share the Ghost tokens, including when selected. */
-  [data-skin="fluent"] :is(
+  .fluent :is(
     .group\/button:where(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
     .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
@@ -220,7 +220,7 @@
       --nova-action-hover: var(--nova-transparent);
       --nova-action-pressed: var(--nova-transparent);
       --nova-action-hover-text: var(--nova-link-hover);
-      --nova-action-pressed-text: var(--nova-link-pressed);
+      --nova-action-pressed-text: var(--foreground);
     }
 
     &:where(.aria-expanded\:bg-muted, .hover\:underline, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
@@ -254,14 +254,14 @@
     }
   }
 
-  [data-skin="fluent"] .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled="true"], [data-disabled]) {
+  .fluent .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled="true"], [data-disabled]) {
     background-color: var(--nova-disabled);
     color: var(--nova-disabled-foreground);
     border-color: var(--nova-transparent-border);
     opacity: 1;
   }
 
-  [data-skin="fluent"] :is(
+  .fluent :is(
     .group\/button:where(.aria-expanded\:bg-muted, .hover\:underline),
     .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
   ):where(
@@ -277,7 +277,7 @@
     }
   }
 
-  [data-skin="fluent"] :where(
+  .fluent :where(
     [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
@@ -316,7 +316,7 @@
     }
   }
 
-  [data-skin="fluent"] :where(
+  .fluent :where(
     .group\/button:is(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
     .bg-transparent:is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.border-input),
     [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
@@ -336,7 +336,7 @@
   }
 }
 
-[data-skin="fluent"] :where(
+.fluent :where(
   [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"],
   :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
 ) {
@@ -365,7 +365,7 @@
 }
 
 @media (forced-colors: active) {
-  [data-skin="fluent"] :is(
+  .fluent :is(
     :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"],
     [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active],
     [data-slot="navigation-menu-link"][aria-current="page"]
@@ -378,7 +378,7 @@
 /* Width is a preferred minimum in a flex row. Allow the spare space around
    the label to shrink first, and let width utilities replace this default. */
 @layer components {
-  [data-skin="fluent"] [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7):not([class*=" w-"], [class^="w-"], [class*=":w-"], [class*="min-w-"]) {
+  .fluent [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7):not([class*=" w-"], [class^="w-"], [class*=":w-"], [class*="min-w-"]) {
     width: 96px;
     min-width: min-content;
     &.h-7 { width: 64px; }
@@ -395,18 +395,18 @@
     }
   }
 
-  [data-skin="fluent"] [data-slot="button-group"].w-fit {
+  .fluent [data-slot="button-group"].w-fit {
     max-width: 100%;
   }
 }
 
-[data-skin="fluent"] [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7).shrink-0 {
+.fluent [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7).shrink-0 {
   flex-shrink: 1;
 }
 
 /* Composed triggers retain Nova's button classes but replace its slot.
    Share type across slots and leave geometry with the owning control. */
-[data-skin="fluent"] :is(.group\/button, .group\/toggle) {
+.fluent :is(.group\/button, .group\/toggle) {
   &.font-medium { font-weight: var(--font-weight-semibold); }
 
   &:is(.h-6, .h-7) {
@@ -423,16 +423,16 @@
   }
 }
 
-[data-skin="fluent"] :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"]) {
+.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"]) {
   &.text-xs { line-height: var(--tw-leading, var(--text-sm--line-height)); }
   &.font-medium { font-weight: var(--font-weight-semibold); }
 }
 
-[data-skin="fluent"] [data-slot="command-group"] [cmdk-group-heading] {
+.fluent [data-slot="command-group"] [cmdk-group-heading] {
   font-weight: var(--font-weight-semibold);
 }
 
-[data-skin="fluent"] :is([data-slot="button"].group\/button, .group\/toggle) {
+.fluent :is([data-slot="button"].group\/button, .group\/toggle) {
   &.h-7.text-\[0\.8rem\] { height: 24px; }
   &.size-7:not([class*=" w-"], [class*=" h-"]) { width: 24px; height: 24px; }
 
@@ -447,15 +447,15 @@
 
 /* Tailwind sorts the two longhands after px and before individual sides. */
 @utility px-2.5 {
-  &:where([data-skin="fluent"] [data-slot="button"].group\/button.h-8) {
+  &:where(.fluent [data-slot="button"].group\/button.h-8) {
     padding-inline-start: var(--space-x-md);
     padding-inline-end: var(--space-x-md);
   }
-  &:where([data-skin="fluent"] :is([data-slot="button"].group\/button:is(.h-6, .h-7), .group\/toggle.h-7)) {
+  &:where(.fluent :is([data-slot="button"].group\/button:is(.h-6, .h-7), .group\/toggle.h-7)) {
     padding-inline-start: var(--space-x-sm);
     padding-inline-end: var(--space-x-sm);
   }
-  &:where([data-skin="fluent"] [data-slot="button"].group\/button.h-9) {
+  &:where(.fluent [data-slot="button"].group\/button.h-9) {
     padding-inline-start: var(--space-x-lg);
     padding-inline-end: var(--space-x-lg);
   }
@@ -466,7 +466,7 @@
    container keeps either edge of a labeled icon inside the padding, while
    the narrow icon-only content box allows symmetric overhang. */
 @layer utilities {
-  :where([data-skin="fluent"] .group\/toggle.gap-1.px-2\.5:is(.h-7, .h-8):not([class*="gap-x-"]):has(> svg:only-child:not([data-icon]))) {
+  :where(.fluent .group\/toggle.gap-1.px-2\.5:is(.h-7, .h-8):not([class*="gap-x-"]):has(> svg:only-child:not([data-icon]))) {
     overflow: hidden;
     &.gap-1 { column-gap: 12px; }
     & > svg {
@@ -479,14 +479,14 @@
 
 /* On narrow screens, reclaim padding and the small button gap before shrinking targets. */
 @media (width < 24rem) {
-  [data-skin="fluent"] [data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot="button"].group\/button.px-2\.5 {
+  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot="button"].group\/button.px-2\.5 {
     padding-inline: var(--space-x-xs);
     &.gap-1 { padding-inline: 0; gap: 0; }
   }
 }
 
 /* Nova owns application icons. These controls supply their own glyphs. */
-[data-skin="fluent"] :is(
+.fluent :is(
   :is([data-slot="dialog-close"], [data-slot="sheet-close"]).absolute.size-7,
   [data-slot="carousel-previous"], [data-slot="carousel-next"]
 ) > svg:first-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
@@ -494,7 +494,7 @@
   height: 20px;
 }
 
-[data-skin="fluent"] [data-slot="toggle-group"][data-orientation="horizontal"]:is([dir="rtl"], [dir="rtl"] *) >
+.fluent [data-slot="toggle-group"][data-orientation="horizontal"]:is([dir="rtl"], [dir="rtl"] *) >
   [data-slot="toggle-group-item"][data-spacing="0"] {
   &:first-child:not(:last-child) { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
   &:last-child:not(:first-child) { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
@@ -506,7 +506,7 @@
 
 /* Base UI supplies available width on the popup positioner. Preserve the
    anchor for select and explicit width utilities on custom menus. */
-[data-skin="fluent"] :is(
+.fluent :is(
   [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
   [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
   [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
@@ -533,7 +533,7 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
-[data-skin="fluent"] :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is(
+.fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is(
   [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]
 ) {
   &.py-1 { min-height: 32px; }
@@ -551,13 +551,13 @@
   }
 }
 
-[data-skin="fluent"] :is([data-slot="select-item"], [data-slot="combobox-item"]) {
+.fluent :is([data-slot="select-item"], [data-slot="combobox-item"]) {
   &.py-1 { padding-block: var(--space-y-sm-nudge); }
   &.pl-1\.5 { padding-left: var(--space-x-sm); }
   & > .whitespace-nowrap.shrink-0 { flex-shrink: 1; white-space: normal; overflow-wrap: anywhere; }
 }
 
-[data-skin="fluent"] :is(
+.fluent :is(
   [data-slot="select-item"], [data-slot="combobox-item"],
   [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
@@ -567,7 +567,75 @@
   & > .absolute.right-2 { right: auto; left: var(--space-x-sm); }
 }
 
-[data-skin="fluent"] [data-slot="command-item"] > .ml-auto {
+.fluent [data-slot="command-item"] > .ml-auto {
   margin-left: 0;
   margin-inline-start: auto;
+}
+
+@utility fluent-link {
+  :where(.fluent) & {
+    color: var(--nova-link);
+    text-decoration-line: underline;
+
+    @media (hover: hover) {
+      &:where(:hover) { color: var(--nova-link-hover); }
+    }
+    &:where(:active:is(:hover, :focus-visible)) { color: var(--foreground); }
+    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+      color: var(--nova-disabled-foreground);
+    }
+  }
+}
+
+/* Equal specificity keeps release, press and disabled precedence in source order. */
+@utility fluent-interactive {
+  :where(.fluent) & {
+    background-color: var(--background);
+    color: var(--foreground);
+
+    &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+      background-color: var(--nova-background-selected);
+      color: var(--nova-foreground-selected);
+    }
+    @media (hover: hover) {
+      &:where(:hover) {
+        background-color: var(--nova-background-hover);
+        color: var(--nova-foreground-hover);
+      }
+    }
+    &:where(:active:is(:hover, :focus-visible)) {
+      background-color: var(--nova-background-pressed);
+      color: var(--nova-foreground-pressed);
+    }
+    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+      background-color: var(--nova-disabled);
+      color: var(--nova-disabled-foreground);
+    }
+  }
+}
+
+@utility fluent-interactive-subtle {
+  :where(.fluent) & {
+    background-color: var(--nova-subtle);
+    color: var(--nova-subdued-foreground);
+
+    &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+      background-color: var(--nova-subtle-selected);
+      color: var(--nova-subdued-foreground-selected);
+    }
+    @media (hover: hover) {
+      &:where(:hover) {
+        background-color: var(--accent);
+        color: var(--nova-subdued-foreground-hover);
+      }
+    }
+    &:where(:active:is(:hover, :focus-visible)) {
+      background-color: var(--nova-subtle-pressed);
+      color: var(--nova-subdued-foreground-pressed);
+    }
+    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+      background-color: var(--nova-subtle);
+      color: var(--nova-disabled-foreground);
+    }
+  }
 }

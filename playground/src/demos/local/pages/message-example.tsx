@@ -469,7 +469,7 @@ function MessageHeaderFooter() {
               </BubbleContent>
             </Bubble>
             <MessageFooter className="gap-2">
-              <span>Needs action</span>
+              <span className="fluent-foreground-warning">Needs action</span>
               <Button variant="destructive" size="xs">
                 Regenerate
               </Button>
@@ -822,7 +822,7 @@ function MessageActions() {
               </BubbleContent>
             </Bubble>
             <MessageFooter className="gap-2">
-              <span className="font-normal text-destructive">
+              <span className="font-normal in-[.playground:not(.fluent)]:text-destructive fluent-foreground-error">
                 Failed to send
               </span>
               <Button variant="secondary" size="xs">

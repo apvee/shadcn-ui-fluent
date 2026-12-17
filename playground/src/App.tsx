@@ -25,6 +25,7 @@ const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview
 export default function App() {
   const theme = usePlaygroundTheme(sidebarPreview);
   const { skin, mode, activeAccent } = theme;
+  const scope = `${skin === "fluent" ? "fluent" : ""} ${mode === "dark" ? "dark" : ""}`;
   const [page, setPage] = useState(() => currentPage(location.search));
   const title = page.view === "component" ? label(page.name) : views[page.view];
 
@@ -55,8 +56,8 @@ export default function App() {
 
   if (sidebarPreview) {
     return (
-      <div className={`playground min-h-svh bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
-        data-skin={skin} data-gallery-accent={activeAccent}>
+      <div className={`playground min-h-svh bg-background text-foreground ${scope}`}
+        data-gallery-accent={activeAccent}>
         <PortalBoundary>
           <TooltipProvider>
             <Suspense fallback={<SidebarSkeleton />}><SidebarExamples preview={sidebarPreview} /></Suspense>
@@ -68,8 +69,8 @@ export default function App() {
 
   return (
     <ThemeProvider attribute="class" forcedTheme={mode} enableSystem={false}>
-      <SidebarProvider className={`playground block min-h-0 bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
-        data-skin={skin} data-gallery-accent={activeAccent}>
+      <SidebarProvider className={`playground block min-h-0 bg-background text-foreground ${scope}`}
+        data-gallery-accent={activeAccent}>
         <PortalBoundary>
           <TooltipProvider>
             <a className="playground-skip" href="#playground-content">Skip to content</a>

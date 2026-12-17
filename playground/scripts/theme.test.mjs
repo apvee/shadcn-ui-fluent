@@ -44,7 +44,7 @@ test("playground accents change only the expected Fluent brand fallbacks in each
     assert.equal(galleryAccent(accent), accent);
     const palette = [];
     for (const mode of ["", ".dark"]) {
-      const marker = `[data-skin="fluent"][data-gallery-accent="${accent}"]${mode} {`;
+      const marker = `.fluent[data-gallery-accent="${accent}"]${mode} {`;
       assert.ok(css.includes(marker), marker);
       const block = css.split(marker)[1].split("}")[0];
       assert.equal(block.match(/--[\w-]+:/g)?.length, tokens.length);
@@ -122,7 +122,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
     const html = renderToStaticMarkup(createElement(SidebarProvider, null,
       createElement(TooltipProvider, null, createElement(Header, { theme }))));
     assert.equal(html.includes("Fluent accent"), skin === "fluent");
-    assert.ok(html.includes("md:in-data-[skin=fluent]:ps-(--space-x-md)"));
+    assert.ok(html.includes("md:in-[.fluent]:ps-(--space-x-md)"));
   }
 
   const { Introduction } = await server.ssrLoadModule("/src/Introduction.tsx");
@@ -147,10 +147,17 @@ test("the introduction and variant demos render the Base Nova controls", async (
   const ids = collapsible.map(tag => tag.match(/ id="([^"]+)"/)?.[1]).filter(Boolean);
   assert.equal(new Set(ids).size, ids.length, "each radius control needs its own label target");
 
+  const { tableClassName, paymentClassName } = await server.ssrLoadModule("/src/demos/TableDensity.tsx");
+  assert.equal(tableClassName("medium", false), "");
+  assert.deepEqual(tableClassName("extra-small", true).split(" ").sort(), ["fluent-table-card", "fluent-table-extra-small"]);
+  for (const status of ["pending", "processing"]) assert.doesNotMatch(paymentClassName(status), /fluent-status/);
+  assert.match(paymentClassName("success"), /fluent-status-success/);
+  assert.match(paymentClassName("failed"), /fluent-status-error/);
+
   const alerts = await renderSlots("AlertIntents", "alert");
   assert.equal(alerts.length, 4);
   for (const intent of ["info", "success", "warning", "error"]) {
-    assert.ok(alerts.some(tag => tag.includes(`data-intent="${intent}"`)), intent);
+    assert.ok(alerts.some(tag => tag.includes(`fluent-intent-${intent}`)), intent);
   }
 
   const fieldDemo = await server.ssrLoadModule("/src/demos/local/pages/field-example.tsx");
@@ -171,30 +178,37 @@ test("the introduction and variant demos render the Base Nova controls", async (
     assert.ok(controls.every(tag => tag.includes('aria-checked="false"')), demo);
     const tables = await renderSlots(demo, "table", undefined, exportName);
     assert.equal(tables.length, count, demo);
-    assert.ok(tables.every(tag => tag.includes('data-size="medium"') && !tag.includes("data-appearance=")), demo);
+    assert.ok(tables.every(tag => !/data-size=|data-appearance=|fluent-table-/.test(tag)), demo);
   }
 
   const cards = await renderSlots("CardAppearances", "card");
   assert.equal(cards.length, 16);
-  assert.equal(cards.filter(tag => !tag.includes("data-appearance=")).length, 4);
+  assert.equal(cards.filter(tag => !tag.includes("fluent-card-")).length, 4);
   for (const value of ["filled-alternative", "outline", "subtle"]) {
-    assert.equal(cards.filter(tag => tag.includes(`data-appearance="${value}"`)).length, 4, value);
+    assert.equal(cards.filter(tag => tag.includes(`fluent-card-${value}`)).length, 4, value);
   }
 
   for (const [kind, slot] of Object.entries({
-    input: "input", textarea: "textarea", select: "select-trigger", "native-select": "native-select",
-    combobox: "input-group-control", "input-group": "input-group", "input-group-textarea": "input-group",
+    input: "input", textarea: "textarea", select: "select-trigger", "native-select": "native-select-wrapper",
+    combobox: "input-group", "input-group": "input-group", "input-group-textarea": "input-group",
   })) {
     const tags = await renderSlots("FieldAppearances", slot, { kind });
     const text = kind === "input" || kind === "textarea";
     const states = text ? 4 : 3;
     const appearances = kind.endsWith("textarea") ? 3 : 4;
     assert.equal(tags.length, appearances * states, kind);
-    assert.equal(tags.filter(tag => !tag.includes("data-appearance=")).length, states, kind);
+    assert.equal(tags.filter(tag => !tag.includes("fluent-field-")).length, states, kind);
     if (text) assert.equal(tags.filter(tag => /readonly/i.test(tag)).length, appearances);
-    if (kind === "combobox") assert.ok(tags.every(tag => tag.includes('role="combobox"')));
+    if (kind === "combobox" || kind === "native-select") {
+      const controls = await renderSlots("FieldAppearances", kind === "combobox" ? "input-group-control" : kind, { kind });
+      assert.equal(controls.length, tags.length);
+      assert.ok(tags.every(tag => tag.includes("w-full")));
+      assert.ok(controls.every(tag => tag.includes('id="' + kind + '-appearance-') && !tag.includes("fluent-field-")));
+      assert.equal(controls.filter(tag => tag.includes('aria-invalid="true"')).length, appearances);
+      if (kind === "combobox") assert.ok(controls.every(tag => tag.includes('role="combobox"')));
+    }
     for (const value of ["underline", "filled-lighter", "filled-darker"]) {
-      const count = tags.filter(tag => tag.includes(`data-appearance="${value}"`)).length;
+      const count = tags.filter(tag => tag.includes(`fluent-field-${value}`)).length;
       assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : states, kind);
     }
   }
@@ -206,6 +220,6 @@ test("Nova uses the built-in indeterminate state only on the Progress page", asy
   assert.doesNotMatch(css + demo, /playground-progress-indeterminate/);
   assert.ok(demo.includes('import "./progress-example.css"'));
   assert.ok(demo.includes("value={null}"));
-  assert.ok(css.includes('[data-skin="nova"] [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
+  assert.ok(css.includes('.playground:not(.fluent) [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
   assert.ok(css.includes("prefers-reduced-motion: no-preference"));
 });

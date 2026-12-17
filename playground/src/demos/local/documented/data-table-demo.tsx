@@ -21,7 +21,7 @@ import {
   type ColumnVisibilityState,
   type SortingState,
 } from "@tanstack/react-table"
-import { TableDensity } from "@/demos/TableDensity"
+import { TableDensity, tableClassName, paymentClassName } from "@/demos/TableDensity"
 import { tableSort } from "@/demos/table-sort"
 import { ChevronDown, MoreHorizontal } from "lucide-react"
 
@@ -130,7 +130,7 @@ export const columns = columnHelper.columns([
   columnHelper.accessor("status", {
     header: "Status",
     cell: ({ row }) => (
-      <div className="capitalize">{row.getValue("status")}</div>
+      <span className={paymentClassName(row.original.status)}>{row.original.status}</span>
     ),
   }),
   columnHelper.accessor("email", {
@@ -266,8 +266,8 @@ export function DataTableDemo() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="overflow-hidden rounded-md border in-[[data-skin=fluent]]:contents">
-        <Table data-size={size} data-appearance={card ? "card" : undefined}>
+      <div className="overflow-hidden rounded-md border in-[.fluent]:contents">
+        <Table className={tableClassName(size, card)}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

@@ -1,15 +1,15 @@
-[data-skin="fluent"] [data-slot="chart"] .recharts-wrapper :is(svg, svg *):focus:not(:focus-visible) {
+.fluent [data-slot="chart"] .recharts-wrapper :is(svg, svg *):focus:not(:focus-visible) {
   outline: none;
 }
 
-[data-skin="fluent"] [data-slot="chart"] .recharts-wrapper svg.recharts-surface:focus-visible {
+.fluent [data-slot="chart"] .recharts-wrapper svg.recharts-surface:focus-visible {
   outline: var(--stroke-thick) solid var(--nova-focus-outline);
   outline-offset: calc(-1 * var(--stroke-thick));
 }
 
 /* A thinner focus ring, shared by Nova's focus utilities. Decorative and invalid
    rings keep their original width. Tailwind still composes the final box-shadow. */
-[data-skin="fluent"] :is(
+.fluent :is(
   .focus-visible\:ring-3:focus-visible,
   .focus-visible\:ring-\[3px\]:focus-visible,
   .focus-within\:ring-3:focus-within,
@@ -22,13 +22,13 @@
 }
 
 /* The range input receives keyboard focus but is clipped inside the thumb. */
-[data-skin="fluent"] [data-slot="slider-thumb"]:has(> input:focus-visible) {
+.fluent [data-slot="slider-thumb"]:has(> input:focus-visible) {
   outline: var(--nova-focus-width) solid var(--ring);
   outline-offset: var(--stroke-thick);
 }
 
 /* Keep Nova's bg-border on idle dividers. Only the scroll thumb starts darker. */
-[data-skin="fluent"] :is([data-slot="resizable-handle"].bg-border, [data-slot="scroll-area-thumb"]) {
+.fluent :is([data-slot="resizable-handle"].bg-border, [data-slot="scroll-area-thumb"]) {
   @media (forced-colors: none) {
     &:where([data-slot="scroll-area-thumb"]) { background-color: var(--input); }
 
@@ -57,13 +57,13 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="resizable-handle"]:focus-visible {
+.fluent [data-slot="resizable-handle"]:focus-visible {
   outline: var(--nova-focus-width) solid var(--ring);
   outline-offset: var(--stroke-thin);
 }
 
 @media (forced-colors: active) {
-  [data-skin="fluent"] :is(
+  .fluent :is(
     [data-slot="resizable-handle"]:focus-visible,
     [data-slot="slider-thumb"]:has(> input:focus-visible),
     .focus-visible\:ring-3:focus-visible,
@@ -74,5 +74,21 @@
   ) {
     outline: var(--nova-focus-width) solid Highlight;
     outline-offset: 2px;
+  }
+}
+
+@utility fluent-focus {
+  :where(.fluent) &:focus-visible {
+    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline-offset: 2px;
+    @media (forced-colors: active) { outline-color: Highlight; }
+  }
+}
+
+@utility fluent-focus-inset {
+  :where(.fluent) &:focus-visible {
+    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline-offset: calc(-1 * var(--stroke-thick));
+    @media (forced-colors: active) { outline-color: Highlight; }
   }
 }

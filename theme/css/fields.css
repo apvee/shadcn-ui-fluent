@@ -1,5 +1,5 @@
 /* Fluent medium Field. Keep the column gap for side-by-side controls. */
-[data-skin="fluent"] {
+.fluent {
   & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]) {
     color: var(--foreground);
     font-size: var(--text-sm);
@@ -57,7 +57,7 @@
 }
 
 /* Match stock utilities so cn() replacements keep their own dimensions. */
-[data-skin="fluent"] {
+.fluent {
   & :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"], [data-slot="combobox-chips"]).px-2\.5 {
     padding-inline: var(--space-x-md);
   }
@@ -174,7 +174,7 @@
 }
 
 /* Multiple options use the same check as a medium Checkbox. */
-[data-skin="fluent"] {
+.fluent {
   & [aria-multiselectable="true"] :is([data-slot="select-item"], [data-slot="combobox-item"])
       > span.absolute.pointer-events-none.size-4 > svg:not([class*="size-"]),
   & [data-slot="checkbox-indicator"] > svg:not([class*="size-"]),
@@ -187,7 +187,7 @@
 }
 
 /* Keep Nova's square indicators on the same scale without changing radio choices. */
-[data-skin="fluent"] :is(
+.fluent :is(
   [data-slot="checkbox"].rounded-\[4px\],
   [data-slot="questionnaire-choice"][data-type="checkbox"] > [data-slot="questionnaire-choice-indicator"]
 ) {
@@ -195,7 +195,7 @@
 }
 
 /* Fluent field surfaces share the same focus and validation states. */
-[data-skin="fluent"] :where(
+.fluent :where(
   [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"],
   [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="combobox-chips"],
   [data-slot="questionnaire-input"], [data-slot="input-otp-slot"]
@@ -260,12 +260,10 @@
     [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"],
     [data-slot="select-trigger"], [data-slot="native-select"]
   ) {
-    /* ComboboxInput forwards data attributes to its input, while the group paints the frame. */
+    /* ComboboxInput styles its group. NativeSelect styles the direct child of its wrapper. */
     &:where(
-      [data-appearance="underline"],
-      [data-slot="input-group"]:not([data-appearance]):has(
-        > input[role="combobox"][data-slot="input-group-control"][data-appearance="underline"]
-      )
+      .fluent-field-underline,
+      [data-slot="native-select-wrapper"].fluent-field-underline > [data-slot="native-select"]
     ):where(
       :not([data-slot="textarea"], [data-slot="input-group"]:has(> textarea))
     ) {
@@ -278,20 +276,16 @@
 
     /* Filled lighter shares the base surface. Both filled appearances hide the stroke. */
     &:where(
-      [data-appearance="filled-darker"],
-      [data-slot="input-group"]:not([data-appearance]):has(
-        > input[role="combobox"][data-slot="input-group-control"][data-appearance="filled-darker"]
-      )
+      .fluent-field-filled-darker,
+      [data-slot="native-select-wrapper"].fluent-field-filled-darker > [data-slot="native-select"]
     ) {
       --nova-field-surface: var(--muted);
     }
 
     @media (forced-colors: none) {
       &:where(
-        [data-appearance="filled-lighter"], [data-appearance="filled-darker"],
-        [data-slot="input-group"]:not([data-appearance]):has(
-          > input[role="combobox"][data-slot="input-group-control"]:is([data-appearance="filled-lighter"], [data-appearance="filled-darker"])
-        )
+        :is(.fluent-field-filled-lighter, .fluent-field-filled-darker),
+        [data-slot="native-select-wrapper"]:is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > [data-slot="native-select"]
       ) {
         --nova-field-stroke: var(--nova-transparent-border);
         --nova-field-stroke-bottom: var(--nova-field-stroke);
@@ -360,7 +354,7 @@
 }
 
 /* Nova also dims the inner control or wrapper around the disabled field. */
-[data-skin="fluent"] :is(
+.fluent :is(
   .cn-input-otp:has([data-slot="input-otp"]:disabled),
   [data-slot="input-group-control"]:disabled,
   [data-slot="native-select-wrapper"]:has(> select:disabled)
@@ -368,7 +362,7 @@
   opacity: 1;
 }
 
-[data-skin="fluent"] [data-slot="questionnaire-choice"] {
+.fluent [data-slot="questionnaire-choice"] {
   border-color: var(--border);
 
   &:where(:hover) {
@@ -389,7 +383,7 @@
 }
 
 /* The choice wrapper owns state in Questionnaire. Only paint its indicator. */
-[data-skin="fluent"] :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="questionnaire-choice"], [data-slot="switch"]) {
+.fluent :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="questionnaire-choice"], [data-slot="switch"]) {
   --nova-choice-border: var(--input);
   --nova-choice-ink: var(--input);
   --nova-choice-fill: var(--nova-transparent);
@@ -498,7 +492,7 @@
 }
 
 /* Mixed selection is identical in a table header and a standalone Checkbox. */
-[data-skin="fluent"] [data-slot="checkbox"]:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
+.fluent [data-slot="checkbox"]:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
   width: var(--space-x-sm);
   height: var(--space-y-sm);
   border-radius: var(--radius-xs);
@@ -506,7 +500,7 @@
   & > svg { display: none; }
 }
 
-[data-skin="fluent"] [data-slot="switch"] {
+.fluent [data-slot="switch"] {
   /* Use the actual track size for travel, including custom dimensions. */
   padding: 1px;
   transition-property: background-color, border-color, color;
@@ -543,7 +537,7 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="slider"] {
+.fluent [data-slot="slider"] {
   --nova-slider-color: var(--nova-brand-active);
   /* Background6 keeps the filled segment distinct on dark surfaces, where
      the reference NeutralStrokeAccessible rail approaches the brand color. */
@@ -592,9 +586,13 @@
   }
 }
 
-[data-skin="fluent"] :is(
+.fluent :is(
   [data-slot="progress-label"], [data-slot="message-footer"], [data-slot="input-group-addon"],
   [data-slot="button-group-text"], [data-slot="navigation-menu-trigger"]
 ).font-medium {
   font-weight: var(--font-weight-normal);
+}
+
+@utility fluent-foreground-invalid {
+  :where(.fluent) & { color: var(--nova-invalid-foreground); }
 }

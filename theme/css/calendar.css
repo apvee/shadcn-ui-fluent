@@ -1,5 +1,5 @@
 @media (forced-colors: none) {
-  [data-skin="fluent"] [data-slot="calendar"] {
+  .fluent [data-slot="calendar"] {
     isolation: isolate;
 
     /* Day buttons use z-10. Raise the endpoint cells that contain their rings. */
@@ -88,7 +88,7 @@
 }
 
 /* Keep the 28px day grid and 20px today marker independent of label size. */
-[data-skin="fluent"] [data-slot="calendar"] {
+.fluent [data-slot="calendar"] {
   & [data-day].text-sm {
     font-size: var(--text-xs);
   }
@@ -109,7 +109,7 @@
 }
 
 @media (forced-colors: active) {
-  [data-skin="fluent"] [data-slot="calendar"] [data-day] {
+  .fluent [data-slot="calendar"] [data-day] {
     &:is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"]) {
       outline: var(--stroke-thick) solid Highlight;
       outline-offset: calc(-1 * var(--stroke-thick));
@@ -123,6 +123,6 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="calendar"] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
+.fluent [data-slot="calendar"] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
   font-weight: var(--font-weight-semibold);
 }

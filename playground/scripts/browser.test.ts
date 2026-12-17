@@ -113,7 +113,7 @@ test("important display utilities preserve explicit vertical gaps on Fluent surf
   const css = compiler.build(cases.flatMap(({ classes }) => classes.split(" ")));
   const page = await browser.newPage();
   t.after(() => page.close());
-  await page.setContent(`<style>${css}</style><main data-skin="fluent">` +
+  await page.setContent(`<style>${css}</style><main class="fluent">` +
     cases.map(({ slot, classes }) => `<div data-slot="${slot}" class="${classes}"></div>`).join("") + "</main>");
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -167,10 +167,10 @@ test("catalog preferences work without storage and support arrow keys", async t 
   await header.getByRole("radio", { name: "Fluent Design" }).press("ArrowLeft");
   assert.ok(await header.getByRole("radio", { name: "Nova" }).isChecked());
   await header.getByRole("radio", { name: "Dark" }).check();
-  await page.locator(".playground.dark[data-skin=nova]").waitFor();
+  await page.locator(".playground.dark:not(.fluent)").waitFor();
 });
 
-test("sidebar previews follow their own catalog across windows", async t => {
+test("activation follows the host even when preferences disagree", async t => {
   const context = await browser.newContext();
   t.after(() => context.close());
   const page = await context.newPage();
@@ -178,13 +178,18 @@ test("sidebar previews follow their own catalog across windows", async t => {
   const frame = page.frameLocator("main iframe").first();
   const header = page.locator("header.sticky");
   await header.getByRole("radio", { name: "Nova" }).check();
-  await frame.locator(".playground[data-skin=nova]").waitFor();
+  await frame.locator(".playground:not(.fluent)").waitFor();
   const other = await context.newPage();
   await other.goto(server.resolvedUrls!.local[0]);
   await other.getByRole("radio", { name: "Dark", exact: true }).check();
-  await other.locator(".playground.dark[data-skin=fluent]").waitFor();
-  assert.equal(await frame.locator(".playground[data-skin=nova]:not(.dark)").count(), 1);
+  await other.locator(".playground.dark.fluent").waitFor();
+  assert.equal(await frame.locator(".playground:not(.fluent):not(.dark)").count(), 1);
+  const standalone = await context.newPage();
+  const url = await page.locator("main iframe").first().evaluate(frame => (frame as HTMLIFrameElement).src);
+  await standalone.goto(url);
+  await standalone.locator(".playground.fluent.dark").waitFor();
   await header.getByRole("radio", { name: "Fluent Design" }).check();
+  await standalone.locator(".playground.fluent:not(.dark)").waitFor();
   await header.getByLabel("Fluent accent").click();
   await page.getByRole("option", { name: "Teams purple" }).click();
   await frame.locator(".playground[data-gallery-accent=teams]:not(.dark)").waitFor();
@@ -198,14 +203,19 @@ test("typography catalog reports live metrics and copies a role", async t => {
   const title = section.locator('[data-role-sample="large-title"]');
   assert.match(await title.innerText(), /40px.*52px.*600/);
   await page.setViewportSize({ width: 768, height: 900 });
-  const display = section.locator('[data-typography="display"]');
+  const display = section.locator('[data-role-sample="display"] .fluent-type-display');
   assert.ok(await display.evaluate(el => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) * 3));
   await section.locator("summary").click();
   const inside = section.getByText("Inside the provider", { exact: true });
   assert.equal(await inside.evaluate(el => getComputedStyle(el).fontSize), "18px");
   assert.equal(await section.getByText("Outside the provider", { exact: true }).evaluate(el => getComputedStyle(el).fontSize), "14px");
+  await title.getByRole("button", { name: "Copy fluent-type-large-title" }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "fluent-type-large-title");
+  await page.context().clearPermissions();
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
   await title.getByRole("button").click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'data-typography="large-title"');
+  await title.locator("code.select-all").waitFor();
+  assert.equal(await title.locator("code.select-all").innerText(), "fluent-type-large-title");
   await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
   assert.doesNotMatch(await title.innerText(), /40px.*52px.*600/);
 });
@@ -531,7 +541,7 @@ test("Fluent text and graphical indicators keep contrast across six palettes", a
     await targets.first().waitFor();
     for (const accent of ["web", "teams", "office"]) {
       for (const dark of [false, true]) {
-        await page.locator(".playground[data-skin]").first().evaluate((el, state) => {
+        await page.locator(".playground.fluent").first().evaluate((el, state) => {
           el.setAttribute("data-gallery-accent", state.accent);
           el.classList.toggle("dark", state.dark);
         }, { accent, dark });
@@ -677,17 +687,16 @@ test("changing a provider accent updates both sides of an open dialog portal", a
 
 test("nested roots reset dark defaults and provider overrides stay independent of shared fallbacks", async t => {
   const page = await open(t, "");
-  await page.locator('[data-skin="fluent"]').first().waitFor();
+  await page.locator('.playground.fluent').first().waitFor();
   const values = await page.evaluate(() => {
     const dark = document.body.appendChild(document.createElement("div"));
-    dark.dataset.skin = "fluent";
-    dark.className = "dark";
+    dark.className = "fluent dark";
     const boundary = dark.appendChild(document.createElement("div"));
     boundary.dataset.tokenBoundary = "";
     boundary.style.setProperty("--spacingHorizontalM", "17px");
     boundary.style.setProperty("--colorNeutralForeground1Hover", "#123456");
     const light = boundary.appendChild(document.createElement("div"));
-    light.dataset.skin = "fluent";
+    light.className = "fluent";
     light.style.setProperty("--spacingVerticalM", "19px");
     return [dark, boundary, light].map(el => {
       el.style.backgroundColor = "var(--primary)";
@@ -714,8 +723,8 @@ test("Fluent dialog portals fit the viewport and preserve content at 200% text s
     const popup = page.locator(`[data-slot=${name}-content]:visible`).first();
     await popup.waitFor();
     await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
-    assert.deepEqual(await popup.evaluate(el => [el.closest("[data-skin]")?.getAttribute("data-skin"),
-      getComputedStyle(el).width, getComputedStyle(el).padding]), ["fluent", "600px", "24px"]);
+    assert.deepEqual(await popup.evaluate(el => [el.closest(".playground")?.classList.contains("fluent"),
+      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "600px", "24px"]);
     await page.setViewportSize({ width: 320, height: 400 });
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     const layout = await popup.evaluate(async el => {
@@ -837,8 +846,9 @@ test("Fluent table headers and sort buttons follow row density and grow with con
   const page = await open(t, "");
   const table = await example(page, "data-table", "table:has(th[aria-sort] > [data-slot=button])");
   for (const [size, height] of [["medium", 44], ["small", 34], ["extra-small", 24]] as const) {
-    const metrics = await table.evaluate((el, size) => {
-      el.setAttribute("data-size", size);
+    const controls = page.getByRole("tablist", { name: "Table density" }).first();
+    await controls.getByRole("tab", { name: new RegExp("^" + size.replace("-", " ") + "$", "i") }).click();
+    const metrics = await table.evaluate(el => {
       const head = el.querySelector("thead tr")!;
       const sort = head.querySelector("th[aria-sort] > [data-slot=button]")!;
       const checkbox = head.querySelector<HTMLElement>("[data-slot=checkbox]")!;
@@ -850,7 +860,7 @@ test("Fluent table headers and sort buttons follow row density and grow with con
         withCheckbox, plain, button: sort.getBoundingClientRect().height,
         lineHeight: getComputedStyle(sort).lineHeight,
       };
-    }, size);
+    });
     // Collapsed row borders contribute up to one pixel.
     assert.ok(metrics.withCheckbox >= Math.max(32, height), size);
     assert.ok(metrics.plain >= height && metrics.plain <= height + 1, size);
@@ -1258,11 +1268,11 @@ test("Fluent typography is opt-in, provider-aware and below explicit Tailwind ut
     const group = document.createElement("section");
     group.innerHTML = `
       <h2>Plain</h2>
-      <h2 data-typography="large-title">Heading</h2>
-      <span data-typography="caption-2-strong">Caption</span>
-      <p data-typography="body-2">Body</p>
-      <h2 data-typography="large-title" class="text-sm font-normal leading-7">Override</h2>
-      <h2 data-typography="unknown">Plain</h2>`;
+      <h2 class="fluent-type-large-title">Heading</h2>
+      <span class="fluent-type-caption-2-strong">Caption</span>
+      <p class="fluent-type-body-2">Body</p>
+      <h2 class="fluent-type-large-title text-sm font-normal leading-7">Override</h2>
+      <h2 class="fluent-type-unknown">Plain</h2>`;
     root.append(group);
     const read = () => [...group.children].map(node => {
       const css = getComputedStyle(node);
@@ -1324,7 +1334,7 @@ test("Office orange follows hover and press on slider, radio and questionnaire c
     await page.addStyleTag({ content: "* { transition: none !important }" });
     for (const dark of [false, true]) {
       await target.evaluate((el, dark) => {
-        const scope = el.closest("[data-skin]")!;
+        const scope = el.closest(".playground.fluent")!;
         scope.setAttribute("data-gallery-accent", "office");
         scope.classList.toggle("dark", dark);
       }, dark);
@@ -1345,5 +1355,362 @@ test("Office orange follows hover and press on slider, radio and questionnaire c
       await page.mouse.move(1, 1);
       await page.mouse.up();
     }
+  }
+});
+
+test("the guide offers a complete copyable example for each treatment", async t => {
+  const page = await open(t, "");
+  const guide = page.locator("#fluent-utilities");
+  await page.locator(".playground").waitFor();
+  assert.equal(await guide.count(), 1);
+  const items = guide.locator("details[data-utility]");
+  assert.equal(await items.count(), 17);
+  for (const item of await items.all()) {
+    const name = await item.getAttribute("data-utility");
+    await item.locator("summary").click();
+    await item.getByRole("button", { name: "Copy " + name + " example", exact: true }).click();
+    const code = await item.locator("pre code").textContent();
+    assert.ok(code?.includes(name!));
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+  }
+});
+
+test("the custom action preserves keyboard state and contrast across palettes", async t => {
+  const page = await open(t, "");
+  const guide = page.locator("#fluent-utilities");
+  const toggle = guide.getByRole("button", { name: "Pin report", exact: true });
+  const link = guide.getByRole("link", { name: "Review settings" });
+  await page.locator(".playground").waitFor();
+  assert.equal(await toggle.count(), 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await link.focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await toggle.evaluate(el => el.matches(":focus-visible")));
+  await page.keyboard.press("Space");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.ok(await guide.getByRole("button", { name: "Archive" }).isDisabled());
+  const outline = () => toggle.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.outlineWidth, css.outlineOffset, css.outlineStyle];
+  });
+  assert.deepEqual(await outline(), ["2px", "-2px", "solid"]);
+  await guide.evaluate(el => {
+    el.dataset.tokenBoundary = "";
+    el.style.setProperty("--strokeWidthThick", "4px");
+  });
+  assert.deepEqual(await outline(), ["4px", "-4px", "solid"]);
+  await page.emulateMedia({ forcedColors: "active" });
+  assert.deepEqual(await outline(), ["4px", "-4px", "solid"]);
+  await page.emulateMedia({ forcedColors: "none" });
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await link.evaluate(el => getComputedStyle(el).outlineOffset), "2px");
+  const header = page.locator("header.sticky");
+  for (const mode of ["Dark", "Light"]) {
+    await header.getByRole("radio", { name: mode, exact: true }).check();
+    for (const accent of ["Teams purple", "Office orange", "Web blue"]) {
+      await header.getByLabel("Fluent accent").click();
+      await page.getByRole("option", { name: accent }).click();
+      for (const sample of await guide.locator("[data-sample] [class*=fluent-]:not(:disabled)").all()) {
+        const ratio = await sample.evaluate(contrast, false);
+        assert.ok(ratio >= 4.5, [await sample.getAttribute("class"), accent, mode, ratio].join(" "));
+      }
+    }
+  }
+  await header.getByRole("radio", { name: "Nova" }).check();
+  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(await toggle.evaluate(el => getComputedStyle(el).getPropertyValue("--fluent-strokeWidthThick")), "");
+  await toggle.press("Enter");
+  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+});
+
+test("copied transcript navigates from a keyboard-accessible portal", async t => {
+  const page = await open(t, "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".playground").waitFor();
+  const summary = page.getByText("Try the transcript outline", { exact: true });
+  assert.equal(await summary.count(), 1);
+  await summary.click();
+  const trigger = page.getByRole("button", { name: "Open transcript outline" });
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin, exact: true }).check();
+    await trigger.press("Enter");
+    const popup = page.locator(".playground [data-slot=popover-content]");
+    assert.equal(await popup.evaluate(el => !!el.closest(".fluent")), skin === "Fluent Design");
+    const name = skin === "Fluent Design" ? /customer impact/ : /actions are open/;
+    const button = popup.getByRole("button", { name });
+    await button.press("Enter");
+    await popup.locator('button[aria-current=location]').filter({ hasText: name }).waitFor();
+    assert.equal(await button.evaluate(el => getComputedStyle(el).textDecorationLine), "underline", skin);
+    assert.ok(await button.evaluate(el => el === document.activeElement));
+    await page.keyboard.press("Escape");
+    await popup.waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  }
+});
+
+test("message status text keeps the adjacent action and distinguishes warning from error", async t => {
+  const page = await open(t, "?component=message");
+  for (const [action, label, name] of [
+    ["Regenerate", "Needs action", "fluent-foreground-warning"],
+    ["Retry", "Failed to send", "fluent-foreground-error"],
+  ]) {
+    const row = page.locator('[data-slot=message-footer]').filter({ hasText: action }).filter({ hasText: label });
+    const text = row.getByText(label, { exact: true });
+    assert.match(await text.getAttribute("class") ?? "", new RegExp(name));
+    assert.ok(await text.evaluate(contrast, false) >= 4.5);
+    assert.ok(await row.getByRole("button", { name: action }).isEnabled());
+  }
+  assert.equal(await page.getByText("Needs action", { exact: true }).count(), 1);
+});
+
+test("Table resets its container and nested density", async t => {
+  const page = await open(t, "?component=data-table");
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  await page.locator("header.sticky").getByRole("radio", { name: "Dark" }).check();
+  for (const [id, direction, success] of [["demo", "ltr", "success"], ["rtl", "rtl", "ناجح"]]) {
+    const block = page.locator("#example-" + id);
+    const table = block.locator("table").first();
+    const label = table.locator(".fluent-status-success").first();
+    assert.equal(await label.textContent(), success);
+    assert.equal(await label.evaluate(el => getComputedStyle(el).direction), direction);
+    await block.getByRole("button", { name: id === "demo" ? "Next" : "التالي", exact: true }).click();
+    assert.equal(await table.locator(".fluent-status-error").count(), 1);
+    await block.getByRole("button", { name: id === "demo" ? "Previous" : "السابق", exact: true }).click();
+    const row = table.locator("tbody tr").first();
+    await row.hover();
+    assert.ok(await label.evaluate(contrast, false) >= 4.5);
+    const badPair = await label.evaluateHandle(el => {
+      const probe = document.createElement("span");
+      probe.className = "fluent-foreground-success";
+      probe.textContent = el.textContent;
+      el.after(probe);
+      return probe;
+    });
+    const ratio = await badPair.evaluate(contrast, false);
+    assert.ok(ratio > 4.3 && ratio < 4.5, "unboxed success on a hovered dark row " + ratio);
+    await badPair.evaluate(el => el.remove());
+    await row.getByRole("checkbox").click();
+    assert.ok(await label.evaluate(contrast, false) >= 4.5);
+    await table.evaluate(el => {
+      const nested = document.createElement("div");
+      nested.dataset.slot = "table-container";
+      nested.innerHTML = '<table data-slot="table"><tbody><tr><td data-slot="table-cell">Nested</td></tr></tbody></table>';
+      el.querySelector("tbody tr:last-child td:last-child")!.append(nested);
+    });
+    for (const card of [true, false]) {
+      await block.getByRole("switch", { name: "Card" }).click();
+      for (const [name, height, radius] of [["Small", 34, 8], ["Extra small", 24, 4], ["Medium", 44, 12]] as const) {
+        await block.getByRole("tab", { name, exact: true }).click();
+        const metrics = await table.evaluate(el => {
+          const container = getComputedStyle(el.parentElement!);
+          const nested = el.querySelector("table")!;
+          return [
+            getComputedStyle(el.querySelector("th[aria-sort] button")!).minHeight,
+            container.borderRadius, container.boxShadow === "none",
+            getComputedStyle(nested.querySelector("td")!).height,
+            getComputedStyle(nested.parentElement!).borderRadius,
+          ];
+        });
+        assert.deepEqual(metrics, [height + "px", (card ? radius : 0) + "px", !card, "44px", "0px"], id + " " + name);
+      }
+    }
+    assert.doesNotMatch(await table.getAttribute("class") ?? "", /fluent-table/);
+  }
+});
+
+test("explicit info cancels destructive fallback even inside a warning", async t => {
+  const page = await open(t, "?component=alert");
+  const block = page.locator("#fluent-intents");
+  const alert = block.locator(".fluent-intent-error");
+  const values = await alert.evaluate(el => {
+    const host = document.querySelector(".fluent-intent-warning")!;
+    const probe = el.cloneNode(true) as HTMLElement;
+    host.append(probe);
+    const read = (node: Element) => [
+      getComputedStyle(node).backgroundColor, getComputedStyle(node).borderColor,
+      getComputedStyle(node.querySelector("svg")!).color,
+      getComputedStyle(node.querySelector("[data-slot=alert-description]")!).color,
+    ];
+    const error = read(probe);
+    probe.classList.remove("fluent-intent-error");
+    const fallback = read(probe);
+    probe.classList.add("fluent-intent-info");
+    probe.dataset.intent = "error";
+    return { error, fallback, neutral: read(probe), info: read(document.querySelector(".fluent-intent-info")!) };
+  });
+  assert.deepEqual(values.error, values.fallback);
+  assert.deepEqual(values.neutral, values.info);
+  assert.notEqual(values.info[2], values.error[2]);
+  assert.equal(values.info[3], values.error[3]);
+});
+
+test("old root cannot activate Fluent", async t => {
+  const page = await open(t, "");
+  const reset = page.locator("#interaction-states button[type=reset]");
+  const readings = await reset.evaluate(el => {
+    const host = document.body.appendChild(document.createElement("section"));
+    const button = host.appendChild(el.cloneNode(true)) as HTMLButtonElement;
+    button.style.transition = "none";
+    const read = () => {
+      const css = getComputedStyle(button);
+      return [css.getPropertyValue("--fluent-colorBrandBackground"), css.backgroundColor, css.color];
+    };
+    return ["", "dark", "fluent", "fluent dark", "fluent-dark", "fluent-type-title-1"].map(classes => {
+      host.className = classes;
+      host.removeAttribute("data-skin");
+      const baseline = read();
+      const stale = ["nova", "fluent", "fluent-dark"].map(value => {
+        host.dataset.skin = value;
+        return read();
+      });
+      return { baseline, stale };
+    });
+  });
+  for (const { baseline, stale } of readings) for (const actual of stale) assert.deepEqual(actual, baseline);
+  assert.deepEqual(readings[0].baseline, readings[4].baseline);
+  assert.deepEqual(readings[0].baseline, readings[5].baseline);
+  assert.equal(readings[0].baseline[0], "");
+  assert.equal(readings[1].baseline[0], "");
+  assert.equal(readings[2].baseline[1], "rgb(15, 108, 189)");
+  assert.equal(readings[3].baseline[1], "rgb(17, 94, 163)");
+});
+
+test("field classes reach the painted frame", async t => {
+  const page = await open(t, "");
+  for (const [component, slot, control] of [
+    ["native-select", "native-select-wrapper", "select"],
+    ["combobox", "input-group", "input"],
+  ]) {
+    const frame = await example(page, component, `[data-slot=${slot}].fluent-field-filled-darker`);
+    const id = await frame.locator(control).first().getAttribute("id");
+    assert.ok(id);
+    const field = page.locator("#" + id);
+    assert.ok(await page.locator(`label[for="${id}"]`).count());
+    assert.doesNotMatch(await field.getAttribute("class") ?? "", /fluent-field-/);
+    const painted = component === "combobox" ? page.locator('[data-slot=input-group]').filter({ has: field }) : field;
+    await page.addStyleTag({ content: "* { transition: none !important }" });
+    const color = () => painted.evaluate(el => getComputedStyle(el).backgroundColor);
+    const dark = await color();
+    await field.evaluate(el => el.setAttribute("data-appearance", "underline"));
+    assert.equal(await color(), dark);
+    await frame.evaluate(el => el.classList.remove("fluent-field-filled-darker"));
+    assert.notEqual(await color(), dark);
+    await field.focus();
+    assert.ok(await field.evaluate(el => el === document.activeElement));
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("the introduction previews foregrounds on neutral hosts and paired surfaces independently", async t => {
+  const page = await open(t, "", { width: 390, height: 844 });
+  const guide = page.locator("#fluent-utilities");
+  await guide.waitFor();
+  const panel = guide.locator(".fluent-surface-inverted");
+  assert.equal(await panel.count(), 1);
+  const link = panel.getByRole("link");
+  await link.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  assert.ok(await link.evaluate(el => el.matches(":focus-visible")));
+  assert.deepEqual(await link.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.outlineColor === css.color, css.color === getComputedStyle(el.parentElement!).color, css.outlineWidth];
+  }), [true, true, "2px"]);
+  const input = guide.getByLabel("Report email");
+  assert.equal(await input.getAttribute("aria-invalid"), "true");
+  const description = await input.getAttribute("aria-describedby");
+  assert.equal(await guide.locator(".fluent-foreground-invalid").getAttribute("id"), description);
+  await input.fill("alex@example.org");
+  assert.equal(await input.getAttribute("aria-invalid"), null);
+  assert.equal(await input.getAttribute("aria-describedby"), null);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  assert.ok(await guide.evaluate(el => el.scrollWidth <= el.clientWidth));
+});
+
+test("retired visual attributes cannot select or override a class", async t => {
+  const page = await open(t, "");
+  const { typographyStyles } = await import("@fluentui/react-theme");
+  const failures = await page.locator(".playground").evaluate((root, roles) => {
+    const host = root.appendChild(document.createElement("div"));
+    host.innerHTML = `
+      <div data-slot="alert"><svg></svg>Message</div>
+      <div data-slot="card">Card</div>
+      <input data-slot="input" />
+      <div data-slot="table-container"><table data-slot="table"><tbody><tr><td data-slot="table-cell">Cell</td></tr></tbody></table></div>
+      <span>Label</span>`;
+    const failures: string[] = [];
+    function check(selector: string, attribute: string, values: string[], choice: string) {
+      const target = host.querySelector<HTMLElement>(selector)!;
+      const paint = () => {
+        const element = target.tagName === "TABLE" ? target.parentElement! : target;
+        return [element, ...element.querySelectorAll("*")].map(node => {
+          const css = getComputedStyle(node);
+          return [css.color, css.backgroundColor, css.borderColor, css.height, css.borderRadius, css.boxShadow,
+            css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, getComputedStyle(node, "::after").borderColor].join("/");
+        }).join(",");
+      };
+      for (const className of ["", choice]) {
+        target.className = className;
+        const expected = paint();
+        for (const value of values) {
+          target.setAttribute(attribute, value);
+          if (paint() !== expected) failures.push([selector, className, attribute, value].join(" "));
+          target.removeAttribute(attribute);
+        }
+      }
+      target.className = "";
+    }
+    check("[data-slot=alert]", "data-intent", ["info", "success", "warning", "error"], "fluent-intent-warning");
+    check("[data-slot=card]", "data-appearance", ["filled-alternative", "outline", "subtle"], "fluent-card-outline");
+    check("input", "data-appearance", ["underline", "filled-lighter", "filled-darker"], "fluent-field-filled-darker");
+    check("table", "data-appearance", ["card"], "fluent-table-extra-small");
+    check("table", "data-size", ["medium", "small", "extra-small"], "fluent-table-card fluent-table-small");
+    check("span", "data-typography", roles, "fluent-type-caption-1");
+    return failures;
+  }, Object.keys(typographyStyles).map(name => name.replace(/([A-Z0-9])/g, "-$1").toLowerCase()));
+  assert.deepEqual(failures, []);
+});
+
+test("named compound fields preserve labels, descriptions and submission across disabled states", async t => {
+  const { createServer } = await import("vite");
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const vite = await createServer({
+    cacheDir: "node_modules/.vite-form-test",
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  });
+  t.after(() => vite.close());
+  const { Combobox, ComboboxInput } = await vite.ssrLoadModule("/src/components/ui/combobox.tsx");
+  const { NativeSelect } = await vite.ssrLoadModule("/src/components/ui/native-select.tsx");
+  const page = await open(t, "");
+  const host = page.locator("#interaction-states");
+  for (const disabled of [false, true]) {
+    const field = (id: string) => ({
+      id, disabled, className: "w-full fluent-field-filled-darker", "aria-invalid": true, "aria-describedby": id + "-error",
+    });
+    const markup = renderToStaticMarkup(h("form", { id: "route" }, h("fieldset", {},
+      h("label", { htmlFor: "from" }, "From"),
+      h(Combobox, { name: "origin", disabled, items: ["Rome"], defaultValue: "Rome" }, h(ComboboxInput, field("from"))),
+      h("span", { id: "from-error" }, "Check origin"),
+      h("label", { htmlFor: "to" }, "To"),
+      h(NativeSelect, { ...field("to"), name: "destination" }, h("option", { value: "Milan" }, "Milan")),
+      h("span", { id: "to-error" }, "Check destination"),
+    )));
+    await host.evaluate((el, html) => { el.querySelector("#route")?.remove(); el.insertAdjacentHTML("beforeend", html); }, markup);
+    const form = host.locator("#route");
+    const values = () => form.evaluate(el => Object.fromEntries(new FormData(el as HTMLFormElement)));
+    assert.deepEqual(await values(), disabled ? {} : { origin: "Rome", destination: "Milan" });
+    for (const id of ["from", "to"]) {
+      const control = form.locator("#" + id);
+      assert.equal(await control.getAttribute("aria-invalid"), "true");
+      assert.equal(await control.getAttribute("aria-describedby"), id + "-error");
+      assert.equal(await control.isDisabled(), disabled);
+      if (!disabled) {
+        await form.locator(`label[for="${id}"]`).click();
+        assert.ok(await control.evaluate(el => document.activeElement === el));
+      }
+    }
+    await form.locator("fieldset").evaluate(el => el.setAttribute("disabled", ""));
+    assert.deepEqual(await values(), {});
   }
 });

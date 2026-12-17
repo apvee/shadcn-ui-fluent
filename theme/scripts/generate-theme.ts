@@ -31,7 +31,7 @@ for (const key of tokenKeys) {
   tokenAliases[`--fluent-${key}`] = `var(${token.property}, ${fallback})`;
 }
 
-const skin = '[data-skin="fluent"]';
+const skin = ".fluent";
 const boundary = `:is(${skin}, ${skin} .fui-FluentProvider, ${skin} [data-token-boundary])`;
 
 // Keep repeated provider prefixes together for compression, including compound colors.
@@ -56,7 +56,7 @@ const scoped: Record<string, string> = {
 };
 for (const [name, key] of Object.entries(overrideTokens)) {
   const property = `--nova-${name}`;
-  assert(!/^(?:fallback|f)-/.test(name) && !Object.hasOwn(scoped, property), `Duplicate theme role: ${property}`);
+  assert(!/^(?:\d+$|fallback-|f-)/.test(name) && !Object.hasOwn(scoped, property), `Duplicate theme role: ${property}`);
   scoped[property] = ref(key);
 }
 
@@ -69,7 +69,8 @@ const textRules = Object.entries(typographyStyles).map(([name, style]) => {
     assert(Object.hasOwn(tokenManifest, token), `Unknown typography token ${token}`);
     return [property, ref(token as Token)];
   }));
-  return rule(`${skin} [data-typography="${role}"]`, values);
+  const scopedText = rule(`:where(${skin}) &`, values).trimEnd().replace(/^/gm, "  ");
+  return `@utility fluent-type-${role} {\n${scopedText}\n}\n`;
 });
 
 // Keep the repeated color-mix declarations together, followed by their anchors.
@@ -88,7 +89,7 @@ const css = [
   rule("@theme inline", Object.fromEntries(
     Object.entries(themeAliases).map(([name, value]) => [`--${name}`, value]),
   )),
-  `@layer components {\n${textRules.join("")}}\n`,
+  ...textRules,
 ].join("\n");
 
 const output = new URL("../css/fluent.generated.css", import.meta.url);

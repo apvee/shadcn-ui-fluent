@@ -1,10 +1,10 @@
 @media (forced-colors: none) {
-  [data-skin="fluent"] [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]:not(:focus-visible) {
+  .fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]:not(:focus-visible) {
     border-color: var(--border);
   }
 }
 
-[data-skin="fluent"] [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"] {
+.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"] {
   @media (forced-colors: none) {
     &::after {
       background-color: var(--ring);
@@ -39,16 +39,16 @@
 
 /* Fluent's overlay-expanded navigation uses the medium inset. These utility
    classes identify Nova's horizontal offsets and leave the vertical ones alone. */
-[data-skin="fluent"] [data-slot="carousel-previous"].-left-12 {
+.fluent [data-slot="carousel-previous"].-left-12 {
   left: var(--space-x-md);
 }
 
-[data-skin="fluent"] [data-slot="carousel-next"].-right-12 {
+.fluent [data-slot="carousel-next"].-right-12 {
   right: var(--space-x-md);
 }
 
 /* Keep Nova's compact spacing in icon mode and inside header/footer groups. */
-[data-skin="fluent"] [data-slot="sidebar"]:not([data-state="collapsed"]) {
+.fluent [data-slot="sidebar"]:not([data-state="collapsed"]) {
   & :is([data-sidebar="header"], [data-sidebar="footer"], [data-sidebar="content"] > [data-sidebar="group"]) {
     padding-inline: var(--space-x-md);
   }
@@ -59,22 +59,22 @@
   }
 }
 
-[data-skin="fluent"] [data-sidebar="menu-sub"]:is([dir="rtl"], [dir="rtl"] *) {
+.fluent [data-sidebar="menu-sub"]:is([dir="rtl"], [dir="rtl"] *) {
   border-left-width: 0;
   border-inline-start-width: var(--stroke-thin);
 }
 
-[data-skin="fluent"] :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]):is([dir="rtl"], [dir="rtl"] *) {
+.fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]):is([dir="rtl"], [dir="rtl"] *) {
   right: auto;
   inset-inline-end: var(--space-x-xs);
 }
 
-[data-skin="fluent"] [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
+.fluent [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
   padding-inline-end: var(--space-x-3xl);
 }
 
 @media (forced-colors: none) {
-  [data-skin="fluent"] :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"], [data-slot="menubar-trigger"]):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+  .fluent :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"], [data-slot="menubar-trigger"]):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
     &:is([aria-current="page"], [aria-expanded="true"], [data-popup-open], [data-open]) {
       background-color: var(--nova-secondary-selected);
     }
@@ -89,7 +89,7 @@
   }
 
   /* Nova's default outline arrows take the Fluent CarouselButton subtle appearance. */
-  [data-skin="fluent"] :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
+  .fluent :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
     border-radius: var(--nova-radius-control);
 
     &:not(:disabled, [aria-disabled="true"], :hover, :active) {
@@ -102,11 +102,11 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"].px-1\.5 {
+.fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"].px-1\.5 {
   padding-inline: var(--space-x-xs);
 }
 
-[data-skin="fluent"] [data-slot="tabs-trigger"] {
+.fluent [data-slot="tabs-trigger"] {
   &.text-foreground\/60 {
     color: var(--muted-foreground);
     &:hover { color: var(--nova-subdued-foreground-hover); }
@@ -129,7 +129,7 @@
 }
 
 /* Preserve the compact, filled list. Line tabs follow TabList medium. */
-[data-skin="fluent"] [data-slot="tabs-list"][data-variant="line"] {
+.fluent [data-slot="tabs-list"][data-variant="line"] {
   &.p-\[3px\] { padding: 0; }
   &.group-data-horizontal\/tabs\:h-8 { height: auto; }
 
@@ -157,7 +157,7 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="accordion-trigger"] {
+.fluent [data-slot="accordion-trigger"] {
   &.py-2\.5 {
     min-height: 44px;
     padding: 0 var(--space-x-md);
@@ -188,9 +188,9 @@
 }
 
 @layer components {
-  [data-skin="fluent"] [data-slot="accordion-content"] { margin-inline: var(--space-x-md); }
+  .fluent [data-slot="accordion-content"] { margin-inline: var(--space-x-md); }
 
-  [data-skin="fluent"] :is([data-slot="breadcrumb-link"], [data-slot="breadcrumb-page"]) {
+  .fluent :is([data-slot="breadcrumb-link"], [data-slot="breadcrumb-page"]) {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
@@ -198,17 +198,17 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="breadcrumb-list"].gap-1\.5 { gap: 0; }
-[data-skin="fluent"] [data-slot="breadcrumb-page"].font-normal { font-weight: var(--font-weight-semibold); }
+.fluent [data-slot="breadcrumb-list"].gap-1\.5 { gap: 0; }
+.fluent [data-slot="breadcrumb-page"].font-normal { font-weight: var(--font-weight-semibold); }
 
-[data-skin="fluent"] [data-slot="breadcrumb-link"].hover\:text-foreground {
+.fluent [data-slot="breadcrumb-link"].hover\:text-foreground {
   color: var(--nova-subdued-foreground);
   &:hover { color: var(--nova-subdued-foreground-hover); }
   &:active { color: var(--nova-subdued-foreground-pressed); }
 }
 
 /* Match Nova's default divider utility so a custom separator can opt out. */
-[data-skin="fluent"] [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
+.fluent [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
   & > svg:only-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
     width: 16px;
     height: 16px;
@@ -220,7 +220,7 @@
 }
 
 /* Previous and next pair an inline icon with a responsive text label. */
-[data-skin="fluent"] [data-slot="pagination-link"] {
+.fluent [data-slot="pagination-link"] {
   & > svg[data-icon="inline-start"]:first-child:has(+ span.hidden.sm\:block:last-child),
   & > span.hidden.sm\:block:first-child + svg[data-icon="inline-end"]:last-child {
     &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
@@ -234,13 +234,13 @@
 /* The wrapper owns a configurable inline variable. Adjust only descendants
    inheriting Nova's desktop default, leaving the mobile sheet independent. */
 @container style(--sidebar-width: 16rem) {
-  [data-skin="fluent"] [data-slot="sidebar-wrapper"] [data-slot="sidebar"]:not([data-mobile]) {
+  .fluent [data-slot="sidebar-wrapper"] [data-slot="sidebar"]:not([data-mobile]) {
     --sidebar-width: 260px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-skin="fluent"] :is(
+  .fluent :is(
     [data-slot="accordion-trigger"], [data-slot="accordion-content"],
     [data-slot="navigation-menu-content"], [data-slot="navigation-menu-trigger"],
     [data-slot="navigation-menu-trigger"] > svg, [data-slot="navigation-menu-link"],
@@ -251,5 +251,5 @@
     animation: none;
   }
 
-  [data-skin="fluent"] [data-slot="tabs-trigger"]::after { transition-duration: 0s; }
+  .fluent [data-slot="tabs-trigger"]::after { transition-duration: 0s; }
 }

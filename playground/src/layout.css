@@ -1,5 +1,5 @@
 .playground {
-  font-family: var(--nova-font-sans, "Geist Variable", sans-serif);
+  font-family: var(--fluent-fontFamilyBase, "Geist Variable", sans-serif);
 }
 
 /* Keep the action cursor consistent across both skins, including Nova options
@@ -102,7 +102,7 @@
 .playground-introduction a { text-decoration: underline; text-underline-offset: .2em; font-weight: 500; }
 .playground-introduction pre, .playground-introduction p code { background-color: var(--muted); font-size: .875rem; }
 .playground-introduction pre { overflow-x: auto; padding: 1rem; border-radius: var(--radius); }
-.playground-introduction p code { padding: .125rem .25rem; border-radius: var(--nova-radius-control, .25rem); overflow-wrap: anywhere; }
+.playground-introduction p code { padding: .125rem .25rem; border-radius: var(--fluent-borderRadiusMedium, .25rem); overflow-wrap: anywhere; }
 .playground-gallery { columns: 19rem; column-gap: 1rem; }
 .playground-gallery-item { display: inline-block; vertical-align: top; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
 .playground-gallery-item > [data-source-file] { margin-top: .5rem; }

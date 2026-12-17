@@ -3,6 +3,16 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
+export function tableClassName(size: string, card: boolean): string {
+  const density = size === "small" ? "fluent-table-small" : size === "extra-small" ? "fluent-table-extra-small" : ""
+  return [card && "fluent-table-card", density].filter(Boolean).join(" ")
+}
+
+export function paymentClassName(status: string) {
+  const treatment = status === "success" ? "fluent-status-success" : status === "failed" ? "fluent-status-error" : ""
+  return treatment ? `inline-block rounded-sm capitalize in-[.fluent]:px-1 ${treatment}` : "capitalize"
+}
+
 export function TableDensity({ onChange, card, onCardChange }: {
   onChange: (size: string) => void
   card: boolean
@@ -10,7 +20,7 @@ export function TableDensity({ onChange, card, onCardChange }: {
 }) {
   const id = useId()
   return (
-    <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 in-[[data-skin=fluent]]:flex">
+    <div className="hidden flex-wrap items-center gap-x-4 gap-y-2 in-[.fluent]:flex">
       <Tabs defaultValue="medium" onValueChange={(value) => onChange(String(value))}>
         <TabsList aria-label="Table density">
           <TabsTrigger value="medium">Medium</TabsTrigger>

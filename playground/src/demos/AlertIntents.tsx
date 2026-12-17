@@ -6,10 +6,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Example, ExampleWrapper } from "./example";
 
 const examples = [
-  { intent: "info", Icon: InfoFilled, title: "Information", message: "Your report is available in Downloads." },
-  { intent: "success", Icon: CheckmarkCircleFilled, title: "Saved", message: "Your changes have been saved." },
-  { intent: "warning", Icon: WarningFilled, title: "Warning", message: "You’re running low on storage." },
-  { intent: "error", Icon: DiamondDismissFilled, title: "Error", message: "The upload failed. Try again." },
+  { intent: "fluent-intent-info", Icon: InfoFilled, title: "Information", message: "Your report is available in Downloads." },
+  { intent: "fluent-intent-success", Icon: CheckmarkCircleFilled, title: "Saved", message: "Your changes have been saved." },
+  { intent: "fluent-intent-warning", Icon: WarningFilled, title: "Warning", message: "You’re running low on storage." },
+  { intent: "fluent-intent-error", Icon: DiamondDismissFilled, title: "Error", message: "The upload failed. Try again." },
 ] as const;
 
 export default function AlertIntents() {
@@ -19,10 +19,10 @@ export default function AlertIntents() {
         <div className="grid gap-3 sm:grid-cols-2">
           {examples.map(({ intent, Icon, title, message }) => (
             <div key={intent} className="grid gap-1">
-              <code className="font-sans text-xs wrap-anywhere text-muted-foreground">data-intent="{intent}"</code>
-              <Alert data-intent={intent}
-                role={intent === "info" ? "status" : "alert"}
-                variant={intent === "error" ? "destructive" : "default"}>
+              <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{intent}</code>
+              <Alert className={intent}
+                role={intent === "fluent-intent-info" ? "status" : "alert"}
+                variant={intent === "fluent-intent-error" ? "destructive" : "default"}>
                 <Icon aria-hidden="true" />
                 <div className="min-w-0">
                   <AlertTitle className="inline">{title}.</AlertTitle>{" "}
