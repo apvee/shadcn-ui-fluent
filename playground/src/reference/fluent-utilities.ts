@@ -32,7 +32,7 @@ const status = {
 
 const action = {
   family: "Action", target: "Native button", properties: "Background and text color",
-  states: "Disabled wins over press, hover and persistent state. Use aria-pressed, aria-selected or aria-current where appropriate.",
+  states: 'Disabled wins over press, hover and persistent state. Use aria-pressed or aria-selected for toggles or selection. Only aria-current="page" and aria-current="location" receive current styling.',
   compatible: "One focus outline, a border with width and a text role",
   limitations: "Keep a visible selection marker. Expansion alone has no selection style. Avoid stock menu items.",
 };

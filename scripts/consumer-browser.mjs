@@ -3,6 +3,38 @@ import { roles, scans, utilityCases } from "./consumer-utilities.mjs";
 
 const paint = (locator, prop) => locator.evaluate((node, prop) => getComputedStyle(node)[prop], prop);
 
+// Exercise the published section example on hydrated stock controls, outside
+// the Playground's own font rule. A provider can change the font after mount.
+export async function checkScopedFonts(page, sectionClasses) {
+  const readings = await page.evaluate(classes => {
+    const root = document.querySelector("#root");
+    const html = document.documentElement;
+    const sample = document.createElement("span");
+    sample.className = "fluent-type-caption-1";
+    root.append(sample);
+    const read = () => ["#stock", "#field", ".fluent-type-caption-1"]
+      .map(selector => getComputedStyle(root.querySelector(selector)).fontFamily);
+    const initial = root.className;
+    root.className = classes;
+    const section = read();
+    root.style.setProperty("--fontFamilyBase", "monospace");
+    const custom = read();
+    root.style.removeProperty("--fontFamilyBase");
+    root.className = "";
+    html.classList.add("fluent");
+    const fullPage = read();
+    html.classList.remove("fluent");
+    const nova = read();
+    root.className = initial;
+    sample.remove();
+    return { section, custom, fullPage, nova };
+  }, sectionClasses);
+  for (const font of readings.fullPage) assert.match(font, /Segoe UI/);
+  assert.deepEqual(readings.section, readings.fullPage, "Scoped Button, Input and caption should match full-page Fluent");
+  assert.deepEqual(readings.custom, ["monospace", "monospace", "monospace"]);
+  for (const font of readings.nova) assert.match(font, /Geist/);
+}
+
 export async function checkScopes(page, scan) {
   const results = await page.evaluate(() => {
     const root = document.querySelector("#root");
@@ -315,6 +347,34 @@ export async function checkLinks(page) {
   await expectStyle(links.first(), { color: "colorNeutralForeground1" }, "automatic press");
   await page.mouse.up();
   await page.mouse.move(1100, 700);
+}
+
+// Sparse builds must support the complete composition on its intended receivers.
+// In particular, keep the two foreground colors on separate elements.
+export async function checkMixedUsage(page, scan) {
+  const examples = {
+    "mix/success": '<span class="fluent-status-success fluent-type-caption-1">Saved</span>',
+    "mix/link": '<a href="#report" class="fluent-link fluent-focus">Report</a>',
+    "mix/toggle": '<button class="border fluent-interactive fluent-border-interactive fluent-focus-inset">Pin</button>',
+    "mix/message": '<span class="fluent-foreground-warning">Check</span><span class="fluent-foreground-brand">Details</span>',
+    "mix/panel": '<button class="fluent-interactive-subtle fluent-focus-inset">Retry</button><span class="fluent-foreground-error fluent-type-caption-1">Failed</span>',
+  };
+  const box = page.locator("#sandbox");
+  await box.evaluate((node, html) => {
+    node.innerHTML = '<button id="before">Start</button>' + html;
+  }, examples[scan]);
+  for (const state of ["fluent", "fluent dark"]) {
+    await page.locator("#root").evaluate((root, state) => { root.className = state; }, state);
+    if (await box.locator("a, button:not(#before)").count()) {
+      await box.locator("#before").focus();
+      await page.keyboard.press("Tab");
+    }
+    for (const name of scans[scan].names) {
+      const expected = name === "fluent-type-caption-1" ? { fontSize: "12px", lineHeight: "16px" }
+        : utilityCases.find(item => item.name === name).expected;
+      await expectStyle(box.locator("." + name), expected, [scan, state, name].join(" "));
+    }
+  }
 }
 
 export async function checkComposition(page, cn) {

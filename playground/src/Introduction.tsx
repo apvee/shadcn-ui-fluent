@@ -40,10 +40,11 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <h2>Use the theme in your app</h2>
         <p>
           Follow the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a>,
-          then add the <code>fluent</code> class to the app root or a section.
+          then add <code>fluent</code> to the document root. For a section, include <code>font-sans</code> so
+          its controls use the local Fluent font.
           Add the <code>dark</code> class to the same element for dark mode. Remove only <code>fluent</code> to return to Nova in the same mode.
         </p>
-        <pre><code>{`<section className="fluent">
+        <pre><code>{`<section className="fluent font-sans">
   <Button>Continue</Button>
 </section>`}</code></pre>
         <p>

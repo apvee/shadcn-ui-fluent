@@ -48,7 +48,7 @@ function item(name, stylesheets, prefix) {
     files,
     cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
-    docs: 'Use class="fluent" on the app or section root, or class="fluent dark" for dark mode. Remove only fluent to restore Nova on an independent root without changing the mode. Review your stylesheet diff for customized aliases.',
+    docs: 'Use class="fluent" on the document root or class="fluent dark" for dark mode. For an inner section use class="fluent font-sans". Remove only fluent to restore Nova on an independent root without changing the mode. Check customized aliases and keep a single double-quoted theme import when reinstalling.',
   };
 }
 

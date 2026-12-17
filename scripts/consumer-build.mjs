@@ -97,6 +97,14 @@ async function controlGraph(sheets, scan) {
       }
     });
     if (scan === "control/core") {
+      // Reconstruct the frozen table selectors only in the historical control.
+      if (basename(file) === "table.css") ast.walkRules(rule => {
+        if (rule.selector === '&:where(:has(table [aria-expanded="true"]))') rule.remove();
+        if (rule.selector.startsWith('&:has([aria-expanded="true"]):where(')) {
+          rule.selector = '&:has([aria-expanded="true"])';
+        }
+        if (rule.selector === "&:where(.text-left)") rule.selector = "&:dir(rtl):where(.text-left)";
+      });
       // Restore the two retired private roles and the pressed-link paint
       // predating the contrast correction. Never use these in release CSS.
       ast.walkDecls(decl => {
@@ -119,7 +127,17 @@ async function controlGraph(sheets, scan) {
 }
 
 export function checkCoreDelta(core, empty) {
+  // Only accept the reviewed nested-row changes and removal of Lightning CSS's
+  // language approximation for :dir(rtl). Compare every other byte as before.
+  const row = ".fluent [data-slot=table-body]>[data-slot=table-row]";
+  const expanded = "[aria-expanded=true]";
+  const nested = `:has(table ${expanded})`;
+  const active = `${row}:has(${expanded})`;
+  const triggers = [0, 1, 2].map(depth => `>*>${":not(table)>".repeat(depth)}${expanded}`).join(",");
   const normalized = core
+    .replace(`${row}:hover{`, `${row}:where(${nested}){background-color:#0000}${row}:hover{`)
+    .replace(`${active}{`, `:is(${active}:where(:not(${nested})),${row}:has(${triggers})){`)
+    .replace(/(\.fluent \[data-slot=table-head\]):is\((?::lang\([a-z]+\),?)+\):where\(\.text-left\)/, "$1:where(.text-left)")
     .replace("--nova-duration-slower:var(--fluent-durationSlower);", "")
     .replace("--nova-link-pressed:var(--fluent-colorBrandForegroundLinkPressed);", "")
     .replaceAll("var(--nova-link-pressed)", "var(--foreground)");

@@ -42,7 +42,14 @@ export default function TranscriptExample() {
       <div className="grid gap-3 rounded-lg border fluent-border-subtle bg-card p-3 text-card-foreground">
         <Outline />
         <MessageScroller className="h-64">
-          <MessageScrollerViewport aria-label="Incident handoff" tabIndex={0}>
+          <MessageScrollerViewport
+            aria-label="Incident handoff"
+            tabIndex={0}
+            className="fluent-focus-inset forced-colors:focus-visible:outline-current
+              in-[.playground:not(.fluent)]:focus-visible:outline-2
+              in-[.playground:not(.fluent)]:focus-visible:-outline-offset-2
+              in-[.playground:not(.fluent)]:focus-visible:outline-current"
+          >
             <MessageScrollerContent className="p-3">
               {messages.map(message => (
                 <MessageScrollerItem key={message.id} messageId={message.id} scrollAnchor={message.role === "user"}>

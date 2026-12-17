@@ -2,10 +2,10 @@
 
 [Playground](https://apvee.github.io/shadcn-ui-fluent/) · [Install](#install-into-an-existing-base-nova-app) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [FluentProvider](#wrap-the-app-in-fluentprovider)
 
-Apply Fluent Design to an existing **Base Nova** app with Tailwind CSS 4. Keep your shadcn components, their props and keyboard behavior. Add `fluent` to the app root or a section. Stock components pick up the CSS automatically. Use the same theme to style the extra elements in a copied block.
+Apply Fluent Design to an existing **Base Nova** app with Tailwind CSS 4. Keep your shadcn components, their props and keyboard behavior. Add `fluent` to the document root. For a section inside an existing page, use `fluent font-sans` to resolve the font inside that section. Stock components pick up the CSS automatically. Use the same theme to style the extra elements in a copied block.
 
 ```tsx
-<section className="fluent bg-background p-4 text-foreground">
+<section className="fluent font-sans bg-background p-4 text-foreground">
   <Button>Save</Button>
   <span className="fluent-type-caption-1 fluent-foreground-success">
     All changes saved
@@ -32,8 +32,24 @@ These commands read the repository’s default branch. For a build from a differ
 
 1. Start with a clean working tree. Review the diff after the CLI runs. It installs ten stylesheets and three license files under `styles/shadcn-ui-fluent/`.
 2. Check that the stylesheet imports the theme once, after Tailwind, animation and shadcn imports. For a different folder depth adjust the relative path.
-3. Review the first `@theme inline` block. The registry merges 53 mappings and may replace custom font, color, shadow or radius aliases. Preserve unrelated declarations and the Nova `:root` and `.dark` defaults. Check for conflicting aliases in later blocks.
-4. Keep local changes in app CSS. When reinstalling, resolve conflicts explicitly. A successful CLI exit can leave old files in place. From the matching theme checkout verify the 13 managed files with `pnpm check:upgrade /absolute/path/to/app/styles/shadcn-ui-fluent`. Review the app import and inline map separately.
+3. Review the first `@theme inline` block. The registry merges 53 mappings and may replace custom font, color, shadow or radius aliases. Preserve unrelated declarations and the Nova `:root` and `.dark` defaults. Keep all 53 managed aliases in the first block. A new block before it can cause shadcn to duplicate the mappings on reinstall.
+4. Keep local changes in app CSS. A successful CLI exit can leave old files in place. Resolve local changes explicitly before replacing managed files.
+
+### Verify or reinstall a registry item
+
+From the matching source checkout, point the verifier at the application directory containing `components.json`. This read-only command checks the 13 managed files, the theme import in the configured stylesheet and the 53 Tailwind mappings.
+
+```sh
+pnpm check:upgrade --app /absolute/path/to/app
+```
+
+Run it before repeating an installation of the same version and again after installing. The shadcn 4.24.1 CLI can duplicate the import if a formatter switches its double quotes to single quotes. Keep the one double-quoted import shown in the table above. If you have plain duplicate imports or a single-quoted import, review the stylesheet and run the following command to normalize just the theme import.
+
+```sh
+pnpm check:upgrade --app /absolute/path/to/app --fix-import
+```
+
+Review the diff, run the read-only check again and keep the formatter from changing the import back before reinstalling. Resolve missing, conditional or misplaced imports and alias conflicts manually. For a files-only comparison use `pnpm check:upgrade /absolute/path/to/app/styles/shadcn-ui-fluent`. That mode does not inspect the application stylesheet.
 
 Pin the stylesheet and markup to one revision. Release root classes, component classes, portal containers, server HTML and hashed assets together. Keep the matching previous assets for open tabs until sessions expire. Restore the whole set together if a deployment fails.
 
@@ -73,6 +89,8 @@ Keep the existing font imports, base rules and Nova values in `:root` and `.dark
 | Base Nova | `<html>` | `<html class="dark">` |
 | Fluent | `<html class="fluent">` | `<html class="fluent dark">` |
 
+These examples assume the Base Nova stylesheet applies `font-sans` to `html`. An inner scope inherits the font already computed on its parent. Apply `font-sans` to that scope to pick up `--fontFamilyBase` there. Omit it only to preserve the inherited application font.
+
 A single theme manager can resolve the system preference and toggle `dark` independently. Remove only `fluent` to switch back to Nova. Apply the class to an ancestor of the controls. Put `dark` on the same element as `fluent` even when an outer document already uses dark mode. Tailwind’s `dark:` variant sees ancestors while the Fluent fallback palette reads the scope itself.
 
 Use sibling subtrees under a neutral parent for independent previews. A nested element cannot cancel an ancestor’s Fluent rules by omitting the class. Popups need a destination in the active scope. Inside a shadow root or separate document, load the stylesheet and establish the scope and portal destination there too.
@@ -88,7 +106,7 @@ The following 13 modifiers share the stock CSS. Apply literal class names to the
 | Alert | `fluent-intent-info`, `fluent-intent-success`, `fluent-intent-warning`, `fluent-intent-error` | Neutral unless destructive. Explicit info keeps even a destructive Alert neutral. Choose an appropriate live-region role. |
 | Card | `fluent-card-filled-alternative`, `fluent-card-outline`, `fluent-card-subtle` | Filled. Keep the stock size prop. For a selectable Card, add `relative` on Card to contain the selection border and `data-card-selection` on its native checkbox. Omit the marker to opt out. Keep selectable Cards as siblings because ancestor Cards also see checked or disabled descendants. |
 | Input, Textarea, InputGroup, ComboboxInput, NativeSelect, SelectTrigger | `fluent-field-underline`, `fluent-field-filled-lighter`, `fluent-field-filled-darker` | Outline. Use InputGroup for compound frames. ComboboxInput forwards the class to the group and NativeSelect to the wrapper. Multiline controls retain the outline instead of underline. |
-| Table | `fluent-table-card`, `fluent-table-small`, `fluent-table-extra-small` | Flat and medium. Combine the card surface with one density on Table. Minimum cell content heights are 44, 34 and 24px. |
+| Table | `fluent-table-card`, `fluent-table-small`, `fluent-table-extra-small` | Flat and medium. Combine the card surface with one density on Table. Minimum cell content heights are 44, 34 and 24px. If parent and nested rows expand together, keep the parent trigger within two wrappers of its cell so both expansion backgrounds remain visible. |
 
 ```tsx
 <>
@@ -150,7 +168,7 @@ Leave reused Base Nova parts intact. Style independent elements in your own sour
 
 - Choose a single value per axis before calling `cn()`. It can preserve conflicting Fluent classes. Do not rely on class order. Keep boxed status, foreground and action paint on separate elements. Avoid automatic label, menu and description selectors on the same element as competing utilities.
 - Use ordinary brand, link and foreground colors on verified backgrounds, cards and popovers. Recheck contrast on muted surfaces and during row hover, expansion and selection. Use paired status colors or inherited ink with a visible cue if a state loses contrast. On inverted and highlighted panels use inherited underlined link text with a locally contrasting focus outline.
-- Keep a visible marker for current, selected or toggled items. Disabled takes priority over press, hover and persistent states. Expansion alone does not select. The app must prevent disabled activation. Use a visible label with descendant focus styling for a hidden radio.
+- The interactive backgrounds and border recognize `aria-current="page"`, `aria-current="location"`, `aria-selected="true"` and `aria-pressed="true"`. Keep a visible marker for current, selected or toggled items. Disabled takes priority over press, hover and persistent states. Expansion alone does not select. The app must prevent disabled activation. Use a visible label with descendant focus styling for a hidden radio.
 - Tailwind detects complete class literals. Prefer `ready ? "fluent-status-success" : "fluent-status-warning"` over dynamic concatenation. For ignored sources, add an explicit `@source` path relative to the main stylesheet. Fixed colors in precompiled third-party CSS need separate handling.
 
 ## Tokens and Tailwind

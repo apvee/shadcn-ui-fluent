@@ -29,7 +29,7 @@ Compare `git status --short --untracked-files=all` before and after the task. Re
 
 Run `pnpm --dir theme test` to see the byte counts. The test concatenates the stylesheets imported by `theme/css/tailwind.css` in order and minifies them with the pinned Lightning CSS version. Keep the UTF-8 source below 200,000 bytes and the minified CSS below 175,000 bytes. The minified output must stay below 24,500 bytes with gzip level 9 and 20,400 bytes with Brotli quality 11. Use the pinned Node version for reproducible compression results.
 
-The complete v1 catalog measures 191,012 source bytes, 160,699 minified, 24,399 gzip and 20,275 Brotli on Node 22.20.0. Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Measure both the distributed CSS and the compiled consumer cost. In particular, a scan with no optional classes must emit the same CSS as a build stripped of those definitions.
+The complete v1 catalog measures 191,471 source bytes, 160,916 minified, 24,439 gzip and 20,327 Brotli on Node 22.20.0. Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Measure both the distributed CSS and the compiled consumer cost. In particular, a scan with no optional classes must emit the same CSS as a build stripped of those definitions.
 
 ## Before opening a pull request
 
@@ -46,13 +46,13 @@ pnpm test:fluent-consumer
 git diff --check
 ```
 
-Run the tests before the build so stale generated files are visible. Use the same base path when building and previewing. The archive check packs the theme, installs it offline in a temporary app and verifies its files and public CSS export. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
+Run the tests before the build so stale generated files are visible. Use the same base path when building and previewing. The archive check needs a built registry. It packs the theme once, installs that file offline in separate npm and pnpm apps and verifies the files and public CSS export in both. The tarball, Git revision and SHA-256 manifest for the tarball and all three registry outputs are in `dist/validation/release/`. Verify a clean build with `(cd dist && shasum -a 256 -c validation/release/SHA256SUMS)` and compare the recorded revision with `git rev-parse HEAD`. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
 
 For dependency changes, commit the updated lockfile and run `pnpm audit`. Review the affected dependency paths and verify the affected examples after an update.
 
 For visual changes, follow the [Playground checks](playground/README.md#things-to-try). Compare Nova and Fluent in both light and dark modes. Include keyboard focus, disabled and invalid states where applicable. For token changes, verify that changing the provider accent also updates an open dialog.
 
-If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository.
+If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository. Before reinstalling the same version, run `pnpm check:upgrade --app /absolute/path/to/app` to check the managed files, global import and inline mappings. Review the [repair instructions](README.md) before using `--fix-import`. This option only normalizes plain theme imports. Resolve conflicts in the mapping blocks yourself.
 
 Describe the change, list the checks you ran and include screenshots for visible changes. Update both the [main README](README.md) and [package README](theme/README.md) when changing public behavior.
 

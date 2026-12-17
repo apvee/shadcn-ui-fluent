@@ -498,7 +498,7 @@ const checks = {
 };
 
 // Composite translucent ink over the actual stack of solid surfaces in sRGB.
-function contrast(el: Element, graphic: boolean) {
+function contrast(el: Element, graphic: boolean | "outline") {
   const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
   const luminance = () => {
     const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, byte => {
@@ -512,14 +512,14 @@ function contrast(el: Element, graphic: boolean) {
     ctx.fillRect(0, 0, 1, 1);
   };
   const layers = [];
-  for (let node = graphic ? el.parentElement : el; node; node = node.parentElement) {
+  for (let node = graphic === true ? el.parentElement : el; node; node = node.parentElement) {
     layers.unshift(getComputedStyle(node).backgroundColor);
   }
   layers.forEach(paint);
   const surface = luminance();
   for (let node: Element | null = el; node; node = node.parentElement) ctx.globalAlpha *= Number(getComputedStyle(node).opacity);
   const css = getComputedStyle(el, el.matches("[data-slot=code-block-line]") ? "::after" : null);
-  paint(graphic ? css.backgroundColor : css.color);
+  paint(graphic === "outline" ? css.outlineColor : graphic ? css.backgroundColor : css.color);
   const ink = luminance();
   return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
 }
@@ -1438,6 +1438,49 @@ test("the custom action preserves keyboard state and contrast across palettes", 
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
 });
 
+test("clearing a pin by keyboard returns focus to Pin report", async t => {
+  const page = await open(t, "");
+  const guide = page.locator("#fluent-utilities");
+  const toggle = guide.getByRole("button", { name: "Pin report", exact: true });
+  const clear = guide.getByRole("button", { name: "Clear pin" });
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin, exact: true }).check();
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    await page.keyboard.press("Tab");
+    assert.ok(await clear.evaluate(el => el === document.activeElement));
+    await page.keyboard.press("Enter");
+    assert.ok(await clear.isDisabled());
+    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
+    assert.ok(await toggle.evaluate(el => el.matches(":focus-visible")), skin);
+  }
+});
+
+test("Tab from the outline trigger gives the transcript a visible inset ring", async t => {
+  const page = await open(t, "");
+  await page.getByText("Try the transcript outline", { exact: true }).click();
+  const trigger = page.getByRole("button", { name: "Open transcript outline" });
+  const viewport = page.locator('[data-slot="message-scroller-viewport"][aria-label="Incident handoff"]');
+  const header = page.locator("header.sticky");
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await header.getByRole("radio", { name: skin, exact: true }).check();
+    for (const mode of ["Light", "Dark"]) {
+      await header.getByRole("radio", { name: mode, exact: true }).check();
+      for (const forcedColors of ["none", "active"] as const) {
+        await page.emulateMedia({ forcedColors });
+        await trigger.press("Tab");
+        const label = [skin, mode, forcedColors].join(" ");
+        assert.deepEqual(await viewport.evaluate(el => {
+          const css = getComputedStyle(el);
+          return [el.matches(":focus-visible"), css.outlineWidth, css.outlineOffset, css.outlineStyle];
+        }), [true, "2px", "-2px", "solid"], label);
+        const ratio = await viewport.evaluate(contrast, "outline" as const);
+        assert.ok(ratio >= 3, label + " " + ratio);
+      }
+    }
+  }
+});
+
 test("copied transcript navigates from a keyboard-accessible portal", async t => {
   const page = await open(t, "");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1476,6 +1519,73 @@ test("message status text keeps the adjacent action and distinguishes warning fr
     assert.ok(await row.getByRole("button", { name: action }).isEnabled());
   }
   assert.equal(await page.getByText("Needs action", { exact: true }).count(), 1);
+});
+
+test("Fluent Table headers align to start regardless of language and respect explicit alignment", async t => {
+  const page = await open(t, "?component=table");
+  const header = page.locator("th[data-slot=table-head].text-left").first();
+  for (const dir of ["rtl", "ltr"]) {
+    for (const lang of ["en", "ar"]) {
+      const alignment = await header.evaluate((el, { dir, lang }) => {
+        const row = el.parentElement!;
+        row.dir = dir;
+        row.lang = lang;
+        const measure = (name: string) => {
+          const probe = el.cloneNode(false) as HTMLElement;
+          probe.classList.replace("text-left", name);
+          row.append(probe);
+          const value = getComputedStyle(probe).textAlign;
+          probe.remove();
+          return value;
+        };
+        return [getComputedStyle(el).direction, getComputedStyle(el).textAlign,
+          measure("text-right"), measure("text-center"), measure("text-end")];
+      }, { dir, lang });
+      assert.deepEqual(alignment, [dir, "start", "right", "center", "end"], dir + " " + lang);
+    }
+  }
+});
+
+test("Fluent Table expansion paints only the owning row, including wrapped controls", async t => {
+  const page = await open(t, "?component=table");
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const rows = await page.locator("tbody tr[data-slot=table-row]").first().evaluate(row => {
+    const cell = row.querySelector("td")!;
+    const table = row.closest("table")!;
+    const nested = table.cloneNode(false) as HTMLTableElement;
+    const body = row.parentElement!.cloneNode(false);
+    const child = row.cloneNode(false) as HTMLElement;
+    const childCell = cell.cloneNode(false) as HTMLElement;
+    childCell.innerHTML = '<div><span><button aria-expanded="false">Details</button></span></div>';
+    child.append(childCell);
+    body.appendChild(child);
+    nested.append(body);
+    const parentButton = document.createElement("button");
+    cell.append(parentButton);
+    const fill = () => [getComputedStyle(row).backgroundColor, getComputedStyle(child).backgroundColor];
+    const container = table.parentElement!.cloneNode(false) as HTMLElement;
+    container.append(nested);
+    cell.append(container);
+    const initial = fill();
+    childCell.querySelector("button")!.setAttribute("aria-expanded", "true");
+    const expanded = fill();
+    parentButton.setAttribute("aria-expanded", "true");
+    const both = fill();
+    const wrapper = document.createElement("div");
+    const inner = document.createElement("span");
+    wrapper.append(inner);
+    cell.prepend(wrapper);
+    inner.append(parentButton);
+    const wrapped = fill();
+    parentButton.setAttribute("aria-expanded", "false");
+    row.setAttribute("aria-selected", "true");
+    return { initial, expanded, both, wrapped, selected: fill() };
+  });
+  assert.notEqual(rows.expanded[1], rows.initial[1]);
+  assert.equal(rows.expanded[0], rows.initial[0]);
+  assert.deepEqual(rows.both, [rows.expanded[1], rows.expanded[1]]);
+  assert.deepEqual(rows.wrapped, rows.both);
+  assert.notEqual(rows.selected[0], rows.initial[0]);
 });
 
 test("Table resets its container and nested density", async t => {

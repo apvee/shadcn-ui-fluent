@@ -95,7 +95,7 @@ export async function verifyAliases({ route, entry, resolvedTheme }) {
   assert.deepEqual(installed.flat().sort(), expected);
 }
 
-function addRegistry(app, tree, overwrite = false) {
+export function addRegistry(app, tree, overwrite = false) {
   const name = app.route === "src/app/globals.css" ? "theme-src-app" : "theme";
   const revision = tree === workspace ? "a".repeat(40) : previous;
   execFileSync(process.execPath, [

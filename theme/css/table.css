@@ -50,12 +50,21 @@
 }
 
 .fluent [data-slot="table-body"] > [data-slot="table-row"] {
+  /* Cancel Nova's descendant expansion fill before applying the row's own states. */
+  &:where(:has(table [aria-expanded="true"])) {
+    background-color: transparent;
+  }
+
   &:hover {
     color: var(--nova-foreground-hover);
     background-color: var(--accent);
   }
 
-  &:has([aria-expanded="true"]) {
+  /* When both tables expand, only follow paths within the cell (up to two wrappers). */
+  &:has([aria-expanded="true"]):where(:not(:has(table [aria-expanded="true"]))),
+  &:has(> * > [aria-expanded="true"],
+        > * > :not(table) > [aria-expanded="true"],
+        > * > :not(table) > :not(table) > [aria-expanded="true"]) {
     background-color: var(--nova-subtle-selected);
   }
 
@@ -102,7 +111,7 @@
   font-weight: var(--font-weight-normal);
   color: inherit;
 
-  &:dir(rtl):where(.text-left) {
+  &:where(.text-left) {
     text-align: start;
   }
 

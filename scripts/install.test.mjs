@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
@@ -102,6 +102,75 @@ ${customized ? `@theme inline {
     ], { cwd: dir, encoding: "utf8" });
     const clean = check();
     assert.equal(clean.status, 0, clean.stderr);
+
+    if (file === "src/index.css") {
+      const statement = `@import "${path}/tailwind.css";`;
+      const quoted = statement.replaceAll('"', "'");
+      const checkApp = (...args) => spawnSync(process.execPath, [
+        join(root, "scripts/check-upgrade.mjs"), "--app", dir, ...args,
+      ], { encoding: "utf8" });
+
+      await t.test("the app check rejects ineffective imports and alias conflicts without editing CSS", async t => {
+        t.after(() => put(file, first));
+        const original = first.replace(statement, quoted);
+        for (const [css, diagnostic] of [
+          [first.replace(statement, `/* ${statement} */`), /import/i],
+          [first.replace(statement, "") + "\n" + statement, /before/i],
+          [statement + "\n" + first.replace(statement, ""), /after/i],
+          [first.replace(statement, `@media print { ${statement} }`), /import/i],
+          [original.replace(quoted, quoted + " " + statement.replace(";", " layer(base);")), /import/i],
+          [original.replace(quoted, quoted + ` @import url("${path}/tailwind.css");`), /import/i],
+          [original.replace(quoted, quoted + ' @import "@apvee/shadcn-ui-fluent/tailwind.css";'), /import/i],
+          [original.replace(quoted, quoted + " " + statement.replace(";", " /* keep */;")), /import/i],
+          [original.replace(quoted, quoted + ' @import "tw-animate-css";'), /import/i],
+          [original.replace(quoted, quoted + ' @import "../../styles/shadcn-ui-fluent/tailwind.css";'), /import/i],
+          [original.replace("@theme inline", "@theme inline { --color-local: red; }\n@theme inline"), /first/i],
+          [original.replace("--color-primary: var(--primary);", ""), /--color-primary/],
+          [original.replace("--color-primary: var(--primary)", "--color-primary: red"), /--color-primary/],
+          [original.replace("'Geist Variable'", "'Geist  Variable'"), /--font-sans/],
+          [original + "\n@theme inline { --color-primary: var(--primary); }", /--color-primary/],
+          [original + "\n@theme { --color-primary: red; }", /--color-primary/],
+          [original + "\n@theme inline { --color-*: initial; }", /--color-\*/],
+        ]) {
+          await put(file, css);
+          const result = checkApp("--fix-import");
+          assert.equal(result.status, 1, result.stderr);
+          assert.match(result.stderr, diagnostic);
+          assert.equal(await read(file), css);
+        }
+      });
+
+      await t.test("repair preserves unrelated imports, comments, formatting and custom rules", async t => {
+        t.after(() => put(file, first));
+        const extra = `/* ${statement} */\n@import './other/tailwind.css';\n`;
+        const base = "\uFEFF" + first.replace(statement, extra + statement + " /* keep */")
+          .replace("'Geist Variable'", '"Geist Variable"')
+          .replaceAll("\n", "\r\n");
+        const variant = quoted.replace("/tailwind.css", "/./tailwind.css");
+        const changed = base.replace(statement + " /* keep */", variant + "\r\n" + statement + " /* keep */");
+        await put(file, changed);
+        const duplicate = checkApp();
+        assert.equal(duplicate.status, 1, duplicate.stderr);
+        assert.match(duplicate.stderr, /2 imports/);
+        assert.equal(await read(file), changed);
+        const repaired = checkApp("--fix-import");
+        assert.equal(repaired.status, 0, repaired.stderr);
+        assert.equal(await read(file), base);
+        assert.equal(checkApp().status, 0);
+      });
+
+      await t.test("repair refuses to write through a hard link", async t => {
+        const copy = join(dir, "linked.css");
+        t.after(async () => { await rm(copy); await put(file, first); });
+        const changed = first.replace(statement, quoted);
+        await put(file, changed);
+        await link(join(dir, file), copy);
+        const result = checkApp("--fix-import");
+        assert.equal(result.status, 1, result.stderr);
+        assert.match(result.stderr, /hard link/i);
+        assert.equal(await readFile(copy, "utf8"), changed);
+      });
+    }
 
     await t.test("a successful CLI exit can leave all ten stylesheets stale", async () => {
       // Model the 0.9 layout without requiring Git history or a network connection.

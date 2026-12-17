@@ -6,11 +6,16 @@ import { test } from "node:test";
 import { routes, withInstalledTheme, workspace } from "./consumer-install.mjs";
 import { checkCoreDelta, checkPrefixes, compileConsumer, playwright, prepareApp, sha256 } from "./consumer-build.mjs";
 import { native, optional, scans, utilityCases } from "./consumer-utilities.mjs";
-import { checkComposition, checkDetection, checkLinks, checkRecipes, checkScopes, checkUtilities } from "./consumer-browser.mjs";
+import {
+  checkComposition, checkDetection, checkLinks, checkMixedUsage,
+  checkRecipes, checkScopedFonts, checkScopes, checkUtilities,
+} from "./consumer-browser.mjs";
 import { loadAsset, rehearsal, renderApp } from "./consumer-render.mjs";
 
 const { inline } = JSON.parse(await readFile(new URL("./fixtures/fluent-contract.json", import.meta.url), "utf8"));
 const output = join(workspace, "dist/consumer");
+const guide = await readFile(join(workspace, "theme/README.md"), "utf8");
+const sectionClasses = guide.match(/<section className="([^"]+)">/)?.[1];
 const origins = ["fresh", "v0.9.0"];
 const principal = ["none", "two", "all"];
 const expected = new Set(routes.flatMap(route => origins.flatMap(origin =>
@@ -28,6 +33,7 @@ test("every installed scan reaches Chromium", async t => {
   assert.equal(utilityCases.length, 17);
   assert.equal(optional.length, 34);
   assert.equal(expected.size, 68);
+  assert.ok(sectionClasses, "Include a scoped example in the package guide");
   await mkdir(output, { recursive: true });
   await writeFile(join(output, "assets.json"), "{}");
   const browser = await playwright.chromium.launch();
@@ -54,9 +60,11 @@ test("every installed scan reaches Chromium", async t => {
             if (scan === "control/stripped") assert.ok(asset.css === empty.css, scan);
             if (scan === "control/core") checkCoreDelta(asset.css, empty.css);
             const checkHydration = await loadAsset(page, rendered, asset);
+            if (scan === "two") await checkScopedFonts(page, sectionClasses);
             if (principal.includes(scan)) await checkScopes(page, scan);
             await checkDetection(page, scan);
             await checkUtilities(page, scan);
+            if (scan.startsWith("mix/")) await checkMixedUsage(page, scan);
             if (scan === "all") {
               await checkRecipes(page, inline);
               await checkLinks(page);

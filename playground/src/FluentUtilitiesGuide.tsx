@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { HardDrive } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { customUtilities } from "./reference/fluent-utilities";
@@ -37,6 +37,7 @@ function Treatment({ item }: { item: typeof customUtilities[number] }) {
 export function FluentUtilitiesGuide() {
   const [invalid, setInvalid] = useState(true);
   const [pinned, setPinned] = useState(false);
+  const pinButton = useRef<HTMLButtonElement>(null);
   const [showTranscript, setShowTranscript] = useState(false);
 
   return (
@@ -61,12 +62,15 @@ export function FluentUtilitiesGuide() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <a className="fluent-link fluent-focus" href="#interaction-states">Review settings</a>
-          <button type="button" aria-pressed={pinned} onClick={() => setPinned(!pinned)}
+          <button ref={pinButton} type="button" aria-pressed={pinned} onClick={() => setPinned(!pinned)}
             className="fluent-interactive fluent-border-interactive border fluent-focus-inset fluent-type-caption-1 rounded-md px-3 py-2 transition-colors motion-reduce:transition-none">
             {pinned && <span aria-hidden="true">✓ </span>}Pin report
           </button>
           <button type="button" disabled className="fluent-interactive-subtle rounded-md px-3 py-2 disabled:in-[.playground:not(.fluent)]:opacity-50">Archive</button>
-          <Button onClick={() => setPinned(false)} disabled={!pinned}>Clear pin</Button>
+          <Button disabled={!pinned} onClick={() => {
+            setPinned(false);
+            pinButton.current?.focus();
+          }}>Clear pin</Button>
         </div>
       </div>
       <div data-sample="" className="grid gap-3 wrap-anywhere">
