@@ -9,35 +9,64 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: package.json
       - name: Install workspace dependencies
         run: |
+          mkdir -p dist/validation
+          git rev-parse HEAD > dist/validation/revision.txt
+          node -p 'JSON.stringify(require("./scripts/fixtures/fluent-contract.json").revisions)' >> dist/validation/revision.txt
           corepack enable
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile 2>&1 | tee dist/validation/install.log
       - name: Test theme, registry installs and Playground
-        run: pnpm test
+        run: pnpm test 2>&1 | tee dist/validation/tests.log
       - name: Check types
-        run: pnpm typecheck
+        run: pnpm typecheck 2>&1 | tee dist/validation/types.log
       - name: Build registry and Playground
         env:
           PLAYGROUND_BASE: /shadcn-ui-fluent/
-        run: pnpm build
+        run: pnpm build 2>&1 | tee dist/validation/build.log
       - name: Pack and install the theme in an isolated app
-        run: pnpm check:archive
+        run: pnpm check:archive 2>&1 | tee dist/validation/archive.log
       - name: Install Chromium for Playwright
-        run: pnpm --dir playground exec playwright install --with-deps chromium
+        run: pnpm --dir playground exec playwright install --with-deps chromium 2>&1 | tee dist/validation/chromium.log
       - name: Test the Pages build in Chromium
         env:
           PLAYGROUND_BASE: /shadcn-ui-fluent/
-        run: pnpm --dir playground test:browser
-      - name: Check for stale generated files
-        run: git diff --exit-code
+        run: pnpm --dir playground test:browser 2>&1 | tee dist/validation/browser.log
+      - name: Compare stock styles and typography
+        run: pnpm test:parity 2>&1 | tee dist/validation/parity.log
+      - name: Verify installed registry items and package
+        run: pnpm test:fluent-upgrade 2>&1 | tee dist/validation/upgrade.log
+      - name: Compile and render isolated consumers
+        run: pnpm test:fluent-consumer 2>&1 | tee dist/validation/consumer.log
+      - name: Check for generated drift
+        run: |
+          git diff --exit-code HEAD
+          changes="$(git status --porcelain --untracked-files=all)"
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            exit 1
+          fi
+      - name: Save verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fluent-checks-${{ github.sha }}
+          path: |
+            dist/consumer/
+            dist/validation/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload Fluent Playground
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

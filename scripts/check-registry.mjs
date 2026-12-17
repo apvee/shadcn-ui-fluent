@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 
 const root = new URL("../", import.meta.url);
@@ -14,6 +14,10 @@ async function built(name) {
   }
 }
 const stale = [];
+const outputs = await readdir(new URL("dist/registry/", root));
+assert.deepEqual(outputs.sort(), ["registry.json", ...manifest.items.map(item => item.name + ".json")].sort(),
+  "Unexpected registry output. Check for missing or obsolete items in dist/registry.");
+
 
 if (!isDeepStrictEqual(await built("registry"), manifest)) stale.push("registry.json");
 for (const item of manifest.items) {

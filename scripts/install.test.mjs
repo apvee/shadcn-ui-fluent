@@ -157,3 +157,26 @@ test("package CSS and both registry items expose the same typed aliases", async 
   assert.deepEqual(aliases, themeAliases);
   for (const item of registry.items) assert.deepEqual(item.cssVars, { theme: aliases });
 });
+
+test("both registry layouts describe the same independent class root", () => {
+  assert.deepEqual(registry.items.map(item => item.name), ["theme", "theme-src-app"]);
+  assert.equal(new Set(registry.items.map(item => item.docs)).size, 1);
+  for (const { docs } of registry.items) {
+    assert.match(docs, /class="fluent"/);
+    assert.match(docs, /class="fluent dark"/);
+    assert.doesNotMatch(docs, /data-skin/);
+  }
+});
+
+test("the local GitHub reader rejects unrelated files and origins", () => {
+  for (const url of [
+    `https://raw.githubusercontent.com/apvee/shadcn-ui-fluent/${"a".repeat(40)}/package.json`,
+    `https://raw.githubusercontent.com/apvee/shadcn-ui-fluent/${"a".repeat(40)}/theme/css/../../README.md`,
+    "https://example.com/registry.json",
+  ]) {
+    const probe = spawnSync(process.execPath, ["--import", mock, "--input-type=module", "-e",
+      `await fetch(${JSON.stringify(url)})`], { encoding: "utf8" });
+    assert.equal(probe.status, 1, url);
+    assert.match(probe.stderr, /Unexpected registry request/);
+  }
+});

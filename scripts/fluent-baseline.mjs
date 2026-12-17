@@ -15,6 +15,8 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) :
     : value;
 const digest = value => sha(JSON.stringify(canonical(value)));
 
+/** @typedef {ReturnType<typeof inspectContracts>} FluentContract */
+/** @returns {FluentContract} */
 export function readBaseline() {
   return JSON.parse(read("scripts/fixtures/fluent-contract.json"));
 }
@@ -84,11 +86,15 @@ export function inspectContracts() {
   // The internal identifiers can change independently of the provider contract.
   const { aliases, semanticTokens, defaults, palette, shadows, radius, tailwindTokens } = report;
   const tokens = digest({ aliases, semanticTokens, defaults, palette, shadows, radius, tailwindTokens });
-  return { ...stockContract(sheets), sheets, tokens, inline, typography, pages: pageContract() };
+  const revisions = {
+    audited: "b3b291deb5d53e12d614257ecabc35f7521f83f3",
+    previous: "8deb0624e325cb787ccf9b05b53bba8df7c74557",
+  };
+  return { revisions, ...stockContract(sheets), sheets, tokens, inline, typography, pages: pageContract() };
 }
 
-export function checkContracts(actual) {
-  const expected = readBaseline();
+export function checkContracts(actual, expected = readBaseline()) {
+  assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort(), "Incomplete contract");
   for (const key of Object.keys(expected)) {
     assert.deepEqual(actual[key], expected[key], `Unexpected change in ${key}`);
   }

@@ -1,4 +1,8 @@
 {
+  "revisions": {
+    "audited": "b3b291deb5d53e12d614257ecabc35f7521f83f3",
+    "previous": "8deb0624e325cb787ccf9b05b53bba8df7c74557"
+  },
   "manifest": {
     "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
     "examplesSha256": "458a96db06d23447cf72f1bd56ad5d538fda78c48bd816835b9556efbba5476f",

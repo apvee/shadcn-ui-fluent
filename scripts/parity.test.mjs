@@ -45,14 +45,60 @@ async function sample(page, css, state, forcedColors) {
     }
     for (const el of document.querySelectorAll("[data-slot], svg, span")) add(el);
     for (const card of document.querySelectorAll('[data-slot="card"]')) add(card, "::after");
-    return rows;
+    // At line-height: normal, native select metrics depend on the platform font.
+    // Compare the slot to an unthemed control in the same browser and keep both readings.
+    const control = document.createElement("select");
+    control.innerHTML = "<option>A</option>";
+    document.body.append(control);
+    return { rows, nativeHeight: getComputedStyle(control).height };
   }, properties);
 }
 
-test("production CSS preserves the 1,304 reviewed stock and typography rows", async t => {
+function productionCSS() {
   const files = readdirSync(assets).filter(name => /^playground-.*\.css$/.test(name));
   assert.equal(files.length, 1, "Build the Playground before checking computed styles");
-  const css = readFileSync(new URL(files[0], assets), "utf8");
+  return readFileSync(new URL(files[0], assets), "utf8");
+}
+
+test("isolated documents and shadow roots require local CSS and a local scope", async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const results = await page.evaluate(css => {
+    document.head.appendChild(document.createElement("style")).textContent = css;
+    document.body.className = "fluent";
+    const host = document.body.appendChild(document.createElement("div"));
+    const frame = document.body.appendChild(document.createElement("iframe"));
+    const sample = '<span class="fluent-status-warning fluent-type-caption-1">Review</span>';
+    const reference = document.body.appendChild(document.createElement("div"));
+    reference.innerHTML = sample;
+    function measure(node) {
+      const style = node.ownerDocument.defaultView.getComputedStyle(node);
+      return [style.backgroundColor, style.color, style.fontSize];
+    }
+    return [host.attachShadow({ mode: "open" }), frame.contentDocument.body].map(tree => {
+      const scope = tree.appendChild(document.createElement("section"));
+      scope.className = "fluent";
+      scope.innerHTML = sample;
+      const bare = measure(scope.firstChild);
+      scope.className = "";
+      tree.appendChild(document.createElement("style")).textContent = css;
+      const inactive = measure(scope.firstChild);
+      scope.className = "fluent";
+      return { bare, inactive, active: measure(scope.firstChild), reference: measure(reference.firstChild) };
+    });
+  }, productionCSS());
+  for (const { bare, inactive, active, reference } of results) {
+    assert.equal(bare[0], "rgba(0, 0, 0, 0)");
+    assert.equal(inactive[0], bare[0]);
+    assert.notEqual(active[0], bare[0]);
+    assert.equal(active[2], "12px");
+    assert.deepEqual(active, reference);
+  }
+});
+
+test("production CSS preserves the 1,304 reviewed stock and typography rows", async t => {
+  const css = productionCSS();
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -62,8 +108,8 @@ test("production CSS preserves the 1,304 reviewed stock and typography rows", as
   for (const forced of ["none", "active"]) {
     for (const state of ["light", "dark", "provider", "off"]) {
       const id = state + "-" + forced;
-      const rows = await sample(page, css, state, forced);
-      writeFileSync(new URL(id + ".json", evidence), JSON.stringify({ properties, rows }));
+      const { rows, nativeHeight } = await sample(page, css, state, forced);
+      writeFileSync(new URL(id + ".json", evidence), JSON.stringify({ properties, nativeHeight, rows }));
       const references = expected.cases[id];
       assert.equal(Object.keys(rows).length, 163);
       assert.equal(references.length, 163);
@@ -71,7 +117,10 @@ test("production CSS preserves the 1,304 reviewed stock and typography rows", as
         const original = expected.styles[references[index]];
         assert.equal(key, expected.keys[index]);
         for (const [i, property] of properties.entries()) {
-          if (values[i] !== original[i]) differences.push({ id, key, property, expected: original[i], actual: values[i] });
+          const native = key.endsWith("/native-select") && property === "height";
+          if (native) assert.equal(original[i], "20px", "Reviewed native control on the reference platform");
+          const reference = native ? nativeHeight : original[i];
+          if (values[i] !== reference) differences.push({ id, key, property, expected: reference, actual: values[i] });
         }
       }
     }

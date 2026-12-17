@@ -17,7 +17,11 @@
     "build": "pnpm build:registry && pnpm build:playground",
     "typecheck": "pnpm --dir theme typecheck && pnpm --dir playground typecheck",
     "test:registry": "node --test scripts/install.test.mjs",
-    "test": "pnpm --dir theme test && pnpm test:registry && pnpm --dir playground test"
+    "test": "pnpm --dir theme test && pnpm test:registry && pnpm --dir playground test && pnpm test:contract",
+    "test:contract": "node --test scripts/fluent-baseline.test.mjs",
+    "test:parity": "node --test scripts/parity.test.mjs",
+    "test:fluent-upgrade": "node --test scripts/fluent-upgrade.test.mjs",
+    "test:fluent-consumer": "node --test scripts/fluent-consumer.test.mjs"
   },
   "devDependencies": {
     "postcss": "8.5.34",
