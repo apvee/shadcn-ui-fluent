@@ -20,7 +20,7 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the two radio groups in the header to switch between Nova and Fluent Design and between light and dark modes. Press Tab to reach a group and use the arrow keys to change its selection. The browser remembers the light or dark mode and accent.
 
-- On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
+- In Fluent Design mode, select **Fluent accent** on any page to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
 - Open [Fluent typography](https://apvee.github.io/shadcn-ui-fluent/?component=typography#fluent-typography) to compare the 17 optional text roles with the [documented web metrics](../README.md#typography). Choose a semantic HTML element independently of its visual role.
 - In **Introduction**, open [Interaction states](https://apvee.github.io/shadcn-ui-fluent/?#interaction-states). Hover over Button, press and hold it, then use Tab to check keyboard focus on Button and Input. Follow the links to Tabs, Sidebar and Dialog to check selection and focus restoration.
 - In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
@@ -69,9 +69,16 @@ The reference is generated locally before development and production builds. No 
 
 ## Theme classes in the Playground
 
-The theme switch toggles `fluent` on the root. The independent `dark` class controls the color mode. Changing the skin leaves the component tree mounted. Gallery accents are local preview settings.
+The theme switch toggles `fluent` on the `.playground` app root. The independent `dark` class controls the color mode. Changing the skin leaves the component tree mounted. The selected accent applies across Fluent previews. The shared portal keeps overlays inside the active scope.
 
 The [class reference](../README.md#class-reference) lists the 13 component modifiers, 17 typography roles and 17 custom utilities. See the [utility examples](src/FluentUtilitiesGuide.tsx) and [transcript](src/TranscriptExample.tsx) for native controls alongside stock components. Keep class names literal in scanned files. Check keyboard navigation, focus, contrast and the Nova view after editing the examples.
+
+| What you want to inspect | Where to look |
+|---|---|
+| A stock control with its original shadcn props | Switch between Nova and Fluent on Button or Select. Look for an override in the [theme CSS](../theme/css/). |
+| An explicit appearance or density | Open Alert, Card, Input or Table and use **View source**. Find the receiver in [Component modifiers](../README.md#component-modifiers). |
+| A copied block or a native action | Open **Introduction → Style a copied block → Custom classes**. Expand a treatment for the code, keyboard states and compatible classes. See [Custom and copied components](../README.md#custom-and-copied-components). |
+| Type and tokens | Compare the computed Typography values with [default web metrics](../README.md#typography). Trace provider and fallback values through [Theme generation architecture](../README.md#theme-generation-architecture). |
 
 ### Attributes in imported examples
 
@@ -125,7 +132,7 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 - List each card in [Gallery order](src/demos/preview/cards.ts) with its path under `src/demos/`. The importer refreshes `preview/cards/` entries and leaves `local/cards/` untouched. Remove the source file when retiring a card.
 - A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
-The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. A shared portal keeps popups inside the provider DOM. Switching themes preserves component state.
+The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. These preview presets are separate from the [theme generator](../CONTRIBUTING.md#where-to-make-changes).
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
 
@@ -154,6 +161,17 @@ Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn com
 The test suite includes `pnpm --dir playground check:unused`. It enables TypeScript’s unused local and parameter checks. The only allowed diagnostic is TS6133 on the original React import in [Scroll Area](src/components/ui/scroll-area.tsx). When a shadcn update removes that diagnostic, the [test](scripts/unused.test.mjs) fails so you can remove the exception and require zero diagnostics.
 
 For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
+
+### Screen reader checks
+
+Use the production build and record the screen reader, browser, operating system, theme and mode. Repeat each flow in Nova and Fluent. Listen for the role, name and state as well as the focus destination.
+
+1. In **Introduction**, activate **Pin report** and then **Clear pin**. Confirm that the pressed state changes and focus returns to the enabled Pin report button.
+2. Expand **Try the transcript outline**, open the outline and select an entry. Check the current location and the destination in the transcript. Return to the trigger and Tab into the scrollable region.
+3. In **Dialog → Chat Settings**, verify the title and description. Try to navigate to background content while the dialog is open. In **General**, open **Theme** and listen for the field context and selected option. Escape should close the list first, then the dialog and restore focus to Chat Settings.
+4. In **Data Table**, sort by email in both directions. Check that the announced order matches the rows and that each row menu can be identified in context.
+
+Record the actual spoken phrases and any differences between modes. Keyboard and accessibility-tree assertions alone cannot verify speech output.
 
 ## GitHub Pages
 

@@ -10,12 +10,27 @@ pnpm dev
 
 ## Where to make changes
 
+Start with the [theme generation architecture](README.md#theme-generation-architecture). The published reference and the root guide must match byte for byte. Edit `README.md`, copy it to `theme/README.md` and check both with `pnpm test:contract`. A package README change affects the tarball digest even if every CSS file stays identical.
+
 - **Theme** — Keep reusable styles in [theme/css](theme/css/). Scope Fluent rules to `.fluent`. Prefer existing shadcn slots and state attributes. Check [the class reference](README.md#class-reference) before adding a new public option.
 - **Tokens** — Edit the typed sources in [theme/scripts](theme/scripts/). Use the pinned Fluent exports for provider references and light and dark fallbacks. Run `pnpm build:theme` to regenerate `fluent.generated.css`.
 - **Registry** — [The generator](scripts/generate.mjs) follows imports from [tailwind.css](theme/css/tailwind.css) for file discovery. Both generators read the same `themeAliases` from [tailwind.ts](theme/scripts/tailwind.ts). Use dashless registry keys and typed Fluent token names. The CSS generator adds the leading dashes. The registry tests independently compare the shipped CSS with both items. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
 - **Playground** — Put examples and demo-only styles in [playground](playground/). The workspace dependency loads the local theme directly. Edit [the gallery generator](playground/scripts/generate-gallery-accents.ts) for accent presets and run `pnpm --dir playground gallery:accents`. Keep the installed shadcn components unchanged.
 
 Commit the generated files alongside their sources. Keep build output, package archives and local environment files out of Git. When updating upstream components, record the pinned revision and verify the installed files against the [component hashes](playground/src/demos/registry-install.json). Preserve third-party notices.
+
+### Trace a change through the generator
+
+| Change | Edit here | Verify here |
+|---|---|---|
+| Provider input, fallback sharing or an accent that must vary independently | [Token manifest](theme/scripts/fluent-tokens.ts) | Inspect `pnpm --dir theme report` and check both modes with a nested provider |
+| Which token supplies a semantic color, radius, shadow or private role | [Mappings](theme/scripts/tailwind.ts) | Run `pnpm build:registry` and compare the emitted CSS and both registry items |
+| Scope boundaries, CSS order within the generated file or typography emission | [CSS generator](theme/scripts/generate-theme.ts) | Check [theme tests](theme/scripts/theme.test.mjs), then `pnpm test:parity` against a production build |
+| Styles for an existing Nova part or a fixed modifier | The owning stylesheet in [theme/css](theme/css/) | Test the unchanged stock markup and the unthemed case. Verify that modifier selectors survive an empty scan |
+| A reusable visual treatment for copied controls | The relevant `@utility` block in [actions](theme/css/actions.css), [surfaces](theme/css/surfaces.css), [feedback](theme/css/feedback.css), [fields](theme/css/fields.css) or [focus](theme/css/focus.css) | Update the [example metadata](playground/src/reference/fluent-utilities.ts) and [independent consumer expectations](scripts/consumer-utilities.mjs). Test empty, isolated, combined and responsive scans |
+| File discovery, installation paths or a registry item | [Entry imports](theme/css/tailwind.css) and [registry generator](scripts/generate.mjs) | Run `pnpm check:registry` after rebuilding, then exercise both installs, upgrades and rollback |
+
+For a new control, first check whether it already uses a Base Nova part. Preserve the part and its existing selectors. Use the [custom classes](README.md#custom-and-copied-components) on additional elements. Add a new utility only if the existing combinations cannot express its properties and interaction states. Keep the 17 text roles derived from the upstream typography export.
 
 ## Required cleanup for every change
 

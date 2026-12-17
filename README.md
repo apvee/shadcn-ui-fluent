@@ -1,6 +1,6 @@
 # Fluent Design for shadcn/ui
 
-[Playground](https://apvee.github.io/shadcn-ui-fluent/) · [Install](#install-into-an-existing-base-nova-app) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [FluentProvider](#wrap-the-app-in-fluentprovider)
+[Playground](https://apvee.github.io/shadcn-ui-fluent/) · [Install](#install-into-an-existing-base-nova-app) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [Architecture](#theme-generation-architecture) · [FluentProvider](#wrap-the-app-in-fluentprovider)
 
 Apply Fluent Design to an existing **Base Nova** app with Tailwind CSS 4. Keep your shadcn components, their props and keyboard behavior. Add `fluent` to the document root. For a section inside an existing page, use `fluent font-sans` to resolve the font inside that section. Stock components pick up the CSS automatically. Use the same theme to style the extra elements in a copied block.
 
@@ -25,8 +25,8 @@ Choose the registry item from the path in `tailwind.css` in your `components.jso
 
 | Main stylesheet | Command from your app | Import written by the CLI |
 |---|---|---|
-| `src/index.css` or `app/globals.css` | `npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme` | `../styles/shadcn-ui-fluent/tailwind.css` |
-| `src/app/globals.css` | `npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme-src-app` | `../../styles/shadcn-ui-fluent/tailwind.css` |
+| `src/index.css` or `app/globals.css` | `npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme` | `@import "../styles/shadcn-ui-fluent/tailwind.css";` |
+| `src/app/globals.css` | `npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme-src-app` | `@import "../../styles/shadcn-ui-fluent/tailwind.css";` |
 
 These commands read the repository’s default branch. For a build from a different revision, use a matching published ref such as `"apvee/shadcn-ui-fluent/theme#REF"` with a full commit SHA in place of `REF`. For an unpublished checkout use the [local build](#try-the-registry-locally).
 
@@ -97,16 +97,42 @@ Use sibling subtrees under a neutral parent for independent previews. A nested e
 
 ## Class reference
 
+Put `fluent` on an ancestor. For a section use `className="fluent font-sans"` and add `dark` there for dark mode. The scope and mode are separate from the 47 visual classes below.
+
+| Starting point | What to do | What reaches the build |
+|---|---|---|
+| A stock Base Nova control, including one in a copied block | Keep its markup, slots, props and state. Use its normal API first. | Scoped overrides plus all 13 [component modifiers](#component-modifiers) |
+| Text in your own markup | Pick one of the 17 [typography roles](#typography) for the element. | Detected Tailwind utilities |
+| A copied or custom element with no matching stock part | Use standard Tailwind for layout and add one or more compatible [custom utilities](#custom-and-copied-components). | Only detected utilities from the 17 listed below |
+
+Keep class names literal in scanned files. Choose one value per visual axis before calling `cn()`. It may keep two conflicting Fluent classes, and class order cannot reliably resolve them.
+
+For example, keep a copied `Button` intact. Put a status class on its adjacent message. For an independent native action, add the interactive and focus classes to the button itself. Never invent shadcn slots to obtain styling.
+
 ### Component modifiers
 
-The following 13 modifiers share the stock CSS. Apply literal class names to the listed receivers. These selectors remain available without source detection. Tailwind prefixes such as `md:` do not create responsive versions of them.
+Apply the literal name through `className` on the receiving component. For fields, use the control or painted group listed below. The outer `Field` wrapper only arranges the label and content. Tailwind prefixes such as `md:` apply to utilities, not these fixed selectors.
 
-| Component | Available classes | Default and placement |
+| Receiver | Class | When to use it |
 |---|---|---|
-| Alert | `fluent-intent-info`, `fluent-intent-success`, `fluent-intent-warning`, `fluent-intent-error` | Neutral unless destructive. Explicit info keeps even a destructive Alert neutral. Choose an appropriate live-region role. |
-| Card | `fluent-card-filled-alternative`, `fluent-card-outline`, `fluent-card-subtle` | Filled. Keep the stock size prop. For a selectable Card, add `relative` on Card to contain the selection border and `data-card-selection` on its native checkbox. Omit the marker to opt out. Keep selectable Cards as siblings because ancestor Cards also see checked or disabled descendants. |
-| Input, Textarea, InputGroup, ComboboxInput, NativeSelect, SelectTrigger | `fluent-field-underline`, `fluent-field-filled-lighter`, `fluent-field-filled-darker` | Outline. Use InputGroup for compound frames. ComboboxInput forwards the class to the group and NativeSelect to the wrapper. Multiline controls retain the outline instead of underline. |
-| Table | `fluent-table-card`, `fluent-table-small`, `fluent-table-extra-small` | Flat and medium. Combine the card surface with one density on Table. Minimum cell content heights are 44, 34 and 24px. If parent and nested rows expand together, keep the parent trigger within two wrappers of its cell so both expansion backgrounds remain visible. |
+| Alert | `fluent-intent-info` | Neutral information, including an explicit neutral override on a destructive Alert |
+| Alert | `fluent-intent-success` | Confirm completion |
+| Alert | `fluent-intent-warning` | Flag a risk that needs attention |
+| Alert | `fluent-intent-error` | Explain a failure or blocked operation |
+| Card | `fluent-card-filled-alternative` | Separate a group with a secondary fill |
+| Card | `fluent-card-outline` | Draw a boundary on a transparent surface |
+| Card | `fluent-card-subtle` | Reduce visual weight without a resting shadow |
+| Single-line control | `fluent-field-underline` | Emphasize the bottom edge of an inline editor |
+| Control or group | `fluent-field-filled-lighter` | Use the base fill (`--background`) against a contrasting host |
+| Control or group | `fluent-field-filled-darker` | Use the muted fill (`--muted`) for greater separation |
+| Table | `fluent-table-card` | Put the elevated surface on the scroll container |
+| Table | `fluent-table-small` | Compact rows with 34 px minimum content height |
+| Table | `fluent-table-extra-small` | Dense rows with 24 px minimum content height, 12/16 px text and no row separators |
+
+- **Alert** defaults to neutral unless destructive. Choose the announcement role according to urgency. A color change does not change semantics.
+- **Card** defaults to filled. Keep the stock size prop. For link feedback, make the Card a direct child of an anchor with `href`. For selection, add `relative` on Card and `data-card-selection` on its native checkbox. The marker is presence-based. Remove it to opt out. Keep selectable Cards as siblings because an ancestor Card sees descendant state.
+- **Fields** default to outline. Place the class on Input, Textarea, InputGroup, ComboboxInput, NativeSelect or SelectTrigger. Use InputGroup for compound frames. ComboboxInput forwards the class to the group and NativeSelect to the wrapper. Both filled variants hide the resting stroke outside forced colors. Multiline fields keep the outline if given underline.
+- **Table** defaults to flat and medium, with 44 px minimum content height. Combine the card surface with one density on Table. For simultaneous parent and child expansion keep the parent trigger within two wrappers of its cell.
 
 ```tsx
 <>
@@ -122,30 +148,79 @@ The following 13 modifiers share the stock CSS. Apply literal class names to the
 </>
 ```
 
+Use separate Cards for navigation and selection. Here `reportId` is a unique input ID.
+
+```tsx
+<>
+  <a href="/reports" className="block rounded-xl fluent-focus">
+    <Card className="fluent-card-subtle">
+      <CardContent>Open reports</CardContent>
+    </Card>
+  </a>
+  <Card className="relative fluent-card-outline">
+    <CardContent>
+      <input id={reportId} type="checkbox" data-card-selection />
+      <label htmlFor={reportId}>Include weekly report</label>
+    </CardContent>
+  </Card>
+</>
+```
+
 ### Typography
 
-Choose one role on an appropriate semantic element. Tailwind emits the detected roles. They set font family, size, weight and line height. Explicit `font-semibold`, `font-mono` and `leading-6` can override individual properties. `text-lg` sets size and line height. `text-[40px]` changes size alone.
+Choose the HTML element for its meaning and the class for its appearance. Each role sets font family, size, weight and line height. Values below are web defaults in CSS pixels and numeric weights. A provider can change the underlying tokens.
 
-| Family | Classes |
-|---|---|
-| Body | `fluent-type-body-1`, `fluent-type-body-1-strong`, `fluent-type-body-1-stronger`, `fluent-type-body-2` |
-| Caption | `fluent-type-caption-1`, `fluent-type-caption-1-strong`, `fluent-type-caption-1-stronger`, `fluent-type-caption-2`, `fluent-type-caption-2-strong` |
-| Subtitle | `fluent-type-subtitle-1`, `fluent-type-subtitle-2`, `fluent-type-subtitle-2-stronger` |
-| Title | `fluent-type-title-1`, `fluent-type-title-2`, `fluent-type-title-3` |
-| Display | `fluent-type-large-title`, `fluent-type-display` |
+| Class | Size / line height | Weight | Typical use |
+|---|---:|---:|---|
+| `fluent-type-body-1` | 14 / 20 | 400 | Ordinary control or paragraph text |
+| `fluent-type-body-1-strong` | 14 / 20 | 600 | Field label |
+| `fluent-type-body-1-stronger` | 14 / 20 | 700 | Emphasis in body text |
+| `fluent-type-body-2` | 16 / 22 | 400 | Reading text |
+| `fluent-type-caption-1` | 12 / 16 | 400 | Supporting description |
+| `fluent-type-caption-1-strong` | 12 / 16 | 600 | Compact label |
+| `fluent-type-caption-1-stronger` | 12 / 16 | 700 | Emphasized count |
+| `fluent-type-caption-2` | 10 / 14 | 400 | Short secondary metadata |
+| `fluent-type-caption-2-strong` | 10 / 14 | 600 | Small annotation label |
+| `fluent-type-subtitle-1` | 20 / 28 | 600 | Section heading |
+| `fluent-type-subtitle-2` | 16 / 22 | 600 | Card heading |
+| `fluent-type-subtitle-2-stronger` | 16 / 22 | 700 | Prominent group label |
+| `fluent-type-title-1` | 32 / 40 | 600 | Page heading |
+| `fluent-type-title-2` | 28 / 36 | 600 | Major section |
+| `fluent-type-title-3` | 24 / 32 | 600 | Panel title |
+| `fluent-type-large-title` | 40 / 52 | 600 | Landing title |
+| `fluent-type-display` | 68 / 92 | 600 | Short display heading on a wide layout |
+
+```tsx
+<h2 className="fluent-type-subtitle-1 md:fluent-type-title-3">Recent imports</h2>
+```
+
+Explicit `font-semibold`, `font-mono` and `leading-6` can override individual properties. `text-lg` sets size and line height. `text-[40px]` changes size alone.
 
 ### Custom and copied components
 
 Leave reused Base Nova parts intact. Style independent elements in your own source. A custom class cannot supply missing keyboard behavior or ARIA semantics. Keep the default Nova appearance usable when the Fluent scope is removed.
 
-| Treatment | Classes | What they control |
+| Class | Put it on | Purpose |
 |---|---|---|
-| Surface | `fluent-surface-inverted`, `fluent-surface-brand-subtle` | Paired background and text colors. Add layout, radius and elevation separately. |
-| Foreground | `fluent-foreground-brand`, `fluent-foreground-success`, `fluent-foreground-warning`, `fluent-foreground-error`, `fluent-foreground-invalid` | Color only. Use invalid for an associated form message and error for an operation that failed. Icons can use `currentColor`. |
-| Edge | `fluent-border-subtle`, `fluent-border-interactive` | Decorative border color. Add width with `border`. Test required boundaries separately with a stronger stroke such as `border-input`. |
-| Status | `fluent-status-success`, `fluent-status-warning`, `fluent-status-error` | Paired surface, text and thin border. Include visible status text. |
-| Actions | `fluent-link`, `fluent-interactive`, `fluent-interactive-subtle` | Link treatment, opaque control or subtle action with transparent rest. |
-| Focus | `fluent-focus`, `fluent-focus-inset` | One keyboard outline per element. Use inset where an ancestor clips the outward stroke. |
+| `fluent-surface-inverted` | Panel | Inverted background with matching text |
+| `fluent-surface-brand-subtle` | Highlighted region | Soft brand fill with readable foreground |
+| `fluent-foreground-brand` | Text or icon | Brand emphasis without link behavior |
+| `fluent-foreground-success` | Result text | Successful outcome |
+| `fluent-foreground-warning` | Advisory text | Warning that needs attention |
+| `fluent-foreground-error` | Failure message | Operation failed |
+| `fluent-foreground-invalid` | Field error | Invalid input. Associate the message with the control using `aria-describedby` |
+| `fluent-border-subtle` | Panel with `border` | Decorative edge |
+| `fluent-border-interactive` | Interactive control with `border` | Edge color that follows interaction state |
+| `fluent-status-success` | Inline status | Completed or available |
+| `fluent-status-warning` | Inline status | At risk or needs review |
+| `fluent-status-error` | Inline status | Failed or unavailable |
+| `fluent-link` | Anchor with `href` | Underlined navigation with hover and press colors |
+| `fluent-interactive` | Native action | Opaque control with interaction states |
+| `fluent-interactive-subtle` | Secondary action | Transparent resting state with interaction feedback |
+| `fluent-focus` | Focusable element | Keyboard outline 2 px outside the edge |
+| `fluent-focus-inset` | Focusable element | Keyboard outline inset by the stroke width for clipped containers |
+
+Status classes pair text, background and a thin border. Include visible status text. Foreground classes set only color, which icons can inherit with `currentColor`. Border classes need a width. Check essential control boundaries separately, for example with `border-input`. Use standard utilities for spacing, radius and elevation.
 
 ```tsx
 <Card>
@@ -166,7 +241,20 @@ Leave reused Base Nova parts intact. Style independent elements in your own sour
 </Card>
 ```
 
-- Choose a single value per axis before calling `cn()`. It can preserve conflicting Fluent classes. Do not rely on class order. Keep boxed status, foreground and action paint on separate elements. Avoid automatic label, menu and description selectors on the same element as competing utilities.
+For a native toggle, expose state through the button and retain a visible cue. Here `pinned` and `setPinned` are the application’s state and setter.
+
+```tsx
+<button
+  type="button"
+  aria-pressed={pinned}
+  onClick={() => setPinned(!pinned)}
+  className="rounded-md border px-3 py-1 fluent-interactive fluent-border-interactive fluent-focus-inset"
+>
+  Pin report {pinned && <span aria-hidden="true">✓</span>}
+</button>
+```
+
+- Keep boxed status, foreground and action paint on separate elements. Avoid automatic label, menu and description selectors on the same element as competing utilities.
 - Use ordinary brand, link and foreground colors on verified backgrounds, cards and popovers. Recheck contrast on muted surfaces and during row hover, expansion and selection. Use paired status colors or inherited ink with a visible cue if a state loses contrast. On inverted and highlighted panels use inherited underlined link text with a locally contrasting focus outline.
 - The interactive backgrounds and border recognize `aria-current="page"`, `aria-current="location"`, `aria-selected="true"` and `aria-pressed="true"`. Keep a visible marker for current, selected or toggled items. Disabled takes priority over press, hover and persistent states. Expansion alone does not select. The app must prevent disabled activation. Use a visible label with descendant focus styling for a hidden radio.
 - Tailwind detects complete class literals. Prefer `ready ? "fluent-status-success" : "fluent-status-warning"` over dynamic concatenation. For ignored sources, add an explicit `@source` path relative to the main stylesheet. Fixed colors in precompiled third-party CSS need separate handling.
@@ -198,6 +286,39 @@ The spacing axes each support `2xs`, `xs`, `sm-nudge`, `sm`, `md-nudge`, `md`, `
 Treat properties beginning with `--nova-` as implementation details. For custom CSS, read semantic values such as `var(--primary)` or one of 467 scoped `--fluent-*` aliases such as `var(--fluent-colorBrandBackground)`. The pinned themes provide 459 web values and eight z-index reference defaults. The inline Tailwind mappings are compiler inputs. A corresponding property such as `--color-primary` may be absent from the DOM.
 
 For custom provider input, set `--colorBrandBackground` on the active root or on a descendant marked `data-token-boundary`. The marker recomputes aliases and semantic mappings. A nested FluentProvider does this automatically. An unmarked child inherits the resolved parent values. Set hover, pressed and focus inputs separately.
+
+## Theme generation architecture
+
+The project ships CSS. The application builds its own Tailwind output. No generator runs in the browser.
+
+```text
+@fluentui/react-theme 9.2.3
+  ├─ tokens + web themes → fluent-tokens.ts → token manifest ─┐
+  └─ typographyStyles ────────────────────────────────────────┤
+tailwind.ts → semantic roles, palette and inline mappings ────┤
+                                                            ▼
+                                                   generate-theme.ts
+                                                            │
+                           467 aliases + 17 text utilities  ▼
+                                                 fluent.generated.css
+                                                            │
+8 authored stylesheets → stock overrides + 13 modifiers ─────┤
+                         + 17 custom utilities              ▼
+                                                      tailwind.css
+                                                        ├─ package export
+                                                        └─ shadcn registry
+                                                            ↓
+                                application CSS + scanned JSX → Tailwind 4
+```
+
+1. **Resolve tokens.** `theme/scripts/fluent-tokens.ts` checks the pinned provider references against both web themes. It combines 459 web values with eight z-index defaults. For non-accent tokens, constant fallbacks are inlined and identical mode-dependent pairs share storage. Accent inputs keep distinct fallbacks so a palette change can vary them independently.
+2. **Compile the scope.** `theme/scripts/tailwind.ts` defines semantic roles, private overrides, radii, shadows and the numbered palette. `theme/scripts/generate-theme.ts` writes `theme/css/fluent.generated.css`. The light defaults live on `.fluent` and dark differences on `.fluent.dark`. The generator resolves aliases again at nested providers and explicit token boundaries.
+3. **Apply the component rules.** The eight authored files follow the generated sheet in `theme/css/tailwind.css`. Existing shadcn slots and state selectors receive the scoped styles. Stock modifiers stay in the CSS even when absent from JSX. The 17 typography roles and 17 custom treatments use Tailwind `@utility` and depend on source detection.
+4. **Distribute one CSS graph.** The package exports `@apvee/shadcn-ui-fluent/tailwind.css`. In the source repository, `scripts/generate.mjs` follows the same imports to create `registry.json`. The CLI installs the CSS and merges `themeAliases` into the app. Both registry items share the same files and differ in the relative import path. Choose one delivery method.
+
+For example, `bg-primary` uses the inline `--color-primary` mapping, which resolves to `--primary` in the active scope. That role reads `--fluent-colorBrandBackground`. A provider can supply `--colorBrandBackground`, otherwise the light or dark fallback applies. The stock Button and a copied element using `bg-primary` can therefore follow the same accent.
+
+To inspect the inputs in a source checkout, run `pnpm --dir theme report`. Run `pnpm build:registry` to regenerate the theme and build and verify both registry items. Follow it with `pnpm check:archive` to pack the theme and verify the archive with npm and pnpm. The source checkout’s `CONTRIBUTING.md` lists the editable files and the consumer, regression and size checks. Keep generated files synchronized with their sources.
 
 ## Wrap the app in FluentProvider
 
