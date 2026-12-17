@@ -205,6 +205,47 @@
   & [data-slot="alert-description"] {
     color: inherit;
   }
+
+  /* Replace Nova's fixed reservation with an inline-end column sized to
+     the action. Leave at least half the grid for the message and icon. */
+  &.grid:has(> [data-slot="alert-action"].absolute) {
+    column-gap: var(--space-x-sm);
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
+    overflow-wrap: anywhere;
+
+    &[class~="has-data-[slot=alert-action]:pr-18"] {
+      padding-right: calc(2.5 * var(--spacing));
+    }
+
+    &:has(> svg) {
+      grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+    }
+
+    & > [data-slot="alert-action"].absolute {
+      position: static;
+      grid-column: -2;
+      grid-row: 1 / span 2;
+      min-width: 0;
+      justify-self: end;
+    }
+  }
+}
+
+/* Alert actions also accept badges. Allow the label to wrap inside the
+   action column while keeping a short badge at its stock height. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="alert-action"] > [data-slot="badge"].h-5) {
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: calc(5 * var(--spacing));
+  }
+}
+
+@layer utilities {
+  :where(.fluent [data-slot="alert-action"] > [data-slot="badge"].h-5) {
+    &.whitespace-nowrap { white-space: normal; }
+    &.py-0\.5 { padding-block: 0; }
+  }
 }
 
 /* Destructive is a fill in the registry. Use status ink for text and diff marks. */

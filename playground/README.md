@@ -171,7 +171,7 @@ Use the production build and record the screen reader, browser, operating system
 1. In **Introduction**, activate **Pin report** and then **Clear pin**. Confirm that the pressed state changes and focus returns to the enabled Pin report button.
 2. Expand **Try the transcript outline**, open the outline and select an entry. Check the current location and the destination in the transcript. Return to the trigger and Tab into the scrollable region.
 3. In **Dialog → Chat Settings**, verify the title and description. Try to navigate to background content while the dialog is open. In **General**, open **Theme** and listen for the field context and selected option. Escape should close the list first, then the dialog and restore focus to Chat Settings.
-4. In **Data Table**, sort by email in both directions. Check that the announced order matches the rows and that each row menu can be identified in context.
+4. In **Data Table**, check the selection and actions column names in both directions. Sort by email in both directions. Check that the announced order matches the rows and that each row menu can be identified in context.
 
 Record the actual spoken phrases and any differences between modes. Keyboard and accessibility-tree assertions alone cannot verify speech output.
 
@@ -182,5 +182,7 @@ After checks pass on a push to `main`, GitHub Actions publishes only `playground
 ### Narrow layouts and token changes
 
 Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. At 768px verify that the catalog and header actions remain accessible in both skins. The secondary shadcn/ui wordmark appears from the native `lg` breakpoint.
+
+In **Carousel → Plugin**, activate Next with the keyboard at 320, 390 and 768 px. Verify that Previous is visible and receives focus. In **Dialog → Chat Settings**, confirm that Close and all four General selectors stay inside the viewport.
 
 In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Both primary buttons should update, the note and focus should remain intact and Escape should return focus to the trigger.

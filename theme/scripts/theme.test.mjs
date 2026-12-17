@@ -433,7 +433,7 @@ test("focus utilities keep distinct offsets and system highlight", () => {
   }
 });
 
-test("Tailwind registers only optional classes, including responsive candidates", async () => {
+test("only optional visual classes produce responsive candidates", async () => {
   const { compile } = await import("tailwindcss");
   const theme = await readFile(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
   const compiler = await compile(theme + [...styles.values()].join("") + "\n@tailwind utilities;");
@@ -664,10 +664,24 @@ test("Nova owns the default popover surface on toasts and alert dialogs", () => 
   }
 });
 
-test("the theme only registers Fluent utilities and leaves Tailwind names alone", () => {
+test("the scope is available without a source scan and leaves Tailwind utility names alone", async () => {
+  const { compile } = await import("tailwindcss");
+  const compiler = await compile([...styles.values(), "@tailwind utilities;"].join("\n"));
+  const core = compiler.build([]);
+  for (const slot of ["dialog-footer", "table-head", "context-menu-content"]) {
+    assert.ok(core.split("}").some(rule => rule.includes(".fluent:where(.fluent) :where(") &&
+      rule.includes(slot) && /(?:block-size|min-inline-size):/.test(rule)), slot);
+  }
   for (const [file, css] of styles) {
     postcss.parse(css).walkAtRules("utility", rule => {
-      assert.match(rule.params, /^fluent-/, file + " extends " + rule.params);
+      if (rule.params === "fluent") {
+        for (const child of rule.nodes) {
+          assert.equal(child.type, "rule", file);
+          assert.ok(child.selector.startsWith("&:where(.fluent) :where("), child.selector);
+        }
+      } else {
+        assert.match(rule.params, /^fluent-/, file + " extends " + rule.params);
+      }
     });
   }
 });

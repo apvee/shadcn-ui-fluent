@@ -444,20 +444,28 @@
   &.shadow-md { --tw-shadow: var(--nova-shadow-lg); }
   @media (forced-colors: active) { border: var(--stroke-thin) solid CanvasText; }
 
-  /* A minimum wider than the positioner would defeat max-width. */
-  &[data-slot="dropdown-menu-content"].min-w-32.w-\(--anchor-width\),
-  &[data-slot="dropdown-menu-sub-content"].min-w-\[96px\].w-auto,
-  &:is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"]).min-w-36,
-  &[data-slot="menubar-sub-content"].min-w-32 {
-    min-width: min(138px, var(--available-width, 100vw));
-  }
-
-  &[data-slot="select-content"].min-w-36.w-\(--anchor-width\),
-  &[data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"] {
-    min-width: min(160px, var(--available-width, 100vw));
-  }
-
   @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/* Clamp stock minimums to the positioner before responsive sizing. */
+@utility fluent {
+  &:where(.fluent) :where(
+    [data-slot="dropdown-menu-content"].min-w-32.w-\(--anchor-width\),
+    [data-slot="dropdown-menu-sub-content"].min-w-\[96px\].w-auto,
+    :is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"]).min-w-36,
+    [data-slot="menubar-sub-content"].min-w-32
+  ) {
+    min-inline-size: min(138px, var(--available-width, 100vw));
+  }
+}
+
+@utility fluent {
+  &:where(.fluent) :where(
+    [data-slot="select-content"].min-w-36.w-\(--anchor-width\),
+    [data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]
+  ) {
+    min-inline-size: min(160px, var(--available-width, 100vw));
+  }
 }
 
 .fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset]:is([dir="rtl"], [dir="rtl"] *) {

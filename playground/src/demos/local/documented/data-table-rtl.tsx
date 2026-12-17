@@ -278,6 +278,7 @@ export function DataTableRtl() {
         }),
         columnHelper.display({
           id: "actions",
+          header: () => <span className="sr-only">{t.actions}</span>,
           enableHiding: false,
           cell: ({ row }) => {
             const payment = row.original

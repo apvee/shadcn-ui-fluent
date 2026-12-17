@@ -268,6 +268,15 @@ const accents = [
   { label: "Pink", value: "pink" },
 ]
 
+// SelectContent forwards props to the popup. Its nested list owns the listbox role.
+function labelListbox(labelId: string) {
+  return (popup: HTMLElement | null) => {
+    popup?.querySelector('[role="listbox"]')?.setAttribute("aria-labelledby", labelId)
+  }
+}
+
+const settingsField = "@max-3xs/field-group:flex-col @max-3xs/field-group:*:w-full"
+
 function DialogChatSettings() {
   const [tab, setTab] = React.useState("general")
   const [theme, setTheme] = React.useState("system")
@@ -281,7 +290,7 @@ function DialogChatSettings() {
         <DialogTrigger render={<Button variant="outline" />}>
           Chat Settings
         </DialogTrigger>
-        <DialogContent className="min-w-md">
+        <DialogContent aria-modal="true" className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Chat Settings</DialogTitle>
             <DialogDescription>
@@ -291,6 +300,7 @@ function DialogChatSettings() {
           </DialogHeader>
           <div className="flex flex-col gap-4">
             <NativeSelect
+              aria-label="Settings section"
               value={tab}
               onChange={(e) => setTab(e.target.value)}
               className="w-full md:hidden"
@@ -317,8 +327,8 @@ function DialogChatSettings() {
                 <TabsContent value="general">
                   <FieldSet>
                     <FieldGroup>
-                      <Field orientation="horizontal">
-                        <FieldLabel htmlFor="theme">Theme</FieldLabel>
+                      <Field orientation="horizontal" className={settingsField}>
+                        <FieldLabel id="theme-label" htmlFor="theme">Theme</FieldLabel>
                         <Select
                           items={themes}
                           value={theme}
@@ -327,7 +337,7 @@ function DialogChatSettings() {
                           <SelectTrigger id="theme">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end">
+                          <SelectContent align="end" ref={labelListbox("theme-label")}>
                             <SelectGroup>
                               {themes.map((theme) => (
                                 <SelectItem
@@ -341,8 +351,8 @@ function DialogChatSettings() {
                           </SelectContent>
                         </Select>
                       </Field>
-                      <Field orientation="horizontal">
-                        <FieldLabel htmlFor="accent-color">
+                      <Field orientation="horizontal" className={settingsField}>
+                        <FieldLabel id="accent-color-label" htmlFor="accent-color">
                           Accent Color
                         </FieldLabel>
                         <Select
@@ -355,7 +365,7 @@ function DialogChatSettings() {
                           <SelectTrigger id="accent-color">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end">
+                          <SelectContent align="end" ref={labelListbox("accent-color-label")}>
                             <SelectGroup>
                               {accents.map((accent) => (
                                 <SelectItem
@@ -371,7 +381,7 @@ function DialogChatSettings() {
                       </Field>
                       <Field orientation="responsive">
                         <FieldContent>
-                          <FieldLabel htmlFor="spoken-language">
+                          <FieldLabel id="spoken-language-label" htmlFor="spoken-language">
                             Spoken Language
                           </FieldLabel>
                           <FieldDescription>
@@ -390,7 +400,7 @@ function DialogChatSettings() {
                           <SelectTrigger id="spoken-language">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end">
+                          <SelectContent align="end" ref={labelListbox("spoken-language-label")}>
                             <SelectGroup>
                               {spokenLanguages.map((language) => (
                                 <SelectItem
@@ -404,8 +414,8 @@ function DialogChatSettings() {
                           </SelectContent>
                         </Select>
                       </Field>
-                      <Field orientation="horizontal">
-                        <FieldLabel htmlFor="voice">Voice</FieldLabel>
+                      <Field orientation="horizontal" className={settingsField}>
+                        <FieldLabel id="voice-label" htmlFor="voice">Voice</FieldLabel>
                         <Select
                           items={voices}
                           value={voice}
@@ -414,7 +424,7 @@ function DialogChatSettings() {
                           <SelectTrigger id="voice">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end">
+                          <SelectContent align="end" ref={labelListbox("voice-label")}>
                             <SelectGroup>
                               {voices.map((voice) => (
                                 <SelectItem

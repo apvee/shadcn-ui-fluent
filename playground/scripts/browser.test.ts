@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { cn } from "cn";
 import { chromium, type Browser, type Page } from "playwright";
 import { preview, type PreviewServer } from "vite";
 
@@ -749,6 +750,68 @@ test("Chat Settings aligns horizontal controls and keeps the responsive language
   }
 });
 
+test("Chat Settings keeps its controls inside the mobile viewport in both skins", async t => {
+  const page = await open(t, "?component=dialog", { width: 320, height: 640 });
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    const trigger = page.getByRole("button", { name: "Chat Settings", exact: true });
+    await trigger.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Chat Settings" });
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      for (const size of [16, 20, 32]) {
+        const bounds = await dialog.evaluate(async (el, size) => {
+          document.documentElement.style.fontSize = size + "px";
+          await document.fonts.ready;
+          await Promise.allSettled(el.getAnimations().map(a => a.finished));
+          const { left, right, top, bottom } = el.getBoundingClientRect();
+          const triggers = el.querySelectorAll("[data-slot=select-trigger]");
+          const inside = Array.from(triggers).every(trigger => {
+            const field = trigger.closest("[data-slot=field]")!.getBoundingClientRect();
+            const box = trigger.getBoundingClientRect();
+            return box.left >= field.left - 1 && box.right <= field.right + 1;
+          });
+          return { left, right, top, bottom, overflow: el.scrollWidth - el.clientWidth, inside };
+        }, size);
+        assert.ok(bounds.left >= 0 && bounds.right <= width && bounds.top >= 0 && bounds.bottom <= 640 &&
+          bounds.overflow <= 1 && bounds.inside, `${skin} at ${width}px, ${size}px root: ${JSON.stringify(bounds)}`);
+      }
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  }
+});
+
+test("Chat Settings exposes a modal dialog to Chromium accessibility clients", async t => {
+  const page = await open(t, "?component=dialog");
+  await page.getByRole("button", { name: "Chat Settings", exact: true }).press("Enter");
+  await page.getByRole("dialog", { name: "Chat Settings" }).waitFor();
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send("Accessibility.getFullAXTree");
+  const dialog = nodes.find(node => node.role?.value === "dialog" && node.name?.value === "Chat Settings");
+  assert.equal(dialog?.properties?.find(p => p.name === "modal")?.value.value, true);
+});
+
+test("Chat Settings names the open listboxes and returns keyboard focus on Escape", async t => {
+  const page = await open(t, "?component=dialog", { width: 390, height: 844 });
+  await page.getByRole("button", { name: "Chat Settings", exact: true }).press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Chat Settings" });
+  const client = await page.context().newCDPSession(page);
+  for (const name of ["Theme", "Accent Color", "Spoken Language", "Voice"]) {
+    const trigger = dialog.getByRole("combobox", { name, exact: true });
+    await trigger.press("Enter");
+    await page.getByRole("listbox").waitFor();
+    const { nodes } = await client.send("Accessibility.getFullAXTree");
+    assert.equal(nodes.find(node => node.role?.value === "listbox")?.name?.value, name);
+    await page.keyboard.press("Escape");
+    await page.getByRole("listbox").waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  }
+  assert.equal(await dialog.getByRole("combobox", { name: "Settings section" }).count(), 1);
+});
+
 test("Horizontal Fields keeps Favorite Fruit inside its available row", async t => {
   const page = await open(t, "?component=field", { width: 1280, height: 960 });
   const result = await page.locator("#horizontal-select").evaluate(async el => {
@@ -895,6 +958,18 @@ for (const name of ["drawer", "sheet", "dialog"]) {
     await footer.waitFor({ state: "hidden" });
   });
 }
+
+test("Data Table exposes selection and action column names in both reading directions", async t => {
+  const page = await open(t, "?component=data-table");
+  await page.locator("#example-rtl table").waitFor();
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send("Accessibility.getFullAXTree");
+  const headers = nodes.filter(node => node.role?.value === "columnheader").map(node => node.name?.value);
+  assert.deepEqual(headers, [
+    "Select all", "Status", "Email", "Amount", "Actions",
+    "تحديد الكل", "الحالة", "البريد الإلكتروني", "المبلغ", "الإجراءات",
+  ]);
+});
 
 test("Fluent table headers and sort buttons follow row density and grow with content", async t => {
   const page = await open(t, "");
@@ -1133,6 +1208,40 @@ test("horizontal pagination fields keep compact labels on one line and distribut
   assert.equal(await compact.evaluate(el => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))), 1);
   assert.equal(await page.locator("#select-rows-per-page").evaluate(el => el.getBoundingClientRect().width), 80);
   assert.equal(await full.evaluate(el => getComputedStyle(el).flexBasis), "auto");
+});
+
+test("Carousel previews fit their panes and keep Previous reachable after Next", async t => {
+  const page = await open(t, "?component=carousel");
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    for (const width of [390, 768, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const id of ["plugin", "rtl"]) {
+        const demo = page.locator("#example-" + id);
+        const next = demo.getByRole("button", { name: "Next slide" });
+        const previous = demo.getByRole("button", { name: "Previous slide" });
+        await next.hover();
+        await next.press("Enter");
+        assert.ok(await previous.isEnabled());
+        assert.ok(await previous.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }), `${skin} ${id} Previous at ${width}px`);
+        await previous.press("Enter");
+        assert.ok(await previous.isDisabled());
+      }
+      const clipped = await page.locator("[data-slot=carousel]").evaluateAll(carousels => carousels.flatMap(el => {
+        const pane = el.closest("[data-slot=example-content]")!;
+        const { left, right } = pane.getBoundingClientRect();
+        const outside = Array.from(el.querySelectorAll("button")).some(button => {
+          const box = button.getBoundingClientRect();
+          return box.width && (box.left < left - 1 || box.right > right + 1);
+        });
+        return outside || pane.scrollWidth > pane.clientWidth + 1 ? [pane.parentElement!.id] : [];
+      }));
+      assert.deepEqual(clipped, [], `${skin} ${width}px`);
+    }
+  }
 });
 
 test("Fluent keeps structural carousel and pagination arrows at 20px", async t => {
@@ -1891,5 +2000,68 @@ test("named compound fields preserve labels, descriptions and submission across 
     }
     await form.locator("fieldset").evaluate(el => el.setAttribute("disabled", ""));
     assert.deepEqual(await values(), {});
+  }
+});
+
+test("inline InputGroup add-ons keep space for focus on both logical edges", async t => {
+  const page = await open(t, "?component=input-group");
+  for (const [component, child] of [["input-group", "button"], ["input-group", "svg"], ["combobox", "button"]]) {
+    const selector = `[data-slot=input-group-addon][data-align^=inline] > ${child}:visible`;
+    await example(page, component, selector);
+    for (const align of component === "combobox" ? ["end"] : ["start", "end"]) {
+      const item = page.locator(`main [data-slot=input-group-addon][data-align=inline-${align}] > ${child}:visible`).first();
+      const gaps = await item.evaluate((node, edge) => {
+        const group = node.closest<HTMLElement>("[data-slot=input-group]")!;
+        const original = group.dir;
+        const values = ["ltr", "rtl"].map(dir => {
+          group.dir = dir;
+          const box = group.getBoundingClientRect();
+          const control = node.getBoundingClientRect();
+          return (dir === "ltr") === (edge === "start") ? control.left - box.left : box.right - control.right;
+        });
+        group.dir = original;
+        return values;
+      }, align);
+      assert.ok(gaps[0] > 2 && Math.abs(gaps[0] - gaps[1]) < 0.1, `${component} ${child} ${align}: ${gaps}`);
+    }
+  }
+});
+
+test("clicking Status beside a padded selection cell leaves the payment unselected", async t => {
+  const page = await open(t, "?component=data-table");
+  const cells = page.locator("#example-demo tbody tr td:first-child");
+  const row = page.locator("#example-demo tbody tr").first();
+  const checkbox = row.getByRole("checkbox");
+  await checkbox.scrollIntoViewIfNeeded();
+  const padded = cn(await cells.first().getAttribute("class"), "p-4");
+  await cells.evaluateAll((nodes, classes) => nodes.forEach(cell => cell.setAttribute("class", classes)), padded);
+  const status = row.getByRole("cell").nth(1);
+  const bounds = await status.boundingBox();
+  assert.ok(bounds);
+  await page.mouse.click(bounds.x + 3, bounds.y + bounds.height / 2);
+  assert.equal(await checkbox.isChecked(), false);
+  await checkbox.click();
+  assert.equal(await checkbox.isChecked(), true);
+});
+
+test("translated actions leave the actual Alert message readable at mobile widths", async t => {
+  const page = await open(t, "?component=alert");
+  const alert = page.locator("#example-with-actions [data-slot=alert]").first();
+  await alert.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [260, 320, 390]) {
+    const collisions = await alert.evaluate((element, width) => {
+      const button = element.querySelector("button")!;
+      const range = document.createRange();
+      range.selectNodeContents(element.querySelector("[data-slot=alert-title]")!);
+      element.style.width = width + "px";
+      return ["Annulla invio", "Rückgängig", "Undo changes"].filter(label => {
+        button.textContent = label;
+        const b = button.getBoundingClientRect();
+        return Array.from(range.getClientRects()).some(r =>
+          r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+      });
+    }, width);
+    assert.deepEqual(collisions, [], `Message intersects action at ${width}px`);
   }
 });

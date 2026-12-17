@@ -89,6 +89,8 @@ const css = [
   rule("@theme inline", Object.fromEntries(
     Object.entries(themeAliases).map(([name, value]) => [`--${name}`, value]),
   )),
+  // The root may be supplied by a provider or a server outside the source scan.
+  '@source inline("fluent");\n',
   ...textRules,
 ].join("\n");
 

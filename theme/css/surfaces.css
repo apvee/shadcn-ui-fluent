@@ -191,10 +191,8 @@
 }
 
 @layer components {
-  .fluent [data-slot="dialog-content"].p-4:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only) {
-    padding-inline-end: calc(7 * var(--spacing) + var(--space-x-sm));
-  }
-
+  /* Keep the close target outside the header even when its padding is reset. */
+  .fluent [data-slot="dialog-content"].p-4:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only),
   .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"].p-4:not(.sr-only) {
     margin-inline-end: calc(7 * var(--spacing) + var(--space-x-sm));
   }
@@ -218,28 +216,35 @@
   color: var(--foreground);
 }
 
-/* Keep short actions intrinsic. A translated label may need more than the
-   stock height when it reaches the edge of a narrow footer. */
+/* Keep short actions intrinsic and let translated labels wrap. */
 @layer components {
   .fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"]) {
     flex-wrap: wrap;
+  }
 
-    & > .group\/button {
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }
+  .fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }
 
 @layer utilities {
-  /* Intrinsic minimum block sizes alone do not grow a fixed-height
-     button in WebKit or Firefox. Convert Nova's text sizes to floors. */
-  :where(.fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"]) > .group\/button) {
-    &.whitespace-nowrap { white-space: normal; }
-    &.h-6 { height: auto; min-height: calc(6 * var(--spacing)); }
-    &.h-7 { height: auto; min-height: calc(7 * var(--spacing)); }
-    &.h-8 { height: auto; min-height: calc(8 * var(--spacing)); }
-    &.h-9 { height: auto; min-height: calc(9 * var(--spacing)); }
+  :where(.fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button).whitespace-nowrap {
+    white-space: normal;
+  }
+}
+
+/* Tailwind orders logical sizes after stock sizes and before variants. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="tooltip-content"].max-w-xs) {
+    max-inline-size: min(var(--container-xs), var(--available-width, 100vw));
+  }
+
+  &:where(.fluent) :where(:is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button) {
+    &:where(.h-6) { block-size: auto; min-block-size: calc(6 * var(--spacing)); }
+    &:where(.h-7) { block-size: auto; min-block-size: calc(7 * var(--spacing)); }
+    &:where(.h-8) { block-size: auto; min-block-size: calc(8 * var(--spacing)); }
+    &:where(.h-9) { block-size: auto; min-block-size: calc(9 * var(--spacing)); }
   }
 }
 

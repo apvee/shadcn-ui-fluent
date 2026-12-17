@@ -164,6 +164,7 @@ export const columns = columnHelper.columns([
   }),
   columnHelper.display({
     id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
     enableHiding: false,
     cell: ({ row }) => {
       const payment = row.original

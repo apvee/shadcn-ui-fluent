@@ -1,3 +1,33 @@
+/* Use logical edges for Nova's stock add-ons. The components layer lets
+   consumer padding and margins take precedence, even inside nested scopes. */
+@layer components {
+  .fluent [data-slot="input-group-addon"] {
+    &[data-align="inline-start"].pl-2 {
+      padding-inline-start: calc(2 * var(--spacing));
+      &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-inline-start: -0.3rem; }
+      &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-inline-start: -0.15rem; }
+    }
+    &[data-align="inline-end"].pr-2 {
+      padding-inline-end: calc(2 * var(--spacing));
+      &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-inline-end: -0.3rem; }
+      &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-inline-end: -0.15rem; }
+    }
+  }
+}
+
+/* Nova's has-variant reduces physical padding next to an add-on. Apply the
+   reduction to the corresponding logical side on single-ended groups. */
+@layer utilities {
+  :where(.fluent [data-slot="input-group"]) {
+    &:has(> [data-align="inline-start"]):not(:has(> [data-align="inline-end"])) > input.px-2\.5 {
+      padding-inline: calc(1.5 * var(--spacing)) calc(2.5 * var(--spacing));
+    }
+    &:has(> [data-align="inline-end"]):not(:has(> [data-align="inline-start"])) > input.px-2\.5 {
+      padding-inline: calc(2.5 * var(--spacing)) calc(1.5 * var(--spacing));
+    }
+  }
+}
+
 /* Field owns composition and typography. Only change validation and disabled ink. */
 .fluent {
   & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]):is(

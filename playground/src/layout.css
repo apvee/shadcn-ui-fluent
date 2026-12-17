@@ -117,6 +117,24 @@
 .playground-content div:has(> [data-slot="example-wrapper"]) { background-color: transparent; }
 .playground-content [data-slot="example-content"] { padding: clamp(.8rem, 2vw, 1.6rem); }
 
+/* The horizontal arrows sit 12 spacing units outside the track. Leave room
+   for their focus rings inside the scrolling preview, including the RTL grid. */
+.playground-content[data-component="carousel"] [data-slot="example-content"] {
+  &:has([data-slot="carousel-previous"].-left-12) {
+    padding-inline: calc(13 * var(--spacing));
+    @media (width < 40rem) {
+      &:has([data-slot="carousel-previous"].hidden) {
+        padding-inline: .8rem;
+      }
+    }
+  }
+  > .grid { grid-template-columns: minmax(0, 1fr); }
+  > div, [data-slot="carousel"] {
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
 /* Measure the room left for examples after the catalog and page padding. */
 .playground-page > .bg-muted { container: examples / inline-size; }
 

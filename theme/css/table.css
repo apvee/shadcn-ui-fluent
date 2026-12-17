@@ -12,11 +12,12 @@
     box-sizing: content-box;
   }
 
-  /* Match Nova's size-4 square and its -inset-x-3 / -inset-y-2 hit area
-     as the root font size changes. */
+  /* Keep the expanded target within its own cell, including when padding
+     or a larger checkbox moves the control close to the adjacent column. */
   .fluent :is([data-slot="table-head"], [data-slot="table-cell"]):has(> [data-slot="checkbox"]:first-child) {
     width: max(44px, var(--spacing) * 11);
     box-sizing: border-box;
+    overflow: clip;
 
     &[data-slot="table-cell"] { height: max(32px, var(--spacing) * 8); }
 
@@ -35,21 +36,29 @@
   }
 }
 
-@layer utilities {
-  /* Only compact rows need to shed Nova's 40px header and 8px vertical
-     padding. Limit these exceptions to the owning table's stock classes. */
-  :where(.fluent [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr) {
-    & > :where([data-slot="table-head"]).h-10 { height: auto; }
-    & > :where([data-slot="table-cell"]).p-2 { padding-block: 0; }
+/* Relax the stock compact sizes before responsive utilities are applied. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr > [data-slot="table-head"].h-10) {
+    block-size: auto;
   }
+}
 
+@utility fluent {
+  &:where(.fluent) :where([data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr > [data-slot="table-cell"].p-2) {
+    padding-block: 0;
+  }
+}
+
+@utility fluent {
+  &:where(.fluent) :where([data-slot="table-head"][aria-sort] > [data-slot="button"].h-8) {
+    block-size: auto;
+    min-block-size: var(--nova-table-height);
+  }
+}
+
+@layer utilities {
   :where(.fluent [data-slot="table-head"]:is([dir="rtl"], [dir="rtl"] *)).text-left {
     text-align: start;
-  }
-
-  :where(.fluent [data-slot="table-head"][aria-sort] > [data-slot="button"]).h-8 {
-    height: auto;
-    min-height: var(--nova-table-height);
   }
 }
 

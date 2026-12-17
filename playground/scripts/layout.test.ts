@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
-import { chromium, firefox, webkit, type Browser, type Page } from "playwright";
-import { compile } from "tailwindcss";
+import type { Browser, Page } from "playwright";
+import { layoutFixture } from "./layout-fixture.ts";
 
 // Compile classes a consumer might use but the Playground does not scan.
 const fixtures = [
@@ -24,14 +23,29 @@ const fixtures = [
   ["table-head", "h-24 px-8", "height paddingLeft"],
   ["table-cell", "p-8", "paddingLeft paddingBottom"],
 ] as const;
+const alertActions = [
+  '<button class="group/button inline-flex items-center justify-center whitespace-nowrap h-6 px-2 text-xs"></button>',
+  '<span data-slot="badge" class="group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap"></span>',
+];
+const alerts = ["", '<svg class="size-4 row-span-2"></svg>'].flatMap(icon => alertActions.map(action => `
+  <div data-slot="alert" class="group/alert relative grid w-full gap-0.5 border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2">
+    ${icon}
+    <div data-slot="alert-title" class="font-medium group-has-[>svg]/alert:col-start-2">The selected messages have been sent to everyone.</div>
+    ${icon ? '<div data-slot="alert-description">Delivery is in progress.</div>' : ""}
+    <div data-slot="alert-action" class="absolute top-2 right-2">${action}</div>
+  </div>`)).join("");
 const html = fixtures.map(([slot, classes, , attrs = "", tag = "div"]) =>
   `<${tag} data-slot="${slot}" class="${classes}" ${attrs}>OK</${tag}>`).join("") + `
+  ${alerts}
+  <div style="--available-width:calc(100vw - 10px);margin-inline:5px;width:max-content">
+    <div data-slot="tooltip-content" class="inline-flex w-fit max-w-xs md:max-w-lg items-center px-3 py-1.5 text-xs">${"long-description-".repeat(12)}</div>
+  </div>
   <div data-slot="dialog-content" class="relative p-4 px-0">
-    <div data-slot="dialog-header"><h2>Title</h2></div>
+    <div data-slot="dialog-header" class="flex flex-col px-0"><h2 data-slot="dialog-title" class="text-end text-base">Title</h2></div>
     <button data-slot="dialog-close" class="absolute top-2 right-2 size-7">×</button>
   </div>
   <div data-slot="sheet-content" class="relative">
-    <div data-slot="sheet-header" class="p-4 px-0"><h2>Title</h2></div>
+    <div data-slot="sheet-header" class="p-4 px-0"><h2 data-slot="sheet-title" class="text-end text-base">Title</h2></div>
     <button data-slot="sheet-close" class="absolute top-3 right-3 size-7">×</button>
   </div>
   <div data-slot="alert-dialog-content" class="group/alert-dialog-content" data-size="sm" style="width:300px">
@@ -46,7 +60,9 @@ const html = fixtures.map(([slot, classes, , attrs = "", tag = "div"]) =>
   </section>
   <footer data-slot="dialog-footer" class="flex" style="width:180px">
     <button class="group/button inline-flex items-center shrink-0 whitespace-nowrap h-auto min-h-8 md:h-12 px-2.5">Save changes</button>
+    <button class="group/button inline-flex items-center shrink-0 whitespace-nowrap h-8 md:h-12 px-2.5">Save changes</button>
     <button class="group/button inline-flex items-center shrink-0 whitespace-nowrap h-8 px-2.5">Save a copy and return to the previous screen</button>
+    <button class="group/button inline-flex items-center shrink-0 whitespace-nowrap h-7 md:h-24 px-2.5">Save a copy and return to the previous screen</button>
   </footer>
   <div data-slot="sidebar-wrapper" style="--sidebar-width:16rem">
     <div data-slot="sidebar" style="width:var(--sidebar-width)"></div>
@@ -65,21 +81,10 @@ const html = fixtures.map(([slot, classes, , attrs = "", tag = "div"]) =>
 let browser: Browser;
 let page: Page;
 before(async () => {
-  const local = (file: string) => readFileSync(new URL("../../theme/css/" + file, import.meta.url), "utf8");
-  const tailwind = (file: string) => readFileSync(new URL(import.meta.resolve("tailwindcss/" + file)), "utf8");
-  const compiler = await compile([
-    "@layer theme, base, components, utilities;",
-    `@layer theme { ${tailwind("theme.css")} }`,
-    `@layer base { ${tailwind("preflight.css")} }`,
-    "@layer utilities { @tailwind utilities; }",
-    ...Array.from(local("tailwind.css").matchAll(/@import "\.\/(.+?)";/g), m => local(m[1])),
-  ].join("\n"));
-  const css = compiler.build(Array.from(html.matchAll(/class="([^"]+)"/g), m => m[1].split(" ")).flat());
-  const engine = { chromium, firefox, webkit }[process.env.LAYOUT_BROWSER ?? "chromium"];
-  assert.ok(engine, "Expected chromium, firefox or webkit");
-  browser = await engine.launch();
+  const setup = await layoutFixture(html);
+  browser = setup.browser;
   page = await browser.newPage();
-  await page.setContent(`<!doctype html><style>${css}</style><main></main>`);
+  await page.setContent(`<!doctype html><style>${setup.css}</style><main></main>`);
 });
 beforeEach(async () => {
   await page.evaluate(html => {
@@ -122,7 +127,7 @@ test("explicit button widths survive flex pressure", async () => {
 test("footer actions preserve responsive heights and grow for translated text", async () => {
   for (const width of [390, 1100]) {
     await page.setViewportSize({ width, height: 900 });
-    const [save, long] = await page.evaluate(() => {
+    const [save, stock, long, responsive] = await page.evaluate(() => {
       return Array.from(document.querySelectorAll("footer button"), el => {
         const box = el.getBoundingClientRect();
         const text = document.createRange();
@@ -134,7 +139,54 @@ test("footer actions preserve responsive heights and grow for translated text", 
       });
     });
     assert.deepEqual(save, { height: width >= 768 ? 48 : 32, lines: 1, fits: true });
+    assert.deepEqual(stock, save);
     assert.ok(long.lines > 1 && long.fits, JSON.stringify(long));
+    assert.ok(responsive.lines > 1 && responsive.fits, JSON.stringify(responsive));
+    if (width >= 768) assert.equal(responsive.height, 96);
+  }
+});
+
+test("translated alert actions stay clear of text and icons in both directions", async () => {
+  for (const width of [260, 320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const dir of ["ltr", "rtl"]) {
+      for (const label of ["Sent", "Annulla invio", "Cancel delivery to the entire mailing list", "Zustellungsbenachrichtigung"]) {
+        const results = await page.evaluate(({ dir, label }) => {
+          document.querySelector("main")!.dir = dir;
+          return Array.from(document.querySelectorAll("[data-slot=alert]"), alert => {
+            const control = alert.querySelector("[data-slot=alert-action] > *")!;
+            control.textContent = label;
+            const box = control.getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(control);
+            const bounds = text.getBoundingClientRect();
+            const container = alert.getBoundingClientRect();
+            const clear = Array.from(alert.querySelectorAll("svg, [data-slot=alert-title], [data-slot=alert-description]")).every(el => {
+              const rect = el.getBoundingClientRect();
+              return rect.bottom <= box.top || rect.top >= box.bottom ||
+                (dir === "rtl" ? rect.left >= box.right : rect.right <= box.left);
+            });
+            if (label === "Sent" && control.matches("[data-slot=badge]") && box.height !== 20) return false;
+            return clear && box.left >= container.left && box.right <= container.right &&
+              box.top >= container.top && box.bottom <= container.bottom &&
+              bounds.left >= box.left && bounds.right <= box.right && bounds.top >= box.top && bounds.bottom <= box.bottom &&
+              alert.scrollWidth <= alert.clientWidth;
+          });
+        }, { dir, label });
+        assert.deepEqual(results, [true, true, true, true], `${label} at ${width}px, ${dir}`);
+      }
+    }
+  }
+});
+
+test("long tooltips respect the positioner width and responsive maximum", async () => {
+  for (const width of [260, 320, 390, 800]) {
+    await page.setViewportSize({ width, height: 900 });
+    const size = await page.locator("[data-slot=tooltip-content]").evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return { width: Math.round(box.width), fits: box.left >= 5 && box.right <= innerWidth - 5 && el.scrollWidth <= el.clientWidth };
+    });
+    assert.deepEqual(size, { width: width >= 768 ? 512 : Math.min(width - 10, 320), fits: true });
   }
 });
 
@@ -171,12 +223,15 @@ test("close targets keep clear of titles with zero horizontal padding", async ()
         const root = document.querySelector("main")!;
         root.dir = dir;
         return Array.from(root.querySelectorAll("h2"), title => {
-          const box = title.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(title);
+          const box = text.getBoundingClientRect();
           const close = title.parentElement!.nextElementSibling!.getBoundingClientRect();
           return dir === "rtl" ? box.left - close.right : close.left - box.right;
         });
       }, { dir, rem });
-      assert.ok(gaps.length === 2 && gaps.every(gap => gap >= 0), `${dir} at ${rem}px, gaps ${gaps}`);
+      // Firefox rounds Range endpoints independently of the button box.
+      assert.ok(gaps.length === 2 && gaps.every(gap => gap >= -0.001), `${dir} at ${rem}px, gaps ${gaps}`);
     }
   }
 });

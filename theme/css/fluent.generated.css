@@ -1576,6 +1576,8 @@
   --radius-4xl: var(--nova-radius-4xl, calc(var(--radius) * 2.6));
 }
 
+@source inline("fluent");
+
 @utility fluent-type-body-1 {
   :where(.fluent) & {
     font-family: var(--fluent-fontFamilyBase);
