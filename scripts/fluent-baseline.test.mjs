@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readBaseline, inspectContracts, checkContracts } from "./fluent-baseline.mjs";
+
+const baseline = readBaseline();
+const current = await inspectContracts();
+
+test("pinned UI source and manifest agree with the reference", () => {
+  checkContracts(current);
+  const updated = structuredClone(current);
+  updated.manifest.hashes["src/components/ui/button.tsx"] = "0".repeat(64);
+  assert.throws(() => checkContracts(updated), /manifest/);
+  assert.equal(Object.keys(baseline.pages).length, 68);
+  assert.equal(current.hooks.count, 213);
+});
+
+test("public theme contract is stable", () => {
+  const changed = structuredClone(current);
+  changed.inline["color-primary"] = changed.inline["color-secondary"];
+  assert.throws(() => checkContracts(changed), /inline/);
+  assert.equal(Object.keys(baseline.inline).length, 53);
+  assert.equal(Object.keys(baseline.typography).length, 17);
+});
