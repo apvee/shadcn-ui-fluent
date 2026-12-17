@@ -1,29 +1,12 @@
-/* Fluent medium Field. Keep the column gap for side-by-side controls. */
+/* Field owns composition and typography. Only change validation and disabled ink. */
 .fluent {
-  & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]) {
-    color: var(--foreground);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: var(--font-weight-normal);
-
-    &:is(
-      [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
-      [data-slot="field"][data-disabled]:not([data-disabled="false"]) *,
-      .peer:disabled ~ *
-    ) {
-      color: var(--nova-disabled-foreground);
-      opacity: 1;
-    }
-  }
-
-  & [data-slot="field"][data-orientation="vertical"] > :is([data-slot="label"], [data-slot="field-label"]):not(.sr-only, :has(> [data-slot="field"])) {
-    padding-block: var(--space-y-2xs);
-  }
-
-  & :is([data-slot="field-description"], [data-slot="field-error"]) {
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: var(--font-weight-normal);
+  & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]):is(
+    [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
+    [data-slot="field"][data-disabled]:not([data-disabled="false"]) *,
+    .peer:disabled ~ *
+  ) {
+    color: var(--nova-disabled-foreground);
+    opacity: 1;
   }
 
   /* Fluent Field and Input use palette red for validation, independently of status colors. */
@@ -31,73 +14,11 @@
   & [data-slot="field-error"] {
     color: var(--nova-invalid-foreground);
   }
-
-  & :is([data-slot="field"], [data-slot="field-content"]) {
-    row-gap: var(--space-y-2xs);
-
-    /* Nova offsets descriptions that precede another child by a negative margin. */
-    & > [data-slot="field-description"] { margin-block-start: 0; }
-  }
-
-  /* A fit-content row measures both the label and the control before shrinking
-     them. Keep the 33% label column for regular horizontal forms. */
-  & [data-slot="field"][data-orientation="horizontal"]:has(> :is(input, textarea, [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="native-select-wrapper"])) {
-    & > [data-slot="field-label"].w-fit:first-child:not(.sr-only) {
-      flex: 0 1 33%;
-      min-width: 0;
-      overflow-wrap: anywhere;
-      .w-fit > & { flex: 0 content; }
-    }
-
-    & > .w-full:not([data-slot="field-label"]) {
-      flex: 1 1 0%;
-      .w-fit > & { flex: 1 content; }
-    }
-  }
 }
 
-/* Match stock utilities so cn() replacements keep their own dimensions. */
+/* NativeSelect forwards className to its wrapper. Keep the inner select's
+   padding and decorative chevron together on the logical end. */
 .fluent {
-  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"], [data-slot="combobox-chips"]).px-2\.5 {
-    padding-inline: var(--space-x-md);
-  }
-
-  & textarea:is([data-slot="textarea"], [data-slot="input-group-control"]):not([rows]) {
-    &.min-h-16 {
-      min-height: 52px;
-    }
-    &.py-2 {
-      padding-block: var(--space-y-sm-nudge);
-    }
-  }
-
-  & [data-slot="input-group"] {
-    &:has(> [data-align="inline-start"]) > input.px-2\.5 {
-      padding-inline-start: var(--space-x-xs);
-    }
-    &:has(> [data-align="inline-end"]) > input.px-2\.5 {
-      padding-inline-end: var(--space-x-xs);
-    }
-  }
-
-  & :is(
-    [data-slot="select-trigger"].w-fit:not([class*="min-w-"], [data-slot="button-group"]:not([data-orientation="vertical"]):has(> input[data-slot]) > *),
-    [data-slot="input-group"].w-auto.min-w-0:has(> input[role="combobox"])
-  ):not([class*="max-w-"]) {
-    min-width: min(250px, 100%);
-    max-width: 100%;
-  }
-
-  & :is([data-slot="native-select"], [data-slot="select-trigger"]) {
-    &[data-size="sm"] {
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-      &[class~="data-[size=sm]:h-7"] {
-        height: 24px;
-      }
-    }
-  }
-
   & [data-slot="native-select"] {
     padding-inline: var(--space-x-md) calc(var(--space-x-md-nudge) + 20px + 2 * var(--space-x-2xs));
     &[data-size="sm"] {
@@ -112,57 +33,15 @@
     }
   }
 
-  & [data-slot="select-trigger"] {
-    &.pr-2.pl-2\.5:is(.w-fit, .w-full) {
-      padding-inline: var(--space-x-md) var(--space-x-md-nudge);
-    }
-    &.py-2 {
-      padding-block: 5px;
-    }
-    &.gap-1\.5 {
-      gap: var(--space-x-2xs);
-    }
-    &[data-size="sm"] {
-      &.pr-2.pl-2\.5 {
-        padding-inline: var(--space-x-sm) var(--space-x-sm-nudge);
-      }
-      &.py-2 {
-        padding-block: 3px;
-      }
-    }
-    & > [data-slot="select-value"].text-left {
-      text-align: start;
-      min-width: 0;
-    }
-  }
-
-  & [data-slot="input-group-addon"][data-align^="inline-"] {
-    &.gap-2 {
-      gap: var(--space-x-2xs);
-    }
-    &[data-align="inline-start"].pl-2 {
-      padding-left: 0;
-      padding-inline-start: var(--space-x-md-nudge);
-      margin-left: 0;
-    }
-    &[data-align="inline-end"].pr-2 {
-      padding-right: 0;
-      padding-inline-end: var(--space-x-md-nudge);
-      margin-right: 0;
-    }
-  }
-
   /* The composed Combobox trigger may carry the InputGroupButton slot. */
   & :is(
     [data-slot="combobox-trigger"],
     [data-slot="input-group-addon"] > [data-slot="input-group-button"][aria-haspopup="listbox"],
-    [data-slot="select-trigger"][data-size="default"]:is(.w-fit, .w-full)
+    [data-slot="select-trigger"][data-size="default"]
   ) > svg.pointer-events-none.size-4:last-child,
   & [data-slot="native-select"][data-size="default"] + [data-slot="native-select-icon"].size-4 {
-    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-      width: 20px;
-      height: 20px;
-    }
+    width: 20px;
+    height: 20px;
   }
 
   & [data-slot="native-select"]:disabled + [data-slot="native-select-icon"],
@@ -176,13 +55,11 @@
 /* Multiple options use the same check as a medium Checkbox. */
 .fluent {
   & [aria-multiselectable="true"] :is([data-slot="select-item"], [data-slot="combobox-item"])
-      > span.absolute.pointer-events-none.size-4 > svg:not([class*="size-"]),
-  & [data-slot="checkbox-indicator"] > svg:not([class*="size-"]),
+      > span.absolute.pointer-events-none.size-4 > svg,
+  & [data-slot="checkbox-indicator"] > svg,
   & [data-slot="questionnaire-choice-indicator-check"].size-3\.5 {
-    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-      width: 12px;
-      height: 12px;
-    }
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -457,10 +334,8 @@
 
   & > [data-slot="questionnaire-choice-indicator"] > [data-slot="questionnaire-choice-indicator-dot"].size-2,
   & > [data-slot="radio-group-indicator"] > span.size-2 {
-    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-      width: 10px;
-      height: 10px;
-    }
+    width: 10px;
+    height: 10px;
     background-color: currentColor;
   }
 
@@ -500,9 +375,11 @@
   & > svg { display: none; }
 }
 
+@layer components {
+  .fluent [data-slot="switch"] { padding: 1px; }
+}
+
 .fluent [data-slot="switch"] {
-  /* Use the actual track size for travel, including custom dimensions. */
-  padding: 1px;
   transition-property: background-color, border-color, color;
 
   &[data-size="default"] {
@@ -515,23 +392,25 @@
     &[class~="data-[size=sm]:h-[14px]"] { height: 16px; }
   }
 
+  /* A flexible spacer moves the thumb to the logical end. Its travel
+     follows the available track width in both directions. */
+  &::before {
+    content: "";
+    flex-grow: 0;
+    transition: flex-grow var(--duration-normal) var(--ease-out);
+  }
+  &[data-checked]::before { flex-grow: 1; }
+
   & > [data-slot="switch-thumb"] {
     background-color: currentColor;
-    position: relative;
-    inset-inline-start: 0;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
     translate: none;
-    transition-property: inset-inline-start;
-  }
-
-  &[data-checked] > [data-slot="switch-thumb"] {
-    inset-inline-start: calc(100% - 16px);
-  }
-  &[data-size="sm"][data-checked] > [data-slot="switch-thumb"] {
-    inset-inline-start: calc(100% - 12px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &, & > [data-slot="switch-thumb"] {
+    &, &::before, & > [data-slot="switch-thumb"] {
       transition: none;
     }
   }

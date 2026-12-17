@@ -28,6 +28,8 @@ The Playground opens in Fluent Design on reload. The first visit uses light mode
 
 ### Things to try
 
+In **Dialog → Edit Profile**, check that **Save changes** fits on one line on desktop. Reduce the width until the actions stack and verify that each label stays inside its button. In **Chat Settings**, compare the right edges of the horizontal selects at 520 px. Spoken Language stacks when its field group becomes narrow. This example sets a minimum dialog width of 28rem in both themes. Use **Edit Profile** for mobile viewport containment. In **Field → Horizontal Fields**, check that Favorite Fruit stays inside its row.
+
 Append these queries to the Playground URL. See the [class reference](../README.md#class-reference) for the public options.
 
 | Page | Checks |

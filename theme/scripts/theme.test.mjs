@@ -248,7 +248,7 @@ test("theme CSS stays below the distribution size budgets", t => {
     gzip: gzipSync(code, { level: 9 }).length,
     brotli: brotliCompressSync(code, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
   };
-  // Includes all 34 registrations. The v1 graph measures 24,399 gzip / 20,275 Brotli.
+  // Include all 34 public utility registrations in the distribution budget.
   const limits = { source: 200_000, minified: 175_000, gzip: 24_500, brotli: 20_400 };
   t.diagnostic("Theme CSS bytes " + JSON.stringify(sizes));
   const failures = Object.entries(limits)
@@ -470,7 +470,7 @@ test("override geometry follows scoped scales and preserves independent axes", (
   const table = styles.get("table.css");
   for (const [css, names] of [
     [surfaces, ["radius-lg", "nova-shadow-2xl", "font-weight-semibold"]],
-    [fields, ["radius-xs", "space-y-2xs", "duration-normal", "nova-duration-ultra-fast", "ease-in", "ease-out"]],
+    [fields, ["radius-xs", "space-y-sm", "duration-normal", "nova-duration-ultra-fast", "ease-in", "ease-out"]],
     [table, ["nova-radius-control", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
     [overrides, ["nova-radius-circular", "nova-duration-faster", "nova-ease-linear"]],
   ]) {
@@ -479,7 +479,7 @@ test("override geometry follows scoped scales and preserves independent axes", (
   assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot="alert"\]\s*\{[^}]*border-radius:/);
   assert.equal(overrides.match(/border-radius: var\(--nova-radius-control\)/g)?.length, 3);
   assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
-  assert.match(surfaces, /padding: var\(--space-y-2xl\) var\(--space-x-2xl\)/);
+
   assert.match(fields, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
 });
 
@@ -650,11 +650,24 @@ test("app examples can read public aliases but cannot rely on private implementa
 });
 
 test("Nova owns the default popover surface on toasts and alert dialogs", () => {
-  const rules = postcss.parse(overrides).nodes;
+  const rules = postcss.parse(overrides);
   for (const slot of ["toast", "alert-dialog-content"]) {
-    const selector = '.fluent [data-slot="' + slot + '"]';
-    const rule = rules.find(node => node.selector === selector);
-    assert.ok(rule, selector);
-    assert.ok(!rule.nodes.some(node => ["background-color", "color"].includes(node.prop)), slot);
+    const receiver = '[data-slot="' + slot + '"]';
+    const matches = [];
+    rules.walkRules(rule => {
+      if (rule.selector.includes(receiver) && !rule.selector.includes(">")) matches.push(rule);
+    });
+    assert.ok(matches.length > 0, slot);
+    for (const rule of matches) {
+      assert.ok(!rule.nodes.some(node => ["background-color", "color"].includes(node.prop)), slot);
+    }
+  }
+});
+
+test("the theme only registers Fluent utilities and leaves Tailwind names alone", () => {
+  for (const [file, css] of styles) {
+    postcss.parse(css).walkAtRules("utility", rule => {
+      assert.match(rule.params, /^fluent-/, file + " extends " + rule.params);
+    });
   }
 });

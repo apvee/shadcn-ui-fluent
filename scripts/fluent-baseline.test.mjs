@@ -12,7 +12,7 @@ test("pinned UI source and manifest agree with the reference", () => {
   updated.manifest.hashes["src/components/ui/button.tsx"] = "0".repeat(64);
   assert.throws(() => checkContracts(updated), /manifest/);
   assert.equal(Object.keys(baseline.pages).length, 68);
-  assert.equal(current.hooks.count, 213);
+  assert.equal(current.hooks.count, 200);
 });
 
 test("public theme contract is stable", () => {

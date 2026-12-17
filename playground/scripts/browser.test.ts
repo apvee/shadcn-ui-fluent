@@ -84,10 +84,10 @@ test("Fluent surface defaults yield to Tailwind gaps and leave chart text intact
     probe.remove();
     return result;
   });
-  const expected = ["2px", "8px", "14px", "12px", "8px", "4px", "8px", "0px", "24px", "4px", "8px"];
+  const expected = ["4px", "8px", "14px", "12px", "8px", "8px", "6px", "16px", "24px", "4px", "8px"];
   assert.deepEqual(await gaps(), [...expected, "24px", "8px", "16px"]);
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.deepEqual(await gaps(), [...expected, "2px", "4px", "0px"]);
+  assert.deepEqual(await gaps(), [...expected, "4px", "8px", "16px"]);
 });
 
 test("important display utilities preserve explicit vertical gaps on Fluent surfaces", async t => {
@@ -470,13 +470,13 @@ async function example(page: import("playwright").Page, component: string, selec
   return target;
 }
 
-test("Fluent feedback uses React v9 metrics and respects reduced motion", async t => {
+test("Fluent feedback preserves badge insets and respects reduced motion", async t => {
   const page = await open(t, "");
   const badge = await example(page, "badge", "[data-slot=badge].px-2");
   assert.deepEqual(await badge.evaluate(el => {
     const css = getComputedStyle(el);
     return [css.height, css.paddingInlineStart, css.fontWeight];
-  }), ["20px", "6px", "600"]);
+  }), ["20px", "8px", "600"]);
   const bar = await example(page, "progress", "[data-slot=progress]:not([data-indeterminate]) [data-slot=progress-indicator]");
   assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0.3s");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -589,9 +589,9 @@ test("Fluent groups preserve standalone Select sizing and normal button padding"
     group.remove();
     return min;
   });
-  assert.equal(minimum, "min(250px, 100%)");
+  assert.equal(minimum, "auto");
   const button = page.locator("#example-basic [data-slot=button]").first();
-  assert.equal(await button.evaluate(el => getComputedStyle(el).paddingInlineStart), "12px");
+  assert.equal(await button.evaluate(el => getComputedStyle(el).paddingInlineStart), "10px");
 });
 
 test("Fluent horizontal button groups fit narrow rows without clipping labels", async t => {
@@ -619,11 +619,11 @@ test("Fluent horizontal button groups fit narrow rows without clipping labels", 
   }
 });
 
-test("Fluent buttons fit narrow rows and keep explicit widths", async t => {
+test("Fluent buttons size to content and respect explicit widths", async t => {
   const page = await open(t, "");
   const button = await example(page, "button", "[data-slot=button].h-8");
   const small = page.locator("main [data-slot=example-content] [data-slot=button].h-7").first();
-  assert.equal(await small.evaluate(el => getComputedStyle(el).height), "24px");
+  assert.equal(await small.evaluate(el => getComputedStyle(el).height), "28px");
   const widths = await button.evaluate(source => {
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:8px;width:200px";
@@ -639,7 +639,9 @@ test("Fluent buttons fit narrow rows and keep explicit widths", async t => {
     row.remove();
     return metrics;
   });
-  assert.deepEqual(widths, [32, "600", 96, 86, 180, 64]);
+  const [height, weight, intrinsic, narrow, row, explicit] = widths;
+  assert.deepEqual([height, weight, row, explicit], [32, "600", 180, 64]);
+  assert.ok(intrinsic === narrow && Number(intrinsic) < 86);
 });
 
 test("Fluent switch travel follows direction and slider focus survives forced colors", async t => {
@@ -649,16 +651,20 @@ test("Fluent switch travel follows direction and slider focus survives forced co
     const control = await example(page, "switch", `[data-slot=switch][data-size=${size}]:not([data-disabled])`);
     for (const dir of ["ltr", "rtl"]) {
       await control.evaluate((el, dir) => el.setAttribute("dir", dir), dir);
-      for (let step = 0; step < 2; step++) {
-        const metrics = await control.evaluate(el => {
-          const track = el.getBoundingClientRect();
-          const thumb = el.querySelector("[data-slot=switch-thumb]")!.getBoundingClientRect();
-          const right = el.hasAttribute("data-checked") !== (el.getAttribute("dir") === "rtl");
-          return [track.width, track.height, thumb.width, right ? track.right - thumb.right : thumb.left - track.left];
-        });
-        assert.deepEqual(metrics, [w, h, h - 4, 2]);
-        await control.click();
+      for (const rem of [16, 20, 32]) {
+        await page.evaluate(rem => document.documentElement.style.fontSize = rem + "px", rem);
+        for (let step = 0; step < 2; step++) {
+          const metrics = await control.evaluate(el => {
+            const track = el.getBoundingClientRect();
+            const thumb = el.querySelector("[data-slot=switch-thumb]")!.getBoundingClientRect();
+            const right = el.hasAttribute("data-checked") !== (el.getAttribute("dir") === "rtl");
+            return [track.width, track.height, thumb.width, right ? track.right - thumb.right : thumb.left - track.left];
+          });
+          assert.deepEqual(metrics, [w, h, h - 4, 2]);
+          await control.click();
+        }
       }
+      await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
     }
   }
   const slider = await example(page, "slider", "[data-slot=slider][data-orientation=horizontal]");
@@ -714,6 +720,45 @@ test("nested roots reset dark defaults and provider overrides stay independent o
   ]);
 });
 
+test("Chat Settings aligns horizontal controls and keeps the responsive language row", async t => {
+  const page = await open(t, "?component=dialog");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Chat Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Chat Settings" });
+  await dialog.waitFor();
+  for (const width of [1573, 520, 480]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rows = await dialog.evaluate(async el => {
+      await document.fonts.ready;
+      await Promise.allSettled(el.getAnimations().map(a => a.finished));
+      return Array.from(el.querySelectorAll("[data-slot=select-trigger]"), trigger => {
+        const row = trigger.closest("[data-slot=field]")!;
+        const box = trigger.getBoundingClientRect();
+        const field = row.getBoundingClientRect();
+        return { stacked: getComputedStyle(row).flexDirection === "column", end: field.right - box.right,
+          start: box.left - field.left, width: box.width };
+      });
+    });
+    assert.equal(rows.length, 4);
+    for (const row of rows) {
+      assert.ok(Math.abs(row.end) <= 1, JSON.stringify(rows));
+      if (row.stacked) assert.ok(Math.abs(row.start) <= 1);
+      else assert.ok(Math.abs(row.start - rows[0].start) <= 1 && row.width >= 125, JSON.stringify(rows));
+    }
+    assert.equal(rows[2].stacked, width !== 520);
+  }
+});
+
+test("Horizontal Fields keeps Favorite Fruit inside its available row", async t => {
+  const page = await open(t, "?component=field", { width: 1280, height: 960 });
+  const result = await page.locator("#horizontal-select").evaluate(async el => {
+    await document.fonts.ready;
+    const row = el.closest("[data-slot=field]")!;
+    return [row.scrollWidth, row.clientWidth];
+  });
+  assert.ok(result[0] <= result[1] + 1, result.join(" / "));
+});
+
 test("Fluent dialog portals fit the viewport and preserve content at 200% text size", async t => {
   const page = await open(t, "");
   for (const name of ["dialog", "alert-dialog"]) {
@@ -724,22 +769,23 @@ test("Fluent dialog portals fit the viewport and preserve content at 200% text s
     await popup.waitFor();
     await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
     assert.deepEqual(await popup.evaluate(el => [el.closest(".playground")?.classList.contains("fluent"),
-      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "600px", "24px"]);
+      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "384px", "16px"]);
     await page.setViewportSize({ width: 320, height: 400 });
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     const layout = await popup.evaluate(async el => {
       await document.fonts.ready;
       await new Promise(requestAnimationFrame);
-      return [el.scrollWidth, el.clientWidth, el.clientHeight, window.innerHeight];
+      const box = el.getBoundingClientRect();
+      return [el.scrollWidth, el.clientWidth, box.top, box.bottom, box.left, box.right, innerHeight, innerWidth];
     });
-    const [content, available, height, viewport] = layout;
-    assert.ok(content <= available && height <= viewport, name + " " + layout);
+    const [content, available, top, bottom, left, right, height, width] = layout;
+    assert.ok(content <= available && top >= 0 && bottom <= height && left >= 0 && right <= width, name + " " + layout);
     await page.keyboard.press("Escape");
     await popup.waitFor({ state: "hidden" });
   }
 });
 
-test("Fluent selection controls cap their minimum at the container and refresh provider tokens", async t => {
+test("Fluent selection controls keep intrinsic widths and Nova insets under a provider", async t => {
   const page = await open(t, "");
   for (const [component, selector] of [
     ["select", "[data-slot=select-trigger].w-fit"],
@@ -763,7 +809,8 @@ test("Fluent selection controls cap their minimum at the container and refresh p
       host.remove();
       return { min, narrow, explicit, inset };
     });
-    assert.deepEqual(sizes, { min: "min(250px, 100%)", narrow: 220, explicit: 64, inset: "17px" }, component);
+    assert.ok(sizes.narrow > 0 && sizes.narrow <= 220, component + " " + JSON.stringify(sizes));
+    assert.deepEqual([sizes.min, sizes.explicit, sizes.inset], ["0px", 64, "10px"], component);
   }
 });
 
@@ -823,7 +870,14 @@ for (const name of ["drawer", "sheet", "dialog"]) {
     if (name === "dialog") {
       await page.setViewportSize({ width: 1280, height: 900 });
       assert.equal(await footer.evaluate(el => getComputedStyle(el).flexDirection), "row");
-      assert.equal(await footer.locator("[data-slot=button]").evaluate(el => getComputedStyle(el).width), "96px");
+      const save = footer.getByRole("button", { name: "Save changes" });
+      const lines = await save.evaluate(async el => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
+      });
+      assert.equal(lines, 1, "Save changes should fit on one line with room to spare");
     }
     const custom = await footer.evaluate(el => {
       // Mirror cn() merging py-1 with DrawerFooter's default pt-0.
@@ -1026,16 +1080,16 @@ test("Resizable uses the panel border at rest and keeps its interactive colors",
   assert.equal(activeGrip, pressed);
 });
 
-test("Toggle and Toggle Group keep label padding and square icon controls", async t => {
+test("Toggle and Toggle Group keep label padding and center their icons", async t => {
   const page = await open(t, "?component=toggle");
-  for (const [size, side, padding] of [["sm", 24, 8], ["default", 32, 10], ["lg", 40, 10]] as const) {
+  for (const [size, side, padding] of [["sm", 28, 10], ["default", 32, 10], ["lg", 36, 10]] as const) {
     const icon = page.getByRole("button", { name: `Toggle ${size} icon`, exact: true });
     const text = page.getByRole("button", { name: `Toggle ${size} icon text`, exact: true });
     assert.deepEqual(await icon.evaluate(el => {
       const { width, height, x } = el.getBoundingClientRect();
       const glyph = el.querySelector("svg")!.getBoundingClientRect();
-      return [width, height, Math.round(glyph.x + glyph.width / 2 - x)];
-    }), [side, side, side / 2]);
+      return [width >= height, height, Math.round(glyph.x + glyph.width / 2 - x - width / 2)];
+    }), [true, side, 0]);
     assert.deepEqual(await text.evaluate(el => {
       const css = getComputedStyle(el);
       const glyph = el.querySelector("svg")!.getBoundingClientRect();
@@ -1047,7 +1101,7 @@ test("Toggle and Toggle Group keep label padding and square icon controls", asyn
   }
   await page.goto(server.resolvedUrls!.local[0] + "?component=toggle-group");
   const star = page.locator('[data-slot=toggle-group-item][aria-label="Toggle star"]').first();
-  assert.equal(await star.evaluate(el => getComputedStyle(el).paddingInline), "8px");
+  assert.equal(await star.evaluate(el => getComputedStyle(el).paddingInline), "10px");
 });
 
 test("Button and Toggle application icons match Nova across sizes", async t => {
@@ -1069,16 +1123,16 @@ test("Button and Toggle application icons match Nova across sizes", async t => {
   assert.deepEqual(await measure("Fluent Design"), nova);
 });
 
-test("horizontal fields fit the pagination label and keep the full-width label column", async t => {
+test("horizontal pagination fields keep compact labels on one line and distribute free space", async t => {
   const page = await open(t, "?component=pagination", { width: 1573, height: 1489 });
   const compact = page.locator('label[for="select-rows-per-page"]');
   const full = page.locator('label[for="demo-pagination-size"]');
   await compact.waitFor();
   await full.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await compact.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)), 1);
+  assert.equal(await compact.evaluate(el => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight))), 1);
   assert.equal(await page.locator("#select-rows-per-page").evaluate(el => el.getBoundingClientRect().width), 80);
-  assert.equal(await full.evaluate(el => getComputedStyle(el).flexBasis), "33%");
+  assert.equal(await full.evaluate(el => getComputedStyle(el).flexBasis), "auto");
 });
 
 test("Fluent keeps structural carousel and pagination arrows at 20px", async t => {
@@ -1111,7 +1165,7 @@ test("Fluent search text clears both inline add-ons", async t => {
       const css = getComputedStyle(el);
       return [css.paddingInlineStart, css.paddingInlineEnd];
     }, dir);
-    assert.deepEqual(padding, ["4px", "4px"], dir);
+    assert.deepEqual(padding, ["6px", "6px"], dir);
   }
 });
 
@@ -1541,7 +1595,7 @@ test("Fluent Table headers align to start regardless of language and respect exp
         return [getComputedStyle(el).direction, getComputedStyle(el).textAlign,
           measure("text-right"), measure("text-center"), measure("text-end")];
       }, { dir, lang });
-      assert.deepEqual(alignment, [dir, "start", "right", "center", "end"], dir + " " + lang);
+      assert.deepEqual(alignment, [dir, dir === "rtl" ? "start" : "left", "right", "center", "end"], dir + " " + lang);
     }
   }
 });

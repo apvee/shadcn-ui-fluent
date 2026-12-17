@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
 import { routes, withInstalledTheme, workspace } from "./consumer-install.mjs";
-import { checkCoreDelta, checkPrefixes, compileConsumer, playwright, prepareApp, sha256 } from "./consumer-build.mjs";
+import { checkPrefixes, compileConsumer, playwright, prepareApp, sha256 } from "./consumer-build.mjs";
 import { native, optional, scans, utilityCases } from "./consumer-utilities.mjs";
 import {
   checkComposition, checkDetection, checkLinks, checkMixedUsage,
@@ -57,8 +57,8 @@ test("every installed scan reaches Chromium", async t => {
             checkScan(asset, scan);
             if (scan === "none") empty = asset;
             if (scan === "all") assert.throws(() => checkScan(asset, "none"));
-            if (scan === "control/stripped") assert.ok(asset.css === empty.css, scan);
-            if (scan === "control/core") checkCoreDelta(asset.css, empty.css);
+            // Compare the entire compiled sheet with the custom 17 or all 34 utilities removed.
+            if (scan.startsWith("control/")) assert.equal(sha256(asset.css), sha256(empty.css), scan);
             const checkHydration = await loadAsset(page, rendered, asset);
             if (scan === "two") await checkScopedFonts(page, sectionClasses);
             if (principal.includes(scan)) await checkScopes(page, scan);

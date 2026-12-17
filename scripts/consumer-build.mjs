@@ -74,7 +74,7 @@ export async function prepareApp(app) {
   assert.equal((await readdir(dir)).filter(name => name.endsWith(".css")).length, 10);
 }
 
-// Freeze the pre-catalog graph independently of Git history. The digest covers
+// Pin the shipped core without optional utilities. The digest covers
 // declarations, nested selectors and order while ignoring comments and indentation.
 export function graphDigest(ast) {
   function serialize(node) {
@@ -86,62 +86,23 @@ export function graphDigest(ast) {
 }
 
 async function controlGraph(sheets, scan) {
+  const core = scan === "control/core";
   const snapshot = JSON.parse(await read(new URL("./consumer-core.json", import.meta.url)));
+  const names = core ? optional : utilityCases.map(item => item.name);
   const removed = [];
+  if (core) assert.deepEqual(Object.keys(sheets).map(file => basename(file)).sort(), Object.keys(snapshot).sort());
   for (const [file, source] of Object.entries(sheets)) {
     const ast = postcss.parse(source);
     ast.walkAtRules("utility", rule => {
-      if (utilityCases.some(item => item.name === rule.params)) {
+      if (names.includes(rule.params)) {
         removed.push(rule.params);
         rule.remove();
       }
     });
-    if (scan === "control/core") {
-      // Reconstruct the frozen table selectors only in the historical control.
-      if (basename(file) === "table.css") ast.walkRules(rule => {
-        if (rule.selector === '&:where(:has(table [aria-expanded="true"]))') rule.remove();
-        if (rule.selector.startsWith('&:has([aria-expanded="true"]):where(')) {
-          rule.selector = '&:has([aria-expanded="true"])';
-        }
-        if (rule.selector === "&:where(.text-left)") rule.selector = "&:dir(rtl):where(.text-left)";
-      });
-      // Restore the two retired private roles and the pressed-link paint
-      // predating the contrast correction. Never use these in release CSS.
-      ast.walkDecls(decl => {
-        if (decl.prop === "--nova-duration-faster") {
-          decl.cloneAfter({ prop: "--nova-duration-slower", value: "var(--fluent-durationSlower)" });
-        }
-        if (decl.prop === "--nova-link-hover") {
-          decl.cloneAfter({ prop: "--nova-link-pressed", value: "var(--fluent-colorBrandForegroundLinkPressed)" });
-        }
-        if (decl.value === "var(--foreground)" && (
-          (decl.prop === "--nova-action-pressed-text" && decl.parent.selector.includes("underline")) ||
-          (decl.prop === "color" && decl.parent.selector === "&:active" && decl.parent.parent.selector?.includes("field-description"))
-        )) decl.value = "var(--nova-link-pressed)";
-      });
-      assert.equal(graphDigest(ast), snapshot[basename(file)], file);
-    }
+    if (core) assert.equal(graphDigest(ast), snapshot[basename(file)], file);
     await writeFile(file, ast.toString());
   }
-  assert.deepEqual(removed.sort(), utilityCases.map(item => item.name).sort());
-}
-
-export function checkCoreDelta(core, empty) {
-  // Only accept the reviewed nested-row changes and removal of Lightning CSS's
-  // language approximation for :dir(rtl). Compare every other byte as before.
-  const row = ".fluent [data-slot=table-body]>[data-slot=table-row]";
-  const expanded = "[aria-expanded=true]";
-  const nested = `:has(table ${expanded})`;
-  const active = `${row}:has(${expanded})`;
-  const triggers = [0, 1, 2].map(depth => `>*>${":not(table)>".repeat(depth)}${expanded}`).join(",");
-  const normalized = core
-    .replace(`${row}:hover{`, `${row}:where(${nested}){background-color:#0000}${row}:hover{`)
-    .replace(`${active}{`, `:is(${active}:where(:not(${nested})),${row}:has(${triggers})){`)
-    .replace(/(\.fluent \[data-slot=table-head\]):is\((?::lang\([a-z]+\),?)+\):where\(\.text-left\)/, "$1:where(.text-left)")
-    .replace("--nova-duration-slower:var(--fluent-durationSlower);", "")
-    .replace("--nova-link-pressed:var(--fluent-colorBrandForegroundLinkPressed);", "")
-    .replaceAll("var(--nova-link-pressed)", "var(--foreground)");
-  assert.equal(sha256(normalized), sha256(empty), "Unexplained cost at zero optional usage");
+  assert.deepEqual(removed.sort(), [...names].sort());
 }
 
 export async function checkPrefixes(app) {

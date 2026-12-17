@@ -45,7 +45,7 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
           <>
             <Label className="@max-[53rem]:sr-only" htmlFor="gallery-accent">Fluent accent</Label>
             <Select modal={false} items={galleryAccents} value={activeAccent} onValueChange={(value) => setAccent(galleryAccent(value))}>
-              <SelectTrigger id="gallery-accent" className="w-33">
+              <SelectTrigger id="gallery-accent" className="w-33 gap-1 px-2">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end" alignItemWithTrigger={false}>

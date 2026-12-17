@@ -37,40 +37,22 @@
   }
 }
 
-/* Fluent's overlay-expanded navigation uses the medium inset. These utility
-   classes identify Nova's horizontal offsets and leave the vertical ones alone. */
-.fluent [data-slot="carousel-previous"].-left-12 {
-  left: var(--space-x-md);
-}
-
-.fluent [data-slot="carousel-next"].-right-12 {
-  right: var(--space-x-md);
-}
-
-/* Keep Nova's compact spacing in icon mode and inside header/footer groups. */
-.fluent [data-slot="sidebar"]:not([data-state="collapsed"]) {
-  & :is([data-sidebar="header"], [data-sidebar="footer"], [data-sidebar="content"] > [data-sidebar="group"]) {
-    padding-inline: var(--space-x-md);
+/* Mirror Nova's physical defaults and reserve space for the trailing action. */
+@layer utilities {
+  .fluent :is([data-slot="sidebar-wrapper"], [data-slot="sidebar"]) [data-sidebar="menu-sub"].border-l:is([dir="rtl"], [dir="rtl"] *) {
+    border-left-width: 0;
+    border-inline-start-width: var(--stroke-thin);
   }
 
-  & [data-sidebar="content"] > [data-sidebar="separator"] {
-    inline-size: auto;
-    margin-inline: var(--space-x-md);
+  .fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]).right-1:is([dir="rtl"], [dir="rtl"] *) {
+    right: auto;
+    inset-inline-end: var(--spacing);
   }
-}
 
-.fluent [data-sidebar="menu-sub"]:is([dir="rtl"], [dir="rtl"] *) {
-  border-left-width: 0;
-  border-inline-start-width: var(--stroke-thin);
-}
-
-.fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]):is([dir="rtl"], [dir="rtl"] *) {
-  right: auto;
-  inset-inline-end: var(--space-x-xs);
-}
-
-.fluent [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
-  padding-inline-end: var(--space-x-3xl);
+  /* Match pr-8 so the label still clears the w-5 action at larger root sizes. */
+  .fluent [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
+    padding-inline-end: calc(var(--spacing) * 8);
+  }
 }
 
 @media (forced-colors: none) {
@@ -102,10 +84,6 @@
   }
 }
 
-.fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"].px-1\.5 {
-  padding-inline: var(--space-x-xs);
-}
-
 .fluent [data-slot="tabs-trigger"] {
   &.text-foreground\/60 {
     color: var(--muted-foreground);
@@ -128,52 +106,35 @@
   }
 }
 
-/* Preserve the compact, filled list. Line tabs follow TabList medium. */
+/* Draw the indicator within the existing tab bounds. */
 .fluent [data-slot="tabs-list"][data-variant="line"] {
-  &.p-\[3px\] { padding: 0; }
-  &.group-data-horizontal\/tabs\:h-8 { height: auto; }
-
-  & > [data-slot="tabs-trigger"] {
-    &.h-\[calc\(100\%-1px\)\] { height: auto; }
-    &.border-transparent { border-width: 0; }
-    &.px-1\.5 { padding-inline: var(--space-x-md-nudge); }
-    &.py-0\.5 { padding-block: var(--space-y-md); }
-
-    &::after {
-      inset: auto var(--space-x-md) 0;
-      height: var(--nova-stroke-thicker);
-      border-radius: var(--nova-radius-circular);
-    }
+  & > [data-slot="tabs-trigger"]::after {
+    inset: auto var(--space-x-xs) 0;
+    height: var(--nova-stroke-thicker);
+    border-radius: var(--nova-radius-circular);
   }
 
-  &[data-orientation="vertical"] > [data-slot="tabs-trigger"] {
-    &.py-0\.5 { padding-block: var(--space-y-sm-nudge); }
-    &::after {
-      inset: var(--space-y-sm) auto;
-      inset-inline-start: 0;
-      height: auto;
-      width: var(--nova-stroke-thicker);
-    }
+  &[data-orientation="vertical"] > [data-slot="tabs-trigger"]::after {
+    inset: var(--space-y-xs) auto;
+    inset-inline-start: 0;
+    height: auto;
+    width: var(--nova-stroke-thicker);
   }
 }
 
 .fluent [data-slot="accordion-trigger"] {
-  &.py-2\.5 {
-    min-height: 44px;
-    padding: 0 var(--space-x-md);
-    padding-inline-start: var(--space-x-md-nudge);
-  }
-  &.items-start { align-items: center; }
   &.font-medium { font-weight: var(--font-weight-normal); }
-  &.text-left { text-align: start; }
+  &.text-left:is([dir="rtl"], [dir="rtl"] *) { text-align: start; }
   &.hover\:underline:hover { text-decoration: none; }
   &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
     color: var(--nova-disabled-foreground);
     opacity: 1;
   }
   & > [data-slot="accordion-trigger-icon"] {
-    margin-left: 0;
-    margin-inline-start: auto;
+    &:is([dir="rtl"], [dir="rtl"] *) {
+      margin-left: 0;
+      margin-inline-start: auto;
+    }
     &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
       width: 20px;
       height: 20px;
@@ -187,18 +148,6 @@
   }
 }
 
-@layer components {
-  .fluent [data-slot="accordion-content"] { margin-inline: var(--space-x-md); }
-
-  .fluent :is([data-slot="breadcrumb-link"], [data-slot="breadcrumb-page"]) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding-inline: var(--space-x-sm-nudge);
-  }
-}
-
-.fluent [data-slot="breadcrumb-list"].gap-1\.5 { gap: 0; }
 .fluent [data-slot="breadcrumb-page"].font-normal { font-weight: var(--font-weight-semibold); }
 
 .fluent [data-slot="breadcrumb-link"].hover\:text-foreground {
@@ -208,7 +157,7 @@
 }
 
 /* Match Nova's default divider utility so a custom separator can opt out. */
-.fluent [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
+.fluent [data-slot="breadcrumb-list"] [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
   & > svg:only-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
     width: 16px;
     height: 16px;
@@ -228,14 +177,6 @@
       height: 20px;
     }
     &:is([dir="rtl"], [dir="rtl"] *) { scale: -1 1; }
-  }
-}
-
-/* The wrapper owns a configurable inline variable. Adjust only descendants
-   inheriting Nova's desktop default, leaving the mobile sheet independent. */
-@container style(--sidebar-width: 16rem) {
-  .fluent [data-slot="sidebar-wrapper"] [data-slot="sidebar"]:not([data-mobile]) {
-    --sidebar-width: 260px;
   }
 }
 

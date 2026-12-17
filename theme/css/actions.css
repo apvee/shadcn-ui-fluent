@@ -51,9 +51,11 @@
     --nova-action-pressed: var(--nova-subtle-pressed);
   }
 
-  &[data-sidebar="menu-sub-button"] {
-    inline-size: 100%;
-    text-align: start;
+  @layer components {
+    &[data-sidebar="menu-sub-button"] {
+      inline-size: 100%;
+      text-align: start;
+    }
   }
 
   /* In icon mode the selected child is hidden, but still in the open group. */
@@ -375,35 +377,6 @@
   }
 }
 
-/* Width is a preferred minimum in a flex row. Allow the spare space around
-   the label to shrink first, and let width utilities replace this default. */
-@layer components {
-  .fluent [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7):not([class*=" w-"], [class^="w-"], [class*=":w-"], [class*="min-w-"]) {
-    width: 96px;
-    min-width: min-content;
-    &.h-7 { width: 64px; }
-
-    /* Stacked actions stretch like their composed Close siblings. */
-    :is([data-slot="drawer-footer"], [data-slot="sheet-footer"]).flex-col > & { width: auto; }
-    [data-slot="dialog-footer"].flex-col-reverse > & { @variant max-sm { width: auto; } }
-
-    /* Let nested rows reserve space for adjacent icon actions.
-       The min-content floor still protects longer labels. */
-    &:is([data-slot="button-group"]:not([data-orientation="vertical"]) >
-         [data-slot="button-group"]:not([data-orientation="vertical"]) > *) {
-      width: 32px;
-    }
-  }
-
-  .fluent [data-slot="button-group"].w-fit {
-    max-width: 100%;
-  }
-}
-
-.fluent [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7).shrink-0 {
-  flex-shrink: 1;
-}
-
 /* Composed triggers retain Nova's button classes but replace its slot.
    Share type across slots and leave geometry with the owning control. */
 .fluent :is(.group\/button, .group\/toggle) {
@@ -432,64 +405,15 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.fluent :is([data-slot="button"].group\/button, .group\/toggle) {
-  &.h-7.text-\[0\.8rem\] { height: 24px; }
-  &.size-7:not([class*=" w-"], [class*=" h-"]) { width: 24px; height: 24px; }
-
-  &.h-9 { height: 40px; }
-  &.size-9:not([class*=" w-"], [class*=" h-"]) { width: 40px; height: 40px; }
-  &.group\/toggle.px-2\.5 {
-    &.min-w-7 { min-width: 24px; }
-    &.min-w-9 { min-width: 40px; }
-  }
-  @media (prefers-reduced-motion: reduce) { transition-duration: 0s; }
-}
-
-/* Tailwind sorts the two longhands after px and before individual sides. */
-@utility px-2.5 {
-  &:where(.fluent [data-slot="button"].group\/button.h-8) {
-    padding-inline-start: var(--space-x-md);
-    padding-inline-end: var(--space-x-md);
-  }
-  &:where(.fluent :is([data-slot="button"].group\/button:is(.h-6, .h-7), .group\/toggle.h-7)) {
-    padding-inline-start: var(--space-x-sm);
-    padding-inline-end: var(--space-x-sm);
-  }
-  &:where(.fluent [data-slot="button"].group\/button.h-9) {
-    padding-inline-start: var(--space-x-lg);
-    padding-inline-end: var(--space-x-lg);
-  }
-}
-
-/* :only-child ignores bare text. Reclaim 4px per side for square buttons
-   and restore it via the flex gap only when a label exists. The local scroll
-   container keeps either edge of a labeled icon inside the padding, while
-   the narrow icon-only content box allows symmetric overhang. */
-@layer utilities {
-  :where(.fluent .group\/toggle.gap-1.px-2\.5:is(.h-7, .h-8):not([class*="gap-x-"]):has(> svg:only-child:not([data-icon]))) {
-    overflow: hidden;
-    &.gap-1 { column-gap: 12px; }
-    & > svg {
-      margin-inline: -4px;
-      position: sticky;
-      inset-inline: min(0px, 50% - 10px);
-    }
-  }
-}
-
-/* On narrow screens, reclaim padding and the small button gap before shrinking targets. */
-@media (width < 24rem) {
-  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot="button"].group\/button.px-2\.5 {
-    padding-inline: var(--space-x-xs);
-    &.gap-1 { padding-inline: 0; gap: 0; }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .fluent .group\/toggle { transition-duration: 0s; }
 }
 
 /* Nova owns application icons. These controls supply their own glyphs. */
 .fluent :is(
   :is([data-slot="dialog-close"], [data-slot="sheet-close"]).absolute.size-7,
   [data-slot="carousel-previous"], [data-slot="carousel-next"]
-) > svg:first-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+) > svg:first-child:has(+ .sr-only) {
   width: 20px;
   height: 20px;
 }
@@ -504,57 +428,74 @@
   }
 }
 
-/* Base UI supplies available width on the popup positioner. Preserve the
-   anchor for select and explicit width utilities on custom menus. */
+/* Base UI sets the available width on the popup positioner. A consumer's
+   max-width utility can replace this limit without changing the anchor. */
 .fluent :is(
   [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
   [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
   [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
   [data-slot="select-content"], [data-slot="combobox-content"]
 ) {
+  @layer components {
+    max-width: var(--available-width, 100vw);
+    overflow-wrap: anywhere;
+  }
+
   &.shadow-md { --tw-shadow: var(--nova-shadow-lg); }
   @media (forced-colors: active) { border: var(--stroke-thin) solid CanvasText; }
 
-  &[data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"] {
-    min-width: min(160px, var(--available-width, 100vw));
+  /* A minimum wider than the positioner would defeat max-width. */
+  &[data-slot="dropdown-menu-content"].min-w-32.w-\(--anchor-width\),
+  &[data-slot="dropdown-menu-sub-content"].min-w-\[96px\].w-auto,
+  &:is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"]).min-w-36,
+  &[data-slot="menubar-sub-content"].min-w-32 {
+    min-width: min(138px, var(--available-width, 100vw));
   }
 
-  &:is(.min-w-32, .min-w-36, .min-w-\[96px\]):not([class*=" w-"], [class^="w-"]),
-  &:is(.min-w-32, .min-w-36).w-\(--anchor-width\),
-  &.min-w-\[96px\].w-auto {
-    min-width: min(138px, var(--available-width, 100vw));
-    &:not([class*="max-w-"]) { max-width: min(300px, var(--available-width, 100vw)); }
-    &[data-slot="select-content"] {
-      min-width: min(160px, var(--available-width, 100vw));
-      &:not([class*="max-w-"]) { max-width: var(--available-width, 100vw); }
-    }
+  &[data-slot="select-content"].min-w-36.w-\(--anchor-width\),
+  &[data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"] {
+    min-width: min(160px, var(--available-width, 100vw));
   }
 
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
+.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset]:is([dir="rtl"], [dir="rtl"] *) {
+  padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+}
+
 .fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is(
   [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]
 ) {
-  &.py-1 { min-height: 32px; }
-  &.gap-1\.5 { gap: var(--space-x-xs); }
+  @layer components {
+    overflow-wrap: anywhere;
+    &.py-1 { min-height: 32px; }
+  }
 
-  &[aria-haspopup="menu"] > svg.ml-auto:last-child:not([class*="size-"]) {
+  &[aria-haspopup="menu"] > svg.ml-auto:last-child {
     width: 20px;
     height: 20px;
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
   &:is([dir="rtl"], [dir="rtl"] *) {
-    &[data-inset], &.pl-7 { padding-left: var(--space-x-sm-nudge); padding-right: 28px; }
-    & > .absolute.left-1\.5 { left: auto; right: var(--space-x-sm-nudge); }
+    &:is([data-inset], .pl-7):not(.pr-8) {
+      padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+    }
+    & > .absolute.left-1\.5 { left: auto; right: calc(var(--spacing) * 1.5); }
     &[aria-haspopup="menu"] > svg.ml-auto:last-child { scale: -1 1; }
   }
 }
 
-.fluent :is([data-slot="select-item"], [data-slot="combobox-item"]) {
-  &.py-1 { padding-block: var(--space-y-sm-nudge); }
-  &.pl-1\.5 { padding-left: var(--space-x-sm); }
-  & > .whitespace-nowrap.shrink-0 { flex-shrink: 1; white-space: normal; overflow-wrap: anywhere; }
+@layer components {
+  .fluent :is([data-slot="select-item"], [data-slot="combobox-item"]).py-1 {
+    min-height: 32px;
+  }
+}
+
+/* Nova renders Select's own text span as a single line by default. */
+.fluent [data-slot="select-item"] > .flex-1.whitespace-nowrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .fluent :is(
@@ -562,9 +503,11 @@
   [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
 ).pr-8:is([dir="rtl"], [dir="rtl"] *) {
-  padding-left: var(--space-x-3xl);
-  padding-right: var(--space-x-sm);
-  & > .absolute.right-2 { right: auto; left: var(--space-x-sm); }
+  /* Mirror pr-8 and right-2 in the same units as the size-4 indicator. */
+  padding-inline: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8);
+  &[data-inset] { padding-inline-start: calc(var(--spacing) * 7); }
+
+  & > .absolute.right-2 { right: auto; left: calc(var(--spacing) * 2); }
 }
 
 .fluent [data-slot="command-item"] > .ml-auto {

@@ -1,9 +1,55 @@
-/* Fluent Table's native cell heights are minimums. Keep explicit utilities
-   (for example h-24 on an empty state) and let larger content grow. */
+/* Use the row's natural minimum so cells can grow for content, padding and
+   empty states. A height utility on the row replaces the density default. */
 @layer components {
-  .fluent [data-slot="table-cell"] {
+  .fluent [data-slot="table"] > :is(thead, tbody, tfoot) > tr {
     height: var(--nova-table-height);
+  }
+
+  /* Bare slots measure content without collapsed borders. Keep Tailwind's
+     border-box sizing whenever a cell has utility classes. */
+  .fluent [data-slot="table-cell"]:not([class]) {
+    height: inherit;
     box-sizing: content-box;
+  }
+
+  /* Match Nova's size-4 square and its -inset-x-3 / -inset-y-2 hit area
+     as the root font size changes. */
+  .fluent :is([data-slot="table-head"], [data-slot="table-cell"]):has(> [data-slot="checkbox"]:first-child) {
+    width: max(44px, var(--spacing) * 11);
+    box-sizing: border-box;
+
+    &[data-slot="table-cell"] { height: max(32px, var(--spacing) * 8); }
+
+    & > [data-slot="checkbox"] {
+      margin-inline: auto;
+    }
+
+    /* Nova removes only the right padding when a checkbox is present. */
+    &:is(.px-2, .p-2)[class~="[&:has([role=checkbox])]:pr-0"] > [data-slot="checkbox"] {
+      right: var(--spacing);
+    }
+
+    &[data-slot="table-head"] > [data-slot="checkbox"] {
+      margin-block: calc(var(--spacing) * 2);
+    }
+  }
+}
+
+@layer utilities {
+  /* Only compact rows need to shed Nova's 40px header and 8px vertical
+     padding. Limit these exceptions to the owning table's stock classes. */
+  :where(.fluent [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr) {
+    & > :where([data-slot="table-head"]).h-10 { height: auto; }
+    & > :where([data-slot="table-cell"]).p-2 { padding-block: 0; }
+  }
+
+  :where(.fluent [data-slot="table-head"]:is([dir="rtl"], [dir="rtl"] *)).text-left {
+    text-align: start;
+  }
+
+  :where(.fluent [data-slot="table-head"][aria-sort] > [data-slot="button"]).h-8 {
+    height: auto;
+    min-height: var(--nova-table-height);
   }
 }
 
@@ -85,42 +131,17 @@
   }
 }
 
-.fluent :is([data-slot="table-head"], [data-slot="table-cell"]) {
-  padding: 0 var(--space-x-sm);
-
-  /* Base Nova extends a checkbox's hit area beyond its visible square. */
-  &:has(> [data-slot="checkbox"]:first-child) {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-
-    & > [data-slot="checkbox"] {
-      margin: var(--space-y-sm) auto;
-    }
-  }
-
-  &:focus-visible {
-    outline: var(--stroke-thick) solid var(--nova-focus-outline);
-    outline-offset: calc(-1 * var(--stroke-thick));
-  }
+.fluent :is([data-slot="table-head"], [data-slot="table-cell"]):focus-visible {
+  outline: var(--stroke-thick) solid var(--nova-focus-outline);
+  outline-offset: calc(-1 * var(--stroke-thick));
 }
 
 .fluent [data-slot="table-head"] {
-  height: var(--nova-table-height);
-  box-sizing: content-box;
   font-weight: var(--font-weight-normal);
   color: inherit;
 
-  &:where(.text-left) {
-    text-align: start;
-  }
-
   /* The trailing sort glyph is smaller than a standard Button icon. */
   &[aria-sort] > [data-slot="button"] {
-    display: flex;
-    height: auto;
-    min-height: var(--nova-table-height);
-
     & > svg:last-child, & > span:last-child:not([class], [style], [data-slot]) > svg:only-child {
       &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
         width: 12px;
@@ -130,10 +151,6 @@
   }
 
   &[aria-sort] > [data-slot="button"]:not(:disabled) {
-    width: 100%;
-    justify-content: start;
-    gap: var(--space-x-xs);
-    padding: 0 var(--space-x-sm);
     border: 0;
     border-radius: 0;
     font: inherit;
@@ -156,10 +173,6 @@
       outline: var(--stroke-thick) solid var(--nova-focus-outline);
       outline-offset: calc(-1 * var(--stroke-thick));
     }
-  }
-
-  &[aria-sort]:has(> [data-slot="button"]) {
-    padding: 0;
   }
 }
 

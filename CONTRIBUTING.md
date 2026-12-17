@@ -44,7 +44,7 @@ Compare `git status --short --untracked-files=all` before and after the task. Re
 
 Run `pnpm --dir theme test` to see the byte counts. The test concatenates the stylesheets imported by `theme/css/tailwind.css` in order and minifies them with the pinned Lightning CSS version. Keep the UTF-8 source below 200,000 bytes and the minified CSS below 175,000 bytes. The minified output must stay below 24,500 bytes with gzip level 9 and 20,400 bytes with Brotli quality 11. Use the pinned Node version for reproducible compression results.
 
-The complete v1 catalog measures 191,471 source bytes, 160,916 minified, 24,439 gzip and 20,327 Brotli on Node 22.20.0. Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Measure both the distributed CSS and the compiled consumer cost. In particular, a scan with no optional classes must emit the same CSS as a build stripped of those definitions.
+The complete v1 catalog measures 180,986 source bytes, 153,078 minified, 22,787 gzip and 18,856 Brotli on Node 22.20.0. Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Measure both the distributed CSS and the compiled consumer cost. In particular, a scan with no optional classes must emit the same CSS as a build stripped of those definitions.
 
 ## Before opening a pull request
 
@@ -78,6 +78,14 @@ Use a full Git checkout for the install tests. The historical fixture is read fr
 The fixtures under [scripts/fixtures](scripts/fixtures/) pin the reviewed Base Nova, API and computed-style contracts from `b3b291d`. They are independent of normal generation. To change one, compare an isolated build of the reference revision with the candidate using the same browser and Node versions. Inspect each changed slot, token or style in light, dark, provider and unthemed scopes with and without forced colors. Include the reason and the before/after evidence in the review. Do not refresh snapshots automatically.
 
 Inspect `dist/validation/changes.json` for unexpected differences and `dist/consumer/assets.json` for scanned selectors, asset hashes and compressed sizes. Test new behavior separately from the preserved contracts. Use the same literal names in the guide, Playground reference, consumer fixture and shipped CSS.
+
+## Layout review
+
+The application controls external sizes, responsive behavior and alignment across controls. Use the components layer for defaults where possible. Retain scoped exceptions for internal geometry, focus, clipping and collision prevention. Keep Tailwind utility registrations under `fluent-*`. Avoid substring checks on class names to infer whether a block controls layout. Check stock controls inside their real parents and exercise explicit base, directional and responsive utilities.
+
+The browser suite includes [consumer layout probes](playground/scripts/layout.test.ts). For additional engines with their Playwright binaries installed, run `LAYOUT_BROWSER=firefox node --test playground/scripts/layout.test.ts` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20 and 32 px.
+
+The layout review against `7ee0929` retired 14 slot-to-sheet associations for field composition, button groups and footer dimensions, header gaps, markers and alert actions. It added the inset Menubar label for RTL. The 200 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
 
 ## Theme overrides
 

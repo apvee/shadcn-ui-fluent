@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:unused": "node --test scripts/unused.test.mjs",
     "build": "pnpm reference && pnpm gallery:accents && pnpm typecheck && vite build",
-    "test:browser": "node --test scripts/browser.test.ts",
+    "test:browser": "node --test scripts/browser.test.ts scripts/layout.test.ts",
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {

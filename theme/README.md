@@ -109,6 +109,36 @@ Keep class names literal in scanned files. Choose one value per visual axis befo
 
 For example, keep a copied `Button` intact. Put a status class on its adjacent message. For an independent native action, add the interactive and focus classes to the button itself. Never invent shadcn slots to obtain styling.
 
+### Layout and responsive classes
+
+The application owns the layout of a copied block. Keep the Base Nova component source intact. Set field orientation on `Field`, shared columns on the parent and responsive widths on the element being sized. Fluent supplies the visual treatment, including typography, so text may wrap differently across themes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
+
+```tsx
+<DialogContent className="md:max-w-2xl">
+  <DialogHeader>
+    <DialogTitle>Edit profile</DialogTitle>
+  </DialogHeader>
+  <FieldGroup className="grid gap-4 md:grid-cols-2">
+    <Field>
+      <FieldLabel htmlFor="first-name">First name</FieldLabel>
+      <Input id="first-name" />
+    </Field>
+    <Field>
+      <FieldLabel htmlFor="last-name">Last name</FieldLabel>
+      <Input id="last-name" />
+    </Field>
+  </FieldGroup>
+  <DialogFooter>
+    <Button type="submit">Save changes</Button>
+  </DialogFooter>
+</DialogContent>
+```
+
+- **Forms.** A horizontal field shares space with its label. A responsive field stacks below its field group breakpoint. Use a shared grid or matching trigger widths if different controls must align. Selects can size to their content.
+- **Actions.** Buttons use intrinsic widths. In Dialog and AlertDialog footers the stock text button heights become minimums so translated labels can wrap. To set a responsive height there, replace the stock height as well, for example `h-auto min-h-8 md:h-12`. In a narrow row, allow wrapping on the parent or choose a stacked layout. Base Nova reserves about 4rem for an absolutely positioned `AlertAction`. Put longer actions in the normal flow inside `AlertDescription`.
+- **Overlays.** Use the same variant as the stock component when replacing conditional sizing. For a right Sheet use `data-[side=right]:md:w-96`. A fixed minimum width such as `min-w-md` can exceed a mobile viewport even when a maximum is present.
+- **Tables.** Set row height on `TableRow` and cell padding on `TableCell`. Compact density adjusts the stock `h-10` header and `p-2` cell. To use different responsive heights or vertical padding, replace the base value too, for example `h-9 md:h-12` or `p-1 md:py-3`. The same principle applies to the stock `h-8` sort button.
+
 ### Component modifiers
 
 Apply the literal name through `className` on the receiving component. For fields, use the control or painted group listed below. The outer `Field` wrapper only arranges the label and content. Tailwind prefixes such as `md:` apply to utilities, not these fixed selectors.
@@ -315,6 +345,8 @@ tailwind.ts → semantic roles, palette and inline mappings ────┤
 2. **Compile the scope.** `theme/scripts/tailwind.ts` defines semantic roles, private overrides, radii, shadows and the numbered palette. `theme/scripts/generate-theme.ts` writes `theme/css/fluent.generated.css`. The light defaults live on `.fluent` and dark differences on `.fluent.dark`. The generator resolves aliases again at nested providers and explicit token boundaries.
 3. **Apply the component rules.** The eight authored files follow the generated sheet in `theme/css/tailwind.css`. Existing shadcn slots and state selectors receive the scoped styles. Stock modifiers stay in the CSS even when absent from JSX. The 17 typography roles and 17 custom treatments use Tailwind `@utility` and depend on source detection.
 4. **Distribute one CSS graph.** The package exports `@apvee/shadcn-ui-fluent/tailwind.css`. In the source repository, `scripts/generate.mjs` follows the same imports to create `registry.json`. The CLI installs the CSS and merges `themeAliases` into the app. Both registry items share the same files and differ in the relative import path. Choose one delivery method.
+
+The authored CSS scopes visual changes to Fluent. Defaults in the components layer yield to application utilities. Narrow exceptions handle internal geometry such as switch travel, the space for a close icon, keyboard focus, RTL indicators and compact table density. Tailwind utility registrations use the `fluent-` prefix. See [layout and responsive classes](#layout-and-responsive-classes) for composition examples.
 
 For example, `bg-primary` uses the inline `--color-primary` mapping, which resolves to `--primary` in the active scope. That role reads `--fluent-colorBrandBackground`. A provider can supply `--colorBrandBackground`, otherwise the light or dark fallback applies. The stock Button and a copied element using `bg-primary` can therefore follow the same accent.
 
