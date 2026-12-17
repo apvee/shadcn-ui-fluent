@@ -27,10 +27,10 @@
   outline-offset: var(--stroke-thick);
 }
 
-/* The divider doubles as a drag handle even without the optional grip. */
+/* Keep Nova's bg-border on idle dividers. Only the scroll thumb starts darker. */
 [data-skin="fluent"] :is([data-slot="resizable-handle"].bg-border, [data-slot="scroll-area-thumb"]) {
   @media (forced-colors: none) {
-    background-color: var(--input);
+    &:where([data-slot="scroll-area-thumb"]) { background-color: var(--input); }
 
     &:hover {
       background-color: var(--nova-input-hover);

@@ -789,6 +789,50 @@ for (const name of ["dialog", "sheet"]) {
   });
 }
 
+for (const name of ["drawer", "sheet", "dialog"]) {
+  test(`Fluent ${name} stacks direct and rendered footer buttons at full width`, async t => {
+    const page = await open(t, "?component=" + name, { width: name === "dialog" ? 390 : 1573, height: 1489 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const trigger = name === "drawer"
+      ? page.locator("#example-scrollable-content button").filter({ hasText: /^down$/i })
+      : page.locator(`#example-with-form [data-slot=${name}-trigger]`);
+    await trigger.click();
+    const footer = page.locator(`[data-slot=${name}-footer]`);
+    await footer.waitFor();
+    const layout = await footer.evaluate(el => {
+      const style = getComputedStyle(el);
+      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return {
+        widths: Array.from(el.querySelectorAll(":scope > button"), button => button.getBoundingClientRect().width),
+        width,
+        padding: style.paddingInline,
+        bodyPadding: getComputedStyle(el.previousElementSibling!).paddingInline,
+      };
+    });
+    assert.deepEqual(layout.widths, [layout.width, layout.width]);
+    if (name !== "dialog") assert.equal(layout.padding, layout.bodyPadding);
+    if (name === "dialog") {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      assert.equal(await footer.evaluate(el => getComputedStyle(el).flexDirection), "row");
+      assert.equal(await footer.locator("[data-slot=button]").evaluate(el => getComputedStyle(el).width), "96px");
+    }
+    const custom = await footer.evaluate(el => {
+      // Mirror cn() merging py-1 with DrawerFooter's default pt-0.
+      el.classList.remove("pt-0");
+      el.classList.add("px-2", "py-1");
+      const buttons = Array.from(el.querySelectorAll(":scope > button"), button => {
+        button.classList.add("w-32", "pl-2", "pr-8");
+        const style = getComputedStyle(button);
+        return [style.width, style.paddingLeft, style.paddingRight];
+      });
+      return [getComputedStyle(el).padding, ...buttons];
+    });
+    assert.deepEqual(custom, ["4px 8px", ["128px", "8px", "32px"], ["128px", "8px", "32px"]]);
+    await footer.locator(`[data-slot=${name}-close]`).click();
+    await footer.waitFor({ state: "hidden" });
+  });
+}
+
 test("Fluent table headers and sort buttons follow row density and grow with content", async t => {
   const page = await open(t, "");
   const table = await example(page, "data-table", "table:has(th[aria-sort] > [data-slot=button])");
@@ -951,6 +995,51 @@ test("Fluent keeps the View plans arrow proportional to its small button", async
   assert.deepEqual(await arrow.evaluate(el => [el.clientWidth, el.clientHeight]), [14, 14]);
 });
 
+test("Resizable uses the panel border at rest and keeps its interactive colors", async t => {
+  const page = await open(t, "?component=resizable");
+  const handle = page.locator('[data-slot=resizable-handle]:has(> div)').first();
+  const colors = () => handle.evaluate(el => [
+    getComputedStyle(el.parentElement!).borderTopColor,
+    getComputedStyle(el).backgroundColor,
+    getComputedStyle(el.firstElementChild!).backgroundColor,
+  ]);
+  const [border, line, grip] = await colors();
+  assert.deepEqual([line, grip], [border, border]);
+  await handle.hover();
+  const [, hover, hoveredGrip] = await colors();
+  assert.notEqual(hover, border);
+  assert.equal(hoveredGrip, hover);
+  await page.mouse.down();
+  const [, pressed, activeGrip] = await colors();
+  await page.mouse.up();
+  assert.notEqual(pressed, hover);
+  assert.equal(activeGrip, pressed);
+});
+
+test("Toggle and Toggle Group keep label padding and square icon controls", async t => {
+  const page = await open(t, "?component=toggle");
+  for (const [size, side, padding] of [["sm", 24, 8], ["default", 32, 10], ["lg", 40, 10]] as const) {
+    const icon = page.getByRole("button", { name: `Toggle ${size} icon`, exact: true });
+    const text = page.getByRole("button", { name: `Toggle ${size} icon text`, exact: true });
+    assert.deepEqual(await icon.evaluate(el => {
+      const { width, height, x } = el.getBoundingClientRect();
+      const glyph = el.querySelector("svg")!.getBoundingClientRect();
+      return [width, height, Math.round(glyph.x + glyph.width / 2 - x)];
+    }), [side, side, side / 2]);
+    assert.deepEqual(await text.evaluate(el => {
+      const css = getComputedStyle(el);
+      const glyph = el.querySelector("svg")!.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(el.lastChild!);
+      return [css.paddingInlineStart, css.paddingInlineEnd,
+        Math.round(label.getBoundingClientRect().left - glyph.right)];
+    }), [padding + "px", padding + "px", 4]);
+  }
+  await page.goto(server.resolvedUrls!.local[0] + "?component=toggle-group");
+  const star = page.locator('[data-slot=toggle-group-item][aria-label="Toggle star"]').first();
+  assert.equal(await star.evaluate(el => getComputedStyle(el).paddingInline), "8px");
+});
+
 test("Button and Toggle application icons match Nova across sizes", async t => {
   const page = await open(t, "?component=toggle");
   const header = page.locator("header.sticky");
@@ -968,6 +1057,18 @@ test("Button and Toggle application icons match Nova across sizes", async t => {
   const nova = await measure("Nova");
   assert.ok(nova.every(([width, height]) => width > 0 && width === height));
   assert.deepEqual(await measure("Fluent Design"), nova);
+});
+
+test("horizontal fields fit the pagination label and keep the full-width label column", async t => {
+  const page = await open(t, "?component=pagination", { width: 1573, height: 1489 });
+  const compact = page.locator('label[for="select-rows-per-page"]');
+  const full = page.locator('label[for="demo-pagination-size"]');
+  await compact.waitFor();
+  await full.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await compact.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)), 1);
+  assert.equal(await page.locator("#select-rows-per-page").evaluate(el => el.getBoundingClientRect().width), 80);
+  assert.equal(await full.evaluate(el => getComputedStyle(el).flexBasis), "33%");
 });
 
 test("Fluent keeps structural carousel and pagination arrows at 20px", async t => {

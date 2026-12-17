@@ -1,9 +1,9 @@
 @import "./fluent.generated.css";
 @import "./feedback.css";
-@import "./surfaces.css";
-@import "./navigation.css";
 @import "./calendar.css";
+@import "./navigation.css";
+@import "./surfaces.css";
+@import "./table.css";
 @import "./actions.css";
 @import "./focus.css";
 @import "./fields.css";
-@import "./table.css";

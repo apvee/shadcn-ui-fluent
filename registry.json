@@ -26,8 +26,8 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/surfaces.css",
-          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+          "path": "theme/css/calendar.css",
+          "target": "~/styles/shadcn-ui-fluent/calendar.css"
         },
         {
           "type": "registry:file",
@@ -36,8 +36,13 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/calendar.css",
-          "target": "~/styles/shadcn-ui-fluent/calendar.css"
+          "path": "theme/css/surfaces.css",
+          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/table.css",
+          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",
@@ -53,11 +58,6 @@
           "type": "registry:file",
           "path": "theme/css/fields.css",
           "target": "~/styles/shadcn-ui-fluent/fields.css"
-        },
-        {
-          "type": "registry:file",
-          "path": "theme/css/table.css",
-          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",
@@ -160,8 +160,8 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/surfaces.css",
-          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+          "path": "theme/css/calendar.css",
+          "target": "~/styles/shadcn-ui-fluent/calendar.css"
         },
         {
           "type": "registry:file",
@@ -170,8 +170,13 @@
         },
         {
           "type": "registry:file",
-          "path": "theme/css/calendar.css",
-          "target": "~/styles/shadcn-ui-fluent/calendar.css"
+          "path": "theme/css/surfaces.css",
+          "target": "~/styles/shadcn-ui-fluent/surfaces.css"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/css/table.css",
+          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",
@@ -187,11 +192,6 @@
           "type": "registry:file",
           "path": "theme/css/fields.css",
           "target": "~/styles/shadcn-ui-fluent/fields.css"
-        },
-        {
-          "type": "registry:file",
-          "path": "theme/css/table.css",
-          "target": "~/styles/shadcn-ui-fluent/table.css"
         },
         {
           "type": "registry:file",

@@ -383,6 +383,10 @@
     min-width: min-content;
     &.h-7 { width: 64px; }
 
+    /* Stacked actions stretch like their composed Close siblings. */
+    :is([data-slot="drawer-footer"], [data-slot="sheet-footer"]).flex-col > & { width: auto; }
+    [data-slot="dialog-footer"].flex-col-reverse > & { @variant max-sm { width: auto; } }
+
     /* Let nested rows reserve space for adjacent icon actions.
        The min-content floor still protects longer labels. */
     &:is([data-slot="button-group"]:not([data-orientation="vertical"]) >
@@ -429,27 +433,48 @@
 }
 
 [data-skin="fluent"] :is([data-slot="button"].group\/button, .group\/toggle) {
-  &.h-8.px-2\.5:not(.group\/toggle) { padding-inline: var(--space-x-md); }
-
   &.h-7.text-\[0\.8rem\] { height: 24px; }
   &.size-7:not([class*=" w-"], [class*=" h-"]) { width: 24px; height: 24px; }
 
-  &:is(.h-6, .h-7) {
-    &.px-2\.5 { padding-inline: var(--space-x-sm); }
-  }
-
-  &.h-9 {
-    height: 40px;
-    &.px-2\.5:not(.group\/toggle) { padding-inline: var(--space-x-lg); }
-  }
-
+  &.h-9 { height: 40px; }
   &.size-9:not([class*=" w-"], [class*=" h-"]) { width: 40px; height: 40px; }
-  &.group\/toggle.px-2\.5:has(> svg:only-child:not([data-icon])) {
-    padding-inline: var(--stroke-thin);
+  &.group\/toggle.px-2\.5 {
     &.min-w-7 { min-width: 24px; }
     &.min-w-9 { min-width: 40px; }
   }
   @media (prefers-reduced-motion: reduce) { transition-duration: 0s; }
+}
+
+/* Tailwind sorts the two longhands after px and before individual sides. */
+@utility px-2.5 {
+  &:where([data-skin="fluent"] [data-slot="button"].group\/button.h-8) {
+    padding-inline-start: var(--space-x-md);
+    padding-inline-end: var(--space-x-md);
+  }
+  &:where([data-skin="fluent"] :is([data-slot="button"].group\/button:is(.h-6, .h-7), .group\/toggle.h-7)) {
+    padding-inline-start: var(--space-x-sm);
+    padding-inline-end: var(--space-x-sm);
+  }
+  &:where([data-skin="fluent"] [data-slot="button"].group\/button.h-9) {
+    padding-inline-start: var(--space-x-lg);
+    padding-inline-end: var(--space-x-lg);
+  }
+}
+
+/* :only-child ignores bare text. Reclaim 4px per side for square buttons
+   and restore it via the flex gap only when a label exists. The local scroll
+   container keeps either edge of a labeled icon inside the padding, while
+   the narrow icon-only content box allows symmetric overhang. */
+@layer utilities {
+  :where([data-skin="fluent"] .group\/toggle.gap-1.px-2\.5:is(.h-7, .h-8):not([class*="gap-x-"]):has(> svg:only-child:not([data-icon]))) {
+    overflow: hidden;
+    &.gap-1 { column-gap: 12px; }
+    & > svg {
+      margin-inline: -4px;
+      position: sticky;
+      inset-inline: min(0px, 50% - 10px);
+    }
+  }
 }
 
 /* On narrow screens, reclaim padding and the small button gap before shrinking targets. */

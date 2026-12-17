@@ -103,10 +103,10 @@ ${customized ? `@theme inline {
     const clean = check();
     assert.equal(clean.status, 0, clean.stderr);
 
-    await t.test("a successful CLI exit can leave all nine imported stylesheets stale", async () => {
+    await t.test("a successful CLI exit can leave all ten stylesheets stale", async () => {
       // Model the 0.9 layout without requiring Git history or a network connection.
-      const imported = item.files.filter(f => f.path.endsWith(".css") && !f.path.endsWith("/tailwind.css"));
-      assert.equal(imported.length, 9);
+      const imported = item.files.filter(f => f.path.endsWith(".css"));
+      assert.equal(imported.length, 10);
       for (const f of imported) await put(f.target.slice(2), "/* previous version */\n");
       install();
       const stale = check();

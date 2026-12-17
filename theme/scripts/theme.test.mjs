@@ -177,7 +177,12 @@ test("all 17 opt-in text roles use Fluent provider aliases below Tailwind utilit
 
 test("every generated mapping resolves to a known variable without cycles", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const variables = new Map(Array.from(css.matchAll(/^  (--[\w-]+): (.*);$/gm), m => [m[1], m[2]]));
+  // Scoped provider values override Tailwind defaults regardless of source order.
+  const root = postcss.parse(css);
+  const variables = new Map();
+  const collect = decl => { variables.set(decl.prop, decl.value); };
+  root.walkAtRules("theme", rule => rule.walkDecls(/^--/, collect));
+  root.walkRules(rule => rule.walkDecls(/^--/, collect));
   const checked = new Set();
   function visit(name, path) {
     if (providerProperties.has(name) || checked.has(name)) return;

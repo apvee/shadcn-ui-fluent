@@ -234,7 +234,6 @@
 [data-skin="fluent"] :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"]) {
   &.-mx-4 { margin-inline: 0; }
   &.-mb-4 { margin-bottom: 0; }
-  &.p-4 { padding: 0; }
 
   & > .group\/button.whitespace-nowrap {
     white-space: normal;
@@ -251,6 +250,14 @@
 /* Compact alerts keep a two-column grid until the actions need separate rows. */
 [data-skin="fluent"] [data-slot="alert-dialog-content"][data-size="sm"] > [data-slot="alert-dialog-footer"] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+/* Reset dialog insets before directional padding utilities. */
+@utility p-4 {
+  &:where([data-skin="fluent"] :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"])) {
+    padding-inline: 0;
+    padding-block: 0;
+  }
 }
 
 /* Tailwind sorts each pair after gap and before gap-y. Exclude display
@@ -372,10 +379,6 @@
   &.gap-0\.5 {
     gap: var(--space-y-sm);
   }
-}
-
-[data-skin="fluent"] :is([data-slot="drawer-footer"], [data-slot="sheet-footer"]).p-4 {
-  padding: var(--space-y-lg) var(--space-x-2xl) var(--space-y-2xl);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -38,7 +38,7 @@ For an update, repeat the command, changing the ref if you pinned one. Review an
 
 **The 1.0.0 candidate is unreleased.** Use a local build from the matching source checkout. The default GitHub branch and previously published archives may contain different CSS.
 
-**Registry installs.** In three non-interactive upgrades from 0.9.0, shadcn CLI 4.24.1 returned exit code 0 with `add -y` and closed stdin while leaving nine of ten stylesheets at 0.9.0. The entry file `tailwind.css` is unchanged, so checking its imports alone misses this failure.
+**Registry installs.** In three non-interactive upgrades from 0.9.0, shadcn CLI 4.24.1 returned exit code 0 with `add -y` and closed stdin while leaving all ten stylesheets at 0.9.0. The entry file `tailwind.css` also changed because the import order changed. Check every managed file.
 
 1. Save your changes and compare the installed files with the original 0.9.0 files. Move custom rules into an app stylesheet loaded after the theme. Back up your main Tailwind stylesheet too.
 2. Run `pnpm build:registry` in the matching source checkout with workspace dependencies installed. From your app, run `npx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/theme.json` for `src/index.css` or `app/globals.css`. For `src/app/globals.css`, use `theme-src-app.json` instead. Resolve each conflict interactively. Only use `--overwrite` after confirming the managed files contain no customizations you need to keep.

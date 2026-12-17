@@ -1,9 +1,5 @@
 /* Fluent medium Field. Keep the column gap for side-by-side controls. */
 [data-skin="fluent"] {
-  & :is([data-slot="field"], [data-slot="field-content"]) {
-    row-gap: var(--space-y-2xs);
-  }
-
   & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]) {
     color: var(--foreground);
     font-size: var(--text-sm);
@@ -30,28 +26,32 @@
     font-weight: var(--font-weight-normal);
   }
 
-  /* Nova offsets descriptions that precede another child by a negative margin. */
-  & :is([data-slot="field"], [data-slot="field-content"]) > [data-slot="field-description"] {
-    margin-block-start: 0;
-  }
-
   /* Fluent Field and Input use palette red for validation, independently of status colors. */
   & [data-slot="questionnaire-error"],
   & [data-slot="field-error"] {
     color: var(--nova-invalid-foreground);
   }
 
-  /* Reserve the label column only for label-first fields, never for a
-     checkbox, switch or a card whose label contains the entire control. */
+  & :is([data-slot="field"], [data-slot="field-content"]) {
+    row-gap: var(--space-y-2xs);
+
+    /* Nova offsets descriptions that precede another child by a negative margin. */
+    & > [data-slot="field-description"] { margin-block-start: 0; }
+  }
+
+  /* A fit-content row measures both the label and the control before shrinking
+     them. Keep the 33% label column for regular horizontal forms. */
   & [data-slot="field"][data-orientation="horizontal"]:has(> :is(input, textarea, [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="native-select-wrapper"])) {
     & > [data-slot="field-label"].w-fit:first-child:not(.sr-only) {
       flex: 0 1 33%;
       min-width: 0;
       overflow-wrap: anywhere;
+      .w-fit > & { flex: 0 content; }
     }
 
     & > .w-full:not([data-slot="field-label"]) {
       flex: 1 1 0%;
+      .w-fit > & { flex: 1 content; }
     }
   }
 }
@@ -77,22 +77,6 @@
     }
     &:has(> [data-align="inline-end"]) > input.px-2\.5 {
       padding-inline-end: var(--space-x-xs);
-    }
-  }
-
-  & [data-slot="input-group-addon"][data-align^="inline-"] {
-    &.gap-2 {
-      gap: var(--space-x-2xs);
-    }
-    &[data-align="inline-start"].pl-2 {
-      padding-left: 0;
-      padding-inline-start: var(--space-x-md-nudge);
-      margin-left: 0;
-    }
-    &[data-align="inline-end"].pr-2 {
-      padding-right: 0;
-      padding-inline-end: var(--space-x-md-nudge);
-      margin-right: 0;
     }
   }
 
@@ -149,6 +133,22 @@
     & > [data-slot="select-value"].text-left {
       text-align: start;
       min-width: 0;
+    }
+  }
+
+  & [data-slot="input-group-addon"][data-align^="inline-"] {
+    &.gap-2 {
+      gap: var(--space-x-2xs);
+    }
+    &[data-align="inline-start"].pl-2 {
+      padding-left: 0;
+      padding-inline-start: var(--space-x-md-nudge);
+      margin-left: 0;
+    }
+    &[data-align="inline-end"].pr-2 {
+      padding-right: 0;
+      padding-inline-end: var(--space-x-md-nudge);
+      margin-right: 0;
     }
   }
 
