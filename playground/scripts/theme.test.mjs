@@ -24,7 +24,7 @@ test("every registry control is byte-identical to the files written by shadcn", 
   }
 });
 
-test("playground accents change only the 16 Fluent brand fallbacks in each mode", async () => {
+test("playground accents change only the expected Fluent brand fallbacks in each mode", async () => {
   const { galleryAccent } = await import("../src/demos/preview/gallery-accents.ts");
   const { teamsLightTheme, teamsDarkTheme } = await import("@fluentui/react-theme");
   assert.equal(galleryAccent(null), "web");
@@ -34,9 +34,11 @@ test("playground accents change only the 16 Fluent brand fallbacks in each mode"
     "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
     "colorBrandBackground2", "colorBrandBackgroundInvertedSelected",
     "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
-    "colorBrandStroke1", "colorBrandStroke2Contrast", "colorCompoundBrandBackground",
+    "colorBrandStroke1", "colorBrandStroke2Contrast",
+    "colorCompoundBrandBackground", "colorCompoundBrandBackgroundHover", "colorCompoundBrandBackgroundPressed",
     "colorCompoundBrandStroke", "colorCompoundBrandStrokeHover", "colorCompoundBrandStrokePressed",
-    "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
+    "colorCompoundBrandForeground1", "colorCompoundBrandForeground1Hover", "colorCompoundBrandForeground1Pressed",
+    "colorNeutralForeground2BrandSelected",
   ];
   for (const accent of ["teams", "office"]) {
     assert.equal(galleryAccent(accent), accent);

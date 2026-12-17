@@ -5,7 +5,7 @@ import { SkeletonLoading } from "./demos/preview/cards/skeleton-loading";
 
 function Loading({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="status" className="motion-reduce:[&_[data-slot=skeleton]]:animate-none">
+    <div role="status" data-page-loading="" className="motion-reduce:[&_[data-slot=skeleton]]:animate-none">
       <span className="sr-only">{label}</span>
       <div aria-hidden="true">{children}</div>
     </div>

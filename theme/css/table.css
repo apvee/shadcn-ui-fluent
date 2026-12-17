@@ -37,6 +37,7 @@
     --nova-table-height: 24px;
     --nova-table-stroke: 0px;
     font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
   }
 }
 
@@ -96,7 +97,8 @@
 }
 
 [data-skin="fluent"] [data-slot="table-head"] {
-  height: 32px;
+  height: var(--nova-table-height);
+  box-sizing: content-box;
   font-weight: var(--font-weight-normal);
   color: inherit;
 
@@ -104,17 +106,17 @@
     text-align: start;
   }
 
-  /* Show partial page selection separately from a checked box. */
-  & > [data-slot="checkbox"][aria-checked="mixed"] {
-    color: var(--nova-brand-foreground);
-    border-color: currentColor;
+  /* The trailing sort glyph is smaller than a standard Button icon. */
+  &[aria-sort] > [data-slot="button"] {
+    display: flex;
+    height: auto;
+    min-height: var(--nova-table-height);
 
-    & > [data-slot="checkbox-indicator"] {
-      width: var(--space-x-sm);
-      height: var(--space-y-sm);
-      border-radius: var(--radius-xs);
-      background: currentColor;
-      & > svg { display: none; }
+    & > svg:last-child, & > span:last-child:not([class], [style], [data-slot]) > svg:only-child {
+      &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+        width: 12px;
+        height: 12px;
+      }
     }
   }
 

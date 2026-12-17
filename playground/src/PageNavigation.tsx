@@ -23,12 +23,61 @@ export function ExampleTitle({ title, fluent }: { title: string; fluent: boolean
 export function RestoreFragment() {
   useLayoutEffect(() => {
     const target = document.getElementById(location.hash.slice(1));
-    if (target?.matches("[data-example-title], #api-reference")) {
+    if (target?.matches("[data-example-title]")) {
       target.scrollIntoView();
       target.focus({ preventScroll: true });
     }
   }, []);
   return null;
+}
+
+// Examples and the API load independently. A native fragment jump can hit
+// the end of the skeleton before the heading can reach its scroll margin.
+export function ApiReferenceHeading() {
+  useLayoutEffect(() => {
+    const heading = document.getElementById("api-reference")!;
+    const page = document.getElementById("playground-content")!;
+    const inset = page.closest<HTMLElement>(".playground-scroll")!;
+    let pending: AbortController | undefined;
+    let position: number;
+    let height: number;
+    const observer = new ResizeObserver(() => {
+      if (location.hash !== "#api-reference" || document.activeElement !== heading) return stop();
+      heading.scrollIntoView();
+      position = inset.scrollTop;
+      height = inset.scrollHeight;
+      if (!page.querySelector("[data-page-loading]")) stop();
+    });
+    const stop = () => {
+      observer.disconnect();
+      pending?.abort();
+      pending = undefined;
+    };
+    const start = () => {
+      if (location.hash !== "#api-reference" || !page.querySelector("[data-page-loading]")) return;
+      pending = new AbortController();
+      const { signal } = pending;
+      heading.addEventListener("blur", stop, { signal });
+      for (const event of ["wheel", "pointerdown", "keydown", "touchstart"]) {
+        window.addEventListener(event, stop, { signal, capture: true, passive: true });
+      }
+      // Native scrollbar drags can scroll without a pointer event on the page.
+      inset.addEventListener("scroll", () => {
+        if (height === inset.scrollHeight && position !== inset.scrollTop) stop();
+      }, { signal });
+      observer.observe(page);
+    };
+    heading.addEventListener("focus", start);
+    if (location.hash === "#api-reference") {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView();
+    }
+    return () => {
+      heading.removeEventListener("focus", start);
+      stop();
+    };
+  }, []);
+  return <h2 id="api-reference" tabIndex={-1} className="text-2xl font-semibold">API Reference</h2>;
 }
 
 type Entry = { id: string; title: string; fluent: boolean; current: boolean };
@@ -38,16 +87,24 @@ export function OnThisPage() {
   function readExamples(open: boolean) {
     if (!open) return;
     // Read only when opening so dynamically rendered and skin-specific examples stay in sync.
-    const nodes = document.querySelectorAll<HTMLElement>("#playground-content [data-example-title], #api-reference");
+    const inset = document.querySelector<HTMLElement>(".playground-scroll")!;
+    const nodes = inset.querySelectorAll<HTMLElement>("[data-example-title], #api-reference");
     const visible = [];
     let current: HTMLElement | undefined;
     let currentTop = -Infinity;
+    const { top, bottom } = inset.getBoundingClientRect();
+    const atEnd = inset.scrollHeight - inset.clientHeight - inset.scrollTop < 1;
     let offset = 0;
     for (const node of nodes) {
       const rect = node.getClientRects()[0];
       if (!rect) continue;
-      if (!visible.length) offset = parseFloat(getComputedStyle(node).scrollMarginTop) + 4;
+      if (!visible.length) offset = top + parseFloat(getComputedStyle(node).scrollMarginTop) + 4;
       visible.push(node);
+      if (atEnd && node.id === "api-reference" && location.hash === "#api-reference" &&
+          rect.top >= top && rect.bottom <= bottom) {
+        current = node;
+        break;
+      }
       if (rect.top <= offset && (rect.top > currentTop || (rect.top === currentTop && location.hash === "#" + node.id))) {
         current = node;
         currentTop = rect.top;
@@ -80,10 +137,25 @@ export function OnThisPage() {
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const update = () => setVisible(window.scrollY > window.innerHeight * 0.6);
+    const inset = document.querySelector<HTMLElement>(".playground-scroll")!;
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = inset;
+      const remaining = scrollHeight - clientHeight - scrollTop;
+      // Round off subpixel differences at the ends of the scroll range.
+      const opacity = (distance: number) => distance < 1 ? "0" : String(Math.min(1, distance / 16));
+      inset.style.setProperty("--fade-top", opacity(scrollTop));
+      inset.style.setProperty("--fade-bottom", opacity(remaining));
+      setVisible(scrollTop > clientHeight * 0.6);
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    inset.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(inset);
+    observer.observe(document.getElementById("playground-content")!);
+    return () => {
+      inset.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
   }, []);
   if (!visible) return null;
   return (

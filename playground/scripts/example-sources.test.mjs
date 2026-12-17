@@ -7,6 +7,20 @@ import { indexSource } from "./example-sources.ts";
 const root = new URL("../src/demos/", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8");
 
+test("snippets preserve type-only and mixed imports alongside runtime values", () => {
+  const { snippet } = indexSource(`
+    import type { Props } from "./props"
+    import { Button, type Variant } from "./button"
+    import { label } from "./labels"
+    function Demo(props: Props) {
+      return <Example title="Basic"><Button variant={props.kind as Variant}>{label}</Button></Example>
+    }
+  `).examples.Basic;
+  assert.match(snippet, /^import type { Props } from "\.\/props";/m);
+  assert.match(snippet, /^import { Button, type Variant } from "\.\/button";/m);
+  assert.match(snippet, /^import { label } from "\.\/labels";/m);
+});
+
 test("an example selects its own function or the relevant JSX when a function renders several", () => {
   const page = indexSource(read("upstream/bubble-example.tsx"));
   const { start, end } = page.examples.Grouped;

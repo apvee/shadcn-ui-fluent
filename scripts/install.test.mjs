@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
@@ -97,11 +97,42 @@ ${customized ? `@theme inline {
       assert.ok(f.path === "LICENSE" || f.path.startsWith("theme/"));
       assert.equal(await read(f.target.slice(2)), await readFile(join(root, f.path), "utf8"));
     }
+    const check = () => spawnSync(process.execPath, [
+      join(root, "scripts/check-upgrade.mjs"), join(dir, dest),
+    ], { cwd: dir, encoding: "utf8" });
+    const clean = check();
+    assert.equal(clean.status, 0, clean.stderr);
+
+    await t.test("a successful CLI exit can leave all nine imported stylesheets stale", async () => {
+      // Model the 0.9 layout without requiring Git history or a network connection.
+      const imported = item.files.filter(f => f.path.endsWith(".css") && !f.path.endsWith("/tailwind.css"));
+      assert.equal(imported.length, 9);
+      for (const f of imported) await put(f.target.slice(2), "/* previous version */\n");
+      install();
+      const stale = check();
+      assert.equal(stale.status, 1);
+      for (const f of imported) {
+        const path = f.target.slice(2);
+        assert.ok(stale.stderr.includes(path.slice(dest.length + 1)), stale.stderr);
+        assert.equal(await read(path), "/* previous version */\n");
+      }
+      // Only replace the managed files in this disposable fixture.
+      install("--overwrite");
+      assert.equal(check().status, 0);
+      assert.equal(await read(file), first);
+      for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
+    });
+
     if (file === "src/index.css") {
       const local = dest + "/fields.css";
       const modified = await read(local) + "\n.local-field { color: red; }\n";
       await put(local, modified);
       install();
+      await rm(join(dir, dest, "LICENSE"));
+      const conflict = check();
+      assert.equal(conflict.status, 1);
+      assert.match(conflict.stderr, /fields\.css/);
+      assert.match(conflict.stderr, /LICENSE/);
       assert.equal(await read(local), modified);
       assert.equal(await read(file), first);
     }

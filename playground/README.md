@@ -2,7 +2,7 @@
 
 [Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)
 
-Compare Base Nova and [the Fluent Design theme](../README.md) in a Vite app. The gallery contains 28 compositions adapted from the official preview. The sidebar links to 68 pages covering all 65 UI entries in the mirror plus Data Table, Date Picker and Typography. The Button page compares variants, sizes and icons. Direction and Form include working examples.
+Compare Base Nova and [the Fluent Design theme](../README.md) in a Vite app. The gallery contains 28 compositions adapted from the official preview. The 68 catalog pages cover the 64 Base Nova component files, Form (a registry entry that uses Base UI directly), Data Table, Date Picker and Typography. The Button page compares variants, sizes and icons. Direction and Form include working examples.
 
 ## Run locally
 
@@ -18,9 +18,11 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 ## Compare themes
 
-The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the tabs in the header to switch between Nova and Fluent Design and between light and dark modes. The browser remembers the light or dark mode and accent.
+The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the two radio groups in the header to switch between Nova and Fluent Design and between light and dark modes. Press Tab to reach a group and use the arrow keys to change its selection. The browser remembers the light or dark mode and accent.
 
 - On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
+- Open [Fluent typography](https://apvee.github.io/shadcn-ui-fluent/?component=typography#fluent-typography) to compare the 17 optional text roles with the [documented web metrics](../README.md#typography). Choose a semantic HTML element independently of its visual role.
+- In **Introduction**, open [Interaction states](https://apvee.github.io/shadcn-ui-fluent/?#interaction-states). Hover over Button, press and hold it, then use Tab to check keyboard focus on Button and Input. Follow the links to Tabs, Sidebar and Dialog to check selection and focus restoration.
 - In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
 - In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
@@ -67,7 +69,7 @@ The reference is generated locally before development and production builds. No 
 
 ## Internal Playground attributes
 
-These attributes describe how the examples work. You can install the theme independently. The [main guide](../README.md#theme-attribute-reference) covers public options including `data-skin`, `data-token-boundary`, `data-intent`, `data-appearance`, `data-card-selection` and table density.
+These attributes describe how the examples work. You can install the theme independently. The [main guide](../README.md#theme-attribute-reference) covers public options including `data-skin`, `data-token-boundary`, `data-typography`, `data-intent`, `data-appearance`, `data-card-selection` and table density.
 
 | Attribute and location | Values and behavior |
 |---|---|

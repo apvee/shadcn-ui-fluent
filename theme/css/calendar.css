@@ -86,3 +86,43 @@
     }
   }
 }
+
+/* Keep the 28px day grid and 20px today marker independent of label size. */
+[data-skin="fluent"] [data-slot="calendar"] {
+  & [data-day].text-sm {
+    font-size: var(--text-xs);
+  }
+
+  & :is(.rdp-weekday, .rdp-week_number).text-\[0\.8rem\] {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  & :is(.rdp-button_previous, .rdp-button_next) > svg.size-4 {
+    width: min(20px, 100%);
+    height: min(20px, 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & [data-day] { transition-duration: 0s; }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-skin="fluent"] [data-slot="calendar"] [data-day] {
+    &:is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"]) {
+      outline: var(--stroke-thick) solid Highlight;
+      outline-offset: calc(-1 * var(--stroke-thick));
+    }
+
+    &[data-range-middle="true"] { text-decoration: underline; }
+    &:focus-visible {
+      outline: var(--stroke-thick) dashed ButtonText;
+      outline-offset: 0;
+    }
+  }
+}
+
+[data-skin="fluent"] [data-slot="calendar"] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
+  font-weight: var(--font-weight-semibold);
+}

@@ -109,7 +109,7 @@ export function snippetBuilder(file: ts.SourceFile) {
         const names = bindings.elements.filter(n => imports.has(n.name.text)).map(n => n.getText());
         if (names.length) parts.push("{ " + names.join(", ") + " }");
       }
-      if (parts.length) header.push(`import ${clause.isTypeOnly ? "type " : ""}${parts.join(", ")} from ${statement.moduleSpecifier.getText()};`);
+      if (parts.length) header.push(`import ${clause.phaseModifier === ts.SyntaxKind.TypeKeyword ? "type " : ""}${parts.join(", ")} from ${statement.moduleSpecifier.getText()};`);
     }
     const extraIcons = [...icons].filter(icon => !imports.has(icon));
     if (keyedFragment) header.push('import { Fragment } from "react";');

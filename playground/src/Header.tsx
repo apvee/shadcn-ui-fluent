@@ -1,10 +1,10 @@
+import type { ReactNode } from "react";
 import { MoonIcon, SunIcon } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { galleryAccent, galleryAccents } from "./demos/preview/gallery-accents";
 import type { Navigate } from "./navigation";
@@ -16,14 +16,14 @@ export const repository = "https://github.com/apvee/shadcn-ui-fluent";
 export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: Navigate }) {
   const { skin, setSkin, mode, setMode, activeAccent, setAccent } = theme;
   return (
-    <header className="sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:border-b-0 md:bg-sidebar md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-data-[skin=fluent]:ps-(--space-x-md) md:pe-4">
+    <header className="@container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:border-b-0 md:bg-sidebar md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-data-[skin=fluent]:ps-(--space-x-md) md:pe-4">
       <div className="flex items-center gap-2">
         <SidebarTrigger aria-label="Open catalog" aria-haspopup="dialog" className="md:hidden" />
         <a className="flex items-center gap-2.5 text-base whitespace-nowrap md:ms-2" aria-label={playgroundTitle}
           href="?" onClick={(event) => navigate(event, { view: "introduction" })}>
           <img src={import.meta.env.BASE_URL + "favicon.svg"} width={24} height={24} alt="" className="shrink-0" />
           <span>
-            <span className="hidden font-medium text-muted-foreground lg:inline">shadcn/ui </span>
+            <span className="hidden font-medium text-muted-foreground @min-[60rem]:inline">shadcn/ui </span>
             <span className="font-bold tracking-tight">Fluent</span>
           </span>
           <Separator orientation="vertical" aria-hidden="true" className="h-5 data-vertical:self-center" />
@@ -31,25 +31,19 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
         </a>
       </div>
       <div className="playground-header-actions col-span-full row-start-2 flex flex-wrap items-center gap-1.5 md:col-auto md:row-auto md:flex-nowrap md:gap-2">
-        <Tabs value={skin} onValueChange={(value) => {
-          if (value === "nova" || value === "fluent") setSkin(value);
-        }}>
-          <TabsList aria-label="Theme">
-            <TabsTrigger value="nova">Nova</TabsTrigger>
-            <TabsTrigger value="fluent"><span>Fluent<span className="max-[25rem]:sr-only"> Design</span></span></TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Tabs value={mode} onValueChange={(value) => {
-          if (value === "light" || value === "dark") setMode(value);
-        }}>
-          <TabsList aria-label="Appearance">
-            <TabsTrigger value="light" title="Light" aria-label="Light"><SunIcon /></TabsTrigger>
-            <TabsTrigger value="dark" title="Dark" aria-label="Dark"><MoonIcon /></TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div role="radiogroup" aria-label="Theme" className="flex rounded-lg bg-muted p-0.5">
+          <Preference name="skin" value="nova" checked={skin === "nova"} onChange={() => setSkin("nova")}>Nova</Preference>
+          <Preference name="skin" value="fluent" checked={skin === "fluent"} onChange={() => setSkin("fluent")}>
+            <span>Fluent<span className="max-[25rem]:sr-only"> Design</span></span>
+          </Preference>
+        </div>
+        <div role="radiogroup" aria-label="Appearance" className="flex rounded-lg bg-muted p-0.5">
+          <Preference name="mode" value="light" title="Light" checked={mode === "light"} onChange={() => setMode("light")}><SunIcon /></Preference>
+          <Preference name="mode" value="dark" title="Dark" checked={mode === "dark"} onChange={() => setMode("dark")}><MoonIcon /></Preference>
+        </div>
         {activeAccent && (
           <>
-            <Label className="max-[56rem]:sr-only" htmlFor="gallery-accent">Fluent accent</Label>
+            <Label className="@max-[53rem]:sr-only" htmlFor="gallery-accent">Fluent accent</Label>
             <Select modal={false} items={galleryAccents} value={activeAccent} onValueChange={(value) => setAccent(galleryAccent(value))}>
               <SelectTrigger id="gallery-accent" className="w-33">
                 <SelectValue />
@@ -76,6 +70,17 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
         <TooltipContent side="bottom" align="end">View repository on GitHub</TooltipContent>
       </Tooltip>
     </header>
+  );
+}
+
+function Preference({ children, title, ...radio }: {
+  name: string; value: string; title?: string; checked: boolean; onChange: () => void; children: ReactNode;
+}) {
+  return (
+    <label title={title} className="relative flex h-7 items-center rounded-md px-1.5 text-sm font-medium text-muted-foreground hover:text-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ring forced-colors:has-checked:underline forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none [&_svg]:size-4">
+      <input type="radio" aria-label={title} className="absolute inset-0 size-full cursor-pointer opacity-0" {...radio} />
+      {children}
+    </label>
   );
 }
 

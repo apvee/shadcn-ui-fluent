@@ -1,10 +1,10 @@
 # Fluent Design for shadcn/ui
 
-**[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)** · [Releases](https://github.com/apvee/shadcn-ui-fluent/releases)
+**[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)** · [Changelog](CHANGELOG.md) · [Releases](https://github.com/apvee/shadcn-ui-fluent/releases)
 
 Apply Fluent Design colors, typography, radii, shadows and interaction states to an existing **shadcn/ui Base Nova** app with Tailwind CSS 4. Keep your components and switch the theme with `data-skin="fluent"`. A [FluentProvider](#wrap-the-app-in-fluentprovider) can supply your own Fluent tokens. [Standalone mode](#use-the-css-in-standalone-mode) uses the official web light and dark defaults.
 
-[Installation](#install-into-an-existing-base-nova-app) · [Standalone](#use-the-css-in-standalone-mode) · [FluentProvider](#wrap-the-app-in-fluentprovider) · [Portals](#keep-overlays-in-the-provider) · [Attribute reference](#theme-attribute-reference) · [Migration](#migrating-from-050)
+[Installation](#install-into-an-existing-base-nova-app) · [Standalone](#use-the-css-in-standalone-mode) · [FluentProvider](#wrap-the-app-in-fluentprovider) · [Portals](#keep-overlays-in-the-provider) · [Attribute reference](#theme-attribute-reference) · [Upgrade from 0.9.0](#upgrade-from-090-to-100) · [Verified configurations](#verified-configurations) · [Migration from 0.5.0](#migrating-from-050)
 
 ## Install into an existing Base Nova app
 
@@ -34,6 +34,34 @@ Activate the theme on the app root, for example `<html data-skin="fluent">` or `
 
 For an update, repeat the command, changing the ref if you pinned one. Review any conflicts in copied files before accepting replacements. Keep your own overrides in a separate stylesheet and recheck the alias diff on every update. Avoid blanket `--overwrite`.
 
+### Upgrade from 0.9.0 to 1.0.0
+
+**The 1.0.0 candidate is unreleased.** Use a local build from the matching source checkout. The default GitHub branch and previously published archives may contain different CSS.
+
+**Registry installs.** In three non-interactive upgrades from 0.9.0, shadcn CLI 4.24.1 returned exit code 0 with `add -y` and closed stdin while leaving nine of ten stylesheets at 0.9.0. The entry file `tailwind.css` is unchanged, so checking its imports alone misses this failure.
+
+1. Save your changes and compare the installed files with the original 0.9.0 files. Move custom rules into an app stylesheet loaded after the theme. Back up your main Tailwind stylesheet too.
+2. Run `pnpm build:registry` in the matching source checkout with workspace dependencies installed. From your app, run `npx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/theme.json` for `src/index.css` or `app/globals.css`. For `src/app/globals.css`, use `theme-src-app.json` instead. Resolve each conflict interactively. Only use `--overwrite` after confirming the managed files contain no customizations you need to keep.
+3. Compare all 13 managed files (ten stylesheets and three license files) with the matching checkout. Run this read-only check from the checkout root.
+
+```sh
+pnpm check:upgrade /absolute/path/to/styles/shadcn-ui-fluent
+```
+
+Alternatively, run the script from any directory. It lives in the source checkout.
+
+```sh
+node /path/to/checkout/scripts/check-upgrade.mjs /path/to/styles/shadcn-ui-fluent
+```
+
+Review missing or different files individually, resolve the conflicts and rerun the check. Inspect the app stylesheet separately. Keep one working relative import, review the first `@theme inline` block and check for later duplicate aliases.
+
+**Archive installs.** Replace the 0.9.0 dependency with the [local 1.0.0 archive](#manual-installation-from-the-archive), refresh the app lockfile and keep the existing `@apvee/shadcn-ui-fluent/tailwind.css` import. The registry file check applies only to copied files.
+
+**Both methods.** The 53 inline aliases and 467 public `--fluent-*` aliases are unchanged. Keep your own aliases and Nova defaults. Private fallback names may change, including the numeric `--nova-f-*` identifiers in this build. Use public Fluent aliases or provider tokens in custom CSS.
+
+Rebuild the app and check [table density](#table-density-and-states), especially headers with sorting and checkboxes. Verify [Tabs and Sidebar selection](#selection-and-keyboard-focus) and open a dialog under a custom accent. Its [portal](#keep-overlays-in-the-provider) should inherit the same tokens as the trigger. Press Escape and check that focus returns. For [server rendering](#server-rendering-with-nextjs-app-router), confirm that the page and trigger appear before hydration. The 17 [typography roles](#typography) are optional.
+
 ### Updating the split stylesheets
 
 The v0.8.0 release uses the earlier five-file layout. Follow these steps when upgrading a registry installation to the ten-file layout in this checkout. Archive users can replace the package and keep the same CSS import.
@@ -51,6 +79,8 @@ pnpm install --frozen-lockfile
 pnpm build:registry
 pnpm test:registry
 ```
+
+The build checks both JSON items against the manifest and the current CSS and licenses. Run `pnpm check:registry` to verify an existing build without rewriting it. Rebuild after any change to the distributed files.
 
 Then run the following command **from your app**, substituting the absolute path and the appropriate item filename (`theme.json` or `theme-src-app.json`).
 
@@ -167,7 +197,9 @@ Use this optional setup to share Fluent Design tokens through `FluentProvider`. 
 pnpm add @fluentui/react-components@9.75.3
 ```
 
-Save the [portal helper](#keep-overlays-in-the-provider) below alongside your existing `App.tsx`. At the React entry point, wrap `App` and pass `webLightTheme` or `webDarkTheme` through the `theme` prop. Put `data-skin="fluent"` on the provider to activate the shadcn overrides. Apply `dark` to that same element for dark mode. The `mode` prop keeps the Fluent tokens and Tailwind’s `dark:` utilities in sync.
+For server rendering, follow the [Next.js example](#server-rendering-with-nextjs-app-router) below.
+
+For a client-rendered app such as Vite, save the [portal helper](#keep-overlays-in-the-provider) below alongside your existing `App.tsx`. At the React entry point, wrap `App` and pass `webLightTheme` or `webDarkTheme` through the `theme` prop. Put `data-skin="fluent"` on the provider to activate the shadcn overrides. Apply `dark` to that same element for dark mode. The `mode` prop keeps the Fluent tokens and Tailwind’s `dark:` utilities in sync.
 
 ```tsx
 // src/main.tsx
@@ -219,13 +251,13 @@ const theme = {
 }
 ```
 
-`FluentProvider` exposes the theme as CSS variables on its DOM element. The package resolves its aliases from these variables, so shadcn buttons use the same primary, hover and pressed colors, and focus indicators use the Fluent accent. The built-in Fluent values serve as fallbacks for tokens the provider does not supply. [Fluent UI token architecture](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/docs/architecture/design-tokens.md)
+`FluentProvider` exposes the theme as CSS variables on its DOM element. The package resolves its aliases from these variables, so primary buttons use the same resting, hover and pressed colors. The `colorCompoundBrandStroke` token controls focus rings that use `--ring`. Sidebar menu buttons and chart surfaces use `colorStrokeFocus2` for their keyboard focus outlines. The built-in Fluent values serve as fallbacks for tokens the provider does not supply. [Fluent UI token architecture](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/docs/architecture/design-tokens.md)
 
 ### Keep overlays in the provider
 
 Menus, selects, dialogs and tooltips can render outside the DOM subtree where they were declared. For each popup to inherit the active Fluent values, its portal destination must be inside both the `FluentProvider` and the `data-skin="fluent"` scope.
 
-The example above wraps `App` with the following helper for existing shadcn Base Nova components. Save it in `src/PortalBoundary.tsx`. It uses Base UI to give nested portals a destination inside the provider.
+The client-only example above wraps `App` with the following helper for existing shadcn Base Nova components. Save it in `src/PortalBoundary.tsx`. It uses Base UI to give nested portals a destination inside the provider.
 
 ```tsx
 // src/PortalBoundary.tsx
@@ -249,6 +281,38 @@ export function PortalBoundary({ children }: PropsWithChildren) {
 
 For a nested provider with its own tokens, place another `PortalBoundary` inside that provider around the triggers. Keep the destination mounted when the theme changes. When you own a Base UI portal directly, pass an element inside the provider to its `container` prop. Other portal implementations need their own destination setting. A portal mounted at `document.body` outside a scoped provider can lose that provider’s values.
 
+### Server rendering with Next.js App Router
+
+Keep page content and triggers in the server HTML. `PortalBoundary` mounts its children in the browser, so wrapping the entire page leaves that subtree empty until hydration. Render a client provider around the normal page children and place the helper around just the dialog content. The trigger stays in the same `Dialog` and the popup inherits the provider’s tokens.
+
+```tsx
+// src/ProjectDialog.tsx
+"use client"
+
+import {
+  Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+import { PortalBoundary } from "./PortalBoundary"
+
+export function ProjectDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger>Open project</DialogTrigger>
+      <PortalBoundary>
+        <DialogContent>
+          <DialogTitle>Project</DialogTitle>
+          <DialogDescription>Review project details.</DialogDescription>
+        </DialogContent>
+      </PortalBoundary>
+    </Dialog>
+  )
+}
+```
+
+Render `<ProjectDialog />` next to the page content inside the active Fluent scope. With JavaScript disabled, the heading and trigger should still appear. With JavaScript enabled, open the dialog and press Escape to return focus to the trigger.
+
+This helper creates its own Base UI Popover root. Keep a Popover trigger and its content under the same root. For a server-rendered Popover trigger, use the public Base UI portal’s `container` prop directly when composing the popup. For a standalone full-page theme on `<html>` with no scoped provider, the default body portal already inherits the skin.
+
 ## Theme attribute reference
 
 These examples use the standard Base Nova exports from `@/components/ui/`. Import the named components from the matching files (`alert`, `card`, `input`, `input-group`, `textarea`, `combobox`, `select`, `native-select`, `table` and `progress`). Each TSX fragment goes inside a component’s return value. Keep the original slots and component props.
@@ -256,6 +320,7 @@ These examples use the standard Base Nova exports from `@/components/ui/`. Impor
 | Attribute | Set it on | Purpose |
 |---|---|---|
 | [`data-skin`](#theme-scope-and-token-boundaries) | App or section root | Opt into Fluent |
+| [`data-typography`](#typography) | Text element | Apply one Fluent text role |
 | [`data-token-boundary`](#theme-scope-and-token-boundaries) | Descendant that defines local Fluent variables | Recompute aliases |
 | [`data-intent`](#alert) | `Alert` | Status colors |
 | `data-appearance` | [Card](#card), [fields](#form-fields), [Table](#table-density-and-states) | Choose a surface for this component |
@@ -265,6 +330,38 @@ These examples use the standard Base Nova exports from `@/components/ui/`. Impor
 | [`data-indeterminate`](#progress) | Generated by Base UI on `Progress` | Use `value={null}` |
 
 Values are case-sensitive. Omit an optional attribute to use the component default. For presence selectors (`data-token-boundary`, `data-card-selection`), even `"false"` counts as present. Use `undefined` to remove them. Only the Fluent scope adds the appearances below. Standard Nova props, native states and existing shadcn styles still work in Nova, including its selected table rows. Light and dark use the same markup with different token values.
+
+### Typography
+
+Use `data-typography` on a text element inside the Fluent scope to apply a [Fluent UI React v9 text style](https://storybooks.fluentui.dev/react/?path=/docs/components-text--docs). Choose the HTML tag for document structure and the role for its appearance. The attribute sets the base font family, size, line height and weight. Headings and paragraphs without it keep their existing styles.
+
+```tsx
+<section data-skin="fluent">
+  <h2 data-typography="large-title">Project settings</h2>
+  <p data-typography="body-2">Manage access to this project.</p>
+  <span data-typography="caption-1" className="font-semibold">Last updated today</span>
+</section>
+```
+
+Compare all 17 optional roles in the Playground’s [Fluent typography](https://apvee.github.io/shadcn-ui-fluent/?component=typography#fluent-typography) example.
+
+The theme generates these 17 roles from Fluent’s `typographyStyles`. The table shows default web metrics in pixels. Provider tokens can change them.
+
+| Role | Size / line height | Weight |
+|---|---|---|
+| `display` | 68 / 92 | 600 |
+| `large-title` | 40 / 52 | 600 |
+| `title-1` | 32 / 40 | 600 |
+| `title-2` | 28 / 36 | 600 |
+| `title-3` | 24 / 32 | 600 |
+| `subtitle-1` | 20 / 28 | 600 |
+| `subtitle-2`, `subtitle-2-stronger` | 16 / 22 | 600, 700 |
+| `body-2` | 16 / 22 | 400 |
+| `body-1`, `body-1-strong`, `body-1-stronger` | 14 / 20 | 400, 600, 700 |
+| `caption-1`, `caption-1-strong`, `caption-1-stronger` | 12 / 16 | 400, 600, 700 |
+| `caption-2`, `caption-2-strong` | 10 / 14 | 400, 600 |
+
+These rules live in the components layer. Tailwind utilities on the same element can override individual properties, as in the caption above. Unknown roles add no styles. For text inside a styled control, put the role on a child span so the control keeps its own layout and state styles.
 
 ### Theme scope and token boundaries
 
@@ -390,13 +487,13 @@ The existing `orientation` prop sets `data-orientation`. Vertical fields use the
 
 Table and Data Table use the same `Table` (slot `table`). Put both attributes on that element. `data-appearance="card"` styles its existing direct parent `table-container` with `--card`, rounded corners and `shadow4`. Keep filters and pagination outside that container. Omitted or unknown appearances leave it flat. Card’s own appearance values have no special meaning here.
 
-| `data-size` on Table | Minimum body cell content height | Card radius with default tokens |
+| `data-size` on Table | Minimum header and body cell content height | Card radius with default tokens |
 |---|---|---|
 | Omitted, `medium` or unknown | 44 px | `--radius-xl` (12 px) |
 | `small` | 34 px | `--radius-lg` (8 px) |
 | `extra-small` | 24 px | `--radius-sm` (4 px) |
 
-The two compact sizes have explicit selectors. Medium is the base rule. Rows grow with their contents. Medium and Small use 1 px separators. Extra small uses smaller type and no separator. The header uses 32 px and a Base Nova checkbox needs at least 32 px of vertical space. Additional clipping wrappers may hide the shadow.
+The two compact sizes have explicit selectors. Medium is the base rule. Rows grow with their contents. Medium and Small use 1 px separators. Extra small uses 12/16 px text and no separator. Headers and sort buttons follow the same density as body cells. A Base Nova checkbox still needs at least 32 px of vertical space. Additional clipping wrappers may hide the shadow.
 
 ```tsx
 <Table data-appearance="card" data-size="small">
@@ -435,6 +532,12 @@ These hooks belong to the component markup. Use the existing props and state API
 | Command, Select, Combobox and menus | `data-selected`, `data-highlighted` and `data-popup-open` track the current option or submenu. Keyboard highlighting can persist when the pointer leaves. |
 | Calendar and Date Picker | `data-selected-single`, `data-range-start`, `data-range-middle` and `data-range-end` follow the date selection. |
 | Toast | `data-type` follows the toast’s `type` option. The theme recognizes `info`, `success`, `warning`, `error` and `loading`. |
+
+### Selection and keyboard focus
+
+Tabs keep the same medium label weight (500 by default) in both states. Color and the surface or line indicator show selection without resizing the tab. Active Sidebar items use semibold (600 by default) within a stable row width.
+
+Try Button and Input in [Interaction states](https://apvee.github.io/shadcn-ui-fluent/?#interaction-states) on the Playground’s Introduction page. Follow the links to Tabs and Sidebar to compare selection, or open Dialog and press Escape to check that focus returns to its trigger.
 
 ### Migrating from 0.5.0
 
@@ -481,9 +584,27 @@ Use ordinary Tailwind utilities. No custom merge configuration is needed. The th
 
 The radius scale from xs through 4xl is 2, 4, 6, 8, 12, 16, 24 and 24 px with the standard web themes. The `rounded-sm`, `rounded-md` and `rounded-lg` utilities use distinct Fluent tokens for small, medium and large controls. Text sizes xs through 5xl use paired Fluent sizes and line heights. Larger sizes scale Hero1000. Additional weights derive from regular and bold. Explicit leading and tracking utilities retain their relative Tailwind values. Spin, ping, pulse and bounce keep Tailwind keyframes. Use `motion-reduce:animate-none` for decorative movement.
 
+### Component sizing
+
+The visual reference is Fluent UI React v9 (`@fluentui/react-components` 9.75.3). The theme keeps the Nova markup, interaction model, icon set and the radius scale above. A component with no direct counterpart uses the closest matching Fluent parts.
+
+The standard medium text Button is 32 px tall and prefers 96 px of width. Flex rows can shrink to the label. Default Select and Combobox triggers use a 250 px minimum capped by the container. Supply a width utility for a specific layout. A standard Dialog or AlertDialog can grow to 600 px and scrolls on short screens. Render portals inside the same skin and provider boundary as their triggers.
+
+The standard Switch measures 40 × 20 px and the small Switch measures 32 × 16 px. Slider and determinate Progress use a 4 px track with `colorNeutralBackground6` and a compound brand fill. Check the contrast of both colors together when customizing a provider.
+
 Horizontal Button Groups mirror their outer corners and shared borders in an RTL container. Set `dir="rtl"` on the group or a parent. Vertical groups keep their top and bottom corners.
 
 Destructive buttons and badges on translucent surfaces and destructive menu items use `colorStatusDangerForeground2` at rest. Field error text and invalid borders follow Fluent Field and Input (`colorPaletteRedForeground1` and `colorPaletteRedBorder2`). Override those separately from status colors. Alert dialog padding follows the vertical and horizontal XXL tokens independently.
+
+### Icon sizing
+
+Nova controls the size of application icons, including SVGs supplied to Alert, Button, Toggle and menu items. With the default spacing scale, small text Buttons and Toggles use 14 px. Standard and large variants use 16 px. Icon-only Buttons use 12 px for `icon-xs` and 16 px for `icon-sm`, `icon` and `icon-lg`. When Nova supplies no size, the application or icon library sets it.
+
+Structural glyphs follow Fluent UI React v9 where applicable. Dialog and Sheet close icons, Carousel arrows and Pagination navigation arrows use 20 px. In a table header with `aria-sort`, the theme treats the trailing SVG in the sort button as a 12 px sort arrow.
+
+To override an action icon’s default, set a size utility on the SVG, as in `<Button><Mail className="size-5" />Send</Button>`, or set its width and height in an inline style. SVG attributes such as `width` or a library's `size` prop alone can be overridden by Nova utilities. Badge uses an important 12 px rule. The theme preserves that constraint. Custom illustrations and charts keep their own layout.
+
+The stock breadcrumb separator mirrors a single SVG in RTL. For a custom, non-directional separator, set `style={{ scale: "none" }}` on the SVG.
 
 ### Spacing and scoped overrides
 
@@ -501,11 +622,11 @@ Compile external classes with the same Tailwind entry point. Register sources ig
 
 In browsers supporting OKLab color mixing, all 26 numbered color families use Fluent anchors at 500. Lighter and darker steps mix the anchor with white or black in OKLab. These are derived shades, so check text contrast in context. The full palette is declared inside the scope so external CSS can read `var(--color-blue-500)` even if the build uses a single shade. Precompiled CSS with fixed values cannot inherit these mappings. Put the stylesheet inside each shadow root that renders components and keep its portal target in the same scope.
 
-In a source checkout, run `pnpm --dir theme --silent report` from the workspace root after installing dependencies. The JSON includes every provider property, fallback, semantic mapping, derived shade and Tailwind override.
+In a source checkout, run `pnpm --dir theme --silent report` from the workspace root after installing dependencies. The JSON lists the 467 provider aliases with light and dark defaults, semantic and private mappings, radii, shadows, Tailwind defaults, scoped token values and derived shades. For the 53 `@theme inline` aliases, inspect `items[].cssVars.theme` in [registry.json](registry.json) or the inline block in [fluent.generated.css](theme/css/fluent.generated.css).
 
 ## Fluent Playground
 
-The [Playground](playground/README.md) is a Vite app that compares Nova and Fluent across the component catalog. Run these commands from the workspace root.
+The [Playground](playground/README.md) is a Vite app that compares Nova and Fluent across the component catalog. The 68 catalog pages cover the 64 Base Nova component files, Form (a registry entry that uses Base UI directly), Data Table, Date Picker and Typography. Run these commands from the workspace root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -517,6 +638,22 @@ The [theme](theme/) and [Playground](playground/) share one pnpm lockfile. The P
 Run `pnpm test` to check the theme, registry installations and Playground. Run `pnpm build` to regenerate the theme and [registry manifest](registry.json), validate both items, and build the Playground. The CLI installs only files from the theme and the project license.
 
 See [Contributing](CONTRIBUTING.md) for the update workflow, generated files and checks to run before submitting a change.
+
+## Verified configurations
+
+These results cover local checks of the candidate on 17 December 2026. Both consumer apps used React and React DOM 19.2.3, Tailwind CSS 4.3.5 and pnpm 11.17.0. The component baseline was Base Nova with Base UI 1.9.0. Provider examples used Fluent UI React 9.75.3.
+
+| Configuration | Coverage and result |
+|---|---|
+| macOS arm64, Node 22.20.0, pnpm 10.33.4 | Workspace tests, type checking, production build with the Pages base path and both registry items passed. |
+| shadcn CLI 4.24.1 | Fresh and repeated installs passed for all three documented stylesheet paths. For 0.9.0 conflicts, follow the [upgrade checks](#upgrade-from-090-to-100). |
+| Vite 8.4.2 | Registry and archive, each standalone and with a provider. Type checking, production builds and popup checks at 390 and 1250 px passed, including custom branding and focus restoration. |
+| Next.js 16.5.2 | Archive only. Production Turbopack build, dynamic SSR and prerendered pages passed with and without a provider. Chromium checks covered initial HTML, hydration, dialogs, menus, focus, light and dark modes and emulated forced colors. Registry paths were checked with the CLI only. |
+| Chromium 148.0.7778.96 | Full Playground suite passed with Playwright 1.60.0, including keyboard focus, RTL, forced colors and six accent and mode combinations. |
+| WebKit 26.4 | Targeted Playwright checks passed for typography, Nova, dark mode, provider changes, dialog focus and horizontal overflow at 320, 390 and 768 px. |
+| Firefox 150.0.2 | Unverified. The browser timed out before loading the page. |
+
+The checks did not cover Safari, physical devices, screen readers or a remote GitHub Actions run.
 
 ## Compatibility and provenance
 

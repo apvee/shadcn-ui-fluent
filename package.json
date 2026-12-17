@@ -9,7 +9,10 @@
   "scripts": {
     "dev": "pnpm --dir playground dev",
     "build:theme": "pnpm --dir theme build",
-    "build:registry": "pnpm build:theme && node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry",
+    "build:registry": "pnpm build:theme && node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry && pnpm check:registry",
+    "check:upgrade": "node scripts/check-upgrade.mjs",
+    "check:archive": "node scripts/check-archive.mjs",
+    "check:registry": "node theme/scripts/generate-theme.ts --check && node scripts/generate.mjs --check && node scripts/check-registry.mjs",
     "build:playground": "pnpm --dir playground build",
     "build": "pnpm build:registry && pnpm build:playground",
     "typecheck": "pnpm --dir theme typecheck && pnpm --dir playground typecheck",

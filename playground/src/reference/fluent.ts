@@ -1,3 +1,5 @@
+import { typographyStyles } from "@fluentui/react-theme";
+
 type Extension = {
   target: string;
   attribute: string;
@@ -31,7 +33,16 @@ const table: Extension[] = [
   },
 ];
 
+export const typographyRoles = Object.keys(typographyStyles).map(name =>
+  name.replace(/([A-Z0-9])/g, "-$1").toLowerCase()
+);
+
 export const extensions: Record<string, Extension[]> = {
+  typography: [{
+    target: "h2", attribute: "data-typography", values: typographyRoles,
+    description: "Use any semantic text element. The role sets font family, size, line height and weight. Explicit Tailwind utilities can override each property.",
+    example: '<h2 data-typography="large-title">Project settings</h2>',
+  }],
   alert: [{
     target: "Alert", attribute: "data-intent", values: ["info", "success", "warning", "error"],
     description: "Defaults to info, or error with the destructive variant. A recognized intent takes precedence over that fallback.",

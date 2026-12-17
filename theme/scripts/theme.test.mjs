@@ -3,8 +3,11 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+import { transform } from "lightningcss";
 import postcss from "postcss";
-import { tokens, webDarkTheme, webLightTheme } from "@fluentui/react-theme";
+import { tokens, typographyStyles, webDarkTheme, webLightTheme } from "@fluentui/react-theme";
+import { accentTokens, fallbackName } from "./fluent-tokens.ts";
 import { overrideTokens } from "./tailwind.ts";
 
 const providerProperties = new Set(Object.values(tokens).map(value => value.match(/^var\((--[\w-]+)/)[1]));
@@ -25,6 +28,21 @@ test("the browser stylesheet offers official fallbacks and provider-first aliase
   assert.doesNotMatch(css, /^\s*--colorBrandBackground:/m);
 });
 
+test("compact fallback names are unique across the full provider catalog", () => {
+  const keys = Object.keys(tokens);
+  assert.equal(new Set(keys.map(fallbackName)).size, keys.length);
+  assert.match(fallbackName("colorPaletteRedBackground3"), /^--nova-f-\d+$/);
+  for (const key of accentTokens) assert.equal(fallbackName(key), "--nova-fallback-" + key);
+});
+
+test("private fallback declarations use consecutive IDs without gaps for shared defaults", async () => {
+  const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
+  const ids = new Set(Array.from(css.matchAll(/^  --nova-f-(\d+):/gm), match => match[1]));
+  assert.ok(ids.size > 0);
+  let next = 0;
+  for (const id of ids) assert.equal(id, String(next++));
+});
+
 test("all Fluent tokens retain their official values and provider-first aliases", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
   const skin = '[data-skin="fluent"]';
@@ -42,12 +60,14 @@ test("all Fluent tokens retain their official values and provider-first aliases"
     return values;
   }
 
-  const light = declarations(skin, "--nova-fallback-");
-  const dark = declarations(`${skin}.dark`, "--nova-fallback-");
+  const light = declarations(skin, "--nova-");
+  const dark = declarations(`${skin}.dark`, "--nova-");
   const aliases = declarations(boundary, "--fluent-");
   const official = Object.entries(tokens);
   assert.equal(official.length, 467);
-  assert.equal(light.size, official.length);
+  const used = new Set();
+  const pairs = new Map();
+  const reserved = new Set(accentTokens.map(key => `--nova-fallback-${key}`));
   for (const [key, value] of dark) {
     assert.ok(light.has(key), key);
     assert.notEqual(value, light.get(key), `Redundant dark value for ${key}`);
@@ -61,14 +81,33 @@ test("all Fluent tokens retain their official values and provider-first aliases"
     const [, property, constant] = parsed;
     const expectedLight = webLightTheme[key] ?? constant;
     const expectedDark = webDarkTheme[key] ?? constant;
-    const fallback = `--nova-fallback-${key}`;
     assert.notEqual(expectedLight, undefined, `Missing official light fallback for ${key}`);
     assert.notEqual(expectedDark, undefined, `Missing official dark fallback for ${key}`);
-    assert.equal(light.get(fallback), String(expectedLight), `Light ${key}`);
-    assert.equal(dark.get(fallback) ?? light.get(fallback), String(expectedDark), `Dark ${key}`);
-    assert.equal(aliases.get(`--fluent-${key}`), `var(${property}, var(${fallback}))`, `Alias ${key}`);
+    const alias = aliases.get(`--fluent-${key}`);
+    const named = alias?.match(/, var\((--nova-(?:fallback-[\w-]+|f-\d+))\)\)$/)?.[1];
+    if (accentTokens.includes(key)) {
+      assert.equal(named, `--nova-fallback-${key}`, key);
+    } else {
+      assert.ok(!reserved.has(named), `Accent leaked into ${key}`);
+      assert.equal(Boolean(named), expectedLight !== expectedDark, key);
+    }
+    if (named) {
+      used.add(named);
+      assert.equal(alias, `var(${property}, var(${named}))`, key);
+      assert.equal(light.get(named), String(expectedLight), `Light ${key}`);
+      assert.equal(dark.get(named) ?? light.get(named), String(expectedDark), `Dark ${key}`);
+      if (!reserved.has(named)) {
+        const pair = JSON.stringify([expectedLight, expectedDark]);
+        if (pairs.has(pair)) assert.equal(named, pairs.get(pair), `Duplicate fallback for ${key}`);
+        pairs.set(pair, named);
+      }
+    } else {
+      assert.equal(expectedLight, expectedDark, key);
+      assert.equal(alias, `var(${property}, ${expectedLight})`, key);
+    }
     assert.ok(!declared.has(property), `Provider-owned ${property} is redeclared`);
   }
+  assert.deepEqual(used, new Set(light.keys()), "Unused fallback");
 });
 
 test("the Fluent radius scale keeps small, medium and large controls distinct", async () => {
@@ -116,6 +155,26 @@ test("Tailwind preserves structural classes and exposes semantic values", async 
   assert.doesNotMatch(css, /^  --(?:spacing|breakpoint|container)(?:-|:)/m);
 });
 
+test("all 17 opt-in text roles use Fluent provider aliases below Tailwind utilities", async () => {
+  const root = postcss.parse(await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8"));
+  const roles = new Map();
+  root.walkRules(rule => {
+    if (!rule.selector.includes("data-typography")) return;
+    assert.equal(rule.parent.name, "layer");
+    assert.equal(rule.parent.params, "components");
+    roles.set(rule.selector, Object.fromEntries(rule.nodes.map(d => [d.prop, d.value])));
+  });
+  assert.equal(roles.size, 17);
+  for (const [name, style] of Object.entries(typographyStyles)) {
+    const role = name.replace(/([A-Z0-9])/g, "-$1").toLowerCase();
+    const actual = roles.get(`[data-skin="fluent"] [data-typography="${role}"]`);
+    for (const [property, value] of Object.entries(style)) {
+      const css = property.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+      assert.equal(actual?.[css], value.replace("var(--", "var(--fluent-"), role + " " + css);
+    }
+  }
+});
+
 test("every generated mapping resolves to a known variable without cycles", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
   const variables = new Map(Array.from(css.matchAll(/^  (--[\w-]+): (.*);$/gm), m => [m[1], m[2]]));
@@ -149,6 +208,24 @@ for (const node of postcss.parse(entryCss).nodes) {
   styles.set(file, css);
 }
 const overrides = [...styles].filter(([file]) => file !== "fluent.generated.css").map(([, css]) => css).join("\n");
+
+test("theme CSS stays below the distribution size budgets", t => {
+  // Measure the imported styles in cascade order, without the import statements.
+  const source = Buffer.from([...styles.values()].join(""));
+  const { code } = transform({ filename: "tailwind.css", code: source, minify: true });
+  const sizes = {
+    source: source.length,
+    minified: code.length,
+    gzip: gzipSync(code, { level: 9 }).length,
+    brotli: brotliCompressSync(code, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
+  };
+  const limits = { source: 200_000, minified: 175_000, gzip: 24_000, brotli: 20_000 };
+  t.diagnostic("Theme CSS bytes " + JSON.stringify(sizes));
+  const failures = Object.entries(limits)
+    .filter(([name, limit]) => sizes[name] >= limit)
+    .map(([name, limit]) => `${name} must be below ${limit} bytes, got ${sizes[name]}`);
+  assert.equal(failures.length, 0, failures.join("\n"));
+});
 
 test("the theme imports every stylesheet once and preserves cascade constraints", async () => {
   const files = await readdir(new URL("../css/", import.meta.url), { recursive: true });
@@ -221,8 +298,8 @@ test("override geometry follows scoped scales and preserves independent axes", (
   const table = styles.get("table.css");
   for (const [css, names] of [
     [surfaces, ["radius-lg", "nova-shadow-2xl", "font-weight-semibold"]],
-    [fields, ["space-y-2xs", "duration-normal", "nova-duration-ultra-fast", "ease-in", "ease-out"]],
-    [table, ["radius-xs", "nova-radius-control", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
+    [fields, ["radius-xs", "space-y-2xs", "duration-normal", "nova-duration-ultra-fast", "ease-in", "ease-out"]],
+    [table, ["nova-radius-control", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
     [overrides, ["nova-radius-circular", "nova-duration-faster", "nova-ease-linear"]],
   ]) {
     for (const name of names) assert.ok(css.includes("var(--" + name + ")"), name);
@@ -231,7 +308,7 @@ test("override geometry follows scoped scales and preserves independent axes", (
   assert.equal(overrides.match(/border-radius: var\(--nova-radius-control\)/g)?.length, 3);
   assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
   assert.match(surfaces, /padding: var\(--space-y-2xl\) var\(--space-x-2xl\)/);
-  assert.match(table, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
+  assert.match(fields, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
 });
 
 test("destructive actions use foreground ink on subtle surfaces", () => {
@@ -290,7 +367,7 @@ function inspectOverrides(css, file, used, declared = new Set()) {
       declared.add(decl.prop);
     }
     function check(name) {
-      assert.ok(!providerProperties.has(name) && !/^--(?:fluent-|nova-fallback-)/.test(name),
+      assert.ok(!providerProperties.has(name) && !/^--(?:fluent-|nova-fallback-|nova-f-)/.test(name),
         where + " directly uses " + name);
     }
     check(decl.prop);
@@ -316,7 +393,7 @@ test("override guard catches raw provider names, nested fallbacks and unused rol
   assert.throws(() => checkConsumers({}, new Set(["--nova-typo"]), new Set()), /Unknown variable/);
   for (const value of [
     "1px solid var(--colorNeutralStroke1)", "var(--border, var( --fluent-shadow4))",
-    "var(--nova-fallback-borderRadiusMedium)",
+    "var(--nova-fallback-colorBrandBackground)", "var(--nova-f-42)",
   ]) {
     assert.throws(() => inspectOverrides("a { border: " + value + " }", "sample.css", used),
       /sample.css:1 border directly uses --/);

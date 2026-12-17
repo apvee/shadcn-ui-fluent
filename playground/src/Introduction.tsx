@@ -1,8 +1,8 @@
-import { lazy, Suspense, useState, type MouseEvent } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { InteractionGuide } from "./InteractionGuide";
+import { RestoreFragment } from "./PageNavigation";
+import type { Navigate } from "./navigation";
 import { ProviderSkeleton } from "./LoadingSkeletons";
 
 const ProviderExample = lazy(() => import("./ProviderExample"));
@@ -10,7 +10,7 @@ const ProviderExample = lazy(() => import("./ProviderExample"));
 type IntroductionProps = {
   mode: "light" | "dark";
   repository: string;
-  navigate: (event: MouseEvent<HTMLAnchorElement>, destination: { view: "gallery" }) => void;
+  navigate: Navigate;
 };
 
 export function Introduction({ repository, navigate, mode }: IntroductionProps) {
@@ -22,31 +22,15 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         The theme changes their appearance while keeping the same markup, props and keyboard behavior.
       </p>
 
-      <section>
-        <h2>Compare the same controls</h2>
-        <p>
-          Edit the project name, then switch between Nova and Fluent Design in the header.
-          Your text stays in place. Try a different Fluent accent and tab through the controls to compare focus indicators.
-        </p>
-        <form className="flex max-w-md items-end gap-2 py-2" onSubmit={(event) => event.preventDefault()}>
-          <Field className="min-w-0">
-            <FieldLabel htmlFor="project-name">Project name</FieldLabel>
-            <Input id="project-name" defaultValue="Design review" />
-          </Field>
-          <Button type="reset">Reset</Button>
-        </form>
-        <p>
-          Open the <a href="?view=gallery" onClick={(event) => navigate(event, { view: "gallery" })}>Gallery</a> to
-          compare full examples, from a booking form to a dashboard chart.
-        </p>
-      </section>
+      <InteractionGuide navigate={navigate} />
+      <RestoreFragment />
 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
           Base Nova keeps the layout and spacing familiar. Fluent Design tokens set colors,
           typography, corner radii and shadows. Microsoft Copilot inspired the softer shapes of controls
-          and panels. A few targeted CSS rules refine details like hover and pressed states.
+          and panels. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography. A few targeted CSS rules refine details like hover and pressed states.
           The goal is a visual balance between Nova and Fluent, without aiming for a pixel-perfect match.
         </p>
       </section>

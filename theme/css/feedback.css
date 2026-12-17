@@ -1,19 +1,37 @@
-[data-skin="fluent"] [data-slot="badge"].rounded-4xl {
-  border-radius: var(--radius-md);
+[data-skin="fluent"] [data-slot="badge"] {
+  &.rounded-4xl { border-radius: var(--radius-md); }
+  &.px-2 { padding-inline: var(--space-x-sm-nudge); }
+  &.font-medium { font-weight: var(--font-weight-semibold); }
 }
 
-[data-skin="fluent"] [data-slot="progress"][data-indeterminate] {
-  & > [data-slot="progress-track"] {
-    background-color: var(--nova-track);
+[data-skin="fluent"] [data-slot="skeleton"] {
+  &.bg-muted { background-color: var(--nova-stencil); }
 
-    @media (forced-colors: active) {
-      background-color: CanvasText;
-    }
+  &.animate-pulse {
+    animation-duration: 1s;
+    @media (prefers-reduced-motion: reduce) { animation: none; }
+  }
+}
+
+[data-skin="fluent"] [data-slot="progress"] {
+  & > [data-slot="progress-track"].bg-muted {
+    background-color: var(--nova-track);
+    @media (forced-colors: active) { background-color: CanvasText; }
   }
 
-  & [data-slot="progress-indicator"] {
-    width: 33%;
+  & [data-slot="progress-indicator"].bg-primary {
     background-color: var(--nova-brand-active);
+    @media (forced-colors: active) { background-color: Highlight; }
+  }
+
+  & [data-slot="progress-indicator"].transition-all {
+    transition-property: width;
+    transition-duration: var(--duration-slow);
+    @media (prefers-reduced-motion: reduce) { transition-duration: 0s; }
+  }
+
+  &[data-indeterminate] [data-slot="progress-indicator"] {
+    width: 33%;
     background-image: linear-gradient(
       to right,
       var(--nova-track) 0%,
@@ -29,7 +47,6 @@
     }
 
     @media (forced-colors: active) {
-      background-color: Highlight;
       background-image: none;
     }
   }
@@ -75,6 +92,7 @@
 ) {
   --spinner-track: var(--nova-primary-border-contrast);
   --spinner-arc: var(--nova-primary-border);
+  fill: none;
   stroke: none;
   background: conic-gradient(
     from var(--nova-spinner-start, -30deg),
@@ -92,9 +110,11 @@
   animation: spin var(--nova-spinner-period) var(--nova-ease-linear) infinite,
     fluent-spinner-arc var(--nova-spinner-period) var(--default-transition-timing-function) infinite;
 
-  :is([data-slot="button"], [data-slot="badge"]).bg-primary > & {
-    --spinner-track: var(--nova-border-alpha);
-    --spinner-arc: var(--nova-border-on-primary);
+  @media (forced-colors: none) {
+    :is([data-slot="button"], [data-slot="badge"]).bg-primary > & {
+      --spinner-track: var(--nova-border-alpha);
+      --spinner-arc: var(--nova-border-on-primary);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -110,14 +130,26 @@
   }
 }
 
-[data-skin="fluent"] [data-slot="toast"] {
+[data-skin="fluent"] :is([data-slot="toast-content"].p-4, [data-sonner-toast].cn-toast[data-styled="true"]) {
+  padding: var(--space-y-md) var(--space-x-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="fluent"] :is([data-slot="toast"], [data-slot="toast-content"], [data-slot="trace-line"], [data-slot="trace-collapsible-trigger"]) {
+    transition-duration: 0s;
+  }
+}
+
+[data-skin="fluent"] :is([data-slot="toast"], [data-sonner-toast].cn-toast[data-styled="true"]) {
   border-radius: var(--nova-radius-control);
 
   &:not(:focus-visible) {
     border-color: var(--nova-transparent-border);
     box-shadow: var(--nova-shadow-md);
   }
+}
 
+[data-skin="fluent"] [data-slot="toast"] {
   &[data-type="info"] {
     --toast-icon-color: var(--nova-subdued-foreground);
   }
@@ -145,7 +177,24 @@
   background-color: var(--muted);
   border-color: var(--border);
   color: var(--foreground);
-  padding-inline-start: var(--space-x-md);
+  min-height: calc(var(--space-y-md) * 3);
+  &.px-2\.5 { padding-inline: var(--space-x-md); }
+  &.text-left { text-align: start; }
+
+  &:has(> [data-slot="alert-action"].absolute) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-x-sm);
+    overflow-wrap: anywhere;
+
+    &:has(> svg) { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+    & > [data-slot="alert-action"] {
+      position: static;
+      grid-column: -2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+  }
 
   &:where(
     [data-intent="error"],
@@ -170,9 +219,6 @@
 
   & > svg {
     color: var(--nova-alert-icon);
-    width: var(--text-lg);
-    height: var(--text-lg);
-    translate: none;
   }
 
   & [data-slot="alert-title"] {
@@ -182,4 +228,34 @@
   & [data-slot="alert-description"] {
     color: inherit;
   }
+}
+
+/* Destructive is a fill in the registry. Use status ink for text and diff marks. */
+[data-skin="fluent"] :is(
+  [data-slot="attachment"][data-state="error"] :is([data-slot="attachment-description"], [data-slot="attachment-media"]),
+  [data-slot="bubble"][data-variant="destructive"] > [data-slot="bubble-content"],
+  [data-slot="trace-line"][data-status="error"],
+  [data-slot="trace-collapsible-trigger"]:has([data-status="error"]),
+  [data-slot="code-block"][data-variant="destructive"] :is([data-slot="code-block-header"], [data-slot="code-block-title"])
+) {
+  color: var(--nova-danger-foreground-strong);
+}
+
+[data-skin="fluent"] [data-slot="code-block-line"][data-variant="removed"] {
+  &.bg-destructive\/10 { background-color: var(--nova-danger); }
+  &::after { color: var(--nova-danger-foreground-strong); }
+}
+
+[data-skin="fluent"] [data-slot="trace-line"][data-status="pending"] {
+  opacity: 1;
+}
+
+[data-skin="fluent"] [data-slot="trace-description"].text-muted-foreground\/70 {
+  color: var(--muted-foreground);
+}
+
+[data-skin="fluent"] [data-sonner-toast].cn-toast[data-styled="true"] [data-title] {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: var(--font-weight-semibold);
 }

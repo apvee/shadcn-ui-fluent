@@ -1,8 +1,3 @@
-/* Reserve space for the page scrollbar when a Fluent menu locks scrolling. */
-html:has(#root > .playground[data-skin="fluent"]) {
-  scrollbar-gutter: stable;
-}
-
 .playground {
   font-family: var(--nova-font-sans, "Geist Variable", sans-serif);
 }
@@ -26,14 +21,14 @@ html:has(#root > .playground[data-skin="fluent"]) {
   cursor: pointer;
 }
 
-.playground-catalog-list {
+.playground-catalog-list, .playground-scroll {
   --catalog-thumb: color-mix(in srgb, var(--sidebar-foreground) 28%, transparent);
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--catalog-thumb) transparent;
-  scroll-padding-block: .25rem;
 }
-.playground-catalog-list:is(:hover, :focus-within) {
+.playground-catalog-list { scroll-padding-block: .25rem; }
+:is(.playground-catalog-list, .playground-scroll):is(:hover, :focus-within) {
   --catalog-thumb: color-mix(in srgb, var(--sidebar-foreground) 55%, transparent);
 }
 /* Override SidebarContent's hidden scrollbar only in the catalog. */
@@ -43,21 +38,62 @@ html:has(#root > .playground[data-skin="fluent"]) {
   .playground-catalog-list::-webkit-scrollbar-thumb { background: var(--catalog-thumb); border-radius: 6px; }
 }
 
-.playground-content { scroll-margin-top: 9rem; }
-.playground-content:focus { outline: none; }
-.playground-content :is([data-example-title], #api-reference) { scroll-margin-top: 9rem; }
-@media (min-width: 64rem) {
-  .playground-page-header:has(button) {
-    position: sticky;
-    top: 3.5rem;
-    z-index: 19;
-    background: var(--background);
-    padding-block: .75rem;
-    margin-block: -.75rem .75rem;
-  }
+.playground-content {
+  --page-padding: clamp(1.05rem, 3vw, 2.8rem);
+  overflow: clip;
 }
-.playground-page { width: 100%; max-width: 102rem; margin-inline: auto; padding: clamp(1.05rem, 3vw, 2.8rem); }
-.playground-page-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.5rem; }
+.playground-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* Keep the scrollbar and portalled controls outside the fades. */
+@media (forced-colors: none) {
+  .playground-scroll::before, .playground-scroll::after {
+    content: "";
+    display: block;
+    position: sticky;
+    z-index: 19;
+    height: 16px;
+    pointer-events: none;
+  }
+  .playground-scroll::before {
+    top: 0;
+    margin-bottom: -16px;
+    background: linear-gradient(to bottom, var(--background), transparent);
+    opacity: var(--fade-top, 0);
+  }
+  .playground-scroll::after {
+    bottom: 0;
+    margin-top: -16px;
+    background: linear-gradient(to top, var(--background), transparent);
+    opacity: var(--fade-bottom, 0);
+  }
+  .playground-scroll:has(.playground-page :focus-visible)::before,
+  .playground-scroll:has(.playground-page :focus-visible)::after { opacity: 0; }
+}
+.playground-page:focus { outline: none; }
+.playground-scroll :is([data-example-title], #api-reference) { scroll-margin-top: 1rem; }
+.playground-page, .playground-page-header {
+  width: 100%;
+  max-width: 102rem;
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+.playground-page { padding-bottom: var(--page-padding); }
+.playground-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  flex: none;
+  gap: .8rem;
+  padding-block: var(--page-padding);
+}
+@media (width < 48rem), (height < 32rem) {
+  .playground-page-header { gap: .5rem; }
+}
 .playground-page-header h1 { font-size: clamp(1.7rem, 3.2vw, 2.8rem); line-height: 1.12; font-weight: 650; letter-spacing: -.025em; }
 .playground-page-header p { color: var(--muted-foreground); font-size: .92rem; margin-top: .6rem; }
 .playground-introduction { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; line-height: 1.65; }
@@ -95,7 +131,7 @@ html:has(#root > .playground[data-skin="fluent"]) {
 
 @media (width < 23rem) {
   .playground-header-actions { gap: .25rem; }
-  .playground-header-actions [data-slot="tabs-trigger"] { padding-inline: .25rem; }
+  .playground-header-actions [role="radiogroup"] label { padding-inline: .25rem; }
   .playground-header-actions #gallery-accent {
     flex: 1;
     min-width: 0;
@@ -154,7 +190,4 @@ html:has(.playground-source:modal) { overflow: hidden; }
 .playground-source:modal [data-source-code] { height: 100%; max-height: none; }
 
 /* Reserve the trigger's space until Suspense has mounted the examples. */
-.playground-page:not(:has([data-example-title])) .playground-index-trigger { visibility: hidden; }
-@media (min-width: 64rem) {
-  .playground-content .playground-gallery-item[data-example-title] { scroll-margin-top: 11rem; }
-}
+.playground-content:not(:has([data-example-title])) .playground-index-trigger { visibility: hidden; }

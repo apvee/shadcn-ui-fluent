@@ -1,3 +1,4 @@
+import { accentTokens, fallbackName } from "../../theme/scripts/fluent-tokens.ts";
 import { writeFileSync } from "node:fs";
 import { createDarkTheme, createLightTheme, teamsDarkTheme, teamsLightTheme, type BrandVariants, type Theme } from "@fluentui/react-theme";
 import type { GalleryAccent } from "../src/demos/preview/gallery-accents.ts";
@@ -19,17 +20,8 @@ const customAccents = {
   ],
 } satisfies Record<Exclude<GalleryAccent, "web">, [Theme, Theme]>;
 
-const accentTokens = [
-  "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
-  "colorBrandBackground2", "colorBrandBackgroundInvertedSelected",
-  "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
-  "colorBrandStroke1", "colorBrandStroke2Contrast", "colorCompoundBrandBackground",
-  "colorCompoundBrandStroke", "colorCompoundBrandStrokeHover", "colorCompoundBrandStrokePressed",
-  "colorCompoundBrandForeground1", "colorNeutralForeground2BrandSelected",
-] satisfies (keyof Theme)[];
-
 function rule(selector: string, theme: Theme) {
-  const declarations = accentTokens.map((key) => `  --nova-fallback-${key}: ${theme[key]};`).join("\n");
+  const declarations = accentTokens.map((key) => `  ${fallbackName(key)}: ${theme[key]};`).join("\n");
   return `${selector} {\n${declarations}\n}\n`;
 }
 

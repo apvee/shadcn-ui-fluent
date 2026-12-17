@@ -25,15 +25,22 @@ Keep experiments in a dedicated temporary directory. Remove the files and stop t
 
 Compare `git status --short --untracked-files=all` before and after the task. Review staged and unstaged diffs and run `git diff --check` and `git diff --cached --check`. Account for every changed file, including regenerated sources. Resolve any accidental changes from the task before considering it complete.
 
+## CSS size budgets
+
+Run `pnpm --dir theme test` to see the byte counts. The test concatenates the stylesheets imported by `theme/css/tailwind.css` in order and minifies them with the pinned Lightning CSS version. Keep the UTF-8 source below 200,000 bytes and the minified CSS below 175,000 bytes. The minified output must stay below 24,000 bytes with gzip level 9 and 20,000 bytes with Brotli quality 11. Use the pinned Node version for reproducible compression results.
+
 ## Before opening a pull request
 
 ```sh
 pnpm test
 pnpm typecheck
-pnpm build
+PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build
+pnpm check:archive
+pnpm --dir playground exec playwright install chromium
+PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm --dir playground test:browser
 ```
 
-Run the tests before the build so stale generated files are visible. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
+Run the tests before the build so stale generated files are visible. Use the same base path when building and previewing. The archive check packs the theme, installs it offline in a temporary app and verifies its files and public CSS export. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
 
 For dependency changes, commit the updated lockfile and run `pnpm audit`. Review the affected dependency paths and verify the affected examples after an update.
 

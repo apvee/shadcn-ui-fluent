@@ -7,7 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ComponentPage, SidebarExamples } from "./demos/ComponentPage";
 import { CatalogSidebar } from "./CatalogSidebar";
-import { BackToTop, OnThisPage, RestoreFragment } from "./PageNavigation";
+import { ApiReferenceHeading, BackToTop, OnThisPage, RestoreFragment } from "./PageNavigation";
 import { Header, playgroundTitle, repository } from "./Header";
 import { currentPage, getHref, label, views, type Page } from "./navigation";
 import { usePlaygroundTheme } from "./usePlaygroundTheme";
@@ -18,6 +18,7 @@ import { documentation } from "./reference/sources";
 import "./layout.css";
 
 const ComponentReference = lazy(() => import("./reference/ComponentReference"));
+const TypographyGuide = lazy(() => import("./TypographyGuide"));
 const Gallery = lazy(() => import("./demos/preview/Gallery"));
 const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview");
 
@@ -48,7 +49,7 @@ export default function App() {
     event.preventDefault();
     window.history.pushState(null, "", getHref(destination));
     setPage(destination);
-    window.scrollTo(0, 0);
+    document.querySelector(".playground-scroll")?.scrollTo(0, 0);
     document.getElementById("playground-content")?.focus({ preventScroll: true });
   }
 
@@ -67,17 +68,17 @@ export default function App() {
 
   return (
     <ThemeProvider attribute="class" forcedTheme={mode} enableSystem={false}>
-      <SidebarProvider className={`playground block min-h-screen bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
+      <SidebarProvider className={`playground block min-h-0 bg-background text-foreground ${mode === "dark" ? "dark" : ""}`}
         data-skin={skin} data-gallery-accent={activeAccent}>
         <PortalBoundary>
           <TooltipProvider>
             <a className="playground-skip" href="#playground-content">Skip to content</a>
-            <Header theme={theme} navigate={navigate} />
-            <div className="flex min-h-[calc(100dvh-3.5rem)] [--sidebar-width:15rem]">
-              <CatalogSidebar page={page} navigate={navigate} />
-              <SidebarInset id="playground-content" tabIndex={-1} className="playground-content min-w-0" aria-labelledby="playground-title"
-                data-component={page.view === "component" ? page.name : undefined}>
-                <div className="playground-page">
+            <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
+              <Header theme={theme} navigate={navigate} />
+              <div className="flex min-h-0 [--sidebar-width:15rem]">
+                <CatalogSidebar page={page} navigate={navigate} />
+                <SidebarInset className="playground-content min-w-0" aria-labelledby="playground-title"
+                  data-component={page.view === "component" ? page.name : undefined}>
                   <div className="playground-page-header">
                     <div>
                       <h1 id="playground-title">{title}</h1>
@@ -95,30 +96,35 @@ export default function App() {
                       </div>
                     )}
                   </div>
-                  {page.view === "introduction" && <Introduction mode={mode} repository={repository} navigate={navigate} />}
-                  {page.view === "gallery" && <Suspense fallback={<GallerySkeleton />}><Gallery /><RestoreFragment /></Suspense>}
-                  {page.view === "component" && (
-                    <div key={page.name} className="rounded-2xl bg-muted [&_[data-slot=example-content]]:rounded-xl [&_[data-slot=example-content]]:bg-background">
-                      <Suspense fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
-                        <ComponentPage name={page.name} />
-                        <RestoreFragment />
-                      </Suspense>
+                  <div className="playground-scroll">
+                    <div id="playground-content" tabIndex={-1} className="playground-page">
+                      {page.view === "introduction" && <Introduction mode={mode} repository={repository} navigate={navigate} />}
+                      {page.view === "gallery" && <Suspense fallback={<GallerySkeleton />}><Gallery /><RestoreFragment /></Suspense>}
+                      {page.view === "component" && (
+                        <div key={page.name} className="rounded-2xl bg-muted [&_[data-slot=example-content]]:rounded-xl [&_[data-slot=example-content]]:bg-background">
+                          <Suspense fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
+                            {page.name === "typography" && <TypographyGuide skin={skin} mode={mode} />}
+                            <ComponentPage name={page.name} />
+                            <RestoreFragment />
+                          </Suspense>
+                        </div>
+                      )}
+                      {page.view === "component" && (
+                        <section className="mx-auto mt-12 max-w-5xl border-t pt-8" aria-labelledby="api-reference">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <ApiReferenceHeading key={page.name} />
+                            <a className={buttonVariants({ variant: "link", size: "sm" })} href="#playground-content">Back to examples</a>
+                          </div>
+                          <Suspense fallback={<ReferenceSkeleton />}>
+                            <ComponentReference key={page.name} name={page.name} />
+                          </Suspense>
+                        </section>
+                      )}
                     </div>
-                  )}
-                  {page.view === "component" && (
-                    <section className="mx-auto mt-12 max-w-5xl border-t pt-8" aria-labelledby="api-reference">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 id="api-reference" tabIndex={-1} className="text-2xl font-semibold">API Reference</h2>
-                        <a className={buttonVariants({ variant: "link", size: "sm" })} href="#playground-content">Back to examples</a>
-                      </div>
-                      <Suspense fallback={<ReferenceSkeleton />}>
-                        <ComponentReference key={page.name} name={page.name} />
-                      </Suspense>
-                    </section>
-                  )}
-                </div>
-                <BackToTop />
-              </SidebarInset>
+                  </div>
+                  <BackToTop />
+                </SidebarInset>
+              </div>
             </div>
             <Toaster theme={mode} />
           </TooltipProvider>

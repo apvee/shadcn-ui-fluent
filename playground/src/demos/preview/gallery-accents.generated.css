@@ -12,10 +12,14 @@
   --nova-fallback-colorBrandStroke1: #5b5fc7;
   --nova-fallback-colorBrandStroke2Contrast: #c5cbfa;
   --nova-fallback-colorCompoundBrandBackground: #5b5fc7;
+  --nova-fallback-colorCompoundBrandBackgroundHover: #4f52b2;
+  --nova-fallback-colorCompoundBrandBackgroundPressed: #444791;
   --nova-fallback-colorCompoundBrandStroke: #5b5fc7;
   --nova-fallback-colorCompoundBrandStrokeHover: #4f52b2;
   --nova-fallback-colorCompoundBrandStrokePressed: #444791;
   --nova-fallback-colorCompoundBrandForeground1: #5b5fc7;
+  --nova-fallback-colorCompoundBrandForeground1Hover: #4f52b2;
+  --nova-fallback-colorCompoundBrandForeground1Pressed: #444791;
   --nova-fallback-colorNeutralForeground2BrandSelected: #5b5fc7;
 }
 
@@ -31,10 +35,14 @@
   --nova-fallback-colorBrandStroke1: #7f85f5;
   --nova-fallback-colorBrandStroke2Contrast: #3d3e78;
   --nova-fallback-colorCompoundBrandBackground: #7f85f5;
+  --nova-fallback-colorCompoundBrandBackgroundHover: #9299f7;
+  --nova-fallback-colorCompoundBrandBackgroundPressed: #7579eb;
   --nova-fallback-colorCompoundBrandStroke: #7579eb;
   --nova-fallback-colorCompoundBrandStrokeHover: #7f85f5;
   --nova-fallback-colorCompoundBrandStrokePressed: #5b5fc7;
   --nova-fallback-colorCompoundBrandForeground1: #7f85f5;
+  --nova-fallback-colorCompoundBrandForeground1Hover: #9299f7;
+  --nova-fallback-colorCompoundBrandForeground1Pressed: #7579eb;
   --nova-fallback-colorNeutralForeground2BrandSelected: #7f85f5;
 }
 
@@ -50,10 +58,14 @@
   --nova-fallback-colorBrandStroke1: #d83b01;
   --nova-fallback-colorBrandStroke2Contrast: #ffb498;
   --nova-fallback-colorCompoundBrandBackground: #d83b01;
+  --nova-fallback-colorCompoundBrandBackgroundHover: #e06a3f;
+  --nova-fallback-colorCompoundBrandBackgroundPressed: #c33400;
   --nova-fallback-colorCompoundBrandStroke: #d83b01;
   --nova-fallback-colorCompoundBrandStrokeHover: #e06a3f;
   --nova-fallback-colorCompoundBrandStrokePressed: #c33400;
   --nova-fallback-colorCompoundBrandForeground1: #d83b01;
+  --nova-fallback-colorCompoundBrandForeground1Hover: #e06a3f;
+  --nova-fallback-colorCompoundBrandForeground1Pressed: #c33400;
   --nova-fallback-colorNeutralForeground2BrandSelected: #d83b01;
 }
 
@@ -69,9 +81,13 @@
   --nova-fallback-colorBrandStroke1: #fe7948;
   --nova-fallback-colorBrandStroke2Contrast: #a52c00;
   --nova-fallback-colorCompoundBrandBackground: #fe7948;
+  --nova-fallback-colorCompoundBrandBackgroundHover: #ff865a;
+  --nova-fallback-colorCompoundBrandBackgroundPressed: #dd4f1b;
   --nova-fallback-colorCompoundBrandStroke: #fe7948;
   --nova-fallback-colorCompoundBrandStrokeHover: #ff865a;
   --nova-fallback-colorCompoundBrandStrokePressed: #dd4f1b;
   --nova-fallback-colorCompoundBrandForeground1: #fe7948;
+  --nova-fallback-colorCompoundBrandForeground1Hover: #ff865a;
+  --nova-fallback-colorCompoundBrandForeground1Pressed: #dd4f1b;
   --nova-fallback-colorNeutralForeground2BrandSelected: #fe7948;
 }

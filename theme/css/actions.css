@@ -138,8 +138,10 @@
       background-color: var(--background);
       color: var(--foreground);
 
-      &:where(.group\/button[aria-expanded="true"]) {
+      &:where(.group\/button[aria-expanded="true"], [aria-pressed="true"]) {
+        --nova-action-stroke: var(--nova-border-selected);
         background-color: var(--nova-background-selected);
+        color: var(--nova-foreground-selected);
       }
 
       &:hover {
@@ -148,7 +150,7 @@
         color: var(--nova-foreground-hover);
       }
 
-      &:is(:active:is(:hover, :focus-visible), :where([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"]) {
+      &:active:is(:hover, :focus-visible) {
         --nova-action-stroke: var(--nova-border-pressed);
         background-color: var(--nova-background-pressed);
         color: var(--nova-foreground-pressed);
@@ -226,6 +228,11 @@
       color: var(--nova-action-rest-text);
     }
 
+    &:where(.bg-transparent[aria-pressed="true"]) {
+      background-color: var(--nova-subtle-selected);
+      color: var(--nova-subdued-foreground-selected);
+    }
+
     &:where(.aria-expanded\:bg-muted[aria-expanded="true"]) {
       background-color: var(--nova-action-expanded);
     }
@@ -247,7 +254,7 @@
     }
   }
 
-  [data-skin="fluent"] .group\/button.bg-primary:where(:disabled, [aria-disabled="true"], [data-disabled]) {
+  [data-skin="fluent"] .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled="true"], [data-disabled]) {
     background-color: var(--nova-disabled);
     color: var(--nova-disabled-foreground);
     border-color: var(--nova-transparent-border);
@@ -255,7 +262,7 @@
   }
 
   [data-skin="fluent"] :is(
-    .group\/button:where(.aria-expanded\:bg-muted),
+    .group\/button:where(.aria-expanded\:bg-muted, .hover\:underline),
     .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
   ):where(
     :disabled, [aria-disabled="true"], [data-disabled]
@@ -302,7 +309,7 @@
     &:is(
       :focus, [data-highlighted],
       :where([data-slot="command-item"])[data-selected="true"],
-      :where([data-slot="dropdown-menu-sub-trigger"])[data-popup-open]
+      :where([data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"], [data-slot="menubar-sub-trigger"]):is([data-popup-open], [data-open])
     ) {
       background-color: var(--nova-action-hover);
       color: var(--nova-action-hover-text);
@@ -322,7 +329,7 @@
       color: var(--nova-action-hover-text);
     }
 
-    &:is(:active:is(:hover, :focus-visible), :where([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"]) {
+    &:active:is(:hover, :focus-visible) {
       background-color: var(--nova-action-pressed);
       color: var(--nova-action-pressed-text);
     }
@@ -331,7 +338,7 @@
 
 [data-skin="fluent"] :where(
   [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"],
-  [data-slot^="dropdown-menu-"]:is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
+  :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
 ) {
   --accent-foreground: currentColor;
 
@@ -348,11 +355,194 @@
     &:where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))):is(
       :hover, :focus, [data-highlighted],
       :where([data-slot="command-item"])[data-selected="true"],
-      :where([data-slot="dropdown-menu-sub-trigger"])[data-popup-open]
+      :where([data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"], [data-slot="menubar-sub-trigger"]):is([data-popup-open], [data-open])
     ) {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }
   }
+}
+
+@media (forced-colors: active) {
+  [data-skin="fluent"] :is(
+    :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"],
+    [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active],
+    [data-slot="navigation-menu-link"][aria-current="page"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Width is a preferred minimum in a flex row. Allow the spare space around
+   the label to shrink first, and let width utilities replace this default. */
+@layer components {
+  [data-skin="fluent"] [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7):not([class*=" w-"], [class^="w-"], [class*=":w-"], [class*="min-w-"]) {
+    width: 96px;
+    min-width: min-content;
+    &.h-7 { width: 64px; }
+
+    /* Let nested rows reserve space for adjacent icon actions.
+       The min-content floor still protects longer labels. */
+    &:is([data-slot="button-group"]:not([data-orientation="vertical"]) >
+         [data-slot="button-group"]:not([data-orientation="vertical"]) > *) {
+      width: 32px;
+    }
+  }
+
+  [data-skin="fluent"] [data-slot="button-group"].w-fit {
+    max-width: 100%;
+  }
+}
+
+[data-skin="fluent"] [data-slot="button"].group\/button.px-2\.5:is(.h-8, .h-9, .h-7).shrink-0 {
+  flex-shrink: 1;
+}
+
+/* Composed triggers retain Nova's button classes but replace its slot.
+   Share type across slots and leave geometry with the owning control. */
+[data-skin="fluent"] :is(.group\/button, .group\/toggle) {
+  &.font-medium { font-weight: var(--font-weight-semibold); }
+
+  &:is(.h-6, .h-7) {
+    &.font-medium { font-weight: var(--font-weight-normal); }
+    &.text-\[0\.8rem\] {
+      font-size: var(--text-xs);
+      line-height: var(--tw-leading, var(--text-xs--line-height));
+    }
+  }
+
+  &.h-9.text-sm {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+}
+
+[data-skin="fluent"] :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"]) {
+  &.text-xs { line-height: var(--tw-leading, var(--text-sm--line-height)); }
+  &.font-medium { font-weight: var(--font-weight-semibold); }
+}
+
+[data-skin="fluent"] [data-slot="command-group"] [cmdk-group-heading] {
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-skin="fluent"] :is([data-slot="button"].group\/button, .group\/toggle) {
+  &.h-8.px-2\.5:not(.group\/toggle) { padding-inline: var(--space-x-md); }
+
+  &.h-7.text-\[0\.8rem\] { height: 24px; }
+  &.size-7:not([class*=" w-"], [class*=" h-"]) { width: 24px; height: 24px; }
+
+  &:is(.h-6, .h-7) {
+    &.px-2\.5 { padding-inline: var(--space-x-sm); }
+  }
+
+  &.h-9 {
+    height: 40px;
+    &.px-2\.5:not(.group\/toggle) { padding-inline: var(--space-x-lg); }
+  }
+
+  &.size-9:not([class*=" w-"], [class*=" h-"]) { width: 40px; height: 40px; }
+  &.group\/toggle.px-2\.5:has(> svg:only-child:not([data-icon])) {
+    padding-inline: var(--stroke-thin);
+    &.min-w-7 { min-width: 24px; }
+    &.min-w-9 { min-width: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { transition-duration: 0s; }
+}
+
+/* On narrow screens, reclaim padding and the small button gap before shrinking targets. */
+@media (width < 24rem) {
+  [data-skin="fluent"] [data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot="button"].group\/button.px-2\.5 {
+    padding-inline: var(--space-x-xs);
+    &.gap-1 { padding-inline: 0; gap: 0; }
+  }
+}
+
+/* Nova owns application icons. These controls supply their own glyphs. */
+[data-skin="fluent"] :is(
+  :is([data-slot="dialog-close"], [data-slot="sheet-close"]).absolute.size-7,
+  [data-slot="carousel-previous"], [data-slot="carousel-next"]
+) > svg:first-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+  width: 20px;
+  height: 20px;
+}
+
+[data-skin="fluent"] [data-slot="toggle-group"][data-orientation="horizontal"]:is([dir="rtl"], [dir="rtl"] *) >
+  [data-slot="toggle-group-item"][data-spacing="0"] {
+  &:first-child:not(:last-child) { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+  &:last-child:not(:first-child) { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+  &[data-variant="outline"]:not(:first-child) {
+    border-left-width: var(--stroke-thin);
+    border-right-width: 0;
+  }
+}
+
+/* Base UI supplies available width on the popup positioner. Preserve the
+   anchor for select and explicit width utilities on custom menus. */
+[data-skin="fluent"] :is(
+  [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
+  [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+  [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
+  [data-slot="select-content"], [data-slot="combobox-content"]
+) {
+  &.shadow-md { --tw-shadow: var(--nova-shadow-lg); }
+  @media (forced-colors: active) { border: var(--stroke-thin) solid CanvasText; }
+
+  &[data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"] {
+    min-width: min(160px, var(--available-width, 100vw));
+  }
+
+  &:is(.min-w-32, .min-w-36, .min-w-\[96px\]):not([class*=" w-"], [class^="w-"]),
+  &:is(.min-w-32, .min-w-36).w-\(--anchor-width\),
+  &.min-w-\[96px\].w-auto {
+    min-width: min(138px, var(--available-width, 100vw));
+    &:not([class*="max-w-"]) { max-width: min(300px, var(--available-width, 100vw)); }
+    &[data-slot="select-content"] {
+      min-width: min(160px, var(--available-width, 100vw));
+      &:not([class*="max-w-"]) { max-width: var(--available-width, 100vw); }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+[data-skin="fluent"] :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is(
+  [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]
+) {
+  &.py-1 { min-height: 32px; }
+  &.gap-1\.5 { gap: var(--space-x-xs); }
+
+  &[aria-haspopup="menu"] > svg.ml-auto:last-child:not([class*="size-"]) {
+    width: 20px;
+    height: 20px;
+  }
+  & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
+  &:is([dir="rtl"], [dir="rtl"] *) {
+    &[data-inset], &.pl-7 { padding-left: var(--space-x-sm-nudge); padding-right: 28px; }
+    & > .absolute.left-1\.5 { left: auto; right: var(--space-x-sm-nudge); }
+    &[aria-haspopup="menu"] > svg.ml-auto:last-child { scale: -1 1; }
+  }
+}
+
+[data-skin="fluent"] :is([data-slot="select-item"], [data-slot="combobox-item"]) {
+  &.py-1 { padding-block: var(--space-y-sm-nudge); }
+  &.pl-1\.5 { padding-left: var(--space-x-sm); }
+  & > .whitespace-nowrap.shrink-0 { flex-shrink: 1; white-space: normal; overflow-wrap: anywhere; }
+}
+
+[data-skin="fluent"] :is(
+  [data-slot="select-item"], [data-slot="combobox-item"],
+  [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
+  [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
+).pr-8:is([dir="rtl"], [dir="rtl"] *) {
+  padding-left: var(--space-x-3xl);
+  padding-right: var(--space-x-sm);
+  & > .absolute.right-2 { right: auto; left: var(--space-x-sm); }
+}
+
+[data-skin="fluent"] [data-slot="command-item"] > .ml-auto {
+  margin-left: 0;
+  margin-inline-start: auto;
 }

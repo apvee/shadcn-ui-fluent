@@ -28,6 +28,14 @@ jobs:
         env:
           PLAYGROUND_BASE: /shadcn-ui-fluent/
         run: pnpm build
+      - name: Pack and install the theme in an isolated app
+        run: pnpm check:archive
+      - name: Install Chromium for Playwright
+        run: pnpm --dir playground exec playwright install --with-deps chromium
+      - name: Test the Pages build in Chromium
+        env:
+          PLAYGROUND_BASE: /shadcn-ui-fluent/
+        run: pnpm --dir playground test:browser
       - name: Check for stale generated files
         run: git diff --exit-code
       - name: Upload Fluent Playground

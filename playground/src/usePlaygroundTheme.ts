@@ -7,17 +7,42 @@ const skinKey = "shadcn-ui-fluent-skin";
 const modeKey = "shadcn-ui-fluent-mode";
 const accentKey = "shadcn-ui-fluent-gallery-accent";
 
+function preference(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 export function usePlaygroundTheme(sidebarPreview: string | null) {
+  const host = sidebarPreview ? window.frameElement?.closest(".playground") : null;
   const [skin, setSkin] = useState<Skin>(() =>
-    sidebarPreview && localStorage.getItem(skinKey) === "nova" ? "nova" : "fluent"
+    sidebarPreview && (host ? host.getAttribute("data-skin") : preference(skinKey)) === "nova" ? "nova" : "fluent"
   );
-  const [mode, setMode] = useState<Mode>(() => localStorage.getItem(modeKey) === "dark" ? "dark" : "light");
-  const [accent, setAccent] = useState(() => galleryAccent(localStorage.getItem(accentKey)));
+  const [mode, setMode] = useState<Mode>(() =>
+    (host ? host.classList.contains("dark") : preference(modeKey) === "dark") ? "dark" : "light"
+  );
+  const [accent, setAccent] = useState(() =>
+    galleryAccent(host ? host.getAttribute("data-gallery-accent") : preference(accentKey))
+  );
   const activeAccent = skin === "fluent" ? accent : undefined;
 
   useEffect(() => {
+    if (host) {
+      // Embedded previews follow only their own catalog, even across multiple tabs.
+      const syncHost = () => {
+        setSkin(host.getAttribute("data-skin") === "nova" ? "nova" : "fluent");
+        setMode(host.classList.contains("dark") ? "dark" : "light");
+        setAccent(galleryAccent(host.getAttribute("data-gallery-accent")));
+      };
+      const observer = new MutationObserver(syncHost);
+      observer.observe(host, { attributeFilter: ["data-skin", "class", "data-gallery-accent"] });
+      syncHost();
+      return () => observer.disconnect();
+    }
     if (sidebarPreview) {
-      // Each embedded example has its own viewport and keyboard shortcuts.
+      // Standalone previews keep following the last saved preferences.
       const syncTheme = (event: StorageEvent) => {
         if (event.key === skinKey) setSkin(event.newValue === "nova" ? "nova" : "fluent");
         if (event.key === modeKey) setMode(event.newValue === "dark" ? "dark" : "light");
@@ -26,9 +51,17 @@ export function usePlaygroundTheme(sidebarPreview: string | null) {
       window.addEventListener("storage", syncTheme);
       return () => window.removeEventListener("storage", syncTheme);
     }
-    localStorage.setItem(skinKey, skin);
-    localStorage.setItem(modeKey, mode);
-    localStorage.setItem(accentKey, accent);
+  }, [host, sidebarPreview]);
+
+  useEffect(() => {
+    if (sidebarPreview) return;
+    try {
+      localStorage.setItem(skinKey, skin);
+      localStorage.setItem(modeKey, mode);
+      localStorage.setItem(accentKey, accent);
+    } catch {
+      // React state still holds the current choices when storage is unavailable.
+    }
   }, [skin, mode, accent, sidebarPreview]);
 
   useEffect(() => {

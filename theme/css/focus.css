@@ -27,8 +27,45 @@
   outline-offset: var(--stroke-thick);
 }
 
+/* The divider doubles as a drag handle even without the optional grip. */
+[data-skin="fluent"] :is([data-slot="resizable-handle"].bg-border, [data-slot="scroll-area-thumb"]) {
+  @media (forced-colors: none) {
+    background-color: var(--input);
+
+    &:hover {
+      background-color: var(--nova-input-hover);
+    }
+
+    &:is(:active, [data-separator="active"], [data-dragging]) {
+      background-color: var(--nova-input-pressed);
+    }
+
+    &[aria-disabled="true"] {
+      background-color: var(--nova-disabled-border);
+    }
+  }
+
+  & > .bg-border {
+    background-color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+    &:is(:hover, :active, [data-separator="active"], [data-dragging]) { background-color: Highlight; }
+    &[aria-disabled="true"] { background-color: GrayText; }
+  }
+}
+
+[data-skin="fluent"] [data-slot="resizable-handle"]:focus-visible {
+  outline: var(--nova-focus-width) solid var(--ring);
+  outline-offset: var(--stroke-thin);
+}
+
 @media (forced-colors: active) {
   [data-skin="fluent"] :is(
+    [data-slot="resizable-handle"]:focus-visible,
+    [data-slot="slider-thumb"]:has(> input:focus-visible),
     .focus-visible\:ring-3:focus-visible,
     .focus-visible\:ring-\[3px\]:focus-visible,
     .data-focus-visible\:ring-3[data-focus-visible],

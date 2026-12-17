@@ -36,8 +36,153 @@
   }
 
   /* Fluent Field and Input use palette red for validation, independently of status colors. */
+  & [data-slot="questionnaire-error"],
   & [data-slot="field-error"] {
     color: var(--nova-invalid-foreground);
+  }
+
+  /* Reserve the label column only for label-first fields, never for a
+     checkbox, switch or a card whose label contains the entire control. */
+  & [data-slot="field"][data-orientation="horizontal"]:has(> :is(input, textarea, [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="native-select-wrapper"])) {
+    & > [data-slot="field-label"].w-fit:first-child:not(.sr-only) {
+      flex: 0 1 33%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    & > .w-full:not([data-slot="field-label"]) {
+      flex: 1 1 0%;
+    }
+  }
+}
+
+/* Match stock utilities so cn() replacements keep their own dimensions. */
+[data-skin="fluent"] {
+  & :is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"], [data-slot="combobox-chips"]).px-2\.5 {
+    padding-inline: var(--space-x-md);
+  }
+
+  & textarea:is([data-slot="textarea"], [data-slot="input-group-control"]):not([rows]) {
+    &.min-h-16 {
+      min-height: 52px;
+    }
+    &.py-2 {
+      padding-block: var(--space-y-sm-nudge);
+    }
+  }
+
+  & [data-slot="input-group"] {
+    &:has(> [data-align="inline-start"]) > input.px-2\.5 {
+      padding-inline-start: var(--space-x-xs);
+    }
+    &:has(> [data-align="inline-end"]) > input.px-2\.5 {
+      padding-inline-end: var(--space-x-xs);
+    }
+  }
+
+  & [data-slot="input-group-addon"][data-align^="inline-"] {
+    &.gap-2 {
+      gap: var(--space-x-2xs);
+    }
+    &[data-align="inline-start"].pl-2 {
+      padding-left: 0;
+      padding-inline-start: var(--space-x-md-nudge);
+      margin-left: 0;
+    }
+    &[data-align="inline-end"].pr-2 {
+      padding-right: 0;
+      padding-inline-end: var(--space-x-md-nudge);
+      margin-right: 0;
+    }
+  }
+
+  & :is(
+    [data-slot="select-trigger"].w-fit:not([class*="min-w-"], [data-slot="button-group"]:not([data-orientation="vertical"]):has(> input[data-slot]) > *),
+    [data-slot="input-group"].w-auto.min-w-0:has(> input[role="combobox"])
+  ):not([class*="max-w-"]) {
+    min-width: min(250px, 100%);
+    max-width: 100%;
+  }
+
+  & :is([data-slot="native-select"], [data-slot="select-trigger"]) {
+    &[data-size="sm"] {
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+      &[class~="data-[size=sm]:h-7"] {
+        height: 24px;
+      }
+    }
+  }
+
+  & [data-slot="native-select"] {
+    padding-inline: var(--space-x-md) calc(var(--space-x-md-nudge) + 20px + 2 * var(--space-x-2xs));
+    &[data-size="sm"] {
+      padding-inline: var(--space-x-sm) calc(var(--space-x-sm-nudge) + 16px + 2 * var(--space-x-2xs));
+    }
+    & + [data-slot="native-select-icon"] {
+      right: auto;
+      inset-inline-end: var(--space-x-md-nudge);
+    }
+    &[data-size="sm"] + [data-slot="native-select-icon"] {
+      inset-inline-end: var(--space-x-sm-nudge);
+    }
+  }
+
+  & [data-slot="select-trigger"] {
+    &.pr-2.pl-2\.5:is(.w-fit, .w-full) {
+      padding-inline: var(--space-x-md) var(--space-x-md-nudge);
+    }
+    &.py-2 {
+      padding-block: 5px;
+    }
+    &.gap-1\.5 {
+      gap: var(--space-x-2xs);
+    }
+    &[data-size="sm"] {
+      &.pr-2.pl-2\.5 {
+        padding-inline: var(--space-x-sm) var(--space-x-sm-nudge);
+      }
+      &.py-2 {
+        padding-block: 3px;
+      }
+    }
+    & > [data-slot="select-value"].text-left {
+      text-align: start;
+      min-width: 0;
+    }
+  }
+
+  /* The composed Combobox trigger may carry the InputGroupButton slot. */
+  & :is(
+    [data-slot="combobox-trigger"],
+    [data-slot="input-group-addon"] > [data-slot="input-group-button"][aria-haspopup="listbox"],
+    [data-slot="select-trigger"][data-size="default"]:is(.w-fit, .w-full)
+  ) > svg.pointer-events-none.size-4:last-child,
+  & [data-slot="native-select"][data-size="default"] + [data-slot="native-select-icon"].size-4 {
+    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  & [data-slot="native-select"]:disabled + [data-slot="native-select-icon"],
+  & [data-slot="select-trigger"]:is(:disabled, [data-disabled]) > svg.pointer-events-none:last-child,
+  & [data-slot="input-group"]:has(> :is(input, textarea):disabled) > [data-slot="input-group-addon"] {
+    opacity: 1;
+    color: var(--nova-disabled-foreground);
+  }
+}
+
+/* Multiple options use the same check as a medium Checkbox. */
+[data-skin="fluent"] {
+  & [aria-multiselectable="true"] :is([data-slot="select-item"], [data-slot="combobox-item"])
+      > span.absolute.pointer-events-none.size-4 > svg:not([class*="size-"]),
+  & [data-slot="checkbox-indicator"] > svg:not([class*="size-"]),
+  & [data-slot="questionnaire-choice-indicator-check"].size-3\.5 {
+    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+      width: 12px;
+      height: 12px;
+    }
   }
 }
 
@@ -82,6 +227,10 @@
   &:where(:hover) {
     --nova-field-stroke: var(--nova-border-hover);
     --nova-field-stroke-bottom: var(--nova-input-hover);
+  }
+
+  &:where([data-slot="select-trigger"][data-placeholder]) {
+    --nova-field-ink: var(--nova-field-placeholder);
   }
 
   &:where(
@@ -154,7 +303,10 @@
     }
   }
 
-  &:where([aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"])) {
+  &:where(
+    [aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"]),
+    .cn-input-otp:has([data-slot="input-otp"][aria-invalid="true"]) [data-slot="input-otp-slot"]
+  ) {
     --nova-field-stroke: var(--nova-invalid-border);
     --nova-field-stroke-bottom: var(--nova-field-stroke);
     --nova-field-ring: var(--nova-invalid-border);
@@ -209,6 +361,7 @@
 
 /* Nova also dims the inner control or wrapper around the disabled field. */
 [data-skin="fluent"] :is(
+  .cn-input-otp:has([data-slot="input-otp"]:disabled),
   [data-slot="input-group-control"]:disabled,
   [data-slot="native-select-wrapper"]:has(> select:disabled)
 ) {
@@ -233,4 +386,215 @@
   &:where([data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
     border-color: var(--nova-disabled-border);
   }
+}
+
+/* The choice wrapper owns state in Questionnaire. Only paint its indicator. */
+[data-skin="fluent"] :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="questionnaire-choice"], [data-slot="switch"]) {
+  --nova-choice-border: var(--input);
+  --nova-choice-ink: var(--input);
+  --nova-choice-fill: var(--nova-transparent);
+  --nova-choice-brand: var(--nova-brand-active);
+  --nova-choice-stroke: var(--ring);
+  --nova-choice-dot: var(--nova-brand-foreground);
+
+  &:where(:hover) {
+    --nova-choice-border: var(--nova-input-hover);
+    --nova-choice-ink: var(--nova-input-hover);
+    --nova-choice-brand: var(--nova-brand-active-hover);
+    --nova-choice-stroke: var(--nova-ring-hover);
+    --nova-choice-dot: var(--nova-brand-foreground-hover);
+  }
+
+  &:where(:active) {
+    --nova-choice-border: var(--nova-input-pressed);
+    --nova-choice-ink: var(--nova-input-pressed);
+    --nova-choice-brand: var(--nova-brand-active-pressed);
+    --nova-choice-stroke: var(--nova-ring-pressed);
+    --nova-choice-dot: var(--nova-brand-foreground-pressed);
+  }
+
+  &:where([data-checked]:not([data-checked="false"])) {
+    --nova-choice-fill: var(--nova-choice-brand);
+    --nova-choice-border: var(--nova-choice-brand);
+    --nova-choice-ink: var(--nova-on-brand);
+  }
+
+  &:where(
+    [aria-checked="mixed"], [data-indeterminate],
+    [data-slot="radio-group-item"][data-checked],
+    [data-type="radio"][data-checked]:not([data-checked="false"])
+  ) {
+    --nova-choice-fill: var(--nova-transparent);
+    --nova-choice-border: var(--nova-choice-stroke);
+    --nova-choice-ink: var(--nova-choice-dot);
+  }
+
+  &:where([aria-invalid="true"], [data-invalid]:not([data-invalid="false"])) {
+    --nova-choice-border: var(--nova-invalid-border);
+  }
+
+  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
+    opacity: 1;
+    --nova-choice-border: var(--nova-disabled-border);
+    --nova-choice-ink: var(--nova-disabled-foreground);
+    --nova-choice-fill: var(--nova-transparent);
+
+    &:where([data-slot="switch"][data-checked]) {
+      --nova-choice-fill: var(--nova-disabled);
+    }
+    &:where([data-slot="questionnaire-choice"]),
+    & > [data-slot="questionnaire-choice-label"] [data-slot="questionnaire-choice-description"] {
+      color: var(--nova-disabled-foreground);
+    }
+  }
+
+  &:not([data-slot="questionnaire-choice"]),
+  & > [data-slot="questionnaire-choice-indicator"] {
+    border-color: var(--nova-choice-border);
+    background-color: var(--nova-choice-fill);
+    color: var(--nova-choice-ink);
+  }
+
+  /* Icon packages can override Nova's layered hidden utility. */
+  &:where([data-slot="questionnaire-choice"]):not([data-type="checkbox"][data-checked]:not([data-checked="false"]))
+    [data-slot="questionnaire-choice-indicator-check"] {
+    display: none;
+  }
+
+  & > [data-slot="questionnaire-choice-indicator"] > [data-slot="questionnaire-choice-indicator-dot"].size-2,
+  & > [data-slot="radio-group-indicator"] > span.size-2 {
+    &:not([class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
+      width: 10px;
+      height: 10px;
+    }
+    background-color: currentColor;
+  }
+
+  /* The dots, mixed square and thumb paint currentColor. Set their ink
+     directly so the indicator's background cannot override a system color. */
+  @media (forced-colors: active) {
+    --nova-choice-ink: Highlight;
+    &:where([data-slot="checkbox"]) { --nova-choice-ink: ButtonText; }
+    &:where([data-slot="switch"]) {
+      --nova-choice-ink: CanvasText;
+      &[data-checked] {
+        --nova-choice-fill: Highlight;
+        --nova-choice-ink: Canvas;
+      }
+    }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
+      --nova-choice-ink: GrayText;
+      --nova-choice-fill: Canvas;
+    }
+
+    & [data-slot="questionnaire-choice-indicator-dot"],
+    & > [data-slot="radio-group-indicator"] > span,
+    & > [data-slot="switch-thumb"],
+    &:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
+      forced-color-adjust: none;
+      color: var(--nova-choice-ink);
+    }
+  }
+}
+
+/* Mixed selection is identical in a table header and a standalone Checkbox. */
+[data-skin="fluent"] [data-slot="checkbox"]:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
+  width: var(--space-x-sm);
+  height: var(--space-y-sm);
+  border-radius: var(--radius-xs);
+  background-color: currentColor;
+  & > svg { display: none; }
+}
+
+[data-skin="fluent"] [data-slot="switch"] {
+  /* Use the actual track size for travel, including custom dimensions. */
+  padding: 1px;
+  transition-property: background-color, border-color, color;
+
+  &[data-size="default"] {
+    &[class~="data-[size=default]:w-[32px]"] { width: 40px; }
+    &[class~="data-[size=default]:h-[18.4px]"] { height: 20px; }
+  }
+
+  &[data-size="sm"] {
+    &[class~="data-[size=sm]:w-[24px]"] { width: 32px; }
+    &[class~="data-[size=sm]:h-[14px]"] { height: 16px; }
+  }
+
+  & > [data-slot="switch-thumb"] {
+    background-color: currentColor;
+    position: relative;
+    inset-inline-start: 0;
+    translate: none;
+    transition-property: inset-inline-start;
+  }
+
+  &[data-checked] > [data-slot="switch-thumb"] {
+    inset-inline-start: calc(100% - 16px);
+  }
+  &[data-size="sm"][data-checked] > [data-slot="switch-thumb"] {
+    inset-inline-start: calc(100% - 12px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &, & > [data-slot="switch-thumb"] {
+      transition: none;
+    }
+  }
+}
+
+[data-skin="fluent"] [data-slot="slider"] {
+  --nova-slider-color: var(--nova-brand-active);
+  /* Background6 keeps the filled segment distinct on dark surfaces, where
+     the reference NeutralStrokeAccessible rail approaches the brand color. */
+  --nova-slider-rail: var(--nova-track);
+
+  &:hover {
+    --nova-slider-color: var(--nova-brand-active-hover);
+  }
+  &:is(:active, [data-dragging]) {
+    --nova-slider-color: var(--nova-brand-active-pressed);
+  }
+  &:is([data-disabled], [aria-disabled="true"]) {
+    --nova-slider-color: var(--nova-disabled-foreground);
+    --nova-slider-rail: var(--nova-disabled);
+    & > [data-disabled] { opacity: 1; }
+  }
+
+  & > [data-base-ui-slider-control][data-orientation="horizontal"] { min-height: 32px; }
+  & > [data-base-ui-slider-control][data-orientation="vertical"] { min-width: 32px; }
+  & [data-slot="slider-track"] {
+    background-color: var(--nova-slider-rail);
+  }
+  & [data-slot="slider-range"] {
+    background-color: var(--nova-slider-color);
+  }
+  & [data-slot="slider-thumb"] {
+    width: 20px;
+    height: 20px;
+    background-color: var(--nova-slider-color);
+    border-color: var(--border);
+    box-shadow: inset 0 0 0 4px var(--background);
+  }
+
+  @media (forced-colors: active) {
+    & [data-slot="slider-track"] {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      outline: 1px solid CanvasText;
+    }
+    & [data-slot="slider-range"], & [data-slot="slider-thumb"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: CanvasText;
+      box-shadow: none;
+    }
+  }
+}
+
+[data-skin="fluent"] :is(
+  [data-slot="progress-label"], [data-slot="message-footer"], [data-slot="input-group-addon"],
+  [data-slot="button-group-text"], [data-slot="navigation-menu-trigger"]
+).font-medium {
+  font-weight: var(--font-weight-normal);
 }

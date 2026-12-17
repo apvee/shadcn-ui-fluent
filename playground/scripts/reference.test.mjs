@@ -64,7 +64,7 @@ test("theme attributes stay separate from the registry props and example-only at
     .filter(({ path }) => path.endsWith(".css"))
     .map(({ path }) => read(path)).join("\n")
   assert.deepEqual(Object.keys(extensions).sort(), [
-    "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea",
+    "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea","typography",
   ])
   for (const [name,entries] of Object.entries(extensions)) {
     for (const {target,attribute,values,example} of entries) {
