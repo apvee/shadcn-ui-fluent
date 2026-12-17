@@ -1,3 +1,4 @@
+// Historical comparison under the original data-skin root. See class-check.mjs for the proposed API.
 // Architecture audit only. Node 22.20.0. Use --browser for the React interaction checks.
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
@@ -24,7 +25,7 @@ for (const file of files) {
   assert.equal(createHash("sha256").update(readFileSync(join(pg, file))).digest("hex"), hashes[file], file)
 }
 console.log("Verified 64 pinned UI source files")
-const design = read("docs/audit-fluent/engine-design.md")
+const design = read("docs/audit-fluent/pilot.css").replaceAll(":where(.fluent)", ':where([data-skin="fluent"])')
 const samples = [...design.matchAll(/^@utility (fluent-[\w-]+) \{\n[\s\S]+?^\}$/gm)]
 assert.deepEqual(samples.map(m => m[1]), ["fluent-status-success", "fluent-focus"])
 const [status, focus] = samples.map(m => "\n" + m[0] + "\n")
