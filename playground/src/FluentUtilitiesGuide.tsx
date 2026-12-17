@@ -28,7 +28,7 @@ function Treatment({ item }: { item: typeof customUtilities[number] }) {
           <Button size="sm" variant="outline" aria-label={`Copy ${item.name} example`} onClick={copy}>Copy example</Button>
           <span role="status">{feedback}</span>
         </div>
-        <pre className="select-all whitespace-pre-wrap wrap-anywhere"><code>{item.example}</code></pre>
+        <pre className="select-all"><code>{item.example}</code></pre>
       </div>
     </details>
   );

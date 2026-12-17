@@ -1358,6 +1358,21 @@ test("Office orange follows hover and press on slider, radio and questionnaire c
   }
 });
 
+test("all introduction snippets stay readable without horizontal scrolling", async t => {
+  const page = await open(t, "", { width: 320, height: 800 });
+  const guide = page.locator(".playground-introduction");
+  await guide.waitFor();
+  await guide.locator("details").evaluateAll(nodes => {
+    for (const node of nodes) (node as HTMLDetailsElement).open = true;
+  });
+  await page.evaluate(() => document.fonts.ready);
+  const snippets = guide.locator("pre");
+  assert.ok(await snippets.count() >= 21);
+  assert.deepEqual(await snippets.evaluateAll(nodes => nodes
+    .filter(node => node.scrollWidth > node.clientWidth + 1)
+    .map(node => node.textContent?.slice(0, 40))), []);
+});
+
 test("the guide offers a complete copyable example for each treatment", async t => {
   const page = await open(t, "");
   const guide = page.locator("#fluent-utilities");
