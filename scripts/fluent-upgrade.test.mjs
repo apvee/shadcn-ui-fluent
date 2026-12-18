@@ -1,3 +1,4 @@
+import postcss from "postcss";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
@@ -53,7 +54,17 @@ for (const route of routes) {
         await writeFile(app.entry, source);
         const file = route === "archive" ? join(dirname(app.resolvedTheme), "fluent.generated.css") : app.entry;
         const css = await readFile(file, "utf8");
-        await writeFile(file, css.replace(/--color-primary:\s*var\(--primary\);/, ""));
+        // The runtime boundary defines the same property. Mutate only the compile-time alias.
+        const tree = postcss.parse(css);
+        let removed = 0;
+        tree.walkAtRules("theme", rule => {
+          if (rule.params === "inline") rule.walkDecls("--color-primary", decl => {
+            removed++;
+            decl.remove();
+          });
+        });
+        assert.equal(removed, 1);
+        await writeFile(file, tree.toString());
         await assert.rejects(verifyAliases(app), /color-primary/);
       });
     });
