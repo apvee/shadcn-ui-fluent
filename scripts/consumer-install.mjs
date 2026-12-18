@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -114,30 +114,29 @@ export function addRegistry(app, tree, overwrite = false) {
   });
 }
 
-function checkFiles(app, stale) {
-  const { status, stderr, stdout } = spawnSync(process.execPath,
-    [join(workspace, "scripts/check-upgrade.mjs"), "--app", app.root], { encoding: "utf8" });
-  assert.equal(status, stale ? 1 : 0, stderr + stdout);
-  if (stale) assert.match(stderr, /Different: .*\.css/);
-}
-
 async function install(app, tree) {
   if (app.route === "archive") {
     assert.equal(await installArchive(tree, app.root), app.resolvedTheme);
   } else {
-    if (tree === workspace && app.origin !== "fresh") {
-      addRegistry(app, tree);
-      checkFiles(app, true);
-    }
-    addRegistry(app, tree, tree === workspace && app.origin !== "fresh");
     const { items } = await manifest(join(tree, "registry.json"));
     const { files } = items.find(item => item.name === (app.route === "src/app/globals.css" ? "theme-src-app" : "theme"));
     assert.equal(files.length, tree === workspace ? 16 : 13);
+    const upgrade = tree === workspace && app.origin !== "fresh";
+    if (upgrade) {
+      addRegistry(app, tree);
+      let stale = false;
+      for (const { path, target } of files.filter(file => file.path.endsWith(".css"))) {
+        const installed = await read(join(app.root, managed, basename(path)));
+        assert.equal(installed, await read(join(app.previous.root, managed, basename(path))), target);
+        if (installed !== await read(join(tree, path))) stale = true;
+      }
+      assert.ok(stale, "Expected stale CSS before overwrite");
+    }
+    addRegistry(app, tree, upgrade);
     for (const { path, target } of files) {
       const folder = path.startsWith("theme/src/") ? "components/fluent" : managed;
       assert.equal(await read(join(app.root, folder, basename(path))), await read(join(tree, path)), target);
     }
-    if (tree === workspace) checkFiles(app, false);
   }
   assert.equal(await realpath(app.resolvedTheme), app.resolvedTheme);
 }

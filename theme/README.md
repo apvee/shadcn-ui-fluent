@@ -34,7 +34,7 @@ Choose the registry item from `tailwind.css` in `components.json`. Use these com
 
 These commands read the repository’s default branch. For a build from a different revision, use a matching published ref such as `"apvee/shadcn-ui-fluent/theme#REF"` with a full commit SHA in place of `REF`. For an unpublished checkout use the [local build](#try-the-registry-locally).
 
-Start with a clean working tree. Both items install the same 16 files in two locations. If an earlier install put TypeScript files alongside the CSS, [migrate those files](#move-existing-registry-providers) when upgrading.
+Start with a clean working tree. For an existing installation, [preview the upgrade](#upgrade-or-reinstall-a-registry-item) first. Both items install the same 16 files in two locations.
 
 | Registry target | Installed files |
 |---|---|
@@ -46,35 +46,34 @@ For example, with `"components": "@/components"` and `@/*` mapped to `./src/*`, 
 1. Review the diff after the CLI runs. The items request `@fluentui/react-components` and `@base-ui/react` by name to reuse existing dependencies. Check their resolved versions against the [requirements](#requirements). Pin compatible versions in the app if necessary.
 2. Check that the stylesheet imports the theme once, after Tailwind, animation and shadcn imports. For a different folder depth adjust the relative path.
 3. Review the first `@theme inline` block. The registry merges 53 mappings and may replace custom font, color, shadow or radius aliases. Preserve unrelated declarations and the Nova `:root` and `.dark` defaults. Keep all 53 managed aliases in the first block. A new block before it can cause shadcn to duplicate the mappings on reinstall.
-4. Keep local changes in app CSS. A successful CLI exit can leave old files in place. Resolve local changes explicitly before replacing managed files.
+4. Keep local style overrides in app CSS. Check both destinations for skipped changes, even if the CLI exits successfully.
 5. [Mount the provider](#wrap-the-app-in-fluentprovider) in your own entry point. The registry leaves `main.tsx`, `App.tsx`, `layout.tsx` and your theme manager in your hands.
 
-### Verify or reinstall a registry item
+### Upgrade or reinstall a registry item
 
-From the matching source checkout, point the verifier at the application directory containing `components.json`. This read-only command checks all 16 managed files across both locations, flags old copies of the providers or mode helper in the styles directory and verifies the theme import and 53 Tailwind mappings in the configured stylesheet. It checks app-local runtime versions against the peer ranges and warns when an installation is missing or hoisted. Verify those versions separately.
-
-```sh
-pnpm check:upgrade --app /absolute/path/to/app
-```
-
-Run it before repeating an installation of the same version and again after installing. The shadcn 4.24.1 CLI can duplicate the import if a formatter switches its double quotes to single quotes. Keep the one double-quoted import shown in the table above. If you have plain duplicate imports or a single-quoted import, review the stylesheet and run the following command to normalize just the theme import.
+Commit or back up your app first. Run these previews from the directory containing `components.json`. This example uses `src/index.css` and `@/components` under `src/`. Choose the [item for your stylesheet](#install-with-the-shadcn-cli) and use the same commit SHA or [local registry file](#try-the-registry-locally) throughout the upgrade. Replace `REF` below with the full SHA of the published commit you want to install.
 
 ```sh
-pnpm check:upgrade --app /absolute/path/to/app --fix-import
+npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#REF" --dry-run
+npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#REF" --diff src/index.css
+npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#REF" --diff src/components/fluent/FluentDocumentProvider.tsx
 ```
 
-Review the diff, run the read-only check again and keep the formatter from changing the import back before reinstalling. Resolve missing, conditional or misplaced imports and alias conflicts manually.
+`--dry-run` lists the proposed file actions, dependencies and CSS variable count. Use `--diff` with each changed path from that list. Without a path, shadcn 4.24.1 shows only the first five files and omits the app stylesheet. Neither preview checks for obsolete files or confirms which mappings take effect.
 
-For a comparison of just the 13 CSS and license files, run `pnpm check:upgrade /absolute/path/to/app/styles/shadcn-ui-fluent`. Use `--app` to verify the providers and the application stylesheet.
+1. Check the app stylesheet before reinstalling. Keep one unconditional, double-quoted theme import after the other imports and before any rules. A formatter switching to single quotes can cause a duplicate on reinstall. Remove only redundant copies by hand and preserve unrelated imports and comments.
+2. Run the same `add` command without preview flags. Use `--overwrite` only if you have saved local edits and intend to replace every conflicting file. Otherwise review the prompts and merge skipped changes manually. [Migrate any providers left in the styles directory](#move-existing-registry-providers).
+3. Recheck the import and compare the first top-level `@theme inline` block with `cssVars.theme` in the matching registry item. Keep each of the 53 mappings once. Preserve custom aliases and check later blocks for conflicting declarations or resets such as `--color-*: initial`.
+4. Review the Git diff, new files, manifest and lockfile. The CLI can reuse an incompatible dependency, so check the [resolved runtime versions](#requirements). Repeat the preview and account for any remaining differences. Build the app and test both modes and open popups.
 
-Pin the stylesheet and markup to one revision. Release root classes, component classes, portal containers, server HTML and hashed assets together. Keep the matching previous assets for open tabs until sessions expire. Restore the whole set together if a deployment fails.
+For rollback, restore the app and lockfile from your checkpoint and reinstall dependencies. Release root classes, component classes, portal containers, server HTML and hashed assets together. Keep the previous assets for open tabs until sessions expire. Restore the whole set together if a deployment fails.
 
 ### Move existing registry providers
 
 1. Save a clean checkpoint or backup. Check `styles/shadcn-ui-fluent/` for `FluentDocumentProvider.tsx`, `FluentSectionProvider.tsx` and `theme-mode.ts`. Review any local edits and any files already present in the new `fluent/` directory under your components alias.
 2. Install the matching registry item. Compare the old and new copies before replacing any local work. Keep both providers and their helper together. Update all imports and re-exports to use the [new provider paths](#wrap-the-app-in-fluentprovider).
 3. After confirming that nothing references the old copies and that local edits are preserved, remove only the obsolete TypeScript files from the styles directory. Keep the CSS, licenses and stylesheet import in place.
-4. Run `pnpm check:upgrade --app /absolute/path/to/app` from the matching checkout, review the diff and build your app. The `--fix-import` option only repairs the CSS import.
+4. Review the diff, build your app and confirm that the mounted providers use the new paths.
 
 ### Try the registry locally
 

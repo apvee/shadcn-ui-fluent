@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 import postcss from "postcss";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -27,7 +28,7 @@ test("the registry and the optional package distribute the same MIT notice", asy
   }
 });
 
-for (const { file, name, customized, paths, components, componentDir } of [
+for (const { file, name, customized, paths, inherited, components, componentDir } of [
   {
     file: "src/index.css", name: "theme", customized: true,
     paths: { "@/*": ["./src/*"] }, components: "@/components", componentDir: "src/components",
@@ -37,7 +38,7 @@ for (const { file, name, customized, paths, components, componentDir } of [
     paths: { "@/*": ["./*"] }, components: "@/components", componentDir: "components",
   },
   {
-    file: "src/app/globals.css", name: "theme-src-app", customized: true,
+    file: "src/app/globals.css", name: "theme-src-app", customized: true, inherited: true,
     paths: { "~/*": ["./src/*"] }, components: "~/shared/widgets", componentDir: "src/shared/widgets",
   },
 ]) {
@@ -62,7 +63,8 @@ for (const { file, name, customized, paths, components, componentDir } of [
       "app/layout.tsx": "// Keep existing layout",
       "src/app/layout.tsx": "// Keep existing src layout",
       "src/theme.ts": "// Keep host theme ownership",
-      "tsconfig.json": JSON.stringify({ compilerOptions: { paths } }),
+      ...(inherited && { "tsconfig.json": JSON.stringify({ extends: "./tsconfig.base.json" }) }),
+      [inherited ? "tsconfig.base.json" : "tsconfig.json"]: JSON.stringify({ compilerOptions: { paths } }),
       "components.json": JSON.stringify({
         style: "base-nova", rsc: file.includes("app/"), tsx: true,
         tailwind: { config: "", css: file, baseColor: "neutral", cssVariables: true },
@@ -88,7 +90,7 @@ ${customized ? `@theme inline {
     const install = (...args) => execFileSync(process.execPath, [
       "--import", mock, cli, "add", `apvee/shadcn-ui-fluent/${name}#${"a".repeat(40)}`, "-y", ...args,
     ], {
-      cwd: dir, stdio: "pipe",
+      cwd: dir, stdio: "pipe", encoding: "utf8",
       env: {
         ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r", npm_config_offline: "true",
         npm_config_update_notifier: "false", npm_config_cache: join(dir, "cache"), npm_config_ignore_scripts: "true",
@@ -108,7 +110,13 @@ ${customized ? `@theme inline {
         await put("package.json", inputs["package.json"]);
       });
     }
-    install("--dry-run");
+    const path = relative(dirname(file), dest).replaceAll("\\", "/");
+    const preview = install("--dry-run").replaceAll("\\", "/");
+    assert.ok(preview.includes(`${providerDir}/FluentDocumentProvider.tsx`), preview);
+    assert.ok(preview.includes(`${dest}/tailwind.css`), preview);
+    const cssDiff = install("--diff", file);
+    assert.ok(cssDiff.includes(`${path}/tailwind.css`), cssDiff);
+    assert.match(cssDiff, /--color-primary:\s*var\(--primary\)/);
     assert.equal(await read(file), before);
     assert.ok(!(await readdir(dir)).includes("styles"));
     assert.ok(!(await readdir(join(dir, componentDir))).includes("fluent"));
@@ -141,7 +149,6 @@ ${customized ? `@theme inline {
     assert.equal(values["color-primary"], "var(--primary)");
     assert.match(values["font-sans"], /^var\(--nova-font-sans,/);
     assert.match(values["shadow-md"], /^var\(--nova-shadow-md,/);
-    const path = relative(dirname(file), dest).replaceAll("\\", "/");
     assert.deepEqual(ast.nodes.filter((node) => node.name === "import").map((node) => node.params),
       ['"tailwindcss"', '"shadcn/tailwind.css"', `"${path}/tailwind.css"`]);
     assert.deepEqual(ast.nodes.filter((node) => node.type === "rule").map(String),
@@ -150,103 +157,29 @@ ${customized ? `@theme inline {
     assert.equal(await read(file), first);
     for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
     await assertInstalled();
-    const check = (...args) => spawnSync(process.execPath, [
-      join(root, "scripts/check-upgrade.mjs"), ...args,
-    ], { cwd: dir, encoding: "utf8" });
-    const checkStyles = () => check(join(dir, dest));
-    const checkApp = (...args) => check("--app", dir, ...args);
-    for (const result of [checkStyles(), checkApp()]) assert.equal(result.status, 0, result.stderr);
-
     if (file === "src/index.css") {
-      const statement = `@import "${path}/tailwind.css";`;
-      const quoted = statement.replaceAll('"', "'");
-
-      await t.test("an incompatible installed Base UI cannot pass the application check", async () => {
-        await put("node_modules/@base-ui/react/package.json", JSON.stringify({ version: "1.8.0" }));
-        const conflict = checkApp("--fix-import");
-        assert.equal(conflict.status, 1);
-        assert.match(conflict.stderr, /@base-ui\/react 1\.8\.0/);
-        assert.equal(await read(file), first);
-        await put("node_modules/@base-ui/react/package.json", JSON.stringify({ version: "1.9.0" }));
-        assert.equal(checkApp().status, 0);
-      });
-
-      await t.test("the app check rejects ineffective imports and alias conflicts without editing CSS", async t => {
-        t.after(() => put(file, first));
-        const original = first.replace(statement, quoted);
-        for (const [css, diagnostic] of [
-          [first.replace(statement, `/* ${statement} */`), /import/i],
-          [first.replace(statement, "") + "\n" + statement, /before/i],
-          [statement + "\n" + first.replace(statement, ""), /after/i],
-          [first.replace(statement, `@media print { ${statement} }`), /import/i],
-          [original.replace(quoted, quoted + " " + statement.replace(";", " layer(base);")), /import/i],
-          [original.replace(quoted, quoted + ` @import url("${path}/tailwind.css");`), /import/i],
-          [original.replace(quoted, quoted + ' @import "@apvee/shadcn-ui-fluent/tailwind.css";'), /import/i],
-          [original.replace(quoted, quoted + " " + statement.replace(";", " /* keep */;")), /import/i],
-          [original.replace(quoted, quoted + ' @import "tw-animate-css";'), /import/i],
-          [original.replace(quoted, quoted + ' @import "../../styles/shadcn-ui-fluent/tailwind.css";'), /import/i],
-          [original.replace("@theme inline", "@theme inline { --color-local: red; }\n@theme inline"), /first/i],
-          [original.replace("--color-primary: var(--primary);", ""), /--color-primary/],
-          [original.replace("--color-primary: var(--primary)", "--color-primary: red"), /--color-primary/],
-          [original.replace("'Geist Variable'", "'Geist  Variable'"), /--font-sans/],
-          [original + "\n@theme inline { --color-primary: var(--primary); }", /--color-primary/],
-          [original + "\n@theme { --color-primary: red; }", /--color-primary/],
-          [original + "\n@theme inline { --color-*: initial; }", /--color-\*/],
-        ]) {
-          await put(file, css);
-          const result = checkApp("--fix-import");
-          assert.equal(result.status, 1, result.stderr);
-          assert.match(result.stderr, diagnostic);
-          assert.equal(await read(file), css);
-        }
-      });
-
-      await t.test("repair preserves unrelated imports, comments, formatting and custom rules", async t => {
-        t.after(() => put(file, first));
-        const extra = `/* ${statement} */\n@import './other/tailwind.css';\n`;
-        const base = "\uFEFF" + first.replace(statement, extra + statement + " /* keep */")
-          .replace("'Geist Variable'", '"Geist Variable"')
-          .replaceAll("\n", "\r\n");
-        const variant = quoted.replace("/tailwind.css", "/./tailwind.css");
-        const changed = base.replace(statement + " /* keep */", variant + "\r\n" + statement + " /* keep */");
-        await put(file, changed);
-        const duplicate = checkApp();
-        assert.equal(duplicate.status, 1, duplicate.stderr);
-        assert.match(duplicate.stderr, /2 imports/);
-        assert.equal(await read(file), changed);
-        const repaired = checkApp("--fix-import");
-        assert.equal(repaired.status, 0, repaired.stderr);
-        assert.equal(await read(file), base);
-        assert.equal(checkApp().status, 0);
-      });
-
-      await t.test("repair refuses to write through a hard link", async t => {
-        const copy = join(dir, "linked.css");
-        t.after(async () => { await rm(copy); await put(file, first); });
-        const changed = first.replace(statement, quoted);
-        await put(file, changed);
-        await link(join(dir, file), copy);
-        const result = checkApp("--fix-import");
-        assert.equal(result.status, 1, result.stderr);
-        assert.match(result.stderr, /hard link/i);
-        assert.equal(await readFile(copy, "utf8"), changed);
+      await t.test("reinstall preserves an incompatible Base UI version in package.json", async t => {
+        t.after(() => put("package.json", inputs["package.json"]));
+        const manifest = JSON.parse(inputs["package.json"]);
+        manifest.dependencies["@base-ui/react"] = "1.8.0";
+        await put("package.json", JSON.stringify(manifest));
+        install();
+        assert.equal(JSON.parse(await read("package.json")).dependencies["@base-ui/react"], "1.8.0");
       });
     }
 
-    await t.test("only the app check rejects a stale provider in the components alias", async () => {
+    await t.test("reinstall preserves local provider edits until explicitly overwritten", async () => {
       const target = join(providerDir, "FluentSectionProvider.tsx");
       const current = await read(target);
       const local = "// Local provider change\n" + current;
       await put(target, local);
+      const diff = stripVTControlCharacters(install("--diff", target));
+      assert.match(diff, /-\s*\/\/ Local provider change/);
+      assert.equal(await read(target), local);
       install();
       assert.equal(await read(target), local);
-      assert.equal(checkStyles().status, 0);
-      const stale = checkApp();
-      assert.equal(stale.status, 1);
-      assert.match(stale.stderr, /Different: FluentSectionProvider\.tsx/);
       install("--overwrite");
       assert.equal(await read(target), current);
-      assert.equal(checkApp().status, 0);
     });
 
     await t.test("a successful CLI exit can leave all ten stylesheets stale", async () => {
@@ -255,17 +188,12 @@ ${customized ? `@theme inline {
       assert.equal(imported.length, 10);
       for (const name of imported) await put(join(dest, name), "/* previous version */\n");
       install();
-      const stale = checkStyles();
-      assert.equal(stale.status, 1);
       for (const name of imported) {
-        assert.ok(stale.stderr.includes(name), stale.stderr);
         assert.equal(await read(join(dest, name)), "/* previous version */\n");
       }
       // Only replace the managed files in this disposable fixture.
       install("--overwrite");
       await assertInstalled();
-      assert.equal(checkStyles().status, 0);
-      assert.equal(checkApp().status, 0);
       assert.equal(await read(file), first);
       for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
     });
@@ -279,23 +207,24 @@ ${customized ? `@theme inline {
         install("--overwrite");
         for (const path of legacy) assert.equal(await read(path), "// Local legacy provider\n");
         await assertProviders();
-        assert.equal(checkStyles().status, 0);
-        const result = checkApp();
-        assert.equal(result.status, 1, result.stderr);
-        assert.match(result.stderr, /legacy/i);
       });
 
-      const local = dest + "/fields.css";
-      const modified = await read(local) + "\n.local-field { color: red; }\n";
-      await put(local, modified);
-      install();
-      await rm(join(dir, dest, "LICENSE"));
-      const conflict = checkStyles();
-      assert.equal(conflict.status, 1);
-      assert.match(conflict.stderr, /fields\.css/);
-      assert.match(conflict.stderr, /LICENSE/);
-      assert.equal(await read(local), modified);
-      assert.equal(await read(file), first);
+      await t.test("preview identifies local CSS edits and a missing license before overwrite", async () => {
+        const local = join(dest, "fields.css");
+        const modified = await read(local) + "\n.local-field { color: red; }\n";
+        await put(local, modified);
+        await rm(join(dir, dest, "LICENSE"));
+        const preview = stripVTControlCharacters(install("--dry-run"));
+        assert.match(preview, /fields\.css\s+overwrite/);
+        assert.match(preview, /LICENSE\s+create/);
+        assert.equal(await read(local), modified);
+        assert.ok(!(await readdir(join(dir, dest))).includes("LICENSE"));
+        install();
+        assert.equal(await read(local), modified);
+        install("--overwrite");
+        await assertInstalled();
+        assert.equal(await read(file), first);
+      });
     }
   });
 }

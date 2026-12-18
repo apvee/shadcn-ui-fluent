@@ -6,6 +6,14 @@ import { join, sep } from "node:path";
 
 const json = async path => JSON.parse(await readFile(path, "utf8"));
 
+// Keep fixture commands independent of pnpm's injected npm_config_* options.
+export const offlineEnv = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key))),
+  npm_config_offline: "true",
+  npm_config_update_notifier: "false",
+  COREPACK_ENABLE_NETWORK: "0",
+};
+
 function pnpm(args, options) {
   // Reuse the runner selected by the workspace, including Corepack installations.
   const runner = process.env.npm_execpath;
@@ -38,9 +46,7 @@ export async function installArchive(root, dir, { archive, manager = "npm" } = {
   assert.deepEqual(entries.sort(), expected.map(file => "package/" + file).sort(), "Unexpected archive contents");
 
   const app = join(dir, "package.json");
-  // Keep the consumer independent of pnpm's injected npm_config_* options and user cache.
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^npm_config_/i.test(name)));
-  env.npm_config_update_notifier = "false";
+  const env = offlineEnv;
   let installed = join(dir, "node_modules", "@apvee", "shadcn-ui-fluent");
   if (manager === "pnpm") {
     pnpm(["add", "--offline", "--ignore-scripts", "--store-dir", join(dir, "store"), archive], { cwd: dir, env });

@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { basename, join, sep } from "node:path";
 import { promisify } from "node:util";
+import { offlineEnv } from "./archive-install.mjs";
 
 const root = join(import.meta.dirname, "..");
 const runtime = ["@fluentui/react-components", "@base-ui/react"];
@@ -79,10 +80,17 @@ export async function installProviderFixture(dir, registryDir = join(root, "dist
     server.close();
   }
   assert.ok(requests > 0);
-  for (const name of runtime) {
-    assert.ok(json(file).dependencies[name], `CLI did not install ${name}`);
+  // npm checks ranges at the source. The offline fixture uses pnpm file: overrides.
+  const { peerDependencies } = json(join(root, "theme/package.json"));
+  const peers = Object.entries(peerDependencies).map(([name, range]) => `${name}@${range}`);
+  const matches = JSON.parse(execFileSync("npm", ["ls", "--offline", "--depth=0", "--json", ...peers], {
+    cwd: join(root, "playground"), env: offlineEnv,
+  }));
+  for (const name of ["react", "react-dom", ...runtime]) {
+    assert.ok(json(file).dependencies[name], `Missing fixture dependency: ${name}`);
     const installed = realpathSync(join(dir, "node_modules", name));
     assert.ok(installed.startsWith(join(dir, "node_modules", ".pnpm") + sep), installed);
+    assert.equal(matches.dependencies?.[name]?.version, versions[name], `Expected ${name} ${peerDependencies[name]}`);
     assert.equal(json(join(installed, "package.json")).version, versions[name]);
   }
   for (const { path, content } of JSON.parse(item).files) {
