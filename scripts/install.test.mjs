@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
@@ -11,6 +11,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const registry = JSON.parse(await readFile(join(root, "registry.json"), "utf8"));
 const cli = join(root, "node_modules/shadcn/dist/index.js");
 const mock = new URL("./github-fixture.mjs", import.meta.url).href;
+const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts"];
+const dest = "styles/shadcn-ui-fluent";
 
 test("Base Nova manifest matches the package and passes shadcn validation", () => {
   execFileSync(process.execPath, [fileURLToPath(new URL("./generate.mjs", import.meta.url)), "--check"]);
@@ -25,15 +27,27 @@ test("the registry and the optional package distribute the same MIT notice", asy
   }
 });
 
-for (const [file, name, customized] of [
-  ["src/index.css", "theme", true],
-  ["app/globals.css", "theme", false],
-  ["src/app/globals.css", "theme-src-app", true],
+for (const { file, name, customized, paths, components, componentDir } of [
+  {
+    file: "src/index.css", name: "theme", customized: true,
+    paths: { "@/*": ["./src/*"] }, components: "@/components", componentDir: "src/components",
+  },
+  {
+    file: "app/globals.css", name: "theme", customized: false,
+    paths: { "@/*": ["./*"] }, components: "@/components", componentDir: "components",
+  },
+  {
+    file: "src/app/globals.css", name: "theme-src-app", customized: true,
+    paths: { "~/*": ["./src/*"] }, components: "~/shared/widgets", componentDir: "src/shared/widgets",
+  },
 ]) {
-  test(`shadcn add ${name} twice into ${file}`, async (t) => {
+  test(`shadcn add ${name} twice into ${file} and ${componentDir}/fluent`, async (t) => {
     const dir = await mkdtemp(join(tmpdir(), "base-nova-install-"));
     t.after(() => rm(dir, { recursive: true, force: true }));
     const item = registry.items.find((entry) => entry.name === name);
+    const providerDir = `${componentDir}/fluent`;
+    const styles = item.files.filter(f => !f.path.startsWith("theme/src/"));
+    const prefix = components.split("/")[0];
     const read = (path) => readFile(join(dir, path), "utf8");
     const put = async (path, content) => {
       await mkdir(join(dir, dirname(path)), { recursive: true });
@@ -48,13 +62,13 @@ for (const [file, name, customized] of [
       "app/layout.tsx": "// Keep existing layout",
       "src/app/layout.tsx": "// Keep existing src layout",
       "src/theme.ts": "// Keep host theme ownership",
-      "tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "~/*": ["./*"] } } }),
+      "tsconfig.json": JSON.stringify({ compilerOptions: { paths } }),
       "components.json": JSON.stringify({
         style: "base-nova", rsc: file.includes("app/"), tsx: true,
         tailwind: { config: "", css: file, baseColor: "neutral", cssVariables: true },
-        aliases: { components: "~/components", utils: "~/lib/utils", ui: "~/components/ui" },
+        aliases: { components, utils: `${prefix}/lib/utils`, ui: `${components}/ui` },
       }),
-      "components/ui/button.tsx": "export const Button = () => <button />",
+      [`${componentDir}/ui/button.tsx`]: "export const Button = () => <button />",
     };
     for (const [path, content] of Object.entries(inputs)) await put(path, content);
     await put(file, `@import "tailwindcss";
@@ -90,13 +104,31 @@ ${customized ? `@theme inline {
         });
         assert.equal(await read(file), before);
         assert.ok(!(await readdir(dir)).includes("styles"));
+        assert.ok(!(await readdir(join(dir, componentDir))).includes("fluent"));
         await put("package.json", inputs["package.json"]);
       });
     }
     install("--dry-run");
     assert.equal(await read(file), before);
     assert.ok(!(await readdir(dir)).includes("styles"));
+    assert.ok(!(await readdir(join(dir, componentDir))).includes("fluent"));
+    const assertProviders = async () => {
+      assert.deepEqual((await readdir(join(dir, providerDir))).sort(), [...providers].sort());
+      for (const name of providers) {
+        const code = await read(join(providerDir, name));
+        assert.equal(code, await readFile(join(root, "theme/src", name), "utf8"));
+        if (name.endsWith(".tsx")) assert.match(code, /from "\.\/theme-mode";/);
+      }
+    };
+    const assertInstalled = async () => {
+      await assertProviders();
+      assert.deepEqual((await readdir(join(dir, dest))).sort(), styles.map(f => basename(f.path)).sort());
+      for (const { path } of styles) {
+        assert.equal(await read(join(dest, basename(path))), await readFile(join(root, path), "utf8"));
+      }
+    };
     install();
+    await assertInstalled();
     const first = await read(file);
     const ast = postcss.parse(first);
     const blocks = ast.nodes.filter((node) => node.name === "theme" && node.params === "inline");
@@ -109,7 +141,6 @@ ${customized ? `@theme inline {
     assert.equal(values["color-primary"], "var(--primary)");
     assert.match(values["font-sans"], /^var\(--nova-font-sans,/);
     assert.match(values["shadow-md"], /^var\(--nova-shadow-md,/);
-    const dest = "styles/shadcn-ui-fluent";
     const path = relative(dirname(file), dest).replaceAll("\\", "/");
     assert.deepEqual(ast.nodes.filter((node) => node.name === "import").map((node) => node.params),
       ['"tailwindcss"', '"shadcn/tailwind.css"', `"${path}/tailwind.css"`]);
@@ -118,22 +149,17 @@ ${customized ? `@theme inline {
     install();
     assert.equal(await read(file), first);
     for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
-    for (const f of item.files) {
-      assert.ok(f.path === "LICENSE" || f.path.startsWith("theme/"));
-      assert.equal(await read(f.target.slice(2)), await readFile(join(root, f.path), "utf8"));
-    }
-    const check = () => spawnSync(process.execPath, [
-      join(root, "scripts/check-upgrade.mjs"), join(dir, dest),
+    await assertInstalled();
+    const check = (...args) => spawnSync(process.execPath, [
+      join(root, "scripts/check-upgrade.mjs"), ...args,
     ], { cwd: dir, encoding: "utf8" });
-    const clean = check();
-    assert.equal(clean.status, 0, clean.stderr);
+    const checkStyles = () => check(join(dir, dest));
+    const checkApp = (...args) => check("--app", dir, ...args);
+    for (const result of [checkStyles(), checkApp()]) assert.equal(result.status, 0, result.stderr);
 
     if (file === "src/index.css") {
       const statement = `@import "${path}/tailwind.css";`;
       const quoted = statement.replaceAll('"', "'");
-      const checkApp = (...args) => spawnSync(process.execPath, [
-        join(root, "scripts/check-upgrade.mjs"), "--app", dir, ...args,
-      ], { encoding: "utf8" });
 
       await t.test("an incompatible installed Base UI cannot pass the application check", async () => {
         await put("node_modules/@base-ui/react/package.json", JSON.stringify({ version: "1.8.0" }));
@@ -207,46 +233,64 @@ ${customized ? `@theme inline {
       });
     }
 
-    await t.test("upgrade checks also reject a stale provider implementation", async () => {
-      const file = item.files.find(f => f.path.endsWith("FluentSectionProvider.tsx"));
-      const target = file.target.slice(2);
+    await t.test("only the app check rejects a stale provider in the components alias", async () => {
+      const target = join(providerDir, "FluentSectionProvider.tsx");
       const current = await read(target);
-      await put(target, "// Local provider change\n" + current);
+      const local = "// Local provider change\n" + current;
+      await put(target, local);
       install();
-      const stale = check();
+      assert.equal(await read(target), local);
+      assert.equal(checkStyles().status, 0);
+      const stale = checkApp();
       assert.equal(stale.status, 1);
       assert.match(stale.stderr, /Different: FluentSectionProvider\.tsx/);
-      await put(target, current);
-      assert.equal(check().status, 0);
+      install("--overwrite");
+      assert.equal(await read(target), current);
+      assert.equal(checkApp().status, 0);
     });
 
     await t.test("a successful CLI exit can leave all ten stylesheets stale", async () => {
       // Model the 0.9 layout without requiring Git history or a network connection.
-      const imported = item.files.filter(f => f.path.endsWith(".css"));
+      const imported = styles.filter(f => f.path.endsWith(".css")).map(f => basename(f.path));
       assert.equal(imported.length, 10);
-      for (const f of imported) await put(f.target.slice(2), "/* previous version */\n");
+      for (const name of imported) await put(join(dest, name), "/* previous version */\n");
       install();
-      const stale = check();
+      const stale = checkStyles();
       assert.equal(stale.status, 1);
-      for (const f of imported) {
-        const path = f.target.slice(2);
-        assert.ok(stale.stderr.includes(path.slice(dest.length + 1)), stale.stderr);
-        assert.equal(await read(path), "/* previous version */\n");
+      for (const name of imported) {
+        assert.ok(stale.stderr.includes(name), stale.stderr);
+        assert.equal(await read(join(dest, name)), "/* previous version */\n");
       }
       // Only replace the managed files in this disposable fixture.
       install("--overwrite");
-      assert.equal(check().status, 0);
+      await assertInstalled();
+      assert.equal(checkStyles().status, 0);
+      assert.equal(checkApp().status, 0);
       assert.equal(await read(file), first);
       for (const [path, content] of Object.entries(inputs)) assert.equal(await read(path), content);
     });
 
     if (file === "src/index.css") {
+      await t.test("reinstall preserves legacy provider files for manual migration", async t => {
+        const legacy = providers.map(name => join(dest, name));
+        t.after(() => Promise.all(legacy.map(path => rm(join(dir, path)))));
+        for (const path of legacy) await put(path, "// Local legacy provider\n");
+        await rm(join(dir, providerDir), { recursive: true });
+        install("--overwrite");
+        for (const path of legacy) assert.equal(await read(path), "// Local legacy provider\n");
+        await assertProviders();
+        assert.equal(checkStyles().status, 0);
+        const result = checkApp();
+        assert.equal(result.status, 1, result.stderr);
+        assert.match(result.stderr, /legacy/i);
+      });
+
       const local = dest + "/fields.css";
       const modified = await read(local) + "\n.local-field { color: red; }\n";
       await put(local, modified);
       install();
       await rm(join(dir, dest, "LICENSE"));
-      const conflict = check();
+      const conflict = checkStyles();
       assert.equal(conflict.status, 1);
       assert.match(conflict.stderr, /fields\.css/);
       assert.match(conflict.stderr, /LICENSE/);
@@ -286,12 +330,18 @@ test("both registry layouts deliver providers, runtime dependencies and mount gu
       assert.match(code, /^"use client";/);
       assert.match(code, /from "\.\/theme-mode";/, "Next.js must resolve the copied TS module");
     }
-    assert.deepEqual(sources, [
-      "FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts",
-    ].map(name => ({
-      type: "registry:file", path: "theme/src/" + name, target: "~/styles/shadcn-ui-fluent/" + name,
+    assert.deepEqual(sources, providers.map(name => ({
+      type: "registry:file", path: "theme/src/" + name, target: "@components/fluent/" + name,
     })));
-    assert.match(docs, /FluentDocumentProvider/);
+    const styles = files.filter(file => !file.path.startsWith("theme/src/"));
+    assert.equal(styles.length, 13);
+    for (const file of styles) {
+      assert.equal(file.type, "registry:file");
+      assert.match(file.path, /^(?:theme\/css\/[\w.-]+\.css|theme\/LICENSE\.[\w.-]+|LICENSE)$/);
+      assert.equal(file.target, `~/${dest}/${basename(file.path)}`);
+    }
+    assert.match(docs, /components alias/);
+    assert.match(docs, /@\/components\/fluent\/FluentDocumentProvider/);
     assert.match(docs, /FluentSectionProvider/);
     assert.match(docs, /existing FluentProvider/);
     assert.match(docs, /theme/);

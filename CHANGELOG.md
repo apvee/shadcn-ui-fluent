@@ -6,7 +6,8 @@
 
 - Fluent styling now requires Microsoft’s FluentProvider and a complete v9 theme. Older CSS-only setups need a provider. The generated light and dark web palettes and the `--fluent-*` token aliases have been removed. Follow the [migration guide](README.md#migrating-from-pre-v1) for native replacements.
 - Choose one document owner for server rendering and body portals. Use client-rendered sections for independent widgets. Remove the earlier portal helper. Existing providers can [reuse their theme and context](README.md#reuse-an-existing-fluentprovider).
-- Update all 16 managed registry files together. The two registry items now include provider source and a shared mode helper, and request Fluent and Base UI dependencies. The ESM package adds named exports, types and dedicated `/document` and `/section` entry points alongside `/tailwind.css`.
+- Both registry items now install the providers and `theme-mode.ts` under `@components/fluent/`, resolved through `aliases.components`. The ten stylesheets and three license files stay in `styles/shadcn-ui-fluent/`. [Migrate earlier provider imports](README.md#move-existing-registry-providers) and use `pnpm check:upgrade --app /absolute/path/to/app` to verify all 16 files together.
+- The registry requests Fluent and Base UI dependencies. The ESM package adds named exports, types and dedicated `/document` and `/section` entry points alongside `/tailwind.css`.
 
 ### Features and retained behavior
 

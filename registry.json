@@ -81,17 +81,17 @@
         {
           "type": "registry:file",
           "path": "theme/src/FluentDocumentProvider.tsx",
-          "target": "~/styles/shadcn-ui-fluent/FluentDocumentProvider.tsx"
+          "target": "@components/fluent/FluentDocumentProvider.tsx"
         },
         {
           "type": "registry:file",
           "path": "theme/src/FluentSectionProvider.tsx",
-          "target": "~/styles/shadcn-ui-fluent/FluentSectionProvider.tsx"
+          "target": "@components/fluent/FluentSectionProvider.tsx"
         },
         {
           "type": "registry:file",
           "path": "theme/src/theme-mode.ts",
-          "target": "~/styles/shadcn-ui-fluent/theme-mode.ts"
+          "target": "@components/fluent/theme-mode.ts"
         }
       ],
       "cssVars": {
@@ -154,7 +154,7 @@
       "css": {
         "@import \"../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     },
     {
       "name": "theme-src-app",
@@ -234,17 +234,17 @@
         {
           "type": "registry:file",
           "path": "theme/src/FluentDocumentProvider.tsx",
-          "target": "~/styles/shadcn-ui-fluent/FluentDocumentProvider.tsx"
+          "target": "@components/fluent/FluentDocumentProvider.tsx"
         },
         {
           "type": "registry:file",
           "path": "theme/src/FluentSectionProvider.tsx",
-          "target": "~/styles/shadcn-ui-fluent/FluentSectionProvider.tsx"
+          "target": "@components/fluent/FluentSectionProvider.tsx"
         },
         {
           "type": "registry:file",
           "path": "theme/src/theme-mode.ts",
-          "target": "~/styles/shadcn-ui-fluent/theme-mode.ts"
+          "target": "@components/fluent/theme-mode.ts"
         }
       ],
       "cssVars": {
@@ -307,7 +307,7 @@
       "css": {
         "@import \"../../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     }
   ]
 }

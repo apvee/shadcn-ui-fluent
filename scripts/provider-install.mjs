@@ -4,7 +4,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { join, sep } from "node:path";
+import { basename, join, sep } from "node:path";
 import { promisify } from "node:util";
 
 const root = join(import.meta.dirname, "..");
@@ -53,7 +53,7 @@ export async function installProviderFixture(dir, registryDir = join(root, "dist
   await writeFile(file, JSON.stringify({ private: true, type: "module", packageManager, dependencies, pnpm: { overrides } }));
   await writeFile(join(dir, "pnpm-lock.yaml"), "");
   await writeFile(join(dir, "components.json"), JSON.stringify(config));
-  await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { paths: { "@/*": ["./*"] } } }));
+  await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }));
   await writeFile(join(dir, "src/index.css"), '@import "tailwindcss";\n');
   const item = await readFile(join(registryDir, "theme.json"));
   let requests = 0;
@@ -85,8 +85,9 @@ export async function installProviderFixture(dir, registryDir = join(root, "dist
     assert.ok(installed.startsWith(join(dir, "node_modules", ".pnpm") + sep), installed);
     assert.equal(json(join(installed, "package.json")).version, versions[name]);
   }
-  for (const { target, content } of JSON.parse(item).files) {
-    assert.equal(await readFile(join(dir, target.slice(2)), "utf8"), content);
+  for (const { path, content } of JSON.parse(item).files) {
+    const folder = path.startsWith("theme/src/") ? "src/components/fluent" : "styles/shadcn-ui-fluent";
+    assert.equal(await readFile(join(dir, folder, basename(path)), "utf8"), content);
   }
   console.log("Verified a clean shadcn HTTP install with local Fluent and Base UI packages.");
 }
@@ -119,8 +120,8 @@ import { webLightTheme as theme } from "@fluentui/react-components";
 import { FluentDocumentProvider as Document, FluentSectionProvider as Section } from "${pkg}";
 import { FluentDocumentProvider as App } from "${pkg}/document";
 import { FluentSectionProvider as Widget } from "${pkg}/section";
-import { FluentDocumentProvider as RegistryApp } from "../styles/shadcn-ui-fluent/FluentDocumentProvider";
-import { FluentSectionProvider as RegistryWidget } from "../styles/shadcn-ui-fluent/FluentSectionProvider";
+import { FluentDocumentProvider as RegistryApp } from "@/components/fluent/FluentDocumentProvider";
+import { FluentSectionProvider as RegistryWidget } from "@/components/fluent/FluentSectionProvider";
 
 <Document theme={theme}>Document</Document>;
 <Section theme={theme}>Section</Section>;
@@ -133,8 +134,9 @@ import { FluentSectionProvider as RegistryWidget } from "../styles/shadcn-ui-flu
 // @ts-expect-error A section requires a complete theme.
 <Widget>Invalid</Widget>;
 `);
+  await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ extends: "../tsconfig.json", files: ["usage.tsx"] }));
   execFileSync(process.execPath, [
     join(root, "theme/node_modules/typescript/bin/tsc"), "--noEmit", "--strict", "--skipLibCheck",
-    "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "--jsx", "react-jsx", "usage.tsx",
+    "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "--jsx", "react-jsx", "--project", "tsconfig.json",
   ], { cwd: dir, stdio: "inherit" });
 }

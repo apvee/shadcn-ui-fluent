@@ -1,3 +1,4 @@
+import { lstatSync } from "node:fs";
 import { readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import satisfies from "semver/functions/satisfies.js";
@@ -7,23 +8,37 @@ const root = new URL("../", import.meta.url);
 const registry = JSON.parse(await readFile(new URL("registry.json", root), "utf8"));
 const { files, cssVars: { theme } } = registry.items.find(item => item.name === "theme");
 
-async function checkFiles(directory) {
+async function checkFiles(directory, providers) {
   const differences = [];
+  const legacy = [];
+  let count = 0;
   for (const { path, target } of files) {
+    const provider = target.startsWith("@components/");
+    if (provider && !providers) continue;
+    count++;
     const name = basename(target);
+    if (provider && lstatSync(join(directory, name), { throwIfNoEntry: false })) {
+      legacy.push(`Legacy: ${name}`);
+    }
     const expected = await readFile(new URL(path, root));
     try {
-      const actual = await readFile(join(directory, name));
+      const actual = await readFile(join(provider ? providers : directory, name));
       if (!expected.equals(actual)) differences.push(`Different: ${name}`);
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
       differences.push(`Missing: ${name}`);
     }
   }
-  if (differences.length) {
-    throw new Error(`Review ${directory} before replacing any local changes.\n${differences.join("\n")}`);
+  if (legacy.length) {
+    differences.push(...legacy,
+      `Compare old files in ${directory} with ${providers}. Preserve local changes, update imports and remove only unused old copies.`);
   }
-  console.log(`All ${files.length} managed files match this checkout.`);
+  if (differences.length) {
+    const locations = providers ? `${directory} and ${providers}` : directory;
+    throw new Error(`Review ${locations} before replacing any local changes.\n${differences.join("\n")}`);
+  }
+  const scope = providers ? "managed files" : "CSS and license files";
+  console.log(`All ${count} ${scope} match this checkout.`);
 }
 
 // A formatter can change quote style and wrap long values. Preserve whitespace
@@ -118,12 +133,14 @@ async function checkRuntime(app) {
 }
 
 async function checkApp(app, fix) {
+  // Use the pinned CLI's local resolver. The info command also fetches the registry index.
+  const { getConfig } = await import("@shadcn/registry/internal/get-config");
+  const config = await getConfig(app);
+  if (!config?.tailwind.css) throw new Error("Set tailwind.css in components.json.");
   const directory = join(app, "styles/shadcn-ui-fluent");
-  await checkFiles(directory);
+  await checkFiles(directory, join(config.resolvedPaths.components, "fluent"));
   await checkRuntime(app);
-  const { tailwind } = JSON.parse(await readFile(join(app, "components.json"), "utf8"));
-  if (!tailwind?.css) throw new Error("Set tailwind.css in components.json.");
-  const entry = resolve(app, tailwind.css);
+  const entry = config.resolvedPaths.tailwindCss;
   if (!entry.startsWith(app + sep) || await realpath(entry) !== entry || !entry.endsWith(".css")) {
     throw new Error("Expected a CSS file inside the app without symlinks.");
   }
@@ -148,7 +165,7 @@ try {
     await checkApp(await realpath(args[1]), args[2] === "--fix-import");
   } else if (args.length === 1 && args[0] && !args[0].startsWith("--")) {
     await checkFiles(resolve(args[0]));
-    console.log("Use --app <app directory> to check the import and inline aliases.");
+    console.log("Use --app <app directory> to check providers, runtime versions, the import and inline aliases.");
   } else {
     console.error("Usage: node scripts/check-upgrade.mjs <installed styles/shadcn-ui-fluent directory> | --app <app directory> [--fix-import]");
     process.exitCode = 2;

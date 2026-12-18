@@ -36,6 +36,8 @@ Start with a dedicated Tailwind 4 entry. The example assumes a CSS file next to 
 }
 ```
 
+This example uses the package. For a [registry install](../README.md#install-with-the-shadcn-cli), replace the package import with `@import "./styles/shadcn-ui-fluent/tailwind.css";` at this folder depth and include the CLI’s `@theme inline` mappings in the widget entry.
+
 Compile this entry with Tailwind and run [the build script](../scripts/scope-section.mjs) on its emitted CSS before hashing or publishing assets. For a separate project, copy the script and install its build dependencies `postcss@8.5.34`, `postcss-selector-parser@7.2.1` and `lightningcss@1.33.0`. The script is a repository example. It runs on Node 22.20.0 and adds no browser dependency.
 
 ```sh
@@ -47,6 +49,8 @@ Serve only `dist/section.css`. Keep the output beside its input for relative ass
 The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present. Use simple keyframe identifiers and keep their references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
 
 ## Mount each widget
+
+For registry installs, replace the package’s `/section` import below with `@/components/fluent/FluentSectionProvider` or the [equivalent path under your components alias](../README.md#wrap-the-app-in-fluentprovider).
 
 ```tsx
 import { createRoot } from "react-dom/client";

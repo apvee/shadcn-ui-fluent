@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@shadcn/registry':
+        specifier: 0.3.1
+        version: 0.3.1
       lightningcss:
         specifier: 1.33.0
         version: 1.33.0

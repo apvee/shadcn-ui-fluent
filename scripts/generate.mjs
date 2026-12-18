@@ -26,22 +26,25 @@ async function collect(file) {
 }
 
 await collect(entry);
-const files = [
+const styles = [
   ...Array.from(cssFiles, (file) => `${source}/css/${file}`),
   `${source}/LICENSE.fluentui.txt`,
   `${source}/LICENSE.shadcn.md`,
   "LICENSE",
-  `${source}/src/FluentDocumentProvider.tsx`,
-  `${source}/src/FluentSectionProvider.tsx`,
-  `${source}/src/theme-mode.ts`,
 ].map((path) => ({
   type: "registry:file",
   path,
   target: `~/${destination}/${path.split("/").at(-1)}`,
 }));
 
-// shadcn resolves ~/ targets from the project root, but inserts imports
-// literally into the stylesheet configured in components.json.
+// Resolve React files through the app's components alias. CSS imports remain
+// relative to the configured stylesheet and point to the project-root assets.
+const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts"].map(name => ({
+  type: "registry:file",
+  path: `${source}/src/${name}`,
+  target: `@components/fluent/${name}`,
+}));
+
 function item(name, stylesheets, prefix) {
   return {
     name,
@@ -49,10 +52,10 @@ function item(name, stylesheets, prefix) {
     title: `Fluent Design for Base Nova (${stylesheets})`,
     description: `Tailwind CSS 4. Replaces matching @theme inline aliases in ${stylesheets}.`,
     dependencies: ["@fluentui/react-components", "@base-ui/react"],
-    files,
+    files: [...styles, ...providers],
     cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
-    docs: 'Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling.',
+    docs: 'Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling.',
   };
 }
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import postcss from "postcss";
 import { installArchive } from "./archive-install.mjs";
 
@@ -116,10 +116,9 @@ export function addRegistry(app, tree, overwrite = false) {
 
 function checkFiles(app, stale) {
   const { status, stderr, stdout } = spawnSync(process.execPath,
-    [join(workspace, "scripts/check-upgrade.mjs"), join(app.root, managed)], { encoding: "utf8" });
+    [join(workspace, "scripts/check-upgrade.mjs"), "--app", app.root], { encoding: "utf8" });
   assert.equal(status, stale ? 1 : 0, stderr + stdout);
   if (stale) assert.match(stderr, /Different: .*\.css/);
-  else assert.match(stdout, /All 16 managed files match/);
 }
 
 async function install(app, tree) {
@@ -135,7 +134,8 @@ async function install(app, tree) {
     const { files } = items.find(item => item.name === (app.route === "src/app/globals.css" ? "theme-src-app" : "theme"));
     assert.equal(files.length, tree === workspace ? 16 : 13);
     for (const { path, target } of files) {
-      assert.equal(await read(join(app.root, target.slice(2))), await read(join(tree, path)), target);
+      const folder = path.startsWith("theme/src/") ? "components/fluent" : managed;
+      assert.equal(await read(join(app.root, folder, basename(path))), await read(join(tree, path)), target);
     }
     if (tree === workspace) checkFiles(app, false);
   }
