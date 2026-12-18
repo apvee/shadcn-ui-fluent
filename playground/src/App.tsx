@@ -3,6 +3,7 @@ import { FluentProvider } from "@fluentui/react-components";
 import { galleryThemes } from "./providerThemes";
 import { ArrowUpRightIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { DirectionProvider } from "@/components/ui/direction";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,7 +25,7 @@ const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview
 
 export default function App() {
   const theme = usePlaygroundTheme(sidebarPreview);
-  const { skin, mode, activeAccent } = theme;
+  const { skin, mode, activeAccent, direction } = theme;
   const palette = activeAccent && galleryThemes[activeAccent][mode];
   const scope = `${skin === "fluent" ? "fluent" : ""} ${mode === "dark" ? "dark" : ""}`;
   const [page, setPage] = useState(() => currentPage(location.search));
@@ -67,9 +68,9 @@ export default function App() {
       data-gallery-accent={activeAccent}>
       <TooltipProvider>
         <a className="playground-skip" href="#playground-content">Skip to content</a>
-        <div className="grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
+        <div className="playground-shell grid h-dvh grid-cols-1 grid-rows-[auto_minmax(0,1fr)]">
           <Header theme={theme} navigate={navigate} />
-          <div className="flex min-h-0 [--sidebar-width:15rem]">
+          <div className="flex min-h-0">
             <CatalogSidebar page={page} navigate={navigate} />
             <SidebarInset className="playground-content min-w-0" aria-labelledby="playground-title"
               data-component={page.view === "component" ? page.name : undefined}>
@@ -126,9 +127,9 @@ export default function App() {
   );
 
   return (
-    <FluentProvider theme={palette} applyStylesToPortals={false}>
+    <FluentProvider theme={palette} dir={direction} applyStylesToPortals={false}>
       <CatalogDocument mode={mode} fluent={!!palette} />
-      {content}
+      <DirectionProvider direction={direction}>{content}</DirectionProvider>
     </FluentProvider>
   );
 }

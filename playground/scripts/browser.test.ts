@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { cn } from "cn";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { teamsDarkTheme, webLightTheme } from "@fluentui/react-components";
+import { FluentDocumentProvider, SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
 import { withProvider } from "./layout-fixture.ts";
 import { galleryAccents, type GalleryAccent } from "../src/demos/preview/gallery-accents.ts";
 import { chromium, type Browser, type Page } from "playwright";
@@ -196,6 +200,26 @@ test("document portals inherit real theme changes while Nova keeps the catalog m
   assert.ok(await original!.evaluate(el => el.isConnected));
 });
 
+test("the live catalog and its body portals share the public document provider profile", async t => {
+  const page = await open(t, "");
+  const consumer = await browser.newPage();
+  t.after(() => consumer.close());
+  const radii = Object.keys(SHADCN_FLUENT_RADIUS_TOKENS);
+  const names = [...radii, "colorBrandBackground", "colorNeutralBackground1", "spacingHorizontalM", "spacingVerticalS"];
+  const tokens = (el: Element, names: string[]) =>
+    names.map(name => getComputedStyle(el).getPropertyValue("--" + name).trim());
+  for (const [accent, theme] of [["web", webLightTheme], ["teams", teamsDarkTheme]] as const) {
+    await consumer.setContent(renderToStaticMarkup(createElement(FluentDocumentProvider, { theme, children: createElement("main") })));
+    const expected = await consumer.locator("main").evaluate(tokens, names);
+    assert.deepEqual(expected.slice(0, radii.length), Object.values(SHADCN_FLUENT_RADIUS_TOKENS));
+    await choosePalette(page, accent, accent === "teams");
+    assert.deepEqual(await page.locator(".playground").evaluate(tokens, names), expected);
+    await page.getByLabel("Fluent accent").click();
+    assert.deepEqual(await page.getByRole("option").first().evaluate(tokens, names), expected);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("activation follows the host even when preferences disagree", async t => {
   const context = await browser.newContext();
   t.after(() => context.close());
@@ -313,6 +337,155 @@ test("the header fits both skins across responsive breakpoints", async t => {
   }
 });
 
+test("the shell leaves room for examples and all header controls as text grows", async t => {
+  const page = await open(t, "?component=button");
+  await page.locator("[data-example-title]").first().waitFor();
+  for (const dir of ["ltr", "rtl"]) {
+    await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+    for (const root of [16, 20, 32]) {
+      await page.evaluate(root => { document.documentElement.style.fontSize = root + "px"; }, root);
+      for (const width of [320, 390, 767, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        const layout = await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const header = document.querySelector("header.sticky")!;
+          const main = document.querySelector("main.playground-content")!;
+          const preview = main.querySelector("[data-slot=example-content]")!;
+          const controls = Array.from(header.querySelectorAll("a, input[type=radio], button"));
+          return {
+            dir: getComputedStyle(header).direction,
+            width: document.documentElement.scrollWidth,
+            header: header.scrollWidth,
+            main: main.clientWidth,
+            preview: preview.clientWidth,
+            content: main.querySelector(".playground-scroll")!.clientHeight,
+            usable: controls.filter(control => {
+              const { width, height, left, right } = control.getBoundingClientRect();
+              return width >= 24 && height >= 24 && left >= 0 && right <= innerWidth;
+            }).length,
+            expected: controls.filter(control => control.getClientRects().length).length,
+          };
+        });
+        const context = JSON.stringify({ viewport: width, root, ...layout });
+        assert.equal(layout.dir, dir, context);
+        assert.equal(layout.width, width, context);
+        assert.equal(layout.header, width, context);
+        assert.ok(layout.usable === layout.expected && layout.usable >= 7 && layout.content > 240, context);
+        if (width <= 768) {
+          assert.equal(layout.main, width, context);
+          assert.ok(layout.preview >= Math.min(width - 120, 500), context);
+        }
+      }
+    }
+  }
+});
+
+test("the catalog keeps keyboard access and its filter when only the root size changes", async t => {
+  const page = await open(t, "?component=button", { width: 1024, height: 844 });
+  const search = page.getByLabel("Search components");
+  const trigger = page.getByRole("button", { name: "Open catalog" });
+  await search.fill("input group");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  await trigger.waitFor();
+  await search.waitFor({ state: "hidden" });
+  assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Enter");
+  const sheet = page.getByRole("dialog");
+  await sheet.waitFor();
+  assert.equal(await search.inputValue(), "input group");
+  await search.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await sheet.waitFor({ state: "hidden" });
+  await page.getByRole("heading", { name: "Input Group", exact: true }).first().waitFor();
+  await page.keyboard.press("Control+k");
+  await sheet.waitFor();
+  await search.press("Escape");
+  assert.equal(await search.inputValue(), "");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  await trigger.press("Enter");
+  await sheet.waitFor();
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  assert.ok(await trigger.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Enter");
+  await sheet.waitFor();
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await sheet.waitFor({ state: "hidden" });
+  await search.waitFor();
+  assert.ok(await trigger.isHidden());
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+});
+
+test("keyboard users can reach either end of wide examples without moving the page sideways", async t => {
+  const page = await open(t, "?component=button-group", { width: 320, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  const pane = page.locator("#example-pagination [data-slot=example-content]");
+  for (const dir of ["ltr", "rtl"]) {
+    await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+    await page.waitForFunction(dir => getComputedStyle(document.querySelector("main")!).direction === dir, dir);
+    const buttons = pane.getByRole("button");
+    for (const target of [buttons.first(), buttons.last(), buttons.first()]) {
+      await target.focus();
+      assert.ok(await target.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        const clip = el.closest("[data-slot=example-content]")!.getBoundingClientRect();
+        return bounds.left >= clip.left - 1 && bounds.right <= clip.right + 1 &&
+          el.contains(document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+      }), dir);
+    }
+    assert.equal(await page.locator(".playground-scroll").evaluate(el => el.scrollLeft), 0);
+    await page.getByLabel("View source for Pagination", { exact: true }).press("Enter");
+    await page.locator("pre[data-source-code]").waitFor();
+    await page.getByLabel("Expand code").press("Enter");
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Close source").press("Enter");
+  }
+});
+
+test("narrow previews leave room for avatar counts with compact spacing and large text", async t => {
+  const page = await open(t, "?component=card", { width: 320, height: 844 });
+  const count = page.locator("#example-meeting-notes [data-slot=avatar-group-count]");
+  await count.waitFor();
+  await page.addStyleTag({ content: `
+    html { font-size: 32px; }
+    .fluent, .fluent .fui-FluentProvider {
+      --spacingHorizontalS: 6px;
+      --spacingHorizontalM: 9px;
+      --spacingHorizontalL: 12px;
+    }
+  ` });
+  for (const dir of ["ltr", "rtl"]) {
+    await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+    await page.waitForFunction(dir => getComputedStyle(document.querySelector("main")!).direction === dir, dir);
+    assert.ok(await count.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      const card = el.closest("[data-slot=card]")!.getBoundingClientRect();
+      return bounds.left >= card.left && bounds.right <= card.right;
+    }), dir);
+  }
+});
+
+test("large text leaves room for the visible carousel slide between the outside arrows", async t => {
+  const page = await open(t, "?component=carousel", { width: 320, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  for (const id of ["plugin", "rtl"]) {
+    const demo = page.locator("#example-" + id);
+    const card = demo.locator("[data-slot=card]").first();
+    assert.ok(await card.evaluate(el => {
+      const label = el.querySelector("span")!.getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      return label.left >= bounds.left && label.right <= bounds.right;
+    }), id);
+    await demo.getByRole("button", { name: "Next slide" }).press("Enter");
+    const previous = demo.getByRole("button", { name: "Previous slide" });
+    assert.ok(await previous.isEnabled());
+    await previous.press("Enter");
+  }
+});
+
 test("Sidebar variants copy the displayed layout and retain the original full file", async t => {
   const page = await open(t, "?component=sidebar");
   for (const [title, layout] of [["Right", "right"], ["Permanent", "fixed"], ["Controlled", "controlled"]]) {
@@ -364,7 +537,7 @@ test("Back to top still works after resizing from desktop to mobile", async t =>
   await checkInsetScroll(page);
   await page.setViewportSize({ width: 390, height: 720 });
   // Wait for the mobile layout to render before scrolling the same fragment again.
-  await page.locator("[data-slot=sidebar-gap]").waitFor({ state: "detached" });
+  await page.getByLabel("Search components").waitFor({ state: "detached" });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await checkInsetScroll(page);
 });

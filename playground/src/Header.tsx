@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { MoonIcon, SunIcon } from "lucide-react";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { buttonVariants } from "@/components/ui/button";
+import { MoonIcon, PanelLeftIcon, SunIcon } from "lucide-react";
+import { useSidebar } from "@/components/ui/sidebar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
@@ -15,26 +15,30 @@ export const repository = "https://github.com/apvee/shadcn-ui-fluent";
 
 export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: Navigate }) {
   const { skin, setSkin, mode, setMode, activeAccent, setAccent } = theme;
+  const { openMobile, setOpenMobile } = useSidebar();
   return (
-    <header className="@container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:h-14 md:border-b-0 md:bg-sidebar md:grid-cols-[1fr_auto_auto_auto] md:gap-3 md:in-[.fluent]:ps-(--space-x-md) md:pe-4">
+    <header className="playground-header @container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:in-[.fluent]:ps-(--space-x-md)">
       <div className="flex items-center gap-2">
-        <SidebarTrigger aria-label="Open catalog" aria-haspopup="dialog" className="md:hidden" />
-        <a className="flex items-center gap-2.5 text-base whitespace-nowrap md:ms-2" aria-label={playgroundTitle}
+        <Button aria-label="Open catalog" aria-haspopup="dialog" aria-expanded={openMobile}
+          className="playground-catalog-trigger" size="icon-sm" variant="ghost" onClick={() => setOpenMobile(true)}>
+          <PanelLeftIcon />
+        </Button>
+        <a className="flex min-h-6 items-center gap-2.5 text-base whitespace-nowrap" aria-label={playgroundTitle}
           href="?" onClick={(event) => navigate(event, { view: "introduction" })}>
-          <img src={import.meta.env.BASE_URL + "favicon.svg"} width={24} height={24} alt="" className="shrink-0" />
+          <img src={import.meta.env.BASE_URL + "favicon.svg"} width={24} height={24} alt="" className="hidden shrink-0 @min-[11rem]:block" />
           <span>
             <span className="hidden font-medium text-muted-foreground @min-[60rem]:inline">shadcn/ui </span>
             <span className="font-bold tracking-tight">Fluent</span>
           </span>
-          <Separator orientation="vertical" aria-hidden="true" className="h-5 data-vertical:self-center" />
-          <span className="font-bold tracking-tight">Playground</span>
+          <Separator orientation="vertical" aria-hidden="true" className="hidden h-5 data-vertical:self-center @min-[18rem]:block" />
+          <span className="hidden font-bold tracking-tight @min-[18rem]:inline">Playground</span>
         </a>
       </div>
-      <div className="playground-header-actions col-span-full row-start-2 flex flex-wrap items-center gap-1.5 md:col-auto md:row-auto md:flex-nowrap md:gap-2">
+      <div className="playground-header-actions col-span-full row-start-2 flex flex-wrap items-center gap-1.5">
         <div role="radiogroup" aria-label="Theme" className="flex rounded-lg bg-muted p-0.5">
           <Preference name="skin" value="nova" checked={skin === "nova"} onChange={() => setSkin("nova")}>Nova</Preference>
           <Preference name="skin" value="fluent" checked={skin === "fluent"} onChange={() => setSkin("fluent")}>
-            <span>Fluent<span className="max-[25rem]:sr-only"> Design</span></span>
+            <span>Fluent<span className="@max-[24rem]:sr-only"> Design</span></span>
           </Preference>
         </div>
         <div role="radiogroup" aria-label="Appearance" className="flex rounded-lg bg-muted p-0.5">
@@ -59,7 +63,7 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
           </>
         )}
       </div>
-      <Separator orientation="vertical" aria-hidden="true" className="hidden h-5 data-vertical:self-center md:block" />
+      <Separator orientation="vertical" aria-hidden="true" className="playground-header-divider hidden h-5 data-vertical:self-center" />
       <Tooltip>
         <TooltipTrigger
           aria-label="View shadcn-ui-fluent on GitHub"

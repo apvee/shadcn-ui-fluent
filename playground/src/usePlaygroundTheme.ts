@@ -17,6 +17,12 @@ function preference(key: string) {
 }
 
 export function usePlaygroundTheme(sidebarPreview: string | null) {
+  const [direction, setDirection] = useState(documentDirection);
+  useLayoutEffect(() => {
+    const observer = new MutationObserver(() => setDirection(documentDirection()));
+    observer.observe(document.documentElement, { attributeFilter: ["dir"] });
+    return () => observer.disconnect();
+  }, []);
   const host = sidebarPreview ? window.frameElement?.closest(".playground") : null;
   const [skin, setSkin] = useState<Skin>(() =>
     host ? (host.classList.contains("fluent") ? "fluent" : "nova")
@@ -66,7 +72,11 @@ export function usePlaygroundTheme(sidebarPreview: string | null) {
     }
   }, [skin, mode, accent, sidebarPreview]);
 
-  return { skin, setSkin, mode, setMode, activeAccent, setAccent };
+  return { skin, setSkin, mode, setMode, activeAccent, setAccent, direction };
+}
+
+function documentDirection(): "ltr" | "rtl" {
+  return document.documentElement.dir === "rtl" ? "rtl" : "ltr";
 }
 
 export type PlaygroundTheme = ReturnType<typeof usePlaygroundTheme>;
