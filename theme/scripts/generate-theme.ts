@@ -15,7 +15,15 @@ const boundary = `:is(${skin}, ${skin} .fui-FluentProvider, ${skin} [data-token-
 
 const scoped: Record<string, string> = {
   ...tailwindTokens,
-  ...Object.fromEntries(Object.entries(semanticTokens).map(([alias, key]) => [`--${alias}`, references[key]])),
+  // Inline aliases expand into utilities. Direct CSS reads also need a local
+  // definition, otherwise they inherit the value computed at the document root.
+  ...Object.fromEntries(Object.entries(semanticTokens).flatMap(([alias, key]) => [
+    [`--${alias}`, references[key]], [`--color-${alias}`, `var(--${alias})`],
+  ])),
+  "--default-font-family": references.fontFamilyBase,
+  "--default-mono-font-family": references.fontFamilyMonospace,
+  "--font-sans": references.fontFamilyBase,
+  "--font-mono": references.fontFamilyMonospace,
   "--nova-font-sans": references.fontFamilyBase,
   "--nova-font-mono": references.fontFamilyMonospace,
   "--font-heading": references.fontFamilyBase,
@@ -24,7 +32,13 @@ const scoped: Record<string, string> = {
   ...Object.fromEntries(Object.entries(radius).flatMap(([size, value]) => [
     [`--nova-radius-${size}`, value], [`--radius-${size}`, value],
   ])),
-  ...Object.fromEntries(Object.entries(shadows).filter(([size]) => size !== "2xs").map(([size, key]) => [`--nova-shadow-${size}`, references[key]])),
+  ...Object.fromEntries(Object.entries(shadows).flatMap(([size, key]) => [
+    [`--shadow-${size}`, references[key]],
+    [`--nova-shadow-${size === "2xs" ? "xs" : size}`, references[key]],
+  ])),
+  ...Object.fromEntries(["2xs", "xs", "sm"].map(size => [
+    `--inset-shadow-${size}`, `var(--nova-inset-shadow-${size})`,
+  ])),
 };
 
 // Use the original four longhands so application tracking and font features survive.
