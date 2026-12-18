@@ -83,4 +83,16 @@ export const extensions: Record<string, Extension[]> = {
   "native-select": [appearance("NativeSelect", "NativeSelect passes className to its wrapper. The system picker is unchanged.")],
   table,
   "data-table": table,
+  toast: [
+    {
+      target: "Toast", kind: "class", axis: "Surface", values: ["fluent-toast-inverted"],
+      description: "Use the inverted surface and matching text for the message and close control.",
+      example: '<Toast toast={item} className="fluent-toast-inverted">…</Toast>',
+    },
+    {
+      target: "Toast", kind: "class", axis: "Motion", values: ["fluent-toast-fade"],
+      description: "Fade a single notification in place with limit={1} on ToastProvider. Keep the default motion for stacks.",
+      example: '<Toast toast={item} className="fluent-toast-fade">…</Toast>',
+    },
+  ],
 };

@@ -73,7 +73,9 @@ The reference is generated locally before development and production builds. No 
 
 ## Theme classes in the Playground
 
-The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. The appearance control owns `dark` and the browser color scheme.
+The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. The appearance control sets `dark`. The distributed theme sets the browser color scheme in each Fluent scope. The catalog supplies the dark browser fallback for Nova.
+
+Keep Fluent control styling in the distributed theme. The Playground owns the preview layout, catalog navigation and Nova-only fallbacks. Use `fluent-toast-inverted` and `fluent-toast-fade` on Toast for the optional surface and single-notification animation. To reproduce a control outside the catalog, copy its composition and use the theme entry without importing `layout.css`.
 
 Use `FluentDocumentProvider` when you own the document. The sidebar previews use the same persistent provider setup as the catalog to keep fields mounted when switching skins. The [dialog example](src/ProviderExample.tsx) uses `FluentSectionProvider` for client-side content and a dedicated portal destination. A light section inside a dark document can still match ancestor-based Tailwind `dark:` variants.
 
@@ -81,7 +83,7 @@ The Playground uses the workspace package. When copying the dialog into a regist
 
 [EmbeddedRoots](src/demos/local/EmbeddedRoots.tsx) creates independent React roots. Open only one modal at a time across roots. Wait for removal and focus restoration before opening another. Follow the [shared page guidance](../docs/embedded.md#coordinate-with-the-host). For a React 18.3.1 host, supply a complete host-converted Fluent v9 theme, derive a stable CSS-safe prefix from each web part’s instance ID and use that instance for both React’s `identifierPrefix` and Fluent’s `idPrefix`. Reuse the root across renders and unmount it on disposal. The roots share Keyborg. Independently built widgets must coordinate [keyboard tracking and CSS](../docs/embedded.md). Check the actual React version supplied by SPFx before using this example. The full catalog uses React 19. See the [integration guide](../README.md#wrap-the-app-in-fluentprovider) for host and component constraints.
 
-The [class reference](../README.md#class-reference) lists the 13 component modifiers, 17 typography roles and 17 custom utilities. See the [utility examples](src/FluentUtilitiesGuide.tsx) and [transcript](src/TranscriptExample.tsx) for native controls alongside stock components. Keep class names literal in scanned files. Check keyboard navigation, focus, contrast and the Nova view after editing the examples.
+The [class reference](../README.md#class-reference) lists the 15 component modifiers, 17 typography roles and 17 custom utilities. See the [utility examples](src/FluentUtilitiesGuide.tsx) and [transcript](src/TranscriptExample.tsx) for native controls alongside stock components. Keep class names literal in scanned files. Check keyboard navigation, focus, contrast and the Nova view after editing the examples.
 
 | What you want to inspect | Where to look |
 |---|---|

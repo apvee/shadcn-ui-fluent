@@ -51,7 +51,14 @@ const colors = Object.fromEntries(Object.entries(palette()).sort(([a], [b]) =>
 // containers inherit the same typography without painting an opaque backdrop.
 const provider = ":where(.fui-FluentProvider.fluent)";
 const portal = ":where([data-apvee-section][data-base-ui-portal])";
+// Reset a dark host's scheme for light sections. In forced colors the system
+// chooses the palette, including native control borders and selection colors.
+const schemes = [
+  rule(`:where(${skin})`, { "color-scheme": "light" }),
+  rule(`:where(${skin}.dark)`, { "color-scheme": "dark" }),
+].join("").trimEnd().replace(/^/gm, "  ");
 const initialStyles = [
+  `@media (forced-colors: none) {\n${schemes}\n}\n`,
   rule(provider, { "background-color": references.colorNeutralBackground1 }),
   rule(`${provider},\n${portal}`, {
     color: references.colorNeutralForeground1,

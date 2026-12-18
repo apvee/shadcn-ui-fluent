@@ -1,4 +1,4 @@
-html.dark { color-scheme: dark; }
+html.dark:not(.fluent) { color-scheme: dark; }
 
 /* Preserve the catalog's original type scale inside FluentProvider. */
 .playground {
@@ -131,10 +131,6 @@ html.dark { color-scheme: dark; }
   .playground-content [data-slot="example-content"] { overflow-x: auto; }
 }
 
-.playground [data-slot="questionnaire-choice-shortcut"] {
-  font-family: inherit;
-}
-
 .playground-provider { border: 1px solid var(--border); border-radius: var(--radius); }
 .playground-skip { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .5rem 1rem; background: var(--popover); transform: translateY(-200%); }
 .playground-skip:focus { transform: none; }
@@ -162,11 +158,6 @@ html.dark { color-scheme: dark; }
     grid-template-columns: auto;
     aspect-ratio: auto;
   }
-}
-
-/* Anchor the absolute screen-reader suffix to its truncated title. */
-.playground-content[data-component="trace"] [data-slot="trace-title"] {
-  position: relative;
 }
 
 /* Long API names and avatar menus must fit narrow panes with enlarged text. */

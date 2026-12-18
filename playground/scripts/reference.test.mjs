@@ -81,7 +81,7 @@ test("documentation matches the active class catalog", () => {
     .filter(({ path }) => path.endsWith(".css"))
     .map(({ path }) => read(path)).join("\n")
   assert.deepEqual(Object.keys(extensions).sort(), [
-    "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea","typography",
+    "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea","toast","typography",
   ])
   const names = new Set(customNames)
   for (const [name,entries] of Object.entries(extensions)) {
@@ -102,7 +102,7 @@ test("documentation matches the active class catalog", () => {
       for (const value of values) names.add(value)
     }
   }
-  assert.equal(names.size, 47)
+  assert.equal(names.size, 49)
   assert.deepEqual(names, new Set([...customNames, ...native, ...Object.values(typographyClasses)]))
   for (const name of names) {
     assert.ok(guide.includes("`" + name + "`"), name)

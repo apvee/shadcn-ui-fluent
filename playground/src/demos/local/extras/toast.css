@@ -1,8 +1,0 @@
-.fluent [data-slot="toast"].demo-toast-inverted {
-  color: var(--colorNeutralForegroundInverted2);
-  background-color: var(--colorNeutralBackgroundInverted);
-
-  & :is([data-slot="toast-description"], [data-slot="toast-close"]) {
-    color: inherit;
-  }
-}

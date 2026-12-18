@@ -59,6 +59,7 @@ export const overrideTokens = {
   "radius-control": "borderRadiusMedium",
   "radius-circular": "borderRadiusCircular",
   "duration-faster": "durationFaster",
+  "duration-slower": "durationSlower",
   "duration-ultra-fast": "durationUltraFast",
   "ease-linear": "curveLinear",
   "stroke-thicker": "strokeWidthThicker",

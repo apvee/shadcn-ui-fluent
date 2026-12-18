@@ -65,7 +65,6 @@ export default function PaginatedResultsExample() {
                 onClick={(event) => changePage(event, page - 1)}
                 size="icon"
                 text=""
-                className="p-0! aria-disabled:opacity-50"
               />
             </PaginationItem>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
@@ -88,7 +87,6 @@ export default function PaginatedResultsExample() {
                 onClick={(event) => changePage(event, page + 1)}
                 size="icon"
                 text=""
-                className="p-0! aria-disabled:opacity-50"
               />
             </PaginationItem>
           </PaginationContent>

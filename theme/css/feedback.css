@@ -129,6 +129,13 @@
   }
 }
 
+@layer components {
+  /* Keep the absolute accessible suffix inside the title's clipping box. */
+  .fluent [data-slot="trace-title"].truncate:has(> .sr-only) {
+    position: relative;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fluent :is([data-slot="toast"], [data-slot="toast-content"], [data-slot="trace-line"], [data-slot="trace-collapsible-trigger"]) {
     transition-duration: 0s;
@@ -145,6 +152,29 @@
 }
 
 .fluent [data-slot="toast"] {
+  &.fluent-toast-inverted {
+    color: var(--nova-inverted-foreground);
+    background-color: var(--nova-inverted);
+
+    & [data-slot="toast-description"],
+    & [data-slot="toast-close"]:not(:hover, :active, :disabled) {
+      color: inherit;
+    }
+  }
+
+  /* A single notification can fade in place. Keep Base UI's swipe exits. */
+  &.fluent-toast-fade:not([data-swipe-direction]) {
+    transition: opacity var(--nova-duration-slower) var(--default-transition-timing-function) var(--duration-normal);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      transform: none;
+      opacity: 0;
+    }
+
+    &[data-ending-style] { transition-delay: 0s; }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
   &[data-type="info"] {
     --toast-icon-color: var(--nova-subdued-foreground);
   }

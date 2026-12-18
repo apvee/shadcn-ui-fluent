@@ -269,6 +269,10 @@
   opacity: 1;
 }
 
+.fluent [data-slot="questionnaire-choice-shortcut"].font-mono {
+  font-family: inherit;
+}
+
 .fluent [data-slot="questionnaire-choice"] {
   border-color: var(--border);
 

@@ -39,7 +39,7 @@ async function check(first) {
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", route => route.abort());
   await page.setContent(`<!doctype html><html class="dark"><head><style>
-    :root {--primary:magenta;--spacing:8px;--tw-translate-x:43px;--nova-spinner-start:77deg}
+    :root {color-scheme:dark;--primary:magenta;--spacing:8px;--tw-translate-x:43px;--nova-spinner-start:77deg}
     body {background:linen;margin:17px;font:18px Georgia}
     #widget {animation:spin 4s -2s linear paused both}
     @keyframes spin {from{opacity:0.1}to{opacity:0.5}}
@@ -52,7 +52,7 @@ async function check(first) {
     <div id="a"></div><div id="b"></div>
     </body></html>`);
   const snapshot = () => page.evaluate(() => {
-    const properties = ["cursor", "display", "margin", "padding", "background-color", "color", "font-family", "font-size",
+    const properties = ["cursor", "display", "margin", "padding", "background-color", "color", "color-scheme", "font-family", "font-size",
       "line-height", "border-radius", "box-sizing", "opacity", "--primary", "--spacing", "--tw-translate-x", "--nova-spinner-start"];
     return ["html", "body", "#native", "#widget", "#other button", "#nova"].map(selector => {
       const style = getComputedStyle(document.querySelector(selector));
@@ -77,6 +77,7 @@ async function check(first) {
     await page.waitForFunction(([selector, mode]) =>
       getComputedStyle(document.querySelector(selector)).getPropertyValue("--probe-mode").trim() === mode,
     [selector, dark ? "dark" : "light"]);
+    assert.equal(await probe.evaluate(el => getComputedStyle(el).colorScheme), dark ? "dark" : "light", selector);
     const state = await probe.evaluate(el => {
       const style = getComputedStyle(el);
       const value = name => style.getPropertyValue(name).trim();

@@ -97,18 +97,28 @@ test("the first paint styles the provider and gives detached section portals onl
   };
   const provider = {};
   const portal = {};
+  const light = {};
+  const dark = {};
+  const targets = new Map([
+    [":where(.fui-FluentProvider.fluent)", provider],
+    [":where([data-apvee-section][data-base-ui-portal])", portal],
+    [":where(.fluent)", light],
+    [":where(.fluent.dark)", dark],
+  ]);
   css.walkAtRules("layer", layer => {
     if (layer.params !== "base") return;
     layer.walkRules(rule => {
       for (const selector of rule.selectors) {
-        const target = selector === ":where(.fui-FluentProvider.fluent)" ? provider : portal;
-        if (target === portal) assert.equal(selector, ":where([data-apvee-section][data-base-ui-portal])");
+        const target = targets.get(selector);
+        assert.ok(target, selector);
         rule.walkDecls(d => { target[d.prop] = d.value; });
       }
     });
   });
   assert.deepEqual(provider, { "background-color": tokens.colorNeutralBackground1, ...inherited });
   assert.deepEqual(portal, inherited);
+  assert.deepEqual(light, { "color-scheme": "light" });
+  assert.deepEqual(dark, { "color-scheme": "dark" });
 });
 
 test("private mappings cannot shadow compiler roles", () => {
@@ -274,13 +284,14 @@ test("Table ships through the theme entry point and uses provider-aware Fluent t
 });
 
 const nativeClasses = {
-  feedback: ["fluent-intent-info", "fluent-intent-success", "fluent-intent-warning", "fluent-intent-error"],
+  feedback: ["fluent-intent-info", "fluent-intent-success", "fluent-intent-warning", "fluent-intent-error",
+    "fluent-toast-inverted", "fluent-toast-fade"],
   surfaces: ["fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle"],
   fields: ["fluent-field-underline", "fluent-field-filled-lighter", "fluent-field-filled-darker"],
   table: ["fluent-table-card", "fluent-table-small", "fluent-table-extra-small"],
 };
 
-test("only the class scope and 13 native modifiers reach automatic selectors", () => {
+test("only the class scope and 15 native modifiers reach automatic selectors", () => {
   for (const [file, css] of styles) {
     const native = new Set(Array.from(css.matchAll(/\.(fluent-[\w-]+)/g), match => match[1]));
     assert.deepEqual(native, new Set(nativeClasses[file.replace(".css", "")]), file);
@@ -341,7 +352,7 @@ test("custom names have one scoped owner", () => {
   }
   const graph = utilityRules([...styles.values()].join(""));
   assert.equal(graph.size, 34);
-  assert.equal(new Set([...graph.keys(), ...Object.values(nativeClasses).flat()]).size, 47);
+  assert.equal(new Set([...graph.keys(), ...Object.values(nativeClasses).flat()]).size, 49);
 });
 
 test("surfaces and statuses pair their paints while foregrounds own only ink", () => {

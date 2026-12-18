@@ -29,12 +29,7 @@ export function TableDensity({ onChange, card, onCardChange }: {
         </TabsList>
       </Tabs>
       <Label htmlFor={id}>
-        <Switch
-          id={id}
-          checked={card}
-          onCheckedChange={onCardChange}
-          className="rtl:data-checked:[&>[data-slot=switch-thumb]]:-translate-x-[calc(100%-2px)]"
-        />
+        <Switch id={id} checked={card} onCheckedChange={onCardChange} />
         Card
       </Label>
     </div>

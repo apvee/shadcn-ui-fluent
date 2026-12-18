@@ -13,7 +13,6 @@ import {
   useToastManager,
 } from "@/components/ui/toast"
 import { Example, ExampleWrapper } from "@/demos/example"
-import "./toast.css"
 
 export default function ToastExamples() {
   const [manager] = useState(createToastManager)
@@ -43,7 +42,7 @@ function InvertedToasts() {
   const { toasts } = useToastManager()
 
   return toasts.map((toast) => (
-    <Toast key={toast.id} toast={toast} className="demo-toast-inverted">
+    <Toast key={toast.id} toast={toast} className="fluent-toast-inverted">
       <ToastContent>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <ToastTitle />

@@ -8,7 +8,6 @@ import {
 } from "@/demos/example"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import "./toast-positions.css"
 import {
   Toast,
   ToastClose,
@@ -246,7 +245,6 @@ function ToastPositions() {
         </div>
         <ToastPortal>
           <ToastViewport
-            data-toast-positions=""
             className="w-[calc(100%-2rem)]"
             style={{
               top: isTop ? "1rem" : "auto",
@@ -268,7 +266,7 @@ function PositionedToast({ isTop }: { isTop: boolean }) {
   const { toasts } = useToastManager()
 
   return toasts.map((item) => (
-    <Toast key={item.id} toast={item} className={isTop ? "top-0 bottom-auto" : undefined}>
+    <Toast key={item.id} toast={item} className={isTop ? "fluent-toast-fade top-0 bottom-auto" : "fluent-toast-fade"}>
       <ToastContent>
         <div className="min-w-0 flex-1">
           <ToastTitle />

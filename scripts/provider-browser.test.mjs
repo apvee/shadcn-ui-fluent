@@ -99,6 +99,7 @@ async function mount(page, code, id, prefix, modal = false) {
 }
 
 const brand = node => getComputedStyle(node).getPropertyValue("--colorBrandBackground").trim();
+const scheme = node => getComputedStyle(node).colorScheme;
 const trigger = (page, id) => page.locator("#" + id + " button");
 const dispose = handle => handle.evaluate(part => part.dispose());
 const hidden = el => Boolean(el.closest('[aria-hidden="true"], [inert]'));
@@ -112,6 +113,8 @@ test("a bare provider loses body portal tokens, the document export keeps them a
     ["FluentDocumentProvider", "@apvee/shadcn-ui-fluent/document"],
   ]) {
     const page = await setup(t);
+    // Prevent the document scheme from masking a missing provider wrapper style.
+    await page.addStyleTag({ content: "#a { color-scheme: normal }" });
     const instance = await mount(page, await bundle(name, entry), "a", "demo-");
     const button = trigger(page, "a");
     await button.click();
@@ -122,10 +125,20 @@ test("a bare provider loses body portal tokens, the document export keeps them a
     if (name === "FluentDocumentProvider") {
       assert.equal(await page.locator("html").getAttribute("dir"), "rtl");
       assert.equal(await page.locator("[data-apvee-section]").count(), 0);
+      const checkScheme = async mode => {
+        assert.equal(await page.locator("html").evaluate(scheme), mode);
+        assert.equal(await button.evaluate(scheme), mode);
+        assert.equal(await popup.locator("input").evaluate(scheme), mode);
+      };
+      await checkScheme("dark");
+      await instance.evaluate(part => part.switch());
+      await page.waitForFunction(() => document.documentElement.dir === "ltr");
+      await checkScheme("light");
     }
     await dispose(instance);
     assert.equal(await page.locator("html").getAttribute("class"), "host");
     assert.equal(await page.locator("html").getAttribute("dir"), "ltr");
+    assert.equal(await page.locator("html").evaluate(scheme), "normal");
   }
 });
 
@@ -162,8 +175,11 @@ test("independent sections preserve Tab re-entry, popup identity, references and
       const initial = await popup.evaluate(brand);
       assert.ok(initial);
       assert.equal(initial, await button.evaluate(brand));
+      assert.equal(await button.evaluate(scheme), id === "a" ? "dark" : "light");
+      assert.equal(await input.evaluate(scheme), id === "a" ? "dark" : "light");
       assert.equal(await page.locator("html").getAttribute("class"), "host");
       assert.equal(await page.locator("#before").evaluate(brand), "");
+      assert.equal(await page.locator("#before").evaluate(scheme), "normal");
       const errors = await page.evaluate(() => {
         const ids = [...document.querySelectorAll("[id]")].map(el => el.id);
         const invalid = ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -186,6 +202,7 @@ test("independent sections preserve Tab re-entry, popup identity, references and
         getComputedStyle(document.querySelector("[data-slot=popover-content]"))
           .getPropertyValue("--colorBrandBackground").trim() !== value, initial);
       assert.equal(await popup.evaluate(brand), await button.evaluate(brand));
+      assert.equal(await input.evaluate(scheme), id === "a" ? "light" : "dark");
       assert.ok(await node.evaluate(el => el.isConnected && el.value === "Keep"));
       await dispose(parts[id]);
       assert.equal(await page.locator("[data-base-ui-portal][data-apvee-section]").count(), id === first ? 1 : 0);

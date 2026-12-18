@@ -39,6 +39,9 @@
   }
 
   :where(.fluent :is(a, area)[href][aria-disabled="true"]) { cursor: not-allowed; }
+  :where(.fluent [data-slot="card"]) :where(
+    [data-card-selection]:disabled, label:has([data-card-selection]:disabled)
+  ) { cursor: not-allowed; }
   :where(.fluent input[type="file"])::file-selector-button { cursor: inherit; }
 }
 

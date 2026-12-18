@@ -412,11 +412,11 @@ For multiple selection, get `const anchor = useComboboxAnchor()`, use `<Combobox
 
 ## Class reference
 
-Both providers establish the `fluent` scope and apply `dark` when appropriate. These scope classes are separate from the 47 visual classes below.
+Both providers establish the `fluent` scope and apply `dark` when appropriate. The theme sets the native browser `color-scheme` to match each scope, including a light section on a dark host and its Base UI portals. In forced colors, the system controls the palette. These scope classes are separate from the 49 visual classes below.
 
 | Starting point | What to do | What reaches the build |
 |---|---|---|
-| A stock Base Nova control, including one in a copied block | Keep its markup, slots, props and state. Use its normal API first. | Scoped overrides plus all 13 [component modifiers](#component-modifiers) |
+| A stock Base Nova control, including one in a copied block | Keep its markup, slots, props and state. Use its normal API first. | Scoped overrides plus all 15 [component modifiers](#component-modifiers) |
 | Text in your own markup | Pick one of the 17 [typography roles](#typography) for the element. | Detected Tailwind utilities |
 | A copied or custom element with no matching stock part | Use standard Tailwind for layout and add one or more compatible [custom utilities](#custom-and-copied-components). | Only detected utilities from the 17 listed below |
 
@@ -454,7 +454,9 @@ The application owns the layout of a copied block. Keep the Base Nova component 
 - **Actions.** Dialog and AlertDialog footers allow stock text buttons to grow for translated labels. Add `md:h-12` to increase the height on wider screens. For a smaller button, also set the minimum, for example `md:h-7 md:min-h-7`. Keep enough room for every translation.
 - **Alerts.** Use `AlertAction` for a button or badge. Fluent reserves a column for the action and lets long labels wrap. For a group of actions, use a wrapping container inside `AlertDescription`.
 - **Overlays.** Use `w-40 md:min-w-80` on a context menu for a wider desktop minimum. For a right Sheet use `data-[side=right]:md:w-96`. A fixed minimum such as `min-w-md` can exceed a mobile viewport. Prefer a responsive maximum such as `sm:max-w-md` on DialogContent.
-- **Tables.** Set row height on `TableRow` and cell padding on `TableCell`. In compact tables, add `md:h-12` on a header, `md:py-3` on a cell or `md:h-11` on a sort button. The compact defaults still apply below the breakpoint. Checkbox targets stay inside their cell.
+- **Pagination.** For icon-only navigation, pass `size="icon"` and `text=""` to `PaginationPrevious` and `PaginationNext`. Keep their accessible labels. The theme centers both arrows when the label is empty or hidden on small screens.
+- **Trace and Questionnaire.** Keep a visually hidden suffix such as “opens in a new tab” in a direct `sr-only` child of `TraceTitle`. The theme contains it inside the truncated title. Choice shortcuts inherit the Questionnaire font. Other monospace text keeps the Fluent monospace token.
+- **Tables.** Set row height on `TableRow` and cell padding on `TableCell`. In compact tables, add `md:h-12` on a header, `md:py-3` on a cell or `md:h-11` on a sort button. The compact defaults still apply below the breakpoint. Checkbox targets stay inside their cell. A copied Data Table often wraps `Table` in a bordered `overflow-hidden` container. Remove that extra frame when using `fluent-table-card` so it cannot clip the shadow. To keep the wrapper for Nova, add `in-[.fluent]:contents` to a purely decorative wrapper. Keep semantic roles and scroll behavior on a separate element.
 
 ### Component modifiers
 
@@ -462,6 +464,8 @@ Apply the literal name through `className` on the receiving component. For field
 
 | Receiver | Class | When to use it |
 |---|---|---|
+| Toast | `fluent-toast-inverted` | Pair an inverted surface with matching title, description and close control |
+| Toast | `fluent-toast-fade` | Fade a single notification in place. Use `limit={1}` on `ToastProvider`. Leave this class off stacks to preserve their movement |
 | Alert | `fluent-intent-info` | Neutral information, including an explicit neutral override on a destructive Alert |
 | Alert | `fluent-intent-success` | Confirm completion |
 | Alert | `fluent-intent-warning` | Flag a risk that needs attention |
@@ -495,7 +499,7 @@ Apply the literal name through `className` on the receiving component. For field
 </>
 ```
 
-Use separate Cards for navigation and selection. Here `reportId` is a unique input ID.
+Use separate Cards for navigation and selection. Wrap the checkbox in its label to keep the selection cursor and disabled state consistent.
 
 ```tsx
 <>
@@ -506,8 +510,9 @@ Use separate Cards for navigation and selection. Here `reportId` is a unique inp
   </a>
   <Card className="relative fluent-card-outline">
     <CardContent>
-      <input id={reportId} type="checkbox" data-card-selection />
-      <label htmlFor={reportId}>Include weekly report</label>
+      <label>
+        <input type="checkbox" data-card-selection /> Include weekly report
+      </label>
     </CardContent>
   </Card>
 </>
@@ -707,7 +712,7 @@ Omit modifiers for a filled Card, an outlined field or a flat Table. An Alert wi
 
 **Replace `data-size` only where you set Table density.** Keep Nova’s `size` and `variant` props, generated `data-size`, `data-variant` and `data-slot`, and state such as `data-state="selected"`, `aria-selected`, `aria-invalid`, `checked` and `disabled`. Keep `data-card-selection` on the native checkbox and `data-token-boundary` on local token overrides.
 
-If your own wrappers accept `skin`, `intent` or `appearance` props, update how they choose the provider or class. Select from complete literals, for example `className={failed ? "fluent-intent-error" : "fluent-intent-success"}`. The Playground’s `data-demo-appearance="inverted"` was local to the Toast demo. If you copied it, update its CSS selector and markup together to use the demo’s local `demo-toast-inverted` class.
+If your own wrappers accept `skin`, `intent` or `appearance` props, update how they choose the provider or class. Select from complete literals, for example `className={failed ? "fluent-intent-error" : "fluent-intent-success"}`. If you copied a Toast example, replace `data-demo-appearance="inverted"` or `demo-toast-inverted` with `className="fluent-toast-inverted"` on `Toast`. For the single-toast fade, replace the viewport’s `data-toast-positions` with `fluent-toast-fade` on `Toast`. Remove the old local CSS imports.
 
 ### Earlier V1 previews
 

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { cn } from "cn";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Example, ExampleWrapper } from "./example";
 
 const appearances = [
@@ -31,7 +31,7 @@ export default function CardAppearances() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <a key={id} href={`#${prefix}-${id}`} aria-label={`Go to the ${title} example`}
-              className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              className="block rounded-xl fluent-focus">
               <Card className={appearance}>
                 <CardHeader>
                   <CardTitle>{title}</CardTitle>
@@ -53,29 +53,21 @@ export default function CardAppearances() {
 }
 
 function SelectionCards({ disabled = false }: { disabled?: boolean }) {
-  const prefix = useId();
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {appearances.map(({ id, title, appearance }) => {
-        const checkboxId = `${prefix}-${id}`;
-        return (
-          <Card key={id} className={cn("relative", appearance)}>
-            <CardHeader>
-              <CardTitle>
-                <label htmlFor={checkboxId}
-                  className={disabled ? undefined : "cursor-pointer after:absolute after:inset-0"}>
-                  {title}
-                </label>
-              </CardTitle>
-              <CardAction>
-                <input id={checkboxId} type="checkbox" data-card-selection disabled={disabled}
-                  className="relative z-10 size-4 accent-primary disabled:cursor-not-allowed" />
-              </CardAction>
-            </CardHeader>
-            <CardContent>Weekly report</CardContent>
-          </Card>
-        );
-      })}
+      {appearances.map(({ id, title, appearance }) => (
+        <Card key={id} className={cn("relative", appearance)}>
+          <CardHeader>
+            <CardTitle>
+              <label className={cn("flex items-start justify-between gap-1", !disabled && "after:absolute after:inset-0")}>
+                {title}
+                <input type="checkbox" data-card-selection disabled={disabled} className="relative z-10 size-4 accent-primary" />
+              </label>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>Weekly report</CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

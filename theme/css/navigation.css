@@ -181,6 +181,24 @@
   }
 }
 
+/* Balance Nova's pl-1.5! or pr-1.5! on the opposite edge. Icon buttons
+   have no other padding, so leave consumer utilities in control. */
+@layer components {
+  .fluent [data-slot="pagination-link"]:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block:empty) {
+    padding-inline: calc(1.5 * var(--spacing));
+  }
+}
+
+/* Physical padding follows stock px-2.5 but precedes responsive overrides. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="pagination-link"].px-2\.5:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block)) {
+    @media (width < theme(--breakpoint-sm, 40rem)) {
+      padding-left: calc(1.5 * var(--spacing));
+      padding-right: calc(1.5 * var(--spacing));
+    }
+  }
+}
+
 /* Previous and next pair an inline icon with a responsive text label. */
 .fluent [data-slot="pagination-link"] {
   & > svg[data-icon="inline-start"]:first-child:has(+ span.hidden.sm\:block:last-child),

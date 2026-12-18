@@ -62,6 +62,23 @@ const html = `${tables}<section style="--anchor-width:96px">${menus}</section>
   <div dir="rtl" lang="en"><div id="direction" dir="ltr" lang="ar"><div class="fluent">${directionProbe}</div></div></div>`;
 
 const manual = `<div dir="rtl"><div id="manual" class="fluent" dir="ltr">${directionProbe}</div></div>`;
+
+function paginationArrows(iconOnly: boolean, padding = "") {
+  const size = iconOnly ? "size-8" : "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2";
+  return ["Previous", "Next"].map((text, index) => {
+    const classes = cn("group/button inline-flex items-center justify-center border aria-expanded:bg-muted [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", size,
+      cn(index ? "pr-1.5!" : "pl-1.5!", padding));
+    const arrow = `<svg data-icon="${index ? "inline-end" : "inline-start"}"></svg>`;
+    const label = `<span class="hidden sm:block">${iconOnly ? "" : text}</span>`;
+    return `<a data-slot="pagination-link" class="${classes}" aria-disabled="${!index}">${index ? label + arrow : arrow + label}</a>`;
+  }).join("");
+}
+const pagination = `<nav class="fluent">
+  ${paginationArrows(true)}${paginationArrows(false)}
+  ${paginationArrows(true, "px-1! sm:px-2!")}${paginationArrows(false, "pl-4 pr-4")}
+  <span style="color:var(--nova-disabled-foreground)"></span>
+</nav><nav>${paginationArrows(true)}${paginationArrows(false)}</nav>`;
+
 // Keep these isolated from the Playground and exercise Nova's actual cursor utilities.
 const controls = `
   <div class="fluent">
@@ -110,11 +127,11 @@ let css: string;
 let browser: Browser;
 let page: Page;
 before(async () => {
-  const setup = await layoutFixture(html + outside + controls);
+  const setup = await layoutFixture(html + outside + controls + pagination);
   css = setup.css;
   browser = setup.browser;
   page = await browser.newPage();
-  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}${manual}`)}`);
+  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}${manual}${pagination}`)}`);
   await page.locator("[data-scope]").evaluate(root => root.classList.add("fluent"));
 });
 after(async () => { await browser?.close(); });
@@ -148,6 +165,53 @@ test("nested groups, arrows and table headers follow local direction regardless 
     }, dir);
     assert.deepEqual(state, dir === "rtl" ? ["0px", "0px", "-1 1", "start"] : ["8px", "8px", "none", "left"]);
   }
+});
+
+test("pagination centers standalone arrows and keeps desktop labels and custom padding", async () => {
+  for (const width of [400, 1000]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const dir of ["ltr", "rtl"]) {
+      const links = await page.locator("nav a").evaluateAll((anchors, dir) => {
+        for (const nav of document.querySelectorAll("nav")) nav.dir = dir;
+        return anchors.map(anchor => {
+          const box = anchor.getBoundingClientRect();
+          const icon = anchor.querySelector("svg")!;
+          const arrow = icon.getBoundingClientRect();
+          const style = getComputedStyle(anchor);
+          return {
+            offset: (arrow.left + arrow.right - box.left - box.right) / 2,
+            size: arrow.width,
+            scale: getComputedStyle(icon).scale,
+            label: anchor.querySelector("span")!.getBoundingClientRect().width > 0,
+            padding: [style.paddingLeft, style.paddingRight],
+          };
+        });
+      }, dir);
+      const context = `${width}px ${dir}`;
+      const standalone = width < 640 ? 4 : 2;
+      assert.deepEqual(links.slice(0, standalone).map(link => link.offset), Array(standalone).fill(0), context);
+      assert.deepEqual(links.slice(0, 4).map(link => link.size), [20, 20, 20, 20], context);
+      assert.deepEqual(links.slice(0, 4).map(link => link.scale), Array(4).fill(dir === "rtl" ? "-1 1" : "none"), context);
+      assert.deepEqual(links.slice(2, 4).map(link => link.label), [width >= 640, width >= 640], context);
+      const inset = width < 640 ? "4px" : "8px";
+      assert.deepEqual(links.slice(4, 8).map(link => link.padding), [
+        [inset, inset], [inset, inset], ["6px", "16px"], ["16px", "6px"],
+      ], context);
+      assert.deepEqual(links.slice(8).map(link => link.padding), [
+        ["6px", "0px"], ["0px", "6px"], ["6px", "10px"], ["10px", "6px"],
+      ], `Nova ${context}`);
+    }
+  }
+});
+
+test("disabled pagination arrows use Fluent disabled ink without reducing opacity", async () => {
+  const ink = await page.locator("nav.fluent > span").evaluate(el => getComputedStyle(el).color);
+  const colors = await page.locator("nav.fluent a").evaluateAll(anchors => anchors.slice(0, 2).map(el => {
+    const style = getComputedStyle(el);
+    return [style.color, style.opacity];
+  }));
+  assert.deepEqual(colors[0], [ink, "1"]);
+  assert.notEqual(colors[1][0], ink);
 });
 
 test("checkbox hit areas stop at the adjacent cell with custom and stock padding", async () => {

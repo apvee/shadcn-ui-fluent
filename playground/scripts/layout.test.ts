@@ -76,7 +76,25 @@ const html = fixtures.map(([slot, classes, , attrs = "", tag = "div"]) =>
          class="relative flex items-center py-1 pr-8 pl-1.5 data-inset:pl-7" style="width:184px">
       <span class="absolute right-2 size-4"></span><span class="w-full">התראות על כל ההודעות החדשות</span>
     </div>
-  </div>`;
+  </div>
+  <div id="trace" class="relative">
+    <div style="width:160px" class="overflow-auto">
+      <a href="#" class="flex">
+        <span data-slot="trace-title" class="min-w-0 truncate">${"LongTitle".repeat(25)}<span class="sr-only"> (opens in a new tab)</span></span>
+      </a>
+    </div>
+  </div>
+  <div id="choice" style="font-family:sans-serif">
+    <span data-slot="questionnaire-choice-shortcut" class="font-mono">A</span>
+    <span class="font-mono">B</span>
+  </div>
+  <div data-slot="card"><label>Report<input type="checkbox" data-card-selection></label></div>
+  <div data-slot="toast" class="fluent-toast-inverted bg-popover text-popover-foreground">
+    <span data-slot="toast-description" class="text-muted-foreground">Saved</span>
+    <button data-slot="toast-close" class="group/button aria-expanded:bg-muted text-muted-foreground">Close</button>
+  </div>
+  <div data-slot="toast" style="height:40px;--toast-swipe-movement-y:5px" data-starting-style
+    class="fluent-toast-fade data-starting-style:[transform:translateY(150%)] data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]"></div>`;
 
 let browser: Browser;
 let page: Page;
@@ -96,6 +114,70 @@ beforeEach(async () => {
   }, html);
 });
 after(async () => { await browser?.close(); });
+
+test("a truncated Trace link contains its accessible suffix without horizontal scrolling", async () => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  const widths = await page.locator("#trace").evaluate(trace => {
+    document.querySelector("main")!.replaceChildren(trace);
+    return [document.documentElement.scrollWidth, window.innerWidth];
+  });
+  assert.equal(widths[0], widths[1]);
+});
+
+test("only Fluent questionnaire shortcuts inherit the choice font", async () => {
+  const fonts = await page.locator("#choice").evaluate(choice => {
+    const family = (el: Element) => getComputedStyle(el).fontFamily;
+    const [shortcut, code] = choice.children;
+    const result = [family(shortcut) === family(choice), family(code) !== family(choice)];
+    choice.parentElement!.className = "";
+    return [...result, family(shortcut) === family(code)];
+  });
+  assert.deepEqual(fonts, [true, true, true]);
+});
+
+test("a selectable Card shows the correct cursor on both the label and checkbox", async () => {
+  const cursors = await page.locator("[data-card-selection]").evaluate((input: HTMLInputElement) => {
+    const read = () => [input.parentElement!, input].map(el => getComputedStyle(el).cursor);
+    const enabled = read();
+    input.disabled = true;
+    return [...enabled, ...read()];
+  });
+  assert.deepEqual(cursors, ["pointer", "pointer", "not-allowed", "not-allowed"]);
+});
+
+test("inverted Toast pairs the description and close control with its surface", async () => {
+  const colors = await page.locator(".fluent-toast-inverted").evaluate(toast => {
+    const style = getComputedStyle(toast);
+    const sample = document.createElement("span");
+    sample.style.cssText = "background:var(--colorNeutralBackgroundInverted);color:var(--colorNeutralForegroundInverted2)";
+    toast.append(sample);
+    const reference = getComputedStyle(sample);
+    return [style.backgroundColor === reference.backgroundColor,
+      ...[toast, ...toast.children].map(node => getComputedStyle(node).color === reference.color)];
+  });
+  assert.ok(colors.every(Boolean), JSON.stringify(colors));
+});
+
+test("single Toast fade leaves swipe exits alone and respects reduced motion", async () => {
+  const toast = page.locator(".fluent-toast-fade");
+  assert.deepEqual(await toast.evaluate(el => {
+    const style = getComputedStyle(el);
+    const starting = [style.opacity, style.transitionProperty, style.transform];
+    el.removeAttribute("data-starting-style");
+    el.setAttribute("data-ending-style", "");
+    el.setAttribute("data-swipe-direction", "down");
+    return [...starting, style.opacity, new DOMMatrix(style.transform).m42];
+  }), ["0", "opacity", "none", "1", 65]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  try {
+    assert.equal(await toast.evaluate(el => {
+      el.removeAttribute("data-swipe-direction");
+      return getComputedStyle(el).transitionDuration;
+    }), "0s");
+  } finally {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
 
 test("Fluent preserves application sizing, directional spacing and responsive variants", async () => {
   for (const width of [390, 768, 1100]) {

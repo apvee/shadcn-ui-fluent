@@ -22,6 +22,8 @@ Use `FluentSectionProvider` for client-rendered widgets when the host owns the p
 
 ## Build the stylesheet
 
+The theme sets `color-scheme` on the section and its portal so native controls can follow a different mode from the host. Leave the host document’s scheme to the host.
+
 Start with a dedicated Tailwind 4 entry. The example assumes a CSS file next to the application's `src` directory. Scan every folder containing widget markup, including the copied Base Nova components. Keep the scope-aware dark variant so light sections and their popups remain light under a dark host.
 
 ```css

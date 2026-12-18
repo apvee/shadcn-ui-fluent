@@ -4,6 +4,7 @@ export const native = [
   "fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle",
   "fluent-field-underline", "fluent-field-filled-lighter", "fluent-field-filled-darker",
   "fluent-table-card", "fluent-table-small", "fluent-table-extra-small",
+  "fluent-toast-inverted", "fluent-toast-fade",
 ];
 export const roles = {
   "body-1": [14, 20, 400], "body-1-strong": [14, 20, 600], "body-1-stronger": [14, 20, 700],
