@@ -139,20 +139,20 @@
 @layer utilities {
   :where(.fluent [data-slot="dialog-close"].absolute).right-2 {
     right: auto;
-    inset-inline-end: calc(2 * var(--spacing));
+    inset-inline-end: --spacing(2);
   }
   :where(.fluent [data-slot="sheet-close"].absolute).right-3 {
     right: auto;
-    inset-inline-end: calc(3 * var(--spacing));
+    inset-inline-end: --spacing(3);
   }
 }
 
 @layer components {
   .fluent [data-slot="dialog-content"]:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only) {
-    margin-inline-end: calc(9 * var(--spacing));
+    margin-inline-end: --spacing(9);
   }
   .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"]:not(.sr-only) {
-    margin-inline-end: calc(10 * var(--spacing));
+    margin-inline-end: --spacing(10);
   }
 }
 
@@ -199,10 +199,10 @@
   &:where(.fluent) :where(:is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button) {
     /* Firefox clips wrapped labels at a fixed height. Retain the stock height as a minimum. */
     &:where(.h-6, .h-7, .h-8, .h-9) { block-size: auto; }
-    &:where(.h-6) { min-block-size: calc(6 * var(--spacing)); }
-    &:where(.h-7) { min-block-size: calc(7 * var(--spacing)); }
-    &:where(.h-8) { min-block-size: calc(8 * var(--spacing)); }
-    &:where(.h-9) { min-block-size: calc(9 * var(--spacing)); }
+    &:where(.h-6) { min-block-size: --spacing(6); }
+    &:where(.h-7) { min-block-size: --spacing(7); }
+    &:where(.h-8) { min-block-size: --spacing(8); }
+    &:where(.h-9) { min-block-size: --spacing(9); }
   }
 }
 

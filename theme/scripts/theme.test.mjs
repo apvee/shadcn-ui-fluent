@@ -69,6 +69,11 @@ test("provider boundaries recompute semantic roles without redefining native pro
       assert.equal(decl.parent.parent.name, "scope");
       return;
     }
+    if (decl.prop === "--nova-time") {
+      assert.equal(decl.parent.selector, "&:where(.fluent,.fluent *)");
+      assert.equal(decl.parent.parent.parent.params, "animate-*");
+      return;
+    }
     assert.equal(decl.parent.selector, boundary, decl.prop);
     assert.ok(!scoped.has(decl.prop), "Duplicate " + decl.prop);
     scoped.set(decl.prop, decl.value);
@@ -218,6 +223,7 @@ test("every generated mapping resolves to a known variable without cycles", asyn
   const collect = decl => { variables.set(decl.prop, decl.value); };
   root.walkAtRules("theme", rule => rule.walkDecls(/^--/, collect));
   root.walkRules(rule => rule.walkDecls(/^--/, collect));
+  root.walkAtRules("utility", rule => rule.walkDecls(/^--/, collect));
   const checked = new Set();
   function visit(name, path) {
     if (providerProperties.has(name) || checked.has(name)) return;
@@ -275,7 +281,7 @@ test("the theme imports every stylesheet once and preserves cascade constraints"
 test("composed sidebar buttons retain navigation motion before shared interaction states", () => {
   const button = overrides.indexOf(String.raw`.group\/button {`);
   const sidebar = overrides.indexOf("transition-property: background-color, color, width, height, padding, transform, rotate");
-  const shared = overrides.lastIndexOf("background-color: var(--nova-action-hover)");
+  const shared = overrides.lastIndexOf("background-color: var(--nova-hover)");
   assert.ok(button >= 0 && button < sidebar && sidebar < shared);
 });
 
@@ -503,7 +509,7 @@ test("pressed links keep readable foreground on neutral surfaces", () => {
     ]) assert.ok(contrast(ink, theme.colorNeutralBackground1) >= 4.5, ink);
   }
   assert.match(styles.get("surfaces.css"), /a\[href\]:not\([^}]+&:hover \{[^}]+\}\s*&:active \{ color: var\(--foreground\)/);
-  assert.match(styles.get("actions.css"), /&\.hover\\:underline \{[^}]+--nova-action-pressed-text: var\(--foreground\)/);
+  assert.match(styles.get("actions.css"), /&\.hover\\:underline \{[^}]+--nova-pressed-text: var\(--foreground\)/);
   const link = utilityRules(overrides).get("fluent-link");
   assert.ok(link.nodes.some(node => node.prop === "text-decoration-line" && node.value === "underline"));
   assert.equal(link.nodes.find(node => node.selector?.includes(":active"))?.nodes[0].value, "var(--foreground)");
@@ -534,6 +540,7 @@ function checkGeometryAndColor(decl, file, where) {
 }
 
 const externalProperties = new Set([
+  "--spacing-2", "--spacing-8", "--spacing-1_5", "--spacing-2_5",
   "--tw-leading", "--tw-ring-inset", "--tw-ring-offset-width", "--available-width", "--available-height", "--anchor-width",
 ]);
 postcss.parse(tailwindTheme).walkDecls(/^--/, decl => externalProperties.add(decl.prop));
@@ -547,7 +554,7 @@ function checkThemeReferences(sheets) {
     const root = postcss.parse(css, { from: file });
     function declare(name) {
       assert.ok(!providerProperties.has(name), file + " writes provider property " + name);
-      assert.match(name, /^--(?:[a-z0-9-]+|nova-[xy]-[012]_5)$/, file + " invalid local property " + name);
+      assert.match(name, /^--(?:[a-z0-9-]+|nova-(?:[xy]|option-start)-[012]_5)$/, file + " invalid local property " + name);
       assert.doesNotMatch(name, /^--(?:fluent-|nova-(?:fallback-|f-|\d+$))/, file);
       if (name.startsWith("--nova-")) {
         const owner = owners.get(name);
@@ -566,7 +573,7 @@ function checkThemeReferences(sheets) {
       for (const match of decl.value.matchAll(/\bvar\(\s*(--[\w-]+)?/gi)) {
         const name = match[1];
         assert.ok(name, where + " expected a variable name");
-        if (decl.parent.name === "theme" && decl.parent.params === "inline" && decl.value.startsWith("var(" + name + ",")) {
+        if (decl.parent.name === "theme" && decl.parent.params.startsWith("inline") && decl.value.startsWith("var(" + name + ",", match.index)) {
           inlineFallbacks.add(name);
         }
         const expected = providerProperties.get(name);
@@ -577,14 +584,26 @@ function checkThemeReferences(sheets) {
   }
   for (const [name, where] of used) assert.ok(declared.has(name), where + " unknown variable " + name);
   for (const [name, file] of owners) {
+    if (file === "fluent.generated.css" && /^--nova-time-(in|out|(accordion|collapsible)-(up|down))$/.test(name)) {
+      assert.ok(styles.get(file).includes("--value(--nova-time-*)"));
+      continue;
+    }
+    if (name === "--nova-time" && file === "fluent.generated.css") {
+      assert.ok(styles.get(file).includes("@apply duration-(--nova-time)"));
+      continue;
+    }
     if (file === "fluent.generated.css" && /^--nova-(?:[xy]-[0-8](_5)?|unit-px)$/.test(name)) {
       const prefix = name.slice(0, name.lastIndexOf("-") + 1);
       assert.ok(styles.get(file).includes(prefix + "*"), "Unused --value() mapping " + name);
       continue;
     }
+    if (["--nova-addon-2", "--nova-option-start-1_5", "--nova-option-end-8"].includes(name)) {
+      assert.ok(styles.get(file).includes("--value(" + name.slice(0, name.lastIndexOf("-")) + "-*)"));
+      continue;
+    }
     assert.ok(used.has(name), file + " unused variable " + name);
-    // The four space variables are per-child state, never provider aliases.
-    if (file === "fluent.generated.css" && !/^--nova-(focus-width|space-[xy](-reverse)?)$/.test(name)) {
+    // Space and elevation use local utility state, independent of provider aliases.
+    if (file === "fluent.generated.css" && !/^--nova-(focus-width|elevation|tint|space-[xy](-reverse)?)$/.test(name)) {
       assert.ok(inlineFallbacks.has(name), file + " unexpected component alias " + name);
     }
   }
@@ -672,7 +691,7 @@ test("Nova owns the default popover surface on toasts and alert dialogs", () => 
 
 test("the scope works without a scan and native extensions belong to the generator", async () => {
   const { compile } = await import("tailwindcss");
-  const compiler = await compile([...styles.values(), "@tailwind utilities;"].join("\n"));
+  const compiler = await compile([tailwindTheme, ...styles.values(), "@tailwind utilities;"].join("\n"));
   const core = compiler.build([]);
   for (const slot of ["tooltip-content", "table-head", "context-menu-content"]) {
     assert.ok(core.split("}").some(rule => rule.includes(".fluent:where(.fluent) :where(") &&
@@ -685,6 +704,8 @@ test("the scope works without a scan and native extensions belong to the generat
           assert.equal(child.type, "rule", file);
           assert.ok(child.selector.startsWith("&:where(.fluent) :where("), child.selector);
         }
+      } else if (["actions.css", "fields.css"].includes(file) && /^p[lr]-\*$/.test(rule.params)) {
+        assert.match(rule.toString(), /--value\(--nova-(?:addon|option-(?:start|end))-\*\)/);
       } else if (file !== "fluent.generated.css") {
         assert.match(rule.params, /^fluent-/, file + " extends " + rule.params);
       }
@@ -692,13 +713,15 @@ test("the scope works without a scan and native extensions belong to the generat
   }
 });
 
-test("directional extensions cover only the approved families and leave structural scans unchanged", async () => {
+test("native extensions cover only the approved families and leave structural scans unchanged", async () => {
   const { compile } = await import("tailwindcss");
   const source = styles.get("fluent.generated.css");
+  for (const sheet of styles.values()) assert.doesNotMatch(sheet, /--tw-(?:sort|space-[xy]-reverse)/);
   const families = ["p", "m", "-m"].flatMap(prefix =>
     ["", "x", "y", "t", "b", "l", "r", "s", "e", "bs", "be"].map(axis => prefix + axis + "-*"));
   families.push("gap-*", "gap-x-*", "gap-y-*", "space-x-*", "space-y-*",
     "-space-x-*", "-space-y-*", "space-x-reverse", "space-y-reverse");
+  families.push("shadow", "shadow-*", "animate-*");
   const stripped = postcss.parse(source);
   const found = [];
   stripped.walkAtRules("utility", rule => {
@@ -708,7 +731,7 @@ test("directional extensions cover only the approved families and leave structur
     rule.remove();
   });
   assert.deepEqual(found.sort(), families.sort());
-  const build = async (css, names) => (await compile(tailwindTheme + css + "\n@tailwind utilities;")).build(names);
+  const build = async (css, names) => (await compile(tailwindTheme + css + ";\n@tailwind utilities;")).build(names);
   const structural = "w-3 h-3 size-3 min-w-3 min-h-3 max-w-3 max-h-3 top-3 bottom-3 left-3 right-3 inset-3 translate-x-3 leading-3".split(" ");
   for (const names of [[], structural, ["p-7", "mx-auto", "gap-[7px]", "py-px", "p-0", "p-[13px]"]]) {
     assert.equal(await build(source, names), await build(stripped.toString(), names));
@@ -722,4 +745,18 @@ test("directional extensions cover only the approved families and leave structur
     }
     assert.ok(css.includes("@scope"));
   }
+});
+
+test("an explicit numeric theme token takes precedence over both Fluent axes", async () => {
+  const { compile } = await import("tailwindcss");
+  const compiler = await compile([tailwindTheme, ...styles.values(),
+    "@theme { --spacing-3: 17px; }", "@tailwind utilities;"].join("\n"));
+  const css = compiler.build(["p-3", "-m-3", "gap-3", "space-x-3", "space-y-3", "w-3"]);
+  const seen = new Set();
+  postcss.parse(css).walkDecls(/^(padding|margin|gap|--nova-space-[xy]|width)$/, decl => {
+    if (!decl.value.includes("var(--spacing-3)") && !/var\(--nova-[xy]-3[,)]/.test(decl.value)) return;
+    assert.ok(decl.value.includes("var(--spacing-3)"), decl.toString());
+    seen.add(decl.prop);
+  });
+  assert.deepEqual(seen, new Set(["padding", "margin", "gap", "--nova-space-x", "--nova-space-y", "width"]));
 });

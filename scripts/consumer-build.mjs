@@ -108,7 +108,7 @@ async function controlGraph(sheets, scan) {
 export async function checkPrefixes(app) {
   const { compile } = require("tailwindcss");
   const source = Object.entries(app.sheets).filter(([file]) => file !== app.resolvedTheme).map(([, css]) => css);
-  const compiler = await compile(["@theme { --breakpoint-sm: 40rem; --breakpoint-md: 48rem; --breakpoint-lg: 64rem; }", ...source, "@tailwind utilities;"].join("\n"));
+  const compiler = await compile(["@theme { --spacing: 0.25rem; --breakpoint-sm: 40rem; --breakpoint-md: 48rem; --breakpoint-lg: 64rem; }", ...source, "@tailwind utilities;"].join("\n"));
   const css = compiler.build([...native, ...optional].map(name => "md:" + name));
   const found = new Set();
   postcss.parse(css).walkRules(rule => {

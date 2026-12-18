@@ -21,7 +21,8 @@ function group(start: string, end: string) {
 }
 
 const button = '<button data-slot="input-group-button" aria-haspopup="listbox" class="inline-flex items-center justify-center size-6"><svg class="pointer-events-none size-4"></svg></button>';
-const key = "<kbd>K</kbd>";
+// Compare insets independently of the scoped default monospace stack.
+const key = '<kbd style="font-family:monospace">K</kbd>';
 const groups = group(button, "") + group("", button) + group(key, key) + group("<svg></svg>", "");
 const nativeSelect = `
   <div data-slot="native-select-wrapper" class="relative">
@@ -58,6 +59,7 @@ const html = `<main class="fluent" data-token-boundary style="--spacingHorizonta
   ${fixture}
   <div id="custom" data-slot="input-group-addon" data-align="inline-start"
     class="pl-2 pr-4 md:pr-6 mr-2 has-[>button]:ml-[-0.3rem]">${button}</div>
+  <div id="responsive" data-slot="input-group-addon" data-align="inline-start" class="pl-0 md:pl-2"></div>
   <div id="logical" data-slot="input-group-addon" data-align="inline-start" class="pl-2 md:ps-4"></div>
 </main><aside>${fixture}</aside>`;
 let browser: Browser;
@@ -96,15 +98,38 @@ test("inline add-ons and native selects mirror Nova's physical insets only in RT
     return Array.from(root.querySelectorAll("[data-align],input,select,svg.size-4"), node => {
       const s = getComputedStyle(node);
       return [s.paddingInlineStart, s.paddingInlineEnd, margin(s.marginInlineStart), margin(s.marginInlineEnd),
-        s.insetInlineEnd, s.width];
+        s.insetInlineEnd, parseFloat(s.width)];
     });
   }, { dir, lang });
+  const typed = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)"));
   for (const spacing of ["4px", "5px"]) {
     await page.evaluate(value => document.documentElement.style.setProperty("--spacing", value), spacing);
     for (const dir of ["ltr", "rtl"]) {
       // Oppose language and direction while keeping native font metrics identical.
       const lang = dir === "rtl" ? "en" : "ar";
-      assert.deepEqual(await edges("main", dir, lang), await edges("aside", "ltr", lang), dir + " " + spacing);
+
+      if (typed) {
+        // Use an independent physical reference for the asymmetric padding.
+        await page.locator("aside section").evaluate(root => {
+          root.querySelectorAll<HTMLElement>("[data-align]").forEach(el => {
+            el.style.paddingInline = el.dataset.align === "inline-start" ? "11px 0" : "0 11px";
+          });
+          root.querySelectorAll<HTMLElement>("input").forEach(el => {
+            const start = el.parentElement!.querySelector('[data-align="inline-start"]');
+            const end = el.parentElement!.querySelector('[data-align="inline-end"]');
+            el.style.paddingInline = (start ? 7 : 10) + "px " + (end ? 7 : 10) + "px";
+          });
+          root.querySelector("select")!.style.paddingInline = "10px 32px";
+        });
+      }
+      const expected = await edges("aside", "ltr", lang);
+      const measured = await edges("main", dir, lang);
+      assert.equal(measured.length, expected.length);
+      for (const [i, row] of measured.entries()) {
+        // Fractional margins can change the flex allocation by a fraction of a pixel.
+        assert.ok(Math.abs(Number(row.at(-1)) - Number(expected[i].at(-1))) < 0.1, JSON.stringify({ dir, spacing, row, reference: expected[i] }));
+        assert.deepEqual(row.slice(0, -1), expected[i].slice(0, -1), dir + " " + spacing);
+      }
     }
   }
 });
@@ -117,6 +142,10 @@ test("stock dimensions, arbitrary values and responsive replacements survive the
     }));
   for (const width of [640, 1024]) {
     await page.setViewportSize({ width, height: 640 });
+    if (await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)"))) {
+      await page.locator("aside article button").evaluate(el => el.style.paddingRight = "11px");
+      await page.locator("aside article textarea").evaluate(el => el.style.paddingBlock = matchMedia("(min-width: 48rem)").matches ? "" : "5px");
+    }
     assert.deepEqual(await metrics("main"), await metrics("aside"));
   }
 });
@@ -128,18 +157,21 @@ test("a mixed checkbox stays square when horizontal and vertical spacing differ"
 });
 
 test("an add-on leaves the consumer's opposite edge untouched", async () => {
+  const step = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)")) ? "11px" : "8px";
   for (const width of [640, 1024]) {
     await page.setViewportSize({ width, height: 640 });
+    assert.equal(await page.locator("#responsive").evaluate(el => getComputedStyle(el).paddingLeft),
+      width < 768 ? "0px" : step);
     for (const dir of ["ltr", "rtl"]) {
       assert.equal(await page.locator("#logical").evaluate((el, dir) => {
         el.setAttribute("dir", dir);
         return getComputedStyle(el).paddingInlineStart;
-      }, dir), width < 768 ? "8px" : "16px");
+      }, dir), width < 768 ? step : "16px");
       assert.deepEqual(await page.locator("#custom").evaluate((el, dir) => {
         el.setAttribute("dir", dir);
         const s = getComputedStyle(el);
         return [s.paddingRight, s.marginRight];
-      }, dir), [width < 768 ? "16px" : "24px", "8px"]);
+      }, dir), [width < 768 ? "16px" : "24px", step]);
     }
   }
 });

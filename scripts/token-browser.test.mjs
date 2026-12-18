@@ -71,7 +71,22 @@ const sizes = {
   "2xl": "Hero700", "3xl": "Hero800", "4xl": "Hero900", "5xl": "Hero1000",
   "6xl": 1.25, "7xl": 1.5, "8xl": 2, "9xl": 2.5,
 };
+const shadows = Object.fromEntries([...defaults.matchAll(/--((?:drop|text)-shadow-[\w-]+):\s*([^;]+);/g)]
+  .map(([, name, value]) => [name, value]));
+const animations = {
+  in: "enter", out: "exit", "accordion-up": "accordion-up", "accordion-down": "accordion-down",
+  "collapsible-up": "collapsible-up", "collapsible-down": "collapsible-down",
+};
+const times = [0, 100, 150, 200, 250, 300, 400, 450, 1000];
 const candidates = [
+  ...Object.keys(shadows), ...Object.keys(animations).map(name => "animate-" + name),
+  ...times.map(time => "duration-" + time),
+  "animate-spin animate-ping animate-pulse animate-bounce animate-caret-blink motion-reduce:animate-none",
+  "duration-[375ms] animation-duration-250 animation-duration-[313ms]",
+  "shadow-[#123456]/[.5] shadow-[#123456]/50 shadow-[#123456]/[50%] transition-all transition-colors",
+  "shadow-current shadow-transparent",
+  "shadow shadow-inner drop-shadow shadow-[#123456] drop-shadow-[#123456] text-shadow-[#123456]",
+  "shadow-[1px_2px_3px_#123456] drop-shadow-[1px_2px_3px_#123456] text-shadow-[1px_2px_3px_#123456]",
   ...Object.values(aliases).map(([utility]) => utility),
   ...shades.flatMap(({ name }) => ["bg-" + name, "text-" + name + "/50"]),
   ...Object.keys(roles).map(name => "fluent-type-" + name),
@@ -87,6 +102,8 @@ async function bundle() {
   const nova = await readFile(join(playground, "src/index.css"), "utf8");
   const css = `
     @import "tailwindcss" source(none);
+    @import "tw-animate-css";
+    @import "shadcn/tailwind.css";
     @import "@apvee/shadcn-ui-fluent/tailwind.css";
     @source inline("${candidates.join(" ")}");
     @custom-variant dark (&:is(.dark *));
@@ -110,6 +127,7 @@ async function bundle() {
       colorNeutralBackgroundStatic: "#37415b", colorNeutralForeground1Static: "#322855",
       colorNeutralForegroundStaticInverted: "#fbf4ef", colorBrandBackground: "#74375b",
       colorPaletteBlueBorderActive: "#2e5493", colorNeutralShadowKey: "rgba(120,12,99,.4)",
+      durationFast: "127ms", durationNormal: "271ms", durationUltraSlow: "585ms",
       shadow4: "0 2px 6px rgba(30,40,180,.7)", fontFamilyBase: "Verdana, sans-serif",
       fontFamilyMonospace: "Monaco, monospace", strokeWidthThin: "2px",
     };
@@ -141,7 +159,7 @@ async function bundle() {
   return result.output.find(chunk => chunk.isEntry).code;
 }
 
-function inspect({ aliases, inline, shades, tint, sizes, roles }) {
+function inspect({ aliases, inline, shades, tint, sizes, roles, shadows, animations, times }) {
   const failures = [];
   const contrast = [];
   const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -246,6 +264,67 @@ function inspect({ aliases, inline, shades, tint, sizes, roles }) {
         }
       }
     }
+    for (const [name, geometry] of Object.entries(shadows)) {
+      const drop = name.startsWith("drop-");
+      const prop = drop ? "filter" : "textShadow";
+      check(name, read(name, prop), read("", prop, drop ? "drop-shadow(" + geometry + ")" : geometry), "layers");
+    }
+    check("drop-shadow", read("drop-shadow", "filter"),
+      read("", "filter", "drop-shadow(0 1px 2px rgb(0 0 0 / 10%)) drop-shadow(0 1px 1px rgb(0 0 0 / 6%))"), "legacy layers");
+    for (const [name, geometry] of [
+      ["shadow", theme?.shadow4 ?? "0 1px 3px 0 rgb(0 0 0 / 10%),0 1px 2px -1px rgb(0 0 0 / 10%)"],
+      ["shadow-inner", theme ? "inset 0 2px 4px " + theme.colorNeutralShadowKey : "inset 0 2px 4px rgb(0 0 0 / 5%)"],
+    ]) {
+      const actual = read(name, "boxShadow");
+      const expected = read("", "boxShadow", geometry);
+      if (!actual.endsWith(expected)) check(name, actual, expected, "legacy geometry");
+    }
+    for (const [name, prop] of [["shadow", "boxShadow"], ["shadow-inner", "boxShadow"], ["drop-shadow", "filter"],
+      ["drop-shadow-md", "filter"], ["text-shadow-md", "textShadow"]]) {
+      const family = name.replace(/-(inner|md)$/, "");
+      for (const classes of [name + " " + family + "-[#123456]", family + "-[1px_2px_3px_#123456]"]) {
+        const actual = read(classes, prop);
+        if (!["#123456", "color-mix(in oklab,#123456 100%,transparent)"].some(value => actual.includes(bg(value)))) failures.push({ scope, classes, actual });
+      }
+    }
+    for (const [utility, color] of [["shadow-current", "#123456"], ["shadow-transparent", "transparent"]]) {
+      sample.removeAttribute("style");
+      sample.style.color = "#123456";
+      sample.className = "shadow " + utility;
+      const actual = getComputedStyle(sample).boxShadow;
+      const expected = read("", "boxShadow", `0 1px 3px ${color},0 1px 2px -1px ${color}`);
+      if (!actual.endsWith(expected)) check(utility, actual, expected, "explicit tint");
+    }
+    for (const opacity of ["50", "[.5]", "[50%]"]) {
+      const actual = read("shadow shadow-[#123456]/" + opacity, "boxShadow");
+      const tint = bg("color-mix(in oklab,#123456 50%,transparent)");
+      const channels = value => value.match(/oklab\(([^)]+)\)/)?.[1].split(/ +(?:\/ )?/).map(Number);
+      const target = channels(tint);
+      const observed = channels(actual);
+      if (!observed || !target.every((n, i) => Math.abs(n - observed[i]) < 0.0001)) {
+        failures.push({ scope, opacity, actual, tint });
+      }
+    }
+    if (!theme) check("transition-all", read("transition-all animate-accordion-up", "transitionDuration"),
+      read("transition-all", "transitionDuration"), "Nova transition");
+    const duration = classes => Math.round(1000 * parseFloat(read(classes, "animationDuration")));
+    for (const [utility, name] of Object.entries(animations)) {
+      const classes = "animate-" + utility;
+      const ms = ["in", "out"].includes(utility) ? theme?.durationFast ?? "150ms" : theme?.durationNormal ?? "200ms";
+      check(classes, read(classes, "animationName"), name, "name");
+      check(classes, duration(classes), parseFloat(ms), "duration");
+      check(classes, read(classes, "transitionDuration"), "0s", "transition isolation");
+      for (const time of times) check(classes, duration(classes + " duration-" + time), time, "duration-" + time);
+      for (const [extra, expected] of [["duration-[375ms]", 375], ["animation-duration-250", 250],
+        ["duration-100 animation-duration-[313ms]", 313]]) {
+        check(classes, duration(classes + " " + extra), expected, extra);
+      }
+    }
+    for (const name of ["spin", "ping", "bounce", "pulse"]) {
+      check(name, duration("animate-" + name), parseFloat(theme?.durationUltraSlow ?? "500ms") * (name === "pulse" ? 4 : 2), "duration");
+    }
+    check("caret", duration("animate-caret-blink"), 1250, "duration");
+    check("reduce", read("animate-spin motion-reduce:animate-none", "animationName"), "none", "motion");
     sample.remove();
   }
   if (window.fullPage) {
@@ -291,6 +370,7 @@ test("the pinned Tailwind palette has a Fluent anchor and interpolation for ever
 test("compiled utilities and direct CSS reads follow the nearest Fluent token boundary", async t => {
   assert.deepEqual(Object.keys(aliases).sort(), Object.keys(inline).sort());
   assert.equal(Object.keys(aliases).length, 53);
+  assert.equal(Object.keys(shadows).length, 11);
   const js = await bundle();
   const browser = await playwright.chromium.launch();
   t.after(() => browser.close());
@@ -303,7 +383,7 @@ test("compiled utilities and direct CSS reads follow the nearest Fluent token bo
     await page.evaluate(value => { window.fullPage = value; }, fullPage);
     await page.addScriptTag({ content: js });
     await page.locator(fullPage ? "#document" : "#nested-light").waitFor({ state: "attached", timeout: 5000 });
-    const result = await page.evaluate(inspect, { aliases, inline, shades, tint, sizes, roles });
+    const result = await page.evaluate(inspect, { aliases, inline, shades, tint, sizes, roles, shadows, animations, times });
     failures.push(...result.failures);
     contrast.push(...result.contrast);
     await page.close();

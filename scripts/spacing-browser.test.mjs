@@ -334,7 +334,7 @@ test("Tailwind remains in control when typed arithmetic is unsupported", async (
   // Simulate a failed feature query in the same production stylesheet.
   const sheet = page.locator("#fixture");
   const original = await sheet.textContent();
-  const fallback = original.replace(/@supports\s*\(width:\s*calc\(1px\s*\/\s*1px\s*\*\s*1rem\)\)/g,
+  const fallback = original.replace(/@supports\s*\(scale:\s*calc\(1px\s*\/\s*1px\)\)/g,
     "@supports (width: unsupported)");
   assert.ok(original !== fallback, "Missing typed arithmetic feature query");
   try {

@@ -121,3 +121,8 @@
 .fluent [data-slot="calendar"] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
   font-weight: var(--font-weight-semibold);
 }
+
+/* Keep every date reachable inside a width-constrained card. */
+.fluent [data-slot="card-content"]:has(> [data-slot="calendar"]) {
+  overflow-x: auto;
+}

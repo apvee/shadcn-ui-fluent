@@ -85,7 +85,9 @@ test("Card and dialog padding, gaps and footer borders follow their stock utilit
       action.left - rect.left - border,
     ];
   }));
-  const spacing = [16, 12, 16, 16, 20, 15, 20, 20];
+  // Card uses an explicit --spacing() calculation. Dialog uses p-4 and gap-4.
+  const dialogStep = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)")) ? 16 : 20;
+  const spacing = [16, 12, 16, 16, 20, 15, dialogStep, dialogStep];
   assert.deepEqual(geometry, spacing.map(px => [px, px, px, 1, px, px, px, px]));
 });
 

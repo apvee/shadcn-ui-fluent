@@ -10,7 +10,8 @@ const levels = [
 
 export const spaceDefaults: Record<string, string> = {};
 export const spaces: Record<string, string> = {};
-export const spacingSteps: Record<string, string> = { "--nova-unit-px": "1px" };
+export const relativeSpaces: Record<string, string> = {};
+export const spacingSteps: Record<string, string> = {};
 
 for (const [size, step, suffix] of levels) {
   for (const [axis, direction] of [["x", "Horizontal"], ["y", "Vertical"]] as const) {
@@ -19,8 +20,9 @@ for (const [size, step, suffix] of levels) {
     spaceDefaults[name] = `${parseFloat(webLightTheme[key]) / 16}rem`;
     spaces[name] = tokens[key];
     // Tailwind represents fractional theme keys with an underscore.
-    const number = String(step).replace(".", "_");
-    spacingSteps[`--nova-${axis}-${number}`] = `calc(var(${name}) / 16px * 1rem)`;
+    const scaled = `--nova-${axis}-${String(step).replace(".", "_")}`;
+    relativeSpaces[scaled] = `calc(var(${name})/16px*1rem)`;
+    spacingSteps[scaled] = `--spacing(${step})`;
   }
 }
 
@@ -30,14 +32,14 @@ const sides = [
   ["bs", "-block-start", "y"], ["be", "-block-end", "y"],
   ["l", "-left", "x"], ["r", "-right", "x"], ["t", "-top", "y"], ["b", "-bottom", "y"],
 ];
-const supports = "@supports (width:calc(1px/1px*1rem))";
+export const supports = "@supports (scale:calc(1px/1px))";
 const target = "&:where(.fluent,.fluent *)";
 function directional(name: string, property: string, axes: string) {
   const values = [...axes].map(axis => {
-    const value = `--value(--nova-${axis}-*)`;
+    const value = `--value(--spacing-*,--nova-${axis}-*)`;
     return name.startsWith("-") ? `calc(${value} * -1)` : value;
   });
-  return `@utility ${name}-* { ${supports} { ${target} { ${property}: ${values.join(" ")}; } } }`;
+  return `@utility ${name}-* { @variant nova-ui { ${property}: ${values.join(" ")}; } }`;
 }
 
 // Scope proximity wins over Tailwind's zero-specificity child rules. Cover
@@ -58,7 +60,7 @@ function space(axis: string, edge: string) {
 }`;
   }
   return [...["", "-"].map(sign => {
-    const resolved = `--value(--nova-${axis}-*, --spacing-*, --nova-unit-*, [*])`;
+    const resolved = `--value(--spacing-*, --nova-${axis}-*, --nova-unit-*, [*])`;
     return scoped(`${sign}${name}-*`, `${value}: calc(--value(number) * var(--spacing)${sign ? " * -1" : ""});
         ${value}: ${sign ? `calc(${resolved} * -1)` : resolved};
         ${reverse}: 0;
@@ -68,6 +70,7 @@ function space(axis: string, edge: string) {
 }
 
 export const spacingUtilities = [
+  `@custom-variant nova-ui (${target});`,
   ...["p", "m", "-m"].flatMap(prefix => sides.map(([suffix, side, axes]) =>
     directional(prefix + suffix, (prefix === "p" ? "padding" : "margin") + side, axes))),
   directional("gap", "gap", "yx"),

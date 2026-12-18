@@ -88,17 +88,17 @@
   [data-sidebar="menu-action"], [data-sidebar="group-action"]
 ) {
   color: var(--colorNeutralForeground2);
-  --nova-action-hover: var(--colorNeutralBackground2Hover);
-  --nova-action-pressed: var(--colorNeutralBackground2Pressed);
-  --nova-action-hover-text: var(--colorNeutralForeground2Hover);
-  --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
+  --nova-hover: var(--colorNeutralBackground2Hover);
+  --nova-pressed: var(--colorNeutralBackground2Pressed);
+  --nova-hover-text: var(--colorNeutralForeground2Hover);
+  --nova-pressed-text: var(--colorNeutralForeground2Pressed);
   transition-property: background-color, color, width, height, padding, transform, rotate;
   transition-duration: var(--durationFaster);
   transition-timing-function: var(--curveLinear);
 
   &:where([data-sidebar="menu-action"], [data-sidebar="group-action"]) {
-    --nova-action-hover: var(--accent);
-    --nova-action-pressed: var(--colorSubtleBackgroundPressed);
+    --nova-hover: var(--accent);
+    --nova-pressed: var(--colorSubtleBackgroundPressed);
   }
 
   @layer components {
@@ -143,8 +143,8 @@
   /* Base UI opens menus on pointer-down. Tooltips also set data-popup-open. */
   &:where([aria-haspopup="menu"][data-popup-open]) {
     background-color: var(--colorSubtleBackgroundSelected);
-    --nova-action-hover: var(--nova-action-pressed);
-    --nova-action-hover-text: var(--nova-action-pressed-text);
+    --nova-hover: var(--nova-pressed);
+    --nova-hover-text: var(--nova-pressed-text);
   }
 
   &:focus-visible {
@@ -180,30 +180,30 @@
     :is([data-slot="toggle"], [data-slot="toggle-group-item"]).border-input
   ) {
     &:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
-      --nova-action-stroke: var(--border);
+      --nova-stroke: var(--border);
       background-color: var(--background);
       color: var(--foreground);
 
       &:where(.group\/button[aria-expanded="true"], [aria-pressed="true"]) {
-        --nova-action-stroke: var(--colorNeutralStroke1Selected);
+        --nova-stroke: var(--colorNeutralStroke1Selected);
         background-color: var(--colorNeutralBackground1Selected);
         color: var(--colorNeutralForeground1Selected);
       }
 
       &:hover {
-        --nova-action-stroke: var(--colorNeutralStroke1Hover);
+        --nova-stroke: var(--colorNeutralStroke1Hover);
         background-color: var(--colorNeutralBackground1Hover);
         color: var(--colorNeutralForeground1Hover);
       }
 
       &:active:is(:hover, :focus-visible) {
-        --nova-action-stroke: var(--colorNeutralStroke1Pressed);
+        --nova-stroke: var(--colorNeutralStroke1Pressed);
         background-color: var(--colorNeutralBackground1Pressed);
         color: var(--colorNeutralForeground1Pressed);
       }
 
       &:where(:not(:focus-visible, [aria-invalid="true"])) {
-        border-color: var(--nova-action-stroke);
+        border-color: var(--nova-stroke);
       }
     }
 
@@ -228,50 +228,50 @@
     .group\/button:where(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
     .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
-    --nova-action-hover: var(--colorBrandBackgroundHover);
-    --nova-action-pressed: var(--colorBrandBackgroundPressed);
-    --nova-action-hover-text: var(--primary-foreground);
-    --nova-action-pressed-text: var(--primary-foreground);
+    --nova-hover: var(--colorBrandBackgroundHover);
+    --nova-pressed: var(--colorBrandBackgroundPressed);
+    --nova-hover-text: var(--primary-foreground);
+    --nova-pressed-text: var(--primary-foreground);
 
     &:is(.aria-expanded\:bg-muted, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
-      --nova-action-rest: var(--colorSubtleBackground);
-      --nova-action-rest-text: var(--colorNeutralForeground2);
-      --nova-action-expanded: var(--colorSubtleBackgroundSelected);
-      --nova-action-hover: var(--accent);
-      --nova-action-pressed: var(--colorSubtleBackgroundPressed);
-      --nova-action-hover-text: var(--colorNeutralForeground2Hover);
-      --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
+      --nova-rest: var(--colorSubtleBackground);
+      --nova-rest-text: var(--colorNeutralForeground2);
+      --nova-expanded: var(--colorSubtleBackgroundSelected);
+      --nova-hover: var(--accent);
+      --nova-pressed: var(--colorSubtleBackgroundPressed);
+      --nova-hover-text: var(--colorNeutralForeground2Hover);
+      --nova-pressed-text: var(--colorNeutralForeground2Pressed);
     }
 
     &.aria-expanded\:bg-muted.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
-      --nova-action-rest: var(--colorTransparentBackground);
-      --nova-action-rest-text: var(--foreground);
-      --nova-action-expanded: var(--colorTransparentBackgroundSelected);
-      --nova-action-hover: var(--colorTransparentBackgroundHover);
-      --nova-action-pressed: var(--colorTransparentBackgroundPressed);
-      --nova-action-hover-text: var(--colorNeutralForeground1Hover);
-      --nova-action-pressed-text: var(--colorNeutralForeground1Pressed);
+      --nova-rest: var(--colorTransparentBackground);
+      --nova-rest-text: var(--foreground);
+      --nova-expanded: var(--colorTransparentBackgroundSelected);
+      --nova-hover: var(--colorTransparentBackgroundHover);
+      --nova-pressed: var(--colorTransparentBackgroundPressed);
+      --nova-hover-text: var(--colorNeutralForeground1Hover);
+      --nova-pressed-text: var(--colorNeutralForeground1Pressed);
     }
 
     &.bg-destructive\/10 {
-      --nova-action-hover: var(--colorStatusDangerBackground1);
-      --nova-action-pressed: var(--colorStatusDangerBackground2);
-      --nova-action-hover-text: var(--colorStatusDangerForeground1);
-      --nova-action-pressed-text: var(--colorStatusDangerForeground2);
+      --nova-hover: var(--colorStatusDangerBackground1);
+      --nova-pressed: var(--colorStatusDangerBackground2);
+      --nova-hover-text: var(--colorStatusDangerForeground1);
+      --nova-pressed-text: var(--colorStatusDangerForeground2);
     }
 
     &.hover\:underline {
-      --nova-action-rest: var(--colorTransparentBackground);
-      --nova-action-rest-text: var(--colorBrandForegroundLink);
-      --nova-action-hover: var(--colorTransparentBackground);
-      --nova-action-pressed: var(--colorTransparentBackground);
-      --nova-action-hover-text: var(--colorBrandForegroundLinkHover);
-      --nova-action-pressed-text: var(--foreground);
+      --nova-rest: var(--colorTransparentBackground);
+      --nova-rest-text: var(--colorBrandForegroundLink);
+      --nova-hover: var(--colorTransparentBackground);
+      --nova-pressed: var(--colorTransparentBackground);
+      --nova-hover-text: var(--colorBrandForegroundLinkHover);
+      --nova-pressed-text: var(--foreground);
     }
 
     &:where(.aria-expanded\:bg-muted, .hover\:underline, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
-      background-color: var(--nova-action-rest);
-      color: var(--nova-action-rest-text);
+      background-color: var(--nova-rest);
+      color: var(--nova-rest-text);
     }
 
     &:where(.bg-transparent[aria-pressed="true"]) {
@@ -280,7 +280,7 @@
     }
 
     &:where(.aria-expanded\:bg-muted[aria-expanded="true"]) {
-      background-color: var(--nova-action-expanded);
+      background-color: var(--nova-expanded);
     }
 
     &.aria-expanded\:bg-muted.border-border:not(
@@ -327,14 +327,14 @@
     [role^="menuitem"],
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
-    --nova-action-hover: var(--colorNeutralBackground1Hover);
-    --nova-action-pressed: var(--colorNeutralBackground1Pressed);
-    --nova-action-hover-text: var(--colorNeutralForeground2Hover);
-    --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
+    --nova-hover: var(--colorNeutralBackground1Hover);
+    --nova-pressed: var(--colorNeutralBackground1Pressed);
+    --nova-hover-text: var(--colorNeutralForeground2Hover);
+    --nova-pressed-text: var(--colorNeutralForeground2Pressed);
 
     &:where([data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]) {
-      --nova-action-hover-text: var(--colorNeutralForeground1Hover);
-      --nova-action-pressed-text: var(--colorNeutralForeground1Pressed);
+      --nova-hover-text: var(--colorNeutralForeground1Hover);
+      --nova-pressed-text: var(--colorNeutralForeground1Pressed);
     }
 
     &[data-variant="destructive"] {
@@ -346,10 +346,10 @@
         --destructive: currentColor;
       }
 
-      --nova-action-hover: var(--colorStatusDangerBackground1);
-      --nova-action-pressed: var(--colorStatusDangerBackground2);
-      --nova-action-hover-text: var(--colorStatusDangerForeground1);
-      --nova-action-pressed-text: var(--colorStatusDangerForeground2);
+      --nova-hover: var(--colorStatusDangerBackground1);
+      --nova-pressed: var(--colorStatusDangerBackground2);
+      --nova-hover-text: var(--colorStatusDangerForeground1);
+      --nova-pressed-text: var(--colorStatusDangerForeground2);
     }
 
     &:is(
@@ -357,8 +357,8 @@
       :where([data-slot="command-item"])[data-selected="true"],
       :where([data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"], [data-slot="menubar-sub-trigger"]):is([data-popup-open], [data-open])
     ) {
-      background-color: var(--nova-action-hover);
-      color: var(--nova-action-hover-text);
+      background-color: var(--nova-hover);
+      color: var(--nova-hover-text);
     }
   }
 
@@ -371,13 +371,13 @@
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
     &:hover {
-      background-color: var(--nova-action-hover);
-      color: var(--nova-action-hover-text);
+      background-color: var(--nova-hover);
+      color: var(--nova-hover-text);
     }
 
     &:active:is(:hover, :focus-visible) {
-      background-color: var(--nova-action-pressed);
-      color: var(--nova-action-pressed-text);
+      background-color: var(--nova-pressed);
+      color: var(--nova-pressed-text);
     }
   }
 }
@@ -483,7 +483,7 @@
 /* Keep Nova's minimum until the positioner runs out of space. */
 @utility fluent {
   &:where(.fluent) :where(:is([data-slot="dropdown-menu-content"], [data-slot="menubar-sub-content"]).min-w-32) {
-    min-inline-size: min(calc(32 * var(--spacing)), var(--available-width, 100vw));
+    min-inline-size: min(--spacing(32), var(--available-width, 100vw));
   }
   &:where(.fluent) :where([data-slot="dropdown-menu-sub-content"].min-w-\[96px\]) {
     min-inline-size: min(96px, var(--available-width, 100vw));
@@ -492,7 +492,7 @@
     [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
     [data-slot="menubar-content"], [data-slot="select-content"]
   ).min-w-36) {
-    min-inline-size: min(calc(36 * var(--spacing)), var(--available-width, 100vw));
+    min-inline-size: min(--spacing(36), var(--available-width, 100vw));
   }
   &:where(.fluent) :where([data-slot="combobox-content"][class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]) {
     min-inline-size: min(calc(var(--anchor-width) + 7 * var(--spacing)), var(--available-width, 100vw));
@@ -500,7 +500,7 @@
 }
 
 .fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset] {
-  padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+  padding-inline: --spacing(7) --spacing(1.5);
 }
 
 .fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"] {
@@ -513,9 +513,9 @@
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
   &:is([data-inset], .pl-7):not(.pr-8) {
-    padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+    padding-inline: --spacing(7) --spacing(1.5);
   }
-  & > .absolute.left-1\.5 { left: auto; inset-inline-start: calc(var(--spacing) * 1.5); }
+  & > .absolute.left-1\.5 { left: auto; inset-inline-start: --spacing(1.5); }
 }
 
 /* Nova renders Select's own text span as a single line by default. */
@@ -524,16 +524,21 @@
   overflow-wrap: anywhere;
 }
 
-/* Mirror physical option padding after the stock pair, before responsive overrides. */
-@utility fluent {
-  &:where(.fluent) :where(:is(
-    [data-slot="select-item"], [data-slot="combobox-item"],
-    [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
-    [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
-  ).pr-8.pl-1\.5) {
-    --tw-sort: color;
-    padding-inline: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8);
-  }
+/* Restore the logical option insets underneath Nova's physical pair. */
+@custom-variant nova-option (&:where(.fluent :is(
+  [data-slot="select-item"], [data-slot="combobox-item"],
+  [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
+  [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
+).pr-8.pl-1\.5));
+@theme inline reference {
+  --nova-option-start-1_5: revert-layer;
+  --nova-option-end-8: revert-layer;
+}
+@utility pl-* {
+  @variant nova-option { padding-left: --value(--nova-option-start-*); }
+}
+@utility pr-* {
+  @variant nova-option { padding-right: --value(--nova-option-end-*); }
 }
 
 .fluent :is(
@@ -541,8 +546,11 @@
   [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
 ).pr-8 {
-  &[data-inset] { padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 8); }
-  & > .absolute.right-2 { right: auto; inset-inline-end: calc(var(--spacing) * 2); }
+  @layer components {
+    &.pl-1\.5 { padding-inline-start: var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5))); padding-inline-end: var(--spacing-8,var(--nova-x-8,--spacing(8))); }
+  }
+  &[data-inset] { padding-inline: --spacing(7) --spacing(8); }
+  & > .absolute.right-2 { right: auto; inset-inline-end: --spacing(2); }
 }
 
 .fluent [data-slot="command-item"] > .ml-auto {

@@ -33,7 +33,7 @@ const markup = `
     <div role="menuitem" data-slot="dropdown-menu-item" class="px-1.5 py-1"></div></div>
 `;
 
-test("Numeric utility geometry stays independent of explicit Fluent spacing and radius aliases", async t => {
+test("Numeric spacing follows the Fluent axes while structural sizes and explicit aliases remain independent", async t => {
   const { browser, css } = await layoutFixture(markup);
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -72,13 +72,14 @@ test("Numeric utility geometry stays independent of explicit Fluent spacing and 
     document.querySelector("main")!.style.cssText = "--spacingHorizontalXS:5px;--spacingVerticalXS:7px;--spacingHorizontalS:11px;--spacingVerticalS:13px;--spacingHorizontalM:15px;--spacingVerticalM:17px";
   });
   const custom = await measure();
-  assert.deepEqual(custom.layout, ["10px", "15px", "-40px", "40px", "11px", "13px"]);
-  assert.deepEqual(custom.other, ["5px", "7.5px", "0px"]);
+  const typed = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)"));
+  assert.deepEqual(custom.layout, typed ? ["16.25px 13.75px", "21.25px 18.75px", "-40px", "42.5px", "11px", "13px"] : ["10px", "15px", "-40px", "40px", "11px", "13px"]);
+  assert.deepEqual(custom.other, typed ? ["8.75px 6.25px", "7.5px", "0px"] : ["5px", "7.5px", "0px"]);
   assert.equal(custom.option, "25px 40px");
-  assert.equal(custom.options, "5px");
+  assert.equal(custom.options, typed ? "8.75px 6.25px" : "5px");
   assert.equal(custom.buttons[1][1], "12.5px");
   assert.equal(custom.padding[0], "20px");
-  assert.equal(custom.padding[3], "10px 12.5px");
+  assert.equal(custom.padding[3], typed ? "16.25px 12.5px" : "10px 12.5px");
 });
 
 test("an explicit button height never selects a different padding, font or variant", async t => {
@@ -94,4 +95,32 @@ test("an explicit button height never selects a different padding, font or varia
     return [s.height, s.paddingInlineStart, s.columnGap, s.fontSize, s.fontWeight];
   }));
   assert.deepEqual(sizes, [28, 28, 32, 36, 36].map(h => [h + "px", "10px", "6px", "14px", "600"]));
+});
+
+test("a narrow card can scroll to the last day and questionnaire actions never overlap", async t => {
+  const fixture = `<main class="fluent" style="width:220px">
+    <div data-slot="card" class="overflow-hidden">
+      <div data-slot="card-content"><div data-slot="calendar" style="width:500px">31</div></div>
+    </div>
+    <div data-slot="questionnaire-actions" class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
+      <button type="reset" style="width:110px">Reset</button>
+      <button class="col-start-1 row-start-1" style="width:80px">Previous</button>
+      <button class="col-start-3 row-start-1" style="width:60px">Next</button>
+    </div>
+  </main>`;
+  const { browser, css } = await layoutFixture(fixture);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>${css}</style>${withProvider(fixture)}`);
+  for (const dir of ["ltr", "rtl"]) {
+    const actual = await page.evaluate(dir => {
+      document.querySelector("main")!.dir = dir;
+      const body = document.querySelector<HTMLElement>("[data-slot=card-content]")!;
+      const boxes = Array.from(document.querySelectorAll("button"), button => button.getBoundingClientRect());
+      const overlap = boxes.some((a, i) => boxes.slice(i + 1).some(b =>
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      return [getComputedStyle(body).overflowX, body.scrollWidth > body.clientWidth, overlap];
+    }, dir);
+    assert.deepEqual(actual, ["auto", true, false]);
+  }
 });

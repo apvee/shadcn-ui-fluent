@@ -22,7 +22,7 @@
     }
 
     &[data-slot="table-head"] > [data-slot="checkbox"] {
-      margin-block: calc(var(--spacing) * 2);
+      margin-block: --spacing(2);
     }
   }
 }

@@ -3,25 +3,27 @@
 @layer components {
   .fluent [data-slot="input-group-addon"] {
     &[data-align="inline-start"].pl-2 {
-      padding-inline-start: calc(2 * var(--spacing));
+      padding-inline-start: var(--spacing-2,var(--nova-x-2,--spacing(2)));
       margin-inline-start: var(--nova-addon-offset, 0);
     }
     &[data-align="inline-end"].pr-2 {
-      padding-inline-end: calc(2 * var(--spacing));
+      padding-inline-end: var(--spacing-2,var(--nova-x-2,--spacing(2)));
       margin-inline-end: var(--nova-addon-offset, 0);
     }
   }
 }
 
-/* Sort the physical reset after pl/pr and before responsive padding. */
-@utility fluent {
-  &:where(.fluent) :where([data-slot="input-group-addon"][data-align="inline-start"].pl-2) {
-    --tw-sort: color;
-    padding-left: revert-layer;
+/* Restore the component layer on the stock physical edge. Responsive
+   utilities still run after these public utility extensions. */
+@theme inline reference { --nova-addon-2: revert-layer; }
+@utility pl-* {
+  &:where(.fluent [data-slot="input-group-addon"][data-align="inline-start"].pl-2) {
+    padding-left: --value(--nova-addon-*);
   }
-  &:where(.fluent) :where([data-slot="input-group-addon"][data-align="inline-end"].pr-2) {
-    --tw-sort: color;
-    padding-right: revert-layer;
+}
+@utility pr-* {
+  &:where(.fluent [data-slot="input-group-addon"][data-align="inline-end"].pr-2) {
+    padding-right: --value(--nova-addon-*);
   }
 }
 
@@ -38,20 +40,20 @@
   /* Two add-ons already reduce both sides. */
   :where(.fluent [data-slot="input-group"]) {
     &:has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input.px-2\.5 {
-      padding-inline: calc(1.5 * var(--spacing)) calc(2.5 * var(--spacing));
+      padding-inline: var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5))) var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5)));
     }
     &:has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input.px-2\.5 {
-      padding-inline: calc(2.5 * var(--spacing)) calc(1.5 * var(--spacing));
+      padding-inline: var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5))) var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5)));
     }
   }
 
   /* Keep the native chevron and its text clearance together. */
   :where(.fluent [data-slot="native-select"].pl-2\.5).pr-8 {
-    padding-inline: calc(2.5 * var(--spacing)) calc(8 * var(--spacing));
+    padding-inline: var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5))) var(--spacing-8,var(--nova-x-8,--spacing(8)));
   }
   :where(.fluent [data-slot="native-select-icon"]).right-2\.5 {
     right: auto;
-    inset-inline-end: calc(2.5 * var(--spacing));
+    inset-inline-end: --spacing(2.5);
   }
 }
 
@@ -496,4 +498,11 @@
 
 @utility fluent-foreground-invalid {
   :where(.fluent) & { color: var(--colorPaletteRedForeground1); }
+}
+
+/* Extra actions can occupy more space than the first grid track. */
+.fluent [data-slot="questionnaire-actions"]:has(> [type="reset"]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }

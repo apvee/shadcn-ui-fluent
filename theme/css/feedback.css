@@ -235,12 +235,12 @@
   /* Replace Nova's fixed reservation with an inline-end column sized to
      the action. Leave at least half the grid for the message and icon. */
   &.grid:has(> [data-slot="alert-action"].absolute) {
-    column-gap: calc(2 * var(--spacing));
+    column-gap: --spacing(2);
     grid-template-columns: minmax(0, 1fr) fit-content(50%);
     overflow-wrap: anywhere;
 
     &[class~="has-data-[slot=alert-action]:pr-18"] {
-      padding-right: calc(2.5 * var(--spacing));
+      padding-right: --spacing(2.5);
     }
 
     &:has(> svg) {
@@ -263,7 +263,7 @@
   &:where(.fluent) :where([data-slot="alert-action"] > [data-slot="badge"].h-5) {
     max-inline-size: 100%;
     block-size: auto;
-    min-block-size: calc(5 * var(--spacing));
+    min-block-size: --spacing(5);
   }
 }
 

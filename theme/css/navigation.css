@@ -66,7 +66,7 @@
 
   /* Match pr-8 so the label still clears the w-5 action at larger root sizes. */
   .fluent [data-sidebar="menu-button"].p-2:has(~ [data-sidebar="menu-action"]) {
-    padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
+    padding-inline: --spacing(2) --spacing(8);
   }
 }
 
@@ -166,7 +166,7 @@
    have no other padding, so leave consumer utilities in control. */
 @layer components {
   .fluent [data-slot="pagination-link"]:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block:empty) {
-    padding-inline: calc(1.5 * var(--spacing));
+    padding-inline: --spacing(1.5);
   }
 }
 
@@ -174,8 +174,8 @@
 @utility fluent {
   &:where(.fluent) :where([data-slot="pagination-link"].px-2\.5:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block)) {
     @media (width < theme(--breakpoint-sm, 40rem)) {
-      padding-left: calc(1.5 * var(--spacing));
-      padding-right: calc(1.5 * var(--spacing));
+      padding-left: --spacing(1.5);
+      padding-right: --spacing(1.5);
     }
   }
 }
