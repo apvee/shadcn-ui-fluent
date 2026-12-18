@@ -150,7 +150,7 @@ The [theme package](../theme/) maps native provider references to semantic roles
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii and shadows to Fluent Design. Medium tables keep Base Nova row sizing. Small and Extra small apply the [compact density classes](../README.md#component-modifiers). Examples manage sorting and selection.
 
-The catalog [merges `SHADCN_FLUENT_RADIUS_TOKENS` last](src/providerThemes.ts) to match Document and Section. At a 16 px root font size, compare the [corner radii](../README.md#corner-radii) from `xs` through `4xl`. Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 4, 4, 8, 16, 24 and 32 px. The base radius changes from 10 to 4 px. The stock Badge keeps a pill shape.
+The catalog [merges `SHADCN_FLUENT_RADIUS_TOKENS` last](src/providerThemes.ts) to match Document and Section. At a 16 px root font size, compare the [corner radii](../README.md#corner-radii) from `xs` through `4xl`. Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 32 px. The base radius changes from 10 to 8 px. On Button, check 6 px corners for XS and Small and 8 px for Default and Large. The stock Badge keeps a pill shape.
 
 Compare [Button sizes](../README.md#layout-and-responsive-classes) at the same root size in both skins. Small, default and large text buttons should measure 28, 32 and 36 px high. Check that icons keep their utility sizes and that Card and Dialog retain their padding and gaps. Ordinary numeric layout utilities keep the Tailwind scale. Use [axis tokens](../README.md#spacing-and-motion) when a custom example should track the provider’s horizontal and vertical spacing.
 

@@ -261,7 +261,7 @@ test("nested groups, arrows and table headers follow local direction regardless 
         style("[data-slot=table-head]").textAlign,
       ];
     }, dir);
-    assert.deepEqual(state, dir === "rtl" ? ["0px", "0px", "-1 1", "start"] : ["4px", "4px", "none", "left"]);
+    assert.deepEqual(state, dir === "rtl" ? ["0px", "0px", "-1 1", "start"] : ["8px", "8px", "none", "left"]);
   }
 });
 

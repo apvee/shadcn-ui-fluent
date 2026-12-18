@@ -95,10 +95,10 @@ test("Card, image and dialog corners resolve independently through rounded utili
       getComputedStyle(root.firstElementChild!).borderTopLeftRadius,
       getComputedStyle(root.children[2]).borderBottomRightRadius]));
   assert.deepEqual(radii, [
-    ["8px", "8px", "8px"], ["8px", "8px", "8px"],
-    ["8px", "0px", "8px"], ["8px", "0px", "8px"],
-    ["8px", "8px", "8px"], ["8px", "8px", "8px"],
-    ["0px", "8px", "8px"],
+    ["12px", "12px", "12px"], ["12px", "12px", "12px"],
+    ["12px", "0px", "12px"], ["12px", "0px", "12px"],
+    ["12px", "12px", "12px"], ["12px", "12px", "12px"],
+    ["0px", "12px", "12px"],
   ]);
   assert.deepEqual(await page.locator("aside > div").evaluateAll(cards =>
     cards.map(card => getComputedStyle(card).paddingTop)), ["0px", "0px"]);
@@ -118,12 +118,12 @@ test("Dialog footers reach the surface edges and preserve all action sizes", asy
 
 test("Drawer keeps stock and custom rounding on the free edge", async () => {
   assert.deepEqual(await page.locator("[data-slot=drawer-popup]").evaluateAll(drawers =>
-    drawers.map(drawer => getComputedStyle(drawer).borderTopLeftRadius)), ["8px", "4px"]);
+    drawers.map(drawer => getComputedStyle(drawer).borderTopLeftRadius)), ["12px", "4px"]);
 });
 
 test("Card and Drawer leave unrelated corners and responsive replacements intact", async () => {
   assert.deepEqual(await page.locator("#custom-card > div").evaluateAll(nodes =>
-    nodes.map(el => getComputedStyle(el).borderTopLeftRadius)), ["0px", "8px"]);
+    nodes.map(el => getComputedStyle(el).borderTopLeftRadius)), ["0px", "12px"]);
   assert.equal(await page.locator("[data-slot=drawer-popup]").first().evaluate(el =>
     getComputedStyle(el).borderBottomLeftRadius), "4px");
 });

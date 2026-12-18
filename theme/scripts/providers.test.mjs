@@ -9,9 +9,9 @@ import {
 import { FluentDocumentProvider, FluentSectionProvider, SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
 
 const expectedRadii = {
-  borderRadiusLarge: "4px",
-  borderRadiusXLarge: "4px",
-  borderRadius2XLarge: "8px",
+  borderRadiusLarge: "6px",
+  borderRadiusXLarge: "8px",
+  borderRadius2XLarge: "12px",
 };
 
 test("manual FluentProvider users can import just the three radius overrides", () => {

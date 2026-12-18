@@ -690,6 +690,26 @@ test("Fluent horizontal button groups fit narrow rows without clipping labels", 
   }
 });
 
+test("stock Button sizes keep the original Fluent radii across skin changes", async t => {
+  const page = await open(t, "?component=button");
+  const buttons = page.locator("main [data-slot=example-content]").first()
+    .getByRole("button", { name: "Default", exact: true });
+  await buttons.first().waitFor();
+  for (const skin of ["Fluent Design", "Nova", "Fluent Design"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    const sizes = await buttons.evaluateAll(async nodes => {
+      await Promise.all(nodes.flatMap(node => node.getAnimations().map(animation => animation.finished)));
+      return nodes.map(node => {
+        const style = getComputedStyle(node);
+        return [style.height, style.borderRadius];
+      });
+    });
+    assert.deepEqual(sizes, skin === "Nova"
+      ? [["24px", "8px"], ["28px", "8px"], ["32px", "10px"], ["36px", "10px"]]
+      : [["24px", "6px"], ["28px", "6px"], ["32px", "8px"], ["36px", "8px"]]);
+  }
+});
+
 test("Fluent buttons size to content and respect explicit widths", async t => {
   const page = await open(t, "");
   const button = await example(page, "button", "[data-slot=button].h-8");

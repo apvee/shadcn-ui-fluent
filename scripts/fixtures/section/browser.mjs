@@ -113,12 +113,12 @@ async function check(first) {
       const style = getComputedStyle(node);
       return [style.direction, style.borderTopLeftRadius, style.borderTopRightRadius];
     }));
-  assert.deepEqual(edges, [["rtl", "0px", "4px"], ["ltr", "4px", "0px"]]);
+  assert.deepEqual(edges, [["rtl", "0px", "8px"], ["ltr", "8px", "0px"]]);
   const button = await page.locator("#b .fui-FluentProvider > [data-slot=button]").evaluate(el => {
     const style = getComputedStyle(el);
     return [style.backgroundColor, style.height, style.borderRadius, style.fontFamily.includes("Segoe"), el.id.includes("part-b-")];
   });
-  assert.deepEqual(button, ["rgb(69, 103, 137)", "32px", "4px", true, true]);
+  assert.deepEqual(button, ["rgb(69, 103, 137)", "32px", "8px", true, true]);
   const frames = await page.locator("#b [data-slot=spinner]").evaluate(el =>
     el.getAnimations().map(anim => anim.effect.getKeyframes().length));
   assert.deepEqual(frames, [2, 3]);

@@ -108,7 +108,7 @@ const radii = node => {
   const style = getComputedStyle(node);
   return ["Large", "XLarge", "2XLarge"].map(size => style.getPropertyValue("--borderRadius" + size).trim());
 };
-const expectedRadii = ["4px", "4px", "8px"];
+const expectedRadii = ["6px", "8px", "12px"];
 const trigger = (page, id) => page.locator("#" + id + " button");
 const dispose = handle => handle.evaluate(part => part.dispose());
 const hidden = el => Boolean(el.closest('[aria-hidden="true"], [inert]'));

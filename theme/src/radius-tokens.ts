@@ -1,8 +1,8 @@
 import type { Theme } from "@fluentui/react-components";
 
-/** Spread last into a complete theme when using FluentProvider directly. */
+/** Preserve the original md, lg and xl CSS radii. Spread last into a complete Fluent theme. */
 export const SHADCN_FLUENT_RADIUS_TOKENS = {
-  borderRadiusLarge: "4px",
-  borderRadiusXLarge: "4px",
-  borderRadius2XLarge: "8px",
+  borderRadiusLarge: "6px",
+  borderRadiusXLarge: "8px",
+  borderRadius2XLarge: "12px",
 } as const satisfies Partial<Theme>;

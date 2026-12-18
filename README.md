@@ -165,9 +165,9 @@ const companyTheme: Theme = {
 
 Pass `theme={companyTheme}` to either provider. Changing the object while keeping the provider mounted lets open popups update without losing input. Select a corresponding dark theme to change the palette. Changing `mode` alone only affects the CSS mode.
 
-Both providers use `useMemo` to merge `SHADCN_FLUENT_RADIUS_TOKENS` last whenever the theme object changes. This sets `borderRadiusLarge` and `borderRadiusXLarge` to 4 px and `borderRadius2XLarge` to 8 px, even for custom themes. All other tokens keep your values. The merge leaves the original theme untouched.
+Both providers use `useMemo` to merge `SHADCN_FLUENT_RADIUS_TOKENS` last whenever the theme object changes. This preserves the original CSS scale even for custom themes. It sets `borderRadiusLarge` to 6 px, `borderRadiusXLarge` to 8 px and `borderRadius2XLarge` to 12 px. All other tokens keep your values. The merge leaves the original theme untouched.
 
-These [radii](#corner-radii) also affect native Fluent UI controls in the same scope. For example, a Microsoft `<Avatar shape="square" size={96} />` uses `borderRadiusXLarge`, so its web theme corners change from 8 to 4 px. Keep controls that need the original radii in a separate theme scope.
+These [radii](#corner-radii) also affect native Fluent UI controls in the same scope. For example, a Microsoft `<Avatar shape="square" size={96} />` uses `borderRadiusXLarge`, so its corners stay at 8 px even if the supplied theme specifies a different value. Keep controls that need the original radii in a separate theme scope.
 
 Without an override, both providers read `colorNeutralBackground1` on the server and client. An opaque hex color (`#RGB`, `#RRGGBB`, or either with a fully opaque alpha suffix) is dark when its linear sRGB relative luminance is below 0.18. Equality counts as light. Translucent colors, CSS variables, named colors, `rgb()` and malformed color strings resolve to light. TypeScript enforces a complete `Theme`. JavaScript callers must supply the theme object, including its background and brand keys, even with an explicit mode. Use `mode="dark"` or `mode="light"` when this heuristic misses your intent. It never consults the DOM or OS preference.
 
@@ -637,7 +637,7 @@ For a native toggle, expose state through the button and retain a visible cue. H
 
 ## Tokens and Tailwind
 
-Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to a 4 px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500 and derived OKLab mixes in supporting browsers.
+Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to an 8 px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500 and derived OKLab mixes in supporting browsers.
 
 | Need | Example |
 |---|---|
@@ -665,15 +665,16 @@ These are the web theme values with [Document or Section](#themes-and-mode) or a
 |---|---|---:|
 | `rounded-xs` | `--borderRadiusSmall` | 2 px |
 | `rounded-sm` | `--borderRadiusMedium` | 4 px |
-| `rounded-md` | `--borderRadiusLarge` | 4 px |
-| `rounded-lg` and the base `--radius` | `--borderRadiusXLarge` | 4 px |
-| `rounded-xl` | `--borderRadius2XLarge` | 8 px |
+| `rounded-md` | `--borderRadiusLarge` | 6 px |
+| `rounded-lg` and the base `--radius` | `--borderRadiusXLarge` | 8 px |
+| `rounded-xl` | `--borderRadius2XLarge` | 12 px |
 | `rounded-2xl` | `--borderRadius3XLarge` | 16 px |
 | `rounded-3xl` | `--borderRadius4XLarge` | 24 px |
 | `rounded-4xl` | `--borderRadius5XLarge` | 32 px |
 
 The pinned Base Nova components use these utilities inside Fluent.
 
+- Standalone Button uses `--radius-md` (6 px) for `xs` and `sm`, and `rounded-lg` (8 px) for `default` and `lg`. The corresponding icon sizes follow the same scale.
 - Badge uses `rounded-4xl` for a pill. The Progress track uses `rounded-full`.
 - Card uses `rounded-xl` at both sizes. Its `--card-spacing` sets the main gap and content insets to four Tailwind spacing units by default and three with `size="sm"`.
 - Dialog and AlertDialog use `rounded-xl`, `p-4` and `gap-4`. Their footers reach the outer edges.
