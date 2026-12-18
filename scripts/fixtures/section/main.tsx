@@ -17,11 +17,15 @@ function Part() {
   const theme = {
     ...(dark ? webDarkTheme : webLightTheme),
     colorBrandBackground: id === "a" ? "#ab3456" : "#456789",
+    spacingHorizontalM: id === "a" ? "15px" : "9px",
+    spacingVerticalM: id === "a" ? "9px" : "15px",
   };
   Object.assign(window, { ["flip" + id]: () => setDark(value => !value), version });
   const sample = (
     <div className="probe flex w-32 md:h-12 p-4 bg-primary fluent-type-body-1 [--probe-mode:light] dark:[--probe-mode:dark] rtl:[--probe-rtl:yes] ltr:[--probe-ltr:yes]">
-      Hello
+      <div className="space-x-3 space-y-3 rtl:space-x-reverse dark:space-y-reverse">
+        <span>One</span><span>Two</span>
+      </div>
     </div>
   );
   return (
@@ -35,11 +39,12 @@ function Part() {
         <PopoverContent id={"popup" + id} aria-label="Details">{sample}</PopoverContent>
       </Popover>
       {id === "a" && (
-        <div id="nested">
+        <div id="nested" className="space-x-3 space-y-3">
           <FluentSectionProvider theme={webLightTheme} dir="ltr">
             {sample}
             <ButtonGroup><Button>One</Button><Button>Two</Button></ButtonGroup>
           </FluentSectionProvider>
+          <span>Sibling</span>
         </div>
       )}
     </FluentSectionProvider>
