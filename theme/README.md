@@ -308,7 +308,9 @@ Use one stable CSS-safe prefix per mounted instance, even across independently b
 | Literal IDs, labels and ARIA references | Generate unique IDs and update every reference in application code. |
 | Vendor IDs, including SVG clip paths | Inspect the actual output. Separate Recharts 3.8.0 bundles can reuse clip IDs even with distinct chart IDs. Prefer a shared instance and a React-compatible `react-is`, then verify each chart. |
 
-For SPFx 1.24.x with React 18.3.1, the host owns React root creation, conversion to a complete Fluent v9 theme, updates and disposal. This example assumes a local `App` and the package distribution. In a registry app, adjust the import to reach the project’s `styles/` directory.
+Share one instance of Keyborg across the page, for example by resolving each bundle’s import to the same module URL. Test keyboard navigation after disposing either root. With independent copies of Keyborg 3.498.0, the surviving root lost Fluent’s keyboard focus indicator. ID prefixes do not isolate this tracker.
+
+For an SPFx host that provides React 18.3.1, the host owns React root creation, conversion to a complete Fluent v9 theme, updates and disposal. This example assumes a local `App` and the package distribution. In a registry app, adjust the import to reach the project’s `styles/` directory.
 
 ```tsx
 import * as React from "react"
@@ -338,7 +340,7 @@ export default class ExampleWebPart extends BaseClientSideWebPart<{}> {
 }
 ```
 
-SPFx is a simulated integration target. A live SharePoint workbench or tenant has not been validated. Verify your host against [Microsoft’s SPFx compatibility matrix](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility). SPFx through 1.23.x is outside this target. Test both orders of disposal with two web parts and an open modal. Verify styles, IDs, keyboard access and scroll restoration in the surviving instance.
+SPFx 1.24.x is a simulated integration target. The local `@microsoft/sp-webpart-base@1.24.0` manifest declares React and React DOM 17.0.1. The test workspace resolves 18.3.1. Check the actual runtime and SDK support before using this example. React 17 is unsupported. A live SharePoint workbench or tenant has not been validated. Verify your host against [Microsoft’s SPFx compatibility matrix](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility). SPFx through 1.23.x is outside this target. Test both orders of disposal with two web parts and an open modal. Verify styles, IDs, keyboard access and scroll restoration in the surviving instance.
 
 ### React 18.3.1 and refs
 

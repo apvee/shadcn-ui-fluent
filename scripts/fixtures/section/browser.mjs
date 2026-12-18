@@ -89,7 +89,12 @@ async function check(first) {
   for (const id of [first, other]) {
     const trigger = page.locator("#trigger" + id);
     const popup = page.locator("#popup" + id);
+    // Return to keyboard navigation after a pointer event. Disposing another
+    // bundle must leave Fluent's keyboard indicator active in this root.
+    await page.locator("#native").click();
+    await page.keyboard.press("Tab");
     await trigger.focus();
+    assert.ok(await trigger.evaluate(el => el.hasAttribute("data-fui-focus-visible")), id);
     await page.keyboard.press("Enter");
     await popup.waitFor();
     await verify("#popup" + id + " .probe", id === "a", true);

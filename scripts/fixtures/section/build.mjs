@@ -34,11 +34,24 @@ export async function compile() {
         if (files.has(id)) return readFile(join(import.meta.dirname, files.get(id)), "utf8");
       },
     }, tailwind()],
-    build: { write: false, rolldownOptions: { input: join(source, "section.tsx") } },
+    build: {
+      write: false,
+      rolldownOptions: {
+        input: join(source, "section.tsx"),
+        output: {
+          entryFileNames: "part.js",
+          chunkFileNames: "[name].js",
+          codeSplitting: { groups: [{ name: "keyborg", test: /\/keyborg\/dist\// }] },
+        },
+      },
+    },
   });
   const css = result.output.find(item => item.fileName.endsWith(".css"));
   const js = result.output.find(item => item.type === "chunk" && item.isEntry);
-  return { css: css.source, js: js.code };
+  // Both independent entries import the same page-level keyboard tracker.
+  const tracker = result.output.find(item => item.fileName === "keyborg.js");
+  const url = "data:text/javascript;base64," + Buffer.from(tracker.code).toString("base64");
+  return { css: css.source, js: js.code.replace("./keyborg.js", url) };
 }
 
 if (import.meta.main) {

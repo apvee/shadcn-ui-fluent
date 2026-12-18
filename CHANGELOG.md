@@ -18,4 +18,4 @@
 ### Support limits
 
 - React 19 is the full catalog reference. React 18.3.1 has [client-side ref and composition limits](README.md#react-1831-and-refs). MessageScroller and Questionnaire require React 19. React 17 is unsupported.
-- SPFx 1.24.x is a simulated target. Shared pages require [coordinated CSS](docs/embedded.md), separate root and Fluent prefixes, and application checks for literal and third-party IDs. Verify host behavior and overlay ownership in the target environment.
+- SPFx 1.24.x is a simulated target. Verify the host supplies a supported React version. Shared pages require [coordinated CSS and one Keyborg instance](docs/embedded.md), separate root and Fluent prefixes, and application checks for literal and third-party IDs. Verify host behavior and overlay ownership in the target environment.
