@@ -44,6 +44,7 @@ const source = `
       <Streamdown mode="static">{${JSON.stringify(markdown)}}</Streamdown>
       <aside className="flex gap-2 p-3"><Button>Review</Button></aside>
       <div className="grid p-2 gap-3"><div>Editor</div><div>Preview</div></div>
+      <span className="before:mr-4 after:ml-1">Status</span>
     </article>;
   }
 
@@ -72,8 +73,18 @@ async function bundle() {
     @import "@apvee/shadcn-ui-fluent/tailwind.css";
     @source "../node_modules/streamdown/dist";
     @source "./components/ui/button.tsx";
-    @source inline("flex gap-2 p-3 grid p-2 gap-3 mb-2 ${classes.join(" ")}");
-    @theme { --spacing-wide: 101px; --spacing-9: 43px; }
+    @source inline("flex gap-2 p-3 grid p-2 gap-3 mb-2 before:mr-4 after:ml-1 ${classes.join(" ")}");
+    @theme {
+      --spacing-wide: 10px 20px;
+      --spacing-panel: 1px 2px 3px 4px;
+      --spacing-large: 101px;
+      --spacing-9: 43px;
+      --spacing-card: 9px;
+      --padding-card: 3px;
+      --margin-card: 5px;
+      --gap-card: 7px;
+      --space-card: 11px;
+    }
     @theme inline { --spacing-alias: var(--custom-space); }
     .applied { @apply p-3 -mx-2 gap-1 space-y-3; }
     @custom-variant dark (&:is(.dark *));
@@ -130,6 +141,16 @@ test("Streamdown 2.8.2 ships the reviewed spacing classes", async () => {
     "mt-6", "mx-4", "my-4", "my-6", "p-1", "p-1.5", "p-2", "p-3", "p-4", "p-6", "ps-4", "ps-6",
     "pt-0", "px-1.5", "px-3", "px-4", "py-0.5", "py-1", "py-2", "space-x-2", "space-y-4",
   ]);
+});
+
+test("pseudo-element margins on external markup inherit each section's horizontal spacing", async () => {
+  for (const id of ["nova", "a", "b"]) {
+    const [x] = scopes[id];
+    const margins = await page.locator(`#${id} > span`).evaluate(node => [
+      getComputedStyle(node, "::before").marginRight, getComputedStyle(node, "::after").marginLeft,
+    ]);
+    assert.deepEqual(margins, [4 * x + "px", x + "px"], id);
+  }
 });
 
 test("Streamdown, original shadcn Button and utility-only markup inherit each section's spacing", async () => {
@@ -204,6 +225,8 @@ function cases(id, font, md, { fallback = false, custom = false } = {}) {
   }
   for (const n of [0, 3.5, 7, 10, 12, 14, 16, 18]) step(n, n * unit, n * unit);
   step(9, 43, 43);
+  step("large", 101, 101);
+  step("alias", 57, 57);
   for (const [prefix, property, sign] of [["p", "padding", 1], ["m", "margin", 1], ["-m", "margin", -1]]) {
     const sides = {
       x: ["Left", "Right"], y: ["Top", "Bottom"], t: ["Top"], b: ["Bottom"], l: ["Left"], r: ["Right"],
@@ -220,6 +243,16 @@ function cases(id, font, md, { fallback = false, custom = false } = {}) {
   }
 
   rows.push(
+    ["p-card m-card gap-card space-x-card space-y-card",
+      { ...pad(3, 3), ...margin(5, 5), ...gaps(7, 7) }, space(11, 11)],
+    ["px-card -my-card gap-x-card w-card", {
+      ...pad(3, 0), ...margin(0, -5), ...gaps(7, "normal"), width: 9,
+    }],
+    ["p-wide m-wide gap-wide", { ...pad(20, 10), ...margin(20, 10), ...gaps(20, 10) }],
+    ["p-panel m-panel", {
+      paddingTop: 1, paddingRight: 2, paddingBottom: 3, paddingLeft: 4,
+      marginTop: 1, marginRight: 2, marginBottom: 3, marginLeft: 4,
+    }],
     ["p-3 px-2 pt-1", { ...pad(2 * x, 3 * y), paddingTop: y }],
     ["-m-3 mx-2 mb-1", { ...margin(2 * x, -3 * y), marginBottom: y }],
     ["gap-4 gap-y-1", gaps(4 * x, y)], ["gap-4 gap-x-1", gaps(x, 4 * y)],
@@ -252,7 +285,7 @@ function cases(id, font, md, { fallback = false, custom = false } = {}) {
     ["space-x-3 md:space-x-px md:space-x-reverse", {}, md ? space(0, 0, 1) : space(3 * x)],
     ["space-x-3 md:space-x-(--custom-space)", {}, space(md ? 57 : 3 * x)],
     ["space-y-3 md:-space-y-[5px]", {}, space(0, md ? -5 : 3 * y)],
-    ["space-x-3 md:space-x-wide", {}, space(md ? 101 : 3 * x)],
+    ["space-x-3 md:space-x-large", {}, space(md ? 101 : 3 * x)],
     ["space-x-3 md:-space-x-9", {}, space(md ? -43 : 3 * x)],
     ["space-y-3 md:space-y-alias", {}, space(0, md ? 57 : 3 * y)],
     ["space-y-3 md:space-y-[calc(var(--spacing)*3)]", {}, space(0, md ? 3 * unit : 3 * y)],

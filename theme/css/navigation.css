@@ -1,31 +1,31 @@
 /* Vite lowers :dir() to a language test. Inherit non-logical values
    from the nearest explicit direction, including detached portal roots. */
-.fluent:not(.fluent *), .fluent [dir="ltr"] {
+.fluent:not(.fluent *), .fluent [dir=ltr] {
   --nova-nav-offset: -6px;
   --nova-nav-clip: inset(-1px -1px -1px var(--nova-nav-offset));
   --nova-arrow-scale: none;
   --nova-text-left: left;
 }
 
-.fluent[dir="rtl"], .fluent [dir="rtl"] {
+.fluent[dir=rtl], .fluent [dir=rtl] {
   --nova-nav-clip: inset(-1px var(--nova-nav-offset) -1px -1px);
   --nova-arrow-scale: -1 1;
   --nova-text-left: start;
 }
 
 @media (forced-colors: none) {
-  .fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]:not(:focus-visible) {
+  .fluent [data-slot=tabs-list][data-variant=default] > [data-slot=tabs-trigger][data-active]:not(:focus-visible) {
     border-color: var(--border);
   }
 }
 
-.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"] {
+.fluent [data-slot=tabs-list][data-variant=line] > [data-slot=tabs-trigger] {
   @media (forced-colors: none) {
     &::after {
       background-color: var(--ring);
     }
 
-    &[data-active]:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    &[data-active]:where(:not(:disabled, [aria-disabled=true], [data-disabled])) {
       &:hover::after {
         background-color: var(--colorCompoundBrandStrokeHover);
       }
@@ -35,7 +35,7 @@
       }
     }
 
-    &:where(:disabled, [aria-disabled="true"], [data-disabled])::after {
+    &:where(:disabled, [aria-disabled=true], [data-disabled])::after {
       background-color: var(--colorNeutralForegroundDisabled);
     }
   }
@@ -46,7 +46,7 @@
       background-color: ButtonText;
     }
 
-    &:is(:disabled, [aria-disabled="true"], [data-disabled])::after {
+    &:is(:disabled, [aria-disabled=true], [data-disabled])::after {
       background-color: GrayText;
     }
   }
@@ -54,25 +54,25 @@
 
 /* Mirror Nova's physical defaults and reserve space for the trailing action. */
 @layer utilities {
-  .fluent :is([data-slot="sidebar-wrapper"], [data-slot="sidebar"]) [data-sidebar="menu-sub"].border-l {
+  .fluent :is([data-slot=sidebar-wrapper], [data-slot=sidebar]) [data-sidebar=menu-sub].border-l {
     border-left-width: 0;
     border-inline-start-width: var(--stroke-thin);
   }
 
-  .fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]).right-1 {
+  .fluent :is([data-sidebar=menu-action], [data-sidebar=menu-badge]).right-1 {
     right: auto;
     inset-inline-end: var(--spacing);
   }
 
   /* Match pr-8 so the label still clears the w-5 action at larger root sizes. */
-  .fluent [data-sidebar="menu-button"].p-2:has(~ [data-sidebar="menu-action"]) {
+  .fluent [data-sidebar=menu-button].p-2:has(~ [data-sidebar=menu-action]) {
     padding-inline: --spacing(2) --spacing(8);
   }
 }
 
 @media (forced-colors: none) {
-  .fluent :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"], [data-slot="menubar-trigger"]):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
-    &:is([aria-current="page"], [aria-expanded="true"], [data-popup-open], [data-open]) {
+  .fluent :is([data-slot=navigation-menu-link], [data-slot=navigation-menu-trigger], [data-slot=menubar-trigger]):where(:not(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]))) {
+    &:is([aria-current=page], [aria-expanded=true], [data-popup-open], [data-open]) {
       background-color: var(--colorNeutralBackground2Selected);
     }
 
@@ -86,8 +86,8 @@
   }
 
   /* Nova's default outline arrows take the Fluent CarouselButton subtle appearance. */
-  .fluent :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
-    &:not(:disabled, [aria-disabled="true"], :hover, :active) {
+  .fluent :is([data-slot=carousel-previous], [data-slot=carousel-next]).border-border {
+    &:not(:disabled, [aria-disabled=true], :hover, :active) {
       background-color: var(--colorNeutralBackgroundAlpha);
     }
 
@@ -97,7 +97,7 @@
   }
 }
 
-.fluent [data-slot="tabs-trigger"] {
+.fluent [data-slot=tabs-trigger] {
   &.text-foreground\/60 {
     color: var(--muted-foreground);
     &:hover { color: var(--colorNeutralForeground2Hover); }
@@ -107,7 +107,7 @@
       &:hover { color: var(--colorNeutralForeground1Hover); }
       &:active { color: var(--colorNeutralForeground1Pressed); }
     }
-    &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    &:is(:disabled, [aria-disabled=true], [data-disabled]) {
       color: var(--colorNeutralForegroundDisabled);
       opacity: 1;
     }
@@ -121,43 +121,43 @@
 
 /* Mirror the default vertical indicator on the trailing edge in RTL. */
 @layer utilities {
-  .fluent [data-slot="tabs-list"][data-orientation="vertical"] > [data-slot="tabs-trigger"][class~="group-data-vertical/tabs:after:-right-1"]::after {
+  .fluent [data-slot=tabs-list][data-orientation=vertical] > [data-slot=tabs-trigger][class~="group-data-vertical/tabs:after:-right-1"]::after {
     right: auto;
     inset-inline-end: calc(-1 * var(--spacing));
   }
 }
 
-.fluent [data-slot="accordion-trigger"] {
+.fluent [data-slot=accordion-trigger] {
   &.font-medium { font-weight: var(--font-weight-normal); }
   &.text-left { text-align: var(--nova-text-left); }
   &.hover\:underline:hover { text-decoration: none; }
-  &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  &:is(:disabled, [aria-disabled=true], [data-disabled]) {
     color: var(--colorNeutralForegroundDisabled);
     opacity: 1;
   }
-  & > [data-slot="accordion-trigger-icon"] {
+  & > [data-slot=accordion-trigger-icon] {
     margin-left: 0;
     margin-inline-start: auto;
   }
 
   /* Griffel's unlayered inline display otherwise wins over Nova's hidden utilities. */
-  &[aria-expanded="true"] > [data-slot="accordion-trigger-icon"].group-aria-expanded\/accordion-trigger\:hidden,
-  &:not([aria-expanded="true"]) > [data-slot="accordion-trigger-icon"].hidden {
+  &[aria-expanded=true] > [data-slot=accordion-trigger-icon].group-aria-expanded\/accordion-trigger\:hidden,
+  &:not([aria-expanded=true]) > [data-slot=accordion-trigger-icon].hidden {
     display: none;
   }
 }
 
-.fluent [data-slot="breadcrumb-page"].font-normal { font-weight: var(--font-weight-semibold); }
+.fluent [data-slot=breadcrumb-page].font-normal { font-weight: var(--font-weight-semibold); }
 
-.fluent [data-slot="breadcrumb-link"].hover\:text-foreground {
+.fluent [data-slot=breadcrumb-link].hover\:text-foreground {
   color: var(--colorNeutralForeground2);
   &:hover { color: var(--colorNeutralForeground2Hover); }
   &:active { color: var(--colorNeutralForeground2Pressed); }
 }
 
 /* Match Nova's default divider utility so a custom separator can opt out. */
-.fluent [data-slot="breadcrumb-list"] [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
-  & > svg:only-child:not([dir], [transform], [class*="scale-"], [class*="rotate-"]) {
+.fluent [data-slot=breadcrumb-list] [data-slot=breadcrumb-separator][class~="[&>svg]:size-3.5"] {
+  & > svg:only-child:not([dir], [transform], [class*=scale-], [class*=rotate-]) {
     scale: var(--nova-arrow-scale);
   }
 }
@@ -165,14 +165,14 @@
 /* Balance Nova's pl-1.5! or pr-1.5! on the opposite edge. Icon buttons
    have no other padding, so leave consumer utilities in control. */
 @layer components {
-  .fluent [data-slot="pagination-link"]:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block:empty) {
+  .fluent [data-slot=pagination-link]:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block:empty) {
     padding-inline: --spacing(1.5);
   }
 }
 
 /* Physical padding follows stock px-2.5 but precedes responsive overrides. */
 @utility fluent {
-  &:where(.fluent) :where([data-slot="pagination-link"].px-2\.5:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block)) {
+  &:where(.fluent) :where([data-slot=pagination-link].px-2\.5:is(.pl-1\.5\!, .pr-1\.5\!):has(> span.hidden.sm\:block)) {
     @media (width < theme(--breakpoint-sm, 40rem)) {
       padding-left: --spacing(1.5);
       padding-right: --spacing(1.5);
@@ -181,24 +181,24 @@
 }
 
 /* Previous and next pair an inline icon with a responsive text label. */
-.fluent [data-slot="pagination-link"] {
-  & > svg[data-icon="inline-start"]:first-child:has(+ span.hidden.sm\:block:last-child),
-  & > span.hidden.sm\:block:first-child + svg[data-icon="inline-end"]:last-child {
+.fluent [data-slot=pagination-link] {
+  & > svg[data-icon=inline-start]:first-child:has(+ span.hidden.sm\:block:last-child),
+  & > span.hidden.sm\:block:first-child + svg[data-icon=inline-end]:last-child {
     scale: var(--nova-arrow-scale);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fluent :is(
-    [data-slot="accordion-trigger"], [data-slot="accordion-content"],
-    [data-slot="navigation-menu-content"], [data-slot="navigation-menu-trigger"],
-    [data-slot="navigation-menu-trigger"] > svg, [data-slot="navigation-menu-link"],
-    [data-slot="sidebar-gap"], [data-slot="sidebar-container"], [data-slot="sidebar-rail"],
-    [data-slot="tabs-trigger"], [data-slot="breadcrumb-link"]
+    [data-slot=accordion-trigger], [data-slot=accordion-content],
+    [data-slot=navigation-menu-content], [data-slot=navigation-menu-trigger],
+    [data-slot=navigation-menu-trigger] > svg, [data-slot=navigation-menu-link],
+    [data-slot=sidebar-gap], [data-slot=sidebar-container], [data-slot=sidebar-rail],
+    [data-slot=tabs-trigger], [data-slot=breadcrumb-link]
   ) {
     transition-duration: 0s;
     animation: none;
   }
 
-  .fluent [data-slot="tabs-trigger"]::after { transition-duration: 0s; }
+  .fluent [data-slot=tabs-trigger]::after { transition-duration: 0s; }
 }

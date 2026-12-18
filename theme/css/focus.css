@@ -1,8 +1,8 @@
-.fluent [data-slot="chart"] .recharts-wrapper :is(svg, svg *):focus:not(:focus-visible) {
+.fluent [data-slot=chart] .recharts-wrapper :is(svg, svg *):focus:not(:focus-visible) {
   outline: none;
 }
 
-.fluent [data-slot="chart"] .recharts-wrapper svg.recharts-surface:focus-visible {
+.fluent [data-slot=chart] .recharts-wrapper svg.recharts-surface:focus-visible {
   outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
   outline-offset: calc(-1 * var(--stroke-thick));
 }
@@ -16,31 +16,31 @@
   .has-focus\:ring-3:has(:focus),
   .data-focus-visible\:ring-3[data-focus-visible],
   [class*=":focus-visible]:ring-3"]:has(:focus-visible)
-):not([aria-invalid="true"], [data-invalid], :has([aria-invalid="true"])) {
+):not([aria-invalid=true], [data-invalid], :has([aria-invalid=true])) {
   --tw-ring-color: var(--ring);
-  --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(var(--nova-focus-width) + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(var(--strokeWidthThin) + var(--tw-ring-offset-width)) var(--tw-ring-color);
 }
 
 /* The range input receives keyboard focus but is clipped inside the thumb. */
-.fluent [data-slot="slider-thumb"]:has(> input:focus-visible) {
-  outline: var(--nova-focus-width) solid var(--ring);
+.fluent [data-slot=slider-thumb]:has(> input:focus-visible) {
+  outline: var(--strokeWidthThin) solid var(--ring);
   outline-offset: var(--stroke-thick);
 }
 
 /* Keep Nova's bg-border on idle dividers. Only the scroll thumb starts darker. */
-.fluent :is([data-slot="resizable-handle"].bg-border, [data-slot="scroll-area-thumb"]) {
+.fluent :is([data-slot=resizable-handle].bg-border, [data-slot=scroll-area-thumb]) {
   @media (forced-colors: none) {
-    &:where([data-slot="scroll-area-thumb"]) { background-color: var(--input); }
+    &:where([data-slot=scroll-area-thumb]) { background-color: var(--input); }
 
     &:hover {
       background-color: var(--colorNeutralStrokeAccessibleHover);
     }
 
-    &:is(:active, [data-separator="active"], [data-dragging]) {
+    &:is(:active, [data-separator=active], [data-dragging]) {
       background-color: var(--colorNeutralStrokeAccessiblePressed);
     }
 
-    &[aria-disabled="true"] {
+    &[aria-disabled=true] {
       background-color: var(--colorNeutralStrokeDisabled);
     }
   }
@@ -52,27 +52,27 @@
   @media (forced-colors: active) {
     forced-color-adjust: none;
     background-color: ButtonText;
-    &:is(:hover, :active, [data-separator="active"], [data-dragging]) { background-color: Highlight; }
-    &[aria-disabled="true"] { background-color: GrayText; }
+    &:is(:hover, :active, [data-separator=active], [data-dragging]) { background-color: Highlight; }
+    &[aria-disabled=true] { background-color: GrayText; }
   }
 }
 
-.fluent [data-slot="resizable-handle"]:focus-visible {
-  outline: var(--nova-focus-width) solid var(--ring);
+.fluent [data-slot=resizable-handle]:focus-visible {
+  outline: var(--strokeWidthThin) solid var(--ring);
   outline-offset: var(--stroke-thin);
 }
 
 @media (forced-colors: active) {
   .fluent :is(
-    [data-slot="resizable-handle"]:focus-visible,
-    [data-slot="slider-thumb"]:has(> input:focus-visible),
+    [data-slot=resizable-handle]:focus-visible,
+    [data-slot=slider-thumb]:has(> input:focus-visible),
     .focus-visible\:ring-3:focus-visible,
     .focus-visible\:ring-\[3px\]:focus-visible,
     .data-focus-visible\:ring-3[data-focus-visible],
-    [data-slot="code-block"]:has(> [data-slot="code-block-content"]:focus-visible),
-    [data-slot="questionnaire-choice"]:has(> input:focus-visible)
+    [data-slot=code-block]:has(> [data-slot=code-block-content]:focus-visible),
+    [data-slot=questionnaire-choice]:has(> input:focus-visible)
   ) {
-    outline: var(--nova-focus-width) solid Highlight;
+    outline: var(--strokeWidthThin) solid Highlight;
     outline-offset: 2px;
   }
 }

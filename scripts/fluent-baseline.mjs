@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
+import selectors from "postcss-selector-parser";
 import { generate, verify } from "../playground/scripts/reference/generate.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -42,9 +43,15 @@ function stockContract(sheets) {
   assert.deepEqual(hashes, manifest.hashes, "UI files differ from pinned manifest");
   const hooks = [];
   for (const sheet of sheets) {
-    const css = read("theme/css/" + sheet).replace(/\/\*[^]*?\*\//g, "");
+    const targets = new Set();
+    postcss.parse(read("theme/css/" + sheet)).walkRules(rule => {
+      if (!rule.selector.includes("data-slot")) return;
+      selectors().astSync(rule.selector).walkAttributes(attr => {
+        if (attr.attribute === "data-slot" && attr.operator === "=") targets.add(attr.value);
+      });
+    });
     for (const [file, name] of slots) {
-      if (css.includes(`[data-slot="${name}"]`)) hooks.push([file, name, sheet]);
+      if (targets.has(name)) hooks.push([file, name, sheet]);
     }
   }
   const copies = ["upstream", "audit-upstream"].flatMap(dir =>

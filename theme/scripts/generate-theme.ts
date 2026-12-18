@@ -29,7 +29,6 @@ const scoped: Record<string, string> = {
   "--nova-font-mono": references.fontFamilyMonospace,
   "--font-heading": references.fontFamilyBase,
   "--nova-inner": references.colorNeutralShadowKey,
-  "--nova-focus-width": references.strokeWidthThin,
   "--radius": radius.lg,
   ...Object.fromEntries(Object.entries(radius).flatMap(([size, value]) => [
     [`--nova-radius-${size}`, value], [`--radius-${size}`, value],

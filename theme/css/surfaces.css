@@ -1,4 +1,4 @@
-.fluent [data-slot="card"]:is(
+.fluent [data-slot=card]:is(
   .ring-1.ring-foreground\/10, .fluent-card-filled-alternative
 ):not(:focus-visible, .fluent-card-outline, .fluent-card-subtle):where(:not(:has([data-card-selection]:disabled))) {
   box-shadow: var(--nova-shadow-sm);
@@ -8,7 +8,7 @@
   }
 }
 
-.fluent [data-slot="card"] {
+.fluent [data-slot=card] {
   &.fluent-card-filled-alternative {
     background-color: var(--secondary);
   }
@@ -107,19 +107,19 @@
   }
 }
 
-.fluent :is([data-slot="card-footer"], [data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
+.fluent :is([data-slot=card-footer], [data-slot=dialog-footer], [data-slot=alert-dialog-footer]) {
   &.bg-muted\/50 {
     background-color: transparent;
   }
 }
 
-.fluent [data-slot="code-block"][data-variant="default"].border-input:not(:has(> [data-slot="code-block-content"]:focus-visible)) {
+.fluent [data-slot=code-block][data-variant=default].border-input:not(:has(> [data-slot=code-block-content]:focus-visible)) {
   border-color: var(--border);
 }
 
 .fluent :is(
-  [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"],
-  [data-slot="drawer-overlay"], [data-slot="sheet-overlay"]
+  [data-slot=dialog-overlay], [data-slot=alert-dialog-overlay],
+  [data-slot=drawer-overlay], [data-slot=sheet-overlay]
 ) {
   background-color: var(--colorBackgroundOverlay);
   backdrop-filter: none;
@@ -130,35 +130,35 @@
   }
 }
 
-.fluent :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]).ring-1,
-.fluent [data-slot="sheet-content"].shadow-lg {
+.fluent :is([data-slot=dialog-content], [data-slot=alert-dialog-content]).ring-1,
+.fluent [data-slot=sheet-content].shadow-lg {
   box-shadow: var(--nova-shadow-2xl);
 }
 
 /* Mirror physical offsets and reserve the close target even with px-0. */
 @layer utilities {
-  :where(.fluent [data-slot="dialog-close"].absolute).right-2 {
+  :where(.fluent [data-slot=dialog-close].absolute).right-2 {
     right: auto;
     inset-inline-end: --spacing(2);
   }
-  :where(.fluent [data-slot="sheet-close"].absolute).right-3 {
+  :where(.fluent [data-slot=sheet-close].absolute).right-3 {
     right: auto;
     inset-inline-end: --spacing(3);
   }
 }
 
 @layer components {
-  .fluent [data-slot="dialog-content"]:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only) {
+  .fluent [data-slot=dialog-content]:has(> [data-slot=dialog-close].absolute) > [data-slot=dialog-header]:not(.sr-only) {
     margin-inline-end: --spacing(9);
   }
-  .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"]:not(.sr-only) {
+  .fluent [data-slot=sheet-content]:has(> [data-slot=sheet-close].absolute) > [data-slot=sheet-header]:not(.sr-only) {
     margin-inline-end: --spacing(10);
   }
 }
 
 .fluent :is(
-  [data-slot="alert-dialog-title"], [data-slot="dialog-title"],
-  [data-slot="drawer-title"], [data-slot="sheet-title"]
+  [data-slot=alert-dialog-title], [data-slot=dialog-title],
+  [data-slot=drawer-title], [data-slot=sheet-title]
 ) {
   &.text-base {
     font-size: var(--text-lg);
@@ -170,33 +170,33 @@
   }
 }
 
-.fluent :is([data-slot="alert-dialog-description"], [data-slot="dialog-description"]).text-muted-foreground {
+.fluent :is([data-slot=alert-dialog-description], [data-slot=dialog-description]).text-muted-foreground {
   color: var(--foreground);
 }
 
 @layer components {
-  .fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"]) {
+  .fluent :is([data-slot=alert-dialog-footer], [data-slot=dialog-footer]) {
     flex-wrap: wrap;
   }
 
-  .fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button {
+  .fluent :is([data-slot=alert-dialog-footer], [data-slot=dialog-footer], [data-slot=alert-action]) > .group\/button {
     max-width: 100%;
     overflow-wrap: anywhere;
   }
 }
 
 @layer utilities {
-  :where(.fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button).whitespace-nowrap {
+  :where(.fluent :is([data-slot=alert-dialog-footer], [data-slot=dialog-footer], [data-slot=alert-action]) > .group\/button).whitespace-nowrap {
     white-space: normal;
   }
 }
 
 @utility fluent {
-  &:where(.fluent) :where([data-slot="tooltip-content"].max-w-xs) {
+  &:where(.fluent) :where([data-slot=tooltip-content].max-w-xs) {
     max-inline-size: min(var(--container-xs), var(--available-width, 100vw));
   }
 
-  &:where(.fluent) :where(:is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button) {
+  &:where(.fluent) :where(:is([data-slot=alert-dialog-footer], [data-slot=dialog-footer], [data-slot=alert-action]) > .group\/button) {
     /* Firefox clips wrapped labels at a fixed height. Retain the stock height as a minimum. */
     &:where(.h-6, .h-7, .h-8, .h-9) { block-size: auto; }
     &:where(.h-6) { min-block-size: --spacing(6); }
@@ -208,8 +208,8 @@
 
 @layer components {
   .fluent :is(
-    [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
-    [data-slot="sheet-content"]
+    [data-slot=dialog-content], [data-slot=alert-dialog-content],
+    [data-slot=sheet-content]
   ) {
     /* Avoid interpolating viewport limits. */
     transition-property: opacity, transform;
@@ -220,59 +220,59 @@
   }
 
   .fluent :is(
-    [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
-    [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="tooltip-content"]
+    [data-slot=dialog-content], [data-slot=alert-dialog-content],
+    [data-slot=popover-content], [data-slot=hover-card-content], [data-slot=tooltip-content]
   ) {
     @media (forced-colors: active) { border: var(--stroke-thin) solid CanvasText; }
   }
 
-  .fluent :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
+  .fluent :is([data-slot=popover-content], [data-slot=hover-card-content]) {
     max-width: var(--available-width, 100vw);
     max-height: var(--available-height, 100dvh);
     overflow: auto;
     overflow-wrap: anywhere;
   }
 
-  .fluent [data-slot="drawer-popup"] {
+  .fluent [data-slot=drawer-popup] {
     max-width: 100vw;
     box-shadow: var(--nova-shadow-2xl);
   }
 
-  .fluent [data-slot="tooltip-content"] {
+  .fluent [data-slot=tooltip-content] {
     box-shadow: var(--nova-shadow-md);
     overflow-wrap: anywhere;
   }
 
-  .fluent [data-slot="avatar-fallback"] {
+  .fluent [data-slot=avatar-fallback] {
     font-weight: var(--font-weight-semibold);
   }
 }
 
 /* Base UI measures Drawer height for snapping and stacking. */
-.fluent [data-slot="drawer-content"].overflow-hidden {
+.fluent [data-slot=drawer-content].overflow-hidden {
   overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fluent :is(
-    [data-slot="dialog-content"], [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"], [data-slot="sheet-content"],
-    [data-slot="drawer-overlay"], [data-slot="drawer-popup"], [data-slot="drawer-content"],
-    [data-slot="drawer-swipe-handle"], [data-slot="sidebar"][data-mobile="true"]
+    [data-slot=dialog-content], [data-slot=dialog-overlay],
+    [data-slot=alert-dialog-content], [data-slot=alert-dialog-overlay],
+    [data-slot=sheet-overlay], [data-slot=sheet-content],
+    [data-slot=drawer-overlay], [data-slot=drawer-popup], [data-slot=drawer-content],
+    [data-slot=drawer-swipe-handle], [data-slot=sidebar][data-mobile=true]
   ) {
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
   }
 }
 
-.fluent :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
+.fluent :is([data-slot=popover-content], [data-slot=hover-card-content]) {
   &.shadow-md {
     box-shadow: var(--nova-shadow-lg);
   }
 }
 
-.fluent [data-slot="tooltip-content"] {
+.fluent [data-slot=tooltip-content] {
   &.bg-foreground {
     background-color: var(--popover);
 
@@ -280,7 +280,7 @@
       background-color: inherit;
     }
 
-    & [data-slot="kbd"] {
+    & [data-slot=kbd] {
       color: var(--muted-foreground);
       background-color: var(--muted);
     }
@@ -291,30 +291,30 @@
   }
 }
 
-.fluent [data-slot="avatar-fallback"].text-sm {
+.fluent [data-slot=avatar-fallback].text-sm {
   line-height: 1;
 }
 
-.fluent [data-slot="avatar"][data-size="sm"] > [data-slot="avatar-fallback"][class~="group-data-[size=sm]/avatar:text-xs"] {
+.fluent [data-slot=avatar][data-size=sm] > [data-slot=avatar-fallback][class~="group-data-[size=sm]/avatar:text-xs"] {
   font-size: var(--fontSizeBase100);
 }
 
 .fluent :is(
-  [data-slot="field-description"], [data-slot="empty-description"], [data-slot="item-description"]
-)[class~="[&>a:hover]:text-primary"] > a[href]:not([aria-disabled="true"], [class*="text-"]) {
+  [data-slot=field-description], [data-slot=empty-description], [data-slot=item-description]
+)[class~="[&>a:hover]:text-primary"] > a[href]:not([aria-disabled=true], [class*=text-]) {
   color: var(--colorBrandForegroundLink);
 
   &:hover { color: var(--colorBrandForegroundLinkHover); }
   &:active { color: var(--foreground); }
 }
 
-.fluent [data-slot="item"].focus-visible\:ring-\[3px\]:focus-visible {
+.fluent [data-slot=item].focus-visible\:ring-\[3px\]:focus-visible {
   box-shadow: none;
   outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
   outline-offset: var(--stroke-thin);
 }
 
-.fluent [data-slot="marker"][data-variant="separator"] {
+.fluent [data-slot=marker][data-variant=separator] {
   &.text-sm {
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
@@ -331,34 +331,34 @@
 }
 
 @layer utilities {
-  :where(.fluent [data-slot="marker"][data-variant="separator"]).before\:mr-1::before {
+  :where(.fluent [data-slot=marker][data-variant=separator]).before\:mr-1::before {
     margin-inline: 0 var(--spacing);
   }
-  :where(.fluent [data-slot="marker"][data-variant="separator"]).after\:ml-1::after {
+  :where(.fluent [data-slot=marker][data-variant=separator]).after\:ml-1::after {
     margin-inline: var(--spacing) 0;
   }
 }
 
 @media (forced-colors: active) {
   .fluent :is(
-    [data-slot="separator"], [data-slot$="-separator"].bg-border,
-    [data-slot="sidebar-separator"], [data-slot="button-group-separator"],
-    [data-slot="skeleton"].bg-muted,
-    [data-slot="input-otp-slot"] .animate-caret-blink
-  ), .fluent [data-slot="drawer-swipe-handle"]::after {
+    [data-slot=separator], [data-slot$=-separator].bg-border,
+    [data-slot=sidebar-separator], [data-slot=button-group-separator],
+    [data-slot=skeleton].bg-muted,
+    [data-slot=input-otp-slot] .animate-caret-blink
+  ), .fluent [data-slot=drawer-swipe-handle]::after {
     background-color: CanvasText;
   }
 }
 
 .fluent :is(
-  [data-slot="card-title"], [data-slot="questionnaire-title"], [data-slot="popover-title"],
-  [data-slot="empty-title"], [data-slot="item-title"], [data-slot="attachment-title"],
-  [data-slot="message-header"], [data-slot="kbd"], [data-slot="toast-title"]
+  [data-slot=card-title], [data-slot=questionnaire-title], [data-slot=popover-title],
+  [data-slot=empty-title], [data-slot=item-title], [data-slot=attachment-title],
+  [data-slot=message-header], [data-slot=kbd], [data-slot=toast-title]
 ).font-medium {
   font-weight: var(--font-weight-semibold);
 }
 
-.fluent [data-slot="empty-title"] {
+.fluent [data-slot=empty-title] {
   &.text-sm {
     font-size: var(--text-base);
     line-height: var(--tw-leading, var(--text-base--line-height));
@@ -367,31 +367,31 @@
 }
 
 .fluent :is(
-  [data-slot="empty-description"].text-sm\/relaxed,
-  [data-slot="item-title"].text-sm.leading-snug,
-  [data-slot="item-description"].text-sm.leading-normal,
-  [data-slot="questionnaire-choice-label"].leading-snug,
-  [data-slot="bubble-content"].text-sm.leading-relaxed,
-  [data-slot="card"][data-size="sm"] [data-slot="card-title"].text-base.leading-snug,
-  [data-slot="trace-collapsible-content-inner"].leading-relaxed
+  [data-slot=empty-description].text-sm\/relaxed,
+  [data-slot=item-title].text-sm.leading-snug,
+  [data-slot=item-description].text-sm.leading-normal,
+  [data-slot=questionnaire-choice-label].leading-snug,
+  [data-slot=bubble-content].text-sm.leading-relaxed,
+  [data-slot=card][data-size=sm] [data-slot=card-title].text-base.leading-snug,
+  [data-slot=trace-collapsible-content-inner].leading-relaxed
 ) {
   line-height: var(--text-sm--line-height);
 }
 
-.fluent [data-slot="item"][data-size="xs"] [data-slot="item-description"].text-sm.leading-normal {
+.fluent [data-slot=item][data-size=xs] [data-slot=item-description].text-sm.leading-normal {
   line-height: var(--text-xs--line-height);
 }
 
 @layer components {
-  .fluent [data-slot="trace-collapsible-content-inner"] {
+  .fluent [data-slot=trace-collapsible-content-inner] {
     font-size: var(--text-sm);
   }
 
-  .fluent [data-slot="attachment"].text-xs [data-slot="attachment-title"] {
+  .fluent [data-slot=attachment].text-xs [data-slot=attachment-title] {
     line-height: var(--text-xs--line-height);
   }
 
-  .fluent [data-slot="attachment"].text-sm [data-slot="attachment-title"] {
+  .fluent [data-slot=attachment].text-sm [data-slot=attachment-title] {
     line-height: var(--text-sm--line-height);
   }
 }
@@ -422,14 +422,14 @@
   :where(.fluent) & {
     border-color: var(--border);
 
-    &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+    &:where([aria-pressed=true], [aria-selected=true], [aria-current=page], [aria-current=location]) {
       border-color: var(--colorNeutralStroke1Selected);
     }
     @media (hover: hover) {
       &:where(:hover) { border-color: var(--colorNeutralStroke1Hover); }
     }
     &:where(:active:is(:hover, :focus-visible)) { border-color: var(--colorNeutralStroke1Pressed); }
-    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
       border-color: var(--colorNeutralStrokeDisabled);
     }
   }

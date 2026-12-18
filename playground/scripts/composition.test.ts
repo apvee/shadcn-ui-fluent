@@ -95,6 +95,7 @@ const controls = `
       <select><option>Item</option></select><input type="file">
       <input type="checkbox" id="agree"><label for="agree">Agree</label>
       <label><input type="radio">Plan</label>
+      <button data-readonly="false" contenteditable="false">Edit</button>
       <div data-slot="slider"><span data-slot="slider-thumb"></span></div>
       <div class="cursor-text" role="button">More</div>
       ${["button", "checkbox", "switch", "radio", "tab", "link", "combobox"].map(role =>
@@ -109,6 +110,8 @@ const controls = `
     <section id="other">
       <button class="cursor-wait">Busy</button><button class="cursor-ew-resize">Resize</button>
       <button draggable="true" class="cursor-grab">Move</button>
+      <button class="cursor-default">Cancel</button>
+      <label class="cursor-wait"><input type="checkbox">Saving</label>
       <input role="combobox"><textarea></textarea><div data-slot="context-menu-trigger"></div>
     </section>
     <section id="inactive">
@@ -116,12 +119,18 @@ const controls = `
       <fieldset disabled><button>Disabled child</button></fieldset>
       <div inert><button>Inert</button></div>
       <div aria-disabled="true"><button>Unavailable child</button></div>
+      <button inert>Inert action</button>
+      <div inert><div class="fluent"><div role="menuitem" class="cursor-default">Move</div></div></div>
+      <div aria-disabled="true"><span role="button" class="cursor-text">More</span></div>
+      <div role="button" class="cursor-text" data-readonly>Read only</div>
+      <button draggable="true">Drag</button><span role="button" contenteditable>Edit</span>
       <a href="#disabled" aria-disabled="true">Unavailable</a>
       <label><input type="checkbox" aria-disabled="true">Unavailable choice</label>
       <label><span role="switch" data-readonly></span><input type="checkbox" hidden>Read only</label>
+      <span role="switch" aria-readonly="true"></span><input type="checkbox" id="locked" hidden>
+      <label for="locked">Locked</label>
       <div data-slot="field">
-        <span role="switch" aria-readonly="true"></span><input type="checkbox" id="locked" hidden>
-        <label for="locked">Locked</label>
+        <label for="fixed">Fixed</label><button id="fixed" data-slot="select-trigger" aria-readonly="true"></button>
       </div>
       <div role="option" data-disabled="true" class="cursor-default"></div>
       <label><input type="radio" disabled>Disabled choice</label>
@@ -412,7 +421,8 @@ test("the distributed theme gives enabled actions a pointer and respects other c
     // WebKit reports auto for native text editing, Chromium reports text.
     const cursors = (selector: string) => panel.locator(selector).evaluateAll(els => els.map(el => getComputedStyle(el).cursor));
     const nativeText = await cursors("aside input, aside textarea");
-    assert.deepEqual(await cursors("#other > *"), ["wait", "ew-resize", "grab", ...nativeText, "context-menu"]);
+    assert.deepEqual(await cursors("#other > *"), ["wait", "ew-resize", "grab", "default", "wait", ...nativeText, "context-menu"]);
+    assert.deepEqual(await cursors("#inactive a"), ["not-allowed"]);
   } finally {
     await panel.close();
   }

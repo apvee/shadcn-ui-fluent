@@ -35,11 +35,15 @@ const sides = [
 export const supports = "@supports (scale:calc(1px/1px))";
 const target = "&:where(.fluent,.fluent *)";
 function directional(name: string, property: string, axes: string) {
-  const values = [...axes].map(axis => {
-    const value = `--value(--spacing-*,--nova-${axis}-*)`;
-    return name.startsWith("-") ? `calc(${value} * -1)` : value;
-  });
-  return `@utility ${name}-* { @variant nova-ui { ${property}: ${values.join(" ")}; } }`;
+  // Tailwind prefers a property-specific token over the shared spacing scale.
+  const family = name.startsWith("gap") ? "gap" : property.split("-")[0];
+  const explicit = `--${family}-*,--spacing-*`;
+  const signed = (value: string) => name.startsWith("-") ? `calc(${value} * -1)` : value;
+  const values = [...axes].map(axis => signed(`--value(${explicit},--nova-${axis}-*)`));
+  // A consumer token can already contain the entire shorthand. Resolve it
+  // once so e.g. gap-wide keeps its two values instead of expanding to four.
+  const shorthand = axes.length === 2 ? ` ${property}: ${signed(`--value(${explicit})`)};` : "";
+  return `@utility ${name}-* { ${property}: ${values.join(" ")};${shorthand} }`;
 }
 
 // Scope proximity wins over Tailwind's zero-specificity child rules. Cover
@@ -60,7 +64,7 @@ function space(axis: string, edge: string) {
 }`;
   }
   return [...["", "-"].map(sign => {
-    const resolved = `--value(--spacing-*, --nova-${axis}-*, --nova-unit-*, [*])`;
+    const resolved = `--value(--space-*, --spacing-*, --nova-${axis}-*, --nova-unit-*, [*])`;
     return scoped(`${sign}${name}-*`, `${value}: calc(--value(number) * var(--spacing)${sign ? " * -1" : ""});
         ${value}: ${sign ? `calc(${resolved} * -1)` : resolved};
         ${reverse}: 0;
@@ -70,7 +74,6 @@ function space(axis: string, edge: string) {
 }
 
 export const spacingUtilities = [
-  `@custom-variant nova-ui (${target});`,
   ...["p", "m", "-m"].flatMap(prefix => sides.map(([suffix, side, axes]) =>
     directional(prefix + suffix, (prefix === "p" ? "padding" : "margin") + side, axes))),
   directional("gap", "gap", "yx"),

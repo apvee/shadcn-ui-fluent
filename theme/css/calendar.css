@@ -1,5 +1,5 @@
 @media (forced-colors: none) {
-  .fluent [data-slot="calendar"] {
+  .fluent [data-slot=calendar] {
     isolation: isolate;
 
     /* Day buttons use z-10. Raise the endpoint cells that contain their rings. */
@@ -13,20 +13,20 @@
 
     & :is(.rdp-range_start, .rdp-range_end),
     & :is(.rdp-range_start, .rdp-range_end)::after,
-    & [data-range-middle="true"] {
+    & [data-range-middle=true] {
       background-color: var(--colorBrandBackgroundInvertedSelected);
     }
 
-    & [data-range-middle="true"] {
+    & [data-range-middle=true] {
       color: var(--colorNeutralForeground1Static);
     }
 
-    & :is([data-range-start="true"], [data-range-end="true"]) {
+    & :is([data-range-start=true], [data-range-end=true]) {
       background-color: var(--primary);
       color: var(--primary-foreground);
     }
 
-    & [data-selected-single="true"] {
+    & [data-selected-single=true] {
       background-color: var(--colorBrandBackgroundInvertedSelected);
       color: var(--colorNeutralForeground1Static);
 
@@ -40,7 +40,7 @@
       }
     }
 
-    & .rdp-today:not(.rdp-outside, [data-selected="true"]):has(> button:enabled) {
+    & .rdp-today:not(.rdp-outside, [data-selected=true]):has(> button:enabled) {
       background-color: transparent;
     }
 
@@ -63,7 +63,7 @@
         pointer-events: none;
       }
 
-      &:is([data-range-start="true"], [data-range-end="true"])::before {
+      &:is([data-range-start=true], [data-range-end=true])::before {
         border: var(--stroke-thin) solid var(--primary-foreground);
       }
 
@@ -76,11 +76,11 @@
         color: var(--muted-foreground);
       }
 
-      &:is([data-selected-single="true"], [data-range-middle="true"]) > span {
+      &:is([data-selected-single=true], [data-range-middle=true]) > span {
         color: var(--colorNeutralForeground1Static);
       }
 
-      &:is([data-range-start="true"], [data-range-end="true"]) > span {
+      &:is([data-range-start=true], [data-range-end=true]) > span {
         color: inherit;
       }
     }
@@ -88,7 +88,7 @@
 }
 
 /* Keep the 28px day grid and 20px today marker independent of label size. */
-.fluent [data-slot="calendar"] {
+.fluent [data-slot=calendar] {
   & [data-day].text-sm {
     font-size: var(--text-xs);
   }
@@ -104,13 +104,13 @@
 }
 
 @media (forced-colors: active) {
-  .fluent [data-slot="calendar"] [data-day] {
-    &:is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"]) {
+  .fluent [data-slot=calendar] [data-day] {
+    &:is([data-selected-single=true], [data-range-start=true], [data-range-end=true]) {
       outline: var(--stroke-thick) solid Highlight;
       outline-offset: calc(-1 * var(--stroke-thick));
     }
 
-    &[data-range-middle="true"] { text-decoration: underline; }
+    &[data-range-middle=true] { text-decoration: underline; }
     &:focus-visible {
       outline: var(--stroke-thick) dashed ButtonText;
       outline-offset: 0;
@@ -118,11 +118,11 @@
   }
 }
 
-.fluent [data-slot="calendar"] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
+.fluent [data-slot=calendar] :is(.rdp-caption_label, .rdp-dropdowns).font-medium {
   font-weight: var(--font-weight-semibold);
 }
 
 /* Keep every date reachable inside a width-constrained card. */
-.fluent [data-slot="card-content"]:has(> [data-slot="calendar"]) {
+.fluent [data-slot=card-content]:has(> [data-slot=calendar]) {
   overflow-x: auto;
 }

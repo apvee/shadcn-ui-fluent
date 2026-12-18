@@ -1,47 +1,45 @@
 /* Consumer cursor utilities win on ordinary actions. */
 @layer utilities {
-  :where(.fluent) :where(:not(
-    [hidden], :disabled, [aria-disabled="true"], [aria-disabled="true"] *, [data-disabled]:not([data-disabled="false"]),
-    [readonly], [aria-readonly="true"], [data-readonly]:not([data-readonly="false"]),
-    [inert], [inert] *, [draggable="true"], [contenteditable]:not([contenteditable="false"])
+  :where(.fluent :not(
+    [hidden], :disabled, [inert], [aria-disabled=true], :is([inert], [aria-disabled=true]) *,
+    [data-disabled]:not([data-disabled=false]), [readonly], [aria-readonly=true],
+    [data-readonly]:not([data-readonly=false]), [draggable=true], [contenteditable]:not([contenteditable=false])
   )) {
     &:where(
       button, a[href], area[href], select, summary,
-      input:is([type="button"], [type="submit"], [type="reset"], [type="image"],
-        [type="checkbox"], [type="radio"], [type="file"], [type="range"]),
-      [role="combobox"]:not(input, textarea),
-      [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"],
-      [role="option"], [role^="menuitem"],
-      [data-slot="slider"]
+      input:is([type=button], [type=submit], [type=reset], [type=image],
+        [type=checkbox], [type=radio], [type=file], [type=range]),
+      [role=combobox]:not(input, textarea),
+      [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=tab],
+      [role=option], [role^=menuitem], [data-slot=slider],
+      /* Base UI can keep its hidden input enabled when the visible choice is read-only. */
+      :is(
+        label:has(input:is([type=checkbox], [type=radio]):enabled),
+        input:is([type=checkbox], [type=radio]):enabled + label[for],
+        [data-slot=field]:has(
+          > input:is([type=checkbox], [type=radio], [type=file]):enabled,
+          > [data-slot=native-select-wrapper] > select:enabled,
+          > button:is([data-slot=select-trigger], [data-slot=popover-trigger]):enabled
+        ) label[for]
+      ):not(
+        label:has([data-readonly], [aria-readonly=true], [aria-disabled=true], [readonly]),
+        :is([data-readonly], [aria-readonly=true], [aria-disabled=true], [readonly]) + input + label,
+        [data-slot=field]:has(> :is([data-readonly], [aria-readonly=true], [aria-disabled=true], [readonly])) label
+      )
     ),
-    /* Base UI can keep its hidden input enabled when the visible choice is read-only. */
-    &:where(
-      label:has(input:is([type="checkbox"], [type="radio"]):enabled),
-      input:is([type="checkbox"], [type="radio"]):enabled + label[for],
-      [data-slot="field"]:has(
-        > input:is([type="checkbox"], [type="radio"], [type="file"]):enabled,
-        > [data-slot="native-select-wrapper"] > select:enabled,
-        > button:is([data-slot="select-trigger"], [data-slot="popover-trigger"]):enabled
-      ) label[for]
-    ):where(:not(
-      label:has([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly]),
-      :is([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly]) + input + label,
-      [data-slot="field"]:has(> :is([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly])) label
-    )),
     /* Nova marks menu rows as default and input group add-ons as text. */
-    &.cursor-default:is([role="option"], [role^="menuitem"]),
-    &.cursor-text[role="button"] {
+    &:is(.cursor-default:is([role=option], [role^=menuitem]), .cursor-text[role=button]) {
       cursor: pointer;
     }
 
-    &:where([data-slot="context-menu-trigger"]) { cursor: context-menu; }
+    &:where([data-slot=context-menu-trigger]) { cursor: context-menu; }
   }
 
-  :where(.fluent :is(a, area)[href][aria-disabled="true"]) { cursor: not-allowed; }
-  :where(.fluent [data-slot="card"]) :where(
+  :where(.fluent :is(a, area)[href][aria-disabled=true]) { cursor: not-allowed; }
+  :where(.fluent [data-slot=card]) :where(
     [data-card-selection]:disabled, label:has([data-card-selection]:disabled)
   ) { cursor: not-allowed; }
-  :where(.fluent input[type="file"])::file-selector-button { cursor: inherit; }
+  :where(.fluent input[type=file])::file-selector-button { cursor: inherit; }
 }
 
 .fluent .group\/button {
@@ -61,7 +59,7 @@
 /* Nova defaults to horizontal without an orientation attribute. Its last
    slot uses rounded-r-lg!, so mirror that edge in the same cascade layer. */
 @layer utilities {
-  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]) {
+  .fluent [data-slot=button-group]:not([data-orientation=vertical]) {
     & > :nth-child(1 of [data-slot]):has(~ [data-slot]) {
       border-radius: 0;
       border-start-start-radius: var(--radius-lg);
@@ -84,8 +82,8 @@
 /* Composed triggers keep data-sidebar and may also match .group\/button.
    Sidebar motion must win over the base button before shared hover states apply. */
 .fluent :is(
-  [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
-  [data-sidebar="menu-action"], [data-sidebar="group-action"]
+  [data-sidebar=menu-button], [data-sidebar=menu-sub-button],
+  [data-sidebar=menu-action], [data-sidebar=group-action]
 ) {
   color: var(--colorNeutralForeground2);
   --nova-hover: var(--colorNeutralBackground2Hover);
@@ -96,22 +94,22 @@
   transition-duration: var(--durationFaster);
   transition-timing-function: var(--curveLinear);
 
-  &:where([data-sidebar="menu-action"], [data-sidebar="group-action"]) {
+  &:where([data-sidebar=menu-action], [data-sidebar=group-action]) {
     --nova-hover: var(--accent);
     --nova-pressed: var(--colorSubtleBackgroundPressed);
   }
 
   @layer components {
-    &[data-sidebar="menu-sub-button"] {
+    &[data-sidebar=menu-sub-button] {
       inline-size: 100%;
       text-align: start;
     }
   }
 
   /* In icon mode the selected child is hidden, but still in the open group. */
-  &:where([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):where(
-    [data-active]:not([data-active="false"]), [aria-current="page"],
-    [data-collapsible="icon"] [aria-expanded]:has(+ * [data-sidebar="menu-sub-button"][data-active])
+  &:where([data-sidebar=menu-button], [data-sidebar=menu-sub-button]):where(
+    [data-active]:not([data-active=false]), [aria-current=page],
+    [data-collapsible=icon] [aria-expanded]:has(+ * [data-sidebar=menu-sub-button][data-active])
   ) {
     /* Reveal the indicator on the leading side only. Keep collapsed labels
        clipped and leave room for Nova's 1px outline on the other edges. */
@@ -141,7 +139,7 @@
   }
 
   /* Base UI opens menus on pointer-down. Tooltips also set data-popup-open. */
-  &:where([aria-haspopup="menu"][data-popup-open]) {
+  &:where([aria-haspopup=menu][data-popup-open]) {
     background-color: var(--colorSubtleBackgroundSelected);
     --nova-hover: var(--nova-pressed);
     --nova-hover-text: var(--nova-pressed-text);
@@ -153,7 +151,7 @@
     outline-offset: calc(-1 * var(--stroke-thick));
   }
 
-  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+  &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
     color: var(--colorNeutralForegroundDisabled);
     background-color: transparent;
     opacity: 1;
@@ -177,14 +175,14 @@
   /* Match Secondary across standalone and grouped outline toggles. */
   .fluent :is(
     .group\/button.bg-secondary,
-    :is([data-slot="toggle"], [data-slot="toggle-group-item"]).border-input
+    :is([data-slot=toggle], [data-slot=toggle-group-item]).border-input
   ) {
-    &:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    &:where(:not(:disabled, [aria-disabled=true], [data-disabled])) {
       --nova-stroke: var(--border);
       background-color: var(--background);
       color: var(--foreground);
 
-      &:where(.group\/button[aria-expanded="true"], [aria-pressed="true"]) {
+      &:where(.group\/button[aria-expanded=true], [aria-pressed=true]) {
         --nova-stroke: var(--colorNeutralStroke1Selected);
         background-color: var(--colorNeutralBackground1Selected);
         color: var(--colorNeutralForeground1Selected);
@@ -202,12 +200,12 @@
         color: var(--colorNeutralForeground1Pressed);
       }
 
-      &:where(:not(:focus-visible, [aria-invalid="true"])) {
+      &:where(:not(:focus-visible, [aria-invalid=true])) {
         border-color: var(--nova-stroke);
       }
     }
 
-    &:where(:disabled, [aria-disabled="true"], [data-disabled]) {
+    &:where(:disabled, [aria-disabled=true], [data-disabled]) {
       background-color: var(--colorNeutralBackgroundDisabled);
       color: var(--colorNeutralForegroundDisabled);
       border-color: var(--colorNeutralStrokeDisabled);
@@ -216,8 +214,8 @@
   }
 
   /* A translucent destructive surface needs foreground ink, unlike a solid fill. */
-  .fluent :where(.group\/button, [data-slot="badge"]):where(.bg-destructive\/10.text-destructive):where(
-    :not(:disabled, [aria-disabled="true"], [data-disabled])
+  .fluent :where(.group\/button, [data-slot=badge]):where(.bg-destructive\/10.text-destructive):where(
+    :not(:disabled, [aria-disabled=true], [data-disabled])
   ) {
     color: var(--colorStatusDangerForeground2);
   }
@@ -226,14 +224,14 @@
      Default toggles share the Ghost tokens, including when selected. */
   .fluent :is(
     .group\/button:where(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
-    .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
-  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    .bg-transparent:where([data-slot=toggle], [data-slot=toggle-group-item]):where(:not(.border-input))
+  ):where(:not(:disabled, [aria-disabled=true], [data-disabled])) {
     --nova-hover: var(--colorBrandBackgroundHover);
     --nova-pressed: var(--colorBrandBackgroundPressed);
     --nova-hover-text: var(--primary-foreground);
     --nova-pressed-text: var(--primary-foreground);
 
-    &:is(.aria-expanded\:bg-muted, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    &:is(.aria-expanded\:bg-muted, [data-slot=toggle], [data-slot=toggle-group-item]) {
       --nova-rest: var(--colorSubtleBackground);
       --nova-rest-text: var(--colorNeutralForeground2);
       --nova-expanded: var(--colorSubtleBackgroundSelected);
@@ -243,7 +241,7 @@
       --nova-pressed-text: var(--colorNeutralForeground2Pressed);
     }
 
-    &.aria-expanded\:bg-muted.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+    &.aria-expanded\:bg-muted.border-border:not([data-slot=carousel-previous], [data-slot=carousel-next]) {
       --nova-rest: var(--colorTransparentBackground);
       --nova-rest-text: var(--foreground);
       --nova-expanded: var(--colorTransparentBackgroundSelected);
@@ -269,22 +267,22 @@
       --nova-pressed-text: var(--foreground);
     }
 
-    &:where(.aria-expanded\:bg-muted, .hover\:underline, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    &:where(.aria-expanded\:bg-muted, .hover\:underline, [data-slot=toggle], [data-slot=toggle-group-item]) {
       background-color: var(--nova-rest);
       color: var(--nova-rest-text);
     }
 
-    &:where(.bg-transparent[aria-pressed="true"]) {
+    &:where(.bg-transparent[aria-pressed=true]) {
       background-color: var(--colorSubtleBackgroundSelected);
       color: var(--colorNeutralForeground2Selected);
     }
 
-    &:where(.aria-expanded\:bg-muted[aria-expanded="true"]) {
+    &:where(.aria-expanded\:bg-muted[aria-expanded=true]) {
       background-color: var(--nova-expanded);
     }
 
     &.aria-expanded\:bg-muted.border-border:not(
-      [aria-invalid="true"], [data-slot="carousel-previous"], [data-slot="carousel-next"]
+      [aria-invalid=true], [data-slot=carousel-previous], [data-slot=carousel-next]
     ) {
       &:where(:not(:focus-visible)) {
         border-color: var(--border);
@@ -300,7 +298,7 @@
     }
   }
 
-  .fluent .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled="true"], [data-disabled]) {
+  .fluent .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled=true], [data-disabled]) {
     background-color: var(--colorNeutralBackgroundDisabled);
     color: var(--colorNeutralForegroundDisabled);
     border-color: var(--colorTransparentStroke);
@@ -309,35 +307,35 @@
 
   .fluent :is(
     .group\/button:where(.aria-expanded\:bg-muted, .hover\:underline),
-    .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
+    .bg-transparent:where([data-slot=toggle], [data-slot=toggle-group-item]):where(:not(.border-input))
   ):where(
-    :disabled, [aria-disabled="true"], [data-disabled]
+    :disabled, [aria-disabled=true], [data-disabled]
   ) {
     background-color: var(--colorTransparentBackground);
     color: var(--colorNeutralForegroundDisabled);
     border-color: var(--colorTransparentStroke);
     opacity: 1;
 
-    &.group\/button.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
+    &.group\/button.border-border:not([data-slot=carousel-previous], [data-slot=carousel-next]) {
       border-color: var(--colorNeutralStrokeDisabled);
     }
   }
 
   .fluent :where(
-    [role^="menuitem"],
-    [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
-  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    [role^=menuitem],
+    [data-slot=command-item], [data-slot=select-item], [data-slot=combobox-item]
+  ):where(:not(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]))) {
     --nova-hover: var(--colorNeutralBackground1Hover);
     --nova-pressed: var(--colorNeutralBackground1Pressed);
     --nova-hover-text: var(--colorNeutralForeground2Hover);
     --nova-pressed-text: var(--colorNeutralForeground2Pressed);
 
-    &:where([data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]) {
+    &:where([data-slot=command-item], [data-slot=select-item], [data-slot=combobox-item]) {
       --nova-hover-text: var(--colorNeutralForeground1Hover);
       --nova-pressed-text: var(--colorNeutralForeground1Pressed);
     }
 
-    &[data-variant="destructive"] {
+    &[data-variant=destructive] {
       /* Keep Nova's text utility replaceable and let its icon follow each state. */
       &:where([class~="data-[variant=destructive]:text-destructive"]) {
         color: var(--colorStatusDangerForeground2);
@@ -354,8 +352,8 @@
 
     &:is(
       :focus, [data-highlighted],
-      :where([data-slot="command-item"])[data-selected="true"],
-      :where([data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"], [data-slot="menubar-sub-trigger"]):is([data-popup-open], [data-open])
+      :where([data-slot=command-item])[data-selected=true],
+      :where([data-slot=dropdown-menu-sub-trigger], [data-slot=context-menu-sub-trigger], [data-slot=menubar-sub-trigger]):is([data-popup-open], [data-open])
     ) {
       background-color: var(--nova-hover);
       color: var(--nova-hover-text);
@@ -364,12 +362,12 @@
 
   .fluent :where(
     .group\/button:is(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
-    .bg-transparent:is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.border-input),
-    [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
-    [data-sidebar="menu-action"], [data-sidebar="group-action"],
-    [role^="menuitem"],
-    [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
-  ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
+    .bg-transparent:is([data-slot=toggle], [data-slot=toggle-group-item]):not(.border-input),
+    [data-sidebar=menu-button], [data-sidebar=menu-sub-button],
+    [data-sidebar=menu-action], [data-sidebar=group-action],
+    [role^=menuitem],
+    [data-slot=command-item], [data-slot=select-item], [data-slot=combobox-item]
+  ):where(:not(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]))) {
     &:hover {
       background-color: var(--nova-hover);
       color: var(--nova-hover-text);
@@ -383,25 +381,25 @@
 }
 
 .fluent :where(
-  [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"],
-  :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"]
+  [data-slot=command-item], [data-slot=select-item], [data-slot=combobox-item],
+  :is([data-slot^=dropdown-menu-], [data-slot^=context-menu-], [data-slot^=menubar-])[role^=menuitem]
 ) {
   --accent-foreground: currentColor;
 
-  &:where([data-slot="command-item"][data-selected="true"]) > :is(svg, [data-slot="command-shortcut"]) {
+  &:where([data-slot=command-item][data-selected=true]) > :is(svg, [data-slot=command-shortcut]) {
     color: inherit;
   }
 
-  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+  &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
     color: var(--colorNeutralForegroundDisabled);
     opacity: 1;
   }
 
   @media (forced-colors: active) {
-    &:where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))):is(
+    &:where(:not(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]))):is(
       :hover, :focus, [data-highlighted],
-      :where([data-slot="command-item"])[data-selected="true"],
-      :where([data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"], [data-slot="menubar-sub-trigger"]):is([data-popup-open], [data-open])
+      :where([data-slot=command-item])[data-selected=true],
+      :where([data-slot=dropdown-menu-sub-trigger], [data-slot=context-menu-sub-trigger], [data-slot=menubar-sub-trigger]):is([data-popup-open], [data-open])
     ) {
       forced-color-adjust: none;
       background-color: Highlight;
@@ -412,10 +410,10 @@
 
 @media (forced-colors: active) {
   .fluent :is(
-    :is([data-slot="toggle"], [data-slot="toggle-group-item"])[aria-pressed="true"],
-    [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active],
-    [data-slot="navigation-menu-link"][aria-current="page"]
-  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    :is([data-slot=toggle], [data-slot=toggle-group-item])[aria-pressed=true],
+    [data-slot=tabs-list][data-variant=default] > [data-slot=tabs-trigger][data-active],
+    [data-slot=navigation-menu-link][aria-current=page]
+  ):not(:disabled, [aria-disabled=true], [data-disabled]) {
     background-color: Highlight;
     color: HighlightText;
   }
@@ -431,12 +429,12 @@
   }
 }
 
-.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"]) {
+.fluent :is([data-slot=dropdown-menu-label], [data-slot=context-menu-label]) {
   &.text-xs { line-height: var(--tw-leading, var(--text-sm--line-height)); }
   &.font-medium { font-weight: var(--font-weight-semibold); }
 }
 
-.fluent [data-slot="command-group"] [cmdk-group-heading] {
+.fluent [data-slot=command-group] [cmdk-group-heading] {
   font-weight: var(--font-weight-semibold);
 }
 
@@ -444,8 +442,8 @@
   .fluent .group\/toggle { transition-duration: 0s; }
 }
 
-.fluent [data-slot="toggle-group"][data-orientation="horizontal"] >
-  [data-slot="toggle-group-item"][data-spacing="0"] {
+.fluent [data-slot=toggle-group][data-orientation=horizontal] >
+  [data-slot=toggle-group-item][data-spacing="0"] {
   &:first-child:not(:last-child) {
     border-radius: 0;
     border-start-start-radius: var(--radius-lg);
@@ -456,7 +454,7 @@
     border-start-end-radius: var(--radius-lg);
     border-end-end-radius: var(--radius-lg);
   }
-  &[data-variant="outline"]:not(:first-child) {
+  &[data-variant=outline]:not(:first-child) {
     border-inline-end-width: var(--stroke-thin);
     border-inline-start-width: 0;
   }
@@ -464,10 +462,10 @@
 
 /* Consumer max-width can replace the positioner limit. */
 .fluent :is(
-  [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
-  [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
-  [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
-  [data-slot="select-content"], [data-slot="combobox-content"]
+  [data-slot=dropdown-menu-content], [data-slot=dropdown-menu-sub-content],
+  [data-slot=context-menu-content], [data-slot=context-menu-sub-content],
+  [data-slot=menubar-content], [data-slot=menubar-sub-content],
+  [data-slot=select-content], [data-slot=combobox-content]
 ) {
   @layer components {
     max-width: var(--available-width, 100vw);
@@ -482,33 +480,33 @@
 
 /* Keep Nova's minimum until the positioner runs out of space. */
 @utility fluent {
-  &:where(.fluent) :where(:is([data-slot="dropdown-menu-content"], [data-slot="menubar-sub-content"]).min-w-32) {
+  &:where(.fluent) :where(:is([data-slot=dropdown-menu-content], [data-slot=menubar-sub-content]).min-w-32) {
     min-inline-size: min(--spacing(32), var(--available-width, 100vw));
   }
-  &:where(.fluent) :where([data-slot="dropdown-menu-sub-content"].min-w-\[96px\]) {
+  &:where(.fluent) :where([data-slot=dropdown-menu-sub-content].min-w-\[96px\]) {
     min-inline-size: min(96px, var(--available-width, 100vw));
   }
   &:where(.fluent) :where(:is(
-    [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
-    [data-slot="menubar-content"], [data-slot="select-content"]
+    [data-slot=context-menu-content], [data-slot=context-menu-sub-content],
+    [data-slot=menubar-content], [data-slot=select-content]
   ).min-w-36) {
     min-inline-size: min(--spacing(36), var(--available-width, 100vw));
   }
-  &:where(.fluent) :where([data-slot="combobox-content"][class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]) {
+  &:where(.fluent) :where([data-slot=combobox-content][class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]) {
     min-inline-size: min(calc(var(--anchor-width) + 7 * var(--spacing)), var(--available-width, 100vw));
   }
 }
 
-.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset] {
+.fluent :is([data-slot=dropdown-menu-label], [data-slot=context-menu-label], [data-slot=menubar-label])[data-inset] {
   padding-inline: --spacing(7) --spacing(1.5);
 }
 
-.fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"] {
+.fluent :is([data-slot^=dropdown-menu-], [data-slot^=context-menu-], [data-slot^=menubar-])[role^=menuitem] {
   @layer components {
     overflow-wrap: anywhere;
   }
 
-  &[aria-haspopup="menu"] > svg.ml-auto:last-child {
+  &[aria-haspopup=menu] > svg.ml-auto:last-child {
     scale: var(--nova-arrow-scale);
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
@@ -519,16 +517,16 @@
 }
 
 /* Nova renders Select's own text span as a single line by default. */
-.fluent [data-slot="select-item"] > .flex-1.whitespace-nowrap {
+.fluent [data-slot=select-item] > .flex-1.whitespace-nowrap {
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
 /* Restore the logical option insets underneath Nova's physical pair. */
 @custom-variant nova-option (&:where(.fluent :is(
-  [data-slot="select-item"], [data-slot="combobox-item"],
-  [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
-  [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
+  [data-slot=select-item], [data-slot=combobox-item],
+  [data-slot=context-menu-checkbox-item], [data-slot=context-menu-radio-item],
+  [data-slot=dropdown-menu-checkbox-item], [data-slot=dropdown-menu-radio-item]
 ).pr-8.pl-1\.5));
 @theme inline reference {
   --nova-option-start-1_5: revert-layer;
@@ -542,9 +540,9 @@
 }
 
 .fluent :is(
-  [data-slot="select-item"], [data-slot="combobox-item"],
-  [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
-  [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
+  [data-slot=select-item], [data-slot=combobox-item],
+  [data-slot=context-menu-checkbox-item], [data-slot=context-menu-radio-item],
+  [data-slot=dropdown-menu-checkbox-item], [data-slot=dropdown-menu-radio-item]
 ).pr-8 {
   @layer components {
     &.pl-1\.5 { padding-inline-start: var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5))); padding-inline-end: var(--spacing-8,var(--nova-x-8,--spacing(8))); }
@@ -553,7 +551,7 @@
   & > .absolute.right-2 { right: auto; inset-inline-end: --spacing(2); }
 }
 
-.fluent [data-slot="command-item"] > .ml-auto {
+.fluent [data-slot=command-item] > .ml-auto {
   margin-left: 0;
   margin-inline-start: auto;
 }
@@ -567,7 +565,7 @@
       &:where(:hover) { color: var(--colorBrandForegroundLinkHover); }
     }
     &:where(:active:is(:hover, :focus-visible)) { color: var(--foreground); }
-    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
       color: var(--colorNeutralForegroundDisabled);
     }
   }
@@ -579,7 +577,7 @@
     background-color: var(--background);
     color: var(--foreground);
 
-    &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+    &:where([aria-pressed=true], [aria-selected=true], [aria-current=page], [aria-current=location]) {
       background-color: var(--colorNeutralBackground1Selected);
       color: var(--colorNeutralForeground1Selected);
     }
@@ -593,7 +591,7 @@
       background-color: var(--colorNeutralBackground1Pressed);
       color: var(--colorNeutralForeground1Pressed);
     }
-    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
       background-color: var(--colorNeutralBackgroundDisabled);
       color: var(--colorNeutralForegroundDisabled);
     }
@@ -605,7 +603,7 @@
     background-color: var(--colorSubtleBackground);
     color: var(--colorNeutralForeground2);
 
-    &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
+    &:where([aria-pressed=true], [aria-selected=true], [aria-current=page], [aria-current=location]) {
       background-color: var(--colorSubtleBackgroundSelected);
       color: var(--colorNeutralForeground2Selected);
     }
@@ -619,7 +617,7 @@
       background-color: var(--colorSubtleBackgroundPressed);
       color: var(--colorNeutralForeground2Pressed);
     }
-    &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
+    &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])) {
       background-color: var(--colorSubtleBackground);
       color: var(--colorNeutralForegroundDisabled);
     }

@@ -273,7 +273,7 @@ test("the theme imports every stylesheet once and preserves cascade constraints"
   for (const [family, slot] of Object.entries({
     actions: "toggle", feedback: "alert", surfaces: "card", navigation: "sidebar", calendar: "calendar",
   })) {
-    assert.ok(styles.get(family + ".css")?.includes('[data-slot="' + slot + '"]'), family);
+    assert.ok(styles.get(family + ".css")?.includes(`[data-slot=${slot}]`), family);
   }
   assert.ok(!styles.has("refinements.css") && !styles.has("alerts.css"));
 });
@@ -326,17 +326,17 @@ test("Card surface does not suppress checked and disabled borders", () => {
 test("field classes reach the painted frame", () => {
   const fields = styles.get("fields.css");
   for (const name of nativeClasses.fields) {
-    const frames = fields.match(/\[data-slot="native-select-wrapper"\][^\n]+ > \[data-slot="native-select"\]/g);
+    const frames = fields.match(/\[data-slot=native-select-wrapper\][^\n]+ > \[data-slot=native-select\]/g);
     assert.ok(frames?.some(selector => selector.includes("." + name)), name);
   }
-  assert.ok(fields.includes(':not([data-slot="textarea"], [data-slot="input-group"]:has(> textarea))'));
+  assert.ok(fields.includes(":not([data-slot=textarea], [data-slot=input-group]:has(> textarea))"));
 });
 
 test("Table resets its container and nested density", () => {
   const table = styles.get("table.css");
-  assert.ok(table.includes('[data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card)'));
-  assert.doesNotMatch(table, /\.fluent \[data-slot="table"\] \{[^{}]*--nova-table-height:/);
-  assert.ok(table.includes(':has(> [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small))'));
+  assert.ok(table.includes("[data-slot=table-container]:has(> [data-slot=table].fluent-table-card)"));
+  assert.doesNotMatch(table, /\.fluent \[data-slot=table\] \{[^{}]*--nova-table-height:/);
+  assert.ok(table.includes(":has(> [data-slot=table]:is(.fluent-table-small, .fluent-table-extra-small))"));
   for (const [size, height] of [["small", 34], ["extra-small", 24]]) {
     assert.ok(table.includes(`&.fluent-table-${size} {\n    --nova-table-height: ${height}px;`));
   }
@@ -412,18 +412,28 @@ test("custom actions respect state priority without owning layout or hit testing
     const [active, disabled] = states.slice(-2);
     assert.match(active, /:active/);
     assert.match(active, /:focus-visible/);
-    for (const condition of [":disabled", '[aria-disabled="true"]', '[data-disabled]:not([data-disabled="false"])']) {
+    for (const condition of [":disabled", "[aria-disabled=true]", "[data-disabled]:not([data-disabled=false])"]) {
       assert.ok(disabled.includes(condition), name);
     }
     const hover = rule.nodes.find(node => node.name === "media");
     assert.equal(hover?.params, "(hover: hover)");
     assert.ok(hover.nodes[0].selector.includes(":hover"));
     if (name !== "fluent-link") {
-      for (const state of ['aria-pressed="true"', 'aria-selected="true"', 'aria-current="page"', 'aria-current="location"']) {
+      for (const state of ["aria-pressed=true", "aria-selected=true", "aria-current=page", "aria-current=location"]) {
         assert.ok(states[0].includes(state), name);
       }
     }
   }
+});
+
+test("focus rings read the provider stroke directly", () => {
+  for (const [file, css] of styles) assert.ok(!css.includes("--nova-focus-width"), file);
+  const focus = styles.get("focus.css");
+  assert.ok(focus.includes(`calc(${tokens.strokeWidthThin} + var(--tw-ring-offset-width))`));
+  for (const file of ["focus.css", "fields.css"]) {
+    assert.ok(styles.get(file).includes(`outline: ${tokens.strokeWidthThin} solid Highlight`), file);
+  }
+  assert.ok(styles.get("fields.css").includes(`--nova-field-focus-shadow: 0 0 0 ${tokens.strokeWidthThin} `));
 });
 
 test("focus utilities keep distinct offsets and system highlight", () => {
@@ -455,7 +465,7 @@ test("destructive fills, validation and charts follow independent Fluent roles",
   assert.ok(css.includes("--destructive: var(--colorStatusDangerBackground3);"));
   assert.ok(css.includes("--chart-5: var(--colorPaletteRedBackground3);"));
   const fields = await readFile(new URL("../css/fields.css", import.meta.url), "utf8");
-  assert.match(fields, /field-error"\] \{\s*color: var\(--colorPaletteRedForeground1\)/);
+  assert.match(fields, /field-error\] \{\s*color: var\(--colorPaletteRedForeground1\)/);
   assert.ok(fields.includes("--nova-field-stroke: " + tokens.colorPaletteRedBorder2));
 });
 
@@ -481,9 +491,9 @@ test("Fluent paint uses provider tokens without replacing utility radii", () => 
   ]) {
     for (const name of names) assert.ok(css.includes("var(--" + name + ")"), name);
   }
-  assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot="alert"\]\s*\{[^}]*border-radius:/);
+  assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot=alert\]\s*\{[^}]*border-radius:/);
   assert.doesNotMatch(styles.get("feedback.css"), /border-radius:/);
-  assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
+  assert.doesNotMatch(surfaces, /\[data-slot=alert-dialog-content\][^{]*\{[^}]*border-radius:/);
 
   assert.match(fields, /width: 8px;\s*height: 8px/);
 });
@@ -603,7 +613,7 @@ function checkThemeReferences(sheets) {
     }
     assert.ok(used.has(name), file + " unused variable " + name);
     // Space and elevation use local utility state, independent of provider aliases.
-    if (file === "fluent.generated.css" && !/^--nova-(focus-width|elevation|tint|space-[xy](-reverse)?)$/.test(name)) {
+    if (file === "fluent.generated.css" && !/^--nova-(elevation|tint|space-[xy](-reverse)?)$/.test(name)) {
       assert.ok(inlineFallbacks.has(name), file + " unexpected component alias " + name);
     }
   }
@@ -677,7 +687,7 @@ test("app examples can read native tokens but cannot rely on private implementat
 test("Nova owns the default popover surface on toasts and alert dialogs", () => {
   const rules = postcss.parse(overrides);
   for (const slot of ["toast", "alert-dialog-content"]) {
-    const receiver = '[data-slot="' + slot + '"]';
+    const receiver = `[data-slot=${slot}]`;
     const matches = [];
     rules.walkRules(rule => {
       if (rule.selector.includes(receiver) && !rule.selector.includes(">")) matches.push(rule);
@@ -717,6 +727,7 @@ test("native extensions cover only the approved families and leave structural sc
   const { compile } = await import("tailwindcss");
   const source = styles.get("fluent.generated.css");
   for (const sheet of styles.values()) assert.doesNotMatch(sheet, /--tw-(?:sort|space-[xy]-reverse)/);
+  assert.doesNotMatch(source, /@(?:custom-)?variant nova-ui\b/);
   const families = ["p", "m", "-m"].flatMap(prefix =>
     ["", "x", "y", "t", "b", "l", "r", "s", "e", "bs", "be"].map(axis => prefix + axis + "-*"));
   families.push("gap-*", "gap-x-*", "gap-y-*", "space-x-*", "space-y-*",
@@ -759,4 +770,29 @@ test("an explicit numeric theme token takes precedence over both Fluent axes", a
     seen.add(decl.prop);
   });
   assert.deepEqual(seen, new Set(["padding", "margin", "gap", "--nova-space-x", "--nova-space-y", "width"]));
+});
+
+test("property-specific tokens win over the shared scale at mapped steps", async () => {
+  const { compile } = await import("tailwindcss");
+  const compiler = await compile([tailwindTheme, ...styles.values(), `@theme {
+    --spacing-3: 17px;
+    --padding-3: 3px;
+    --margin-3: 5px;
+    --gap-3: 7px;
+    --space-3: 11px;
+  }`, "@tailwind utilities;"].join("\n"));
+  const css = compiler.build(["p-3", "ps-3", "-m-3", "my-3", "gap-3", "gap-y-3", "space-x-3", "w-3"]);
+  const rules = postcss.parse(css);
+  for (const [family, props] of Object.entries({
+    padding: ["padding", "padding-inline-start"], margin: ["margin", "margin-block"],
+    gap: ["gap", "row-gap"], space: ["--nova-space-x"], spacing: ["width"],
+  })) {
+    for (const prop of props) {
+      const values = [];
+      rules.walkDecls(prop, decl => {
+        if (/var\(--[\w-]+-3[,)]/.test(decl.value)) values.push(decl.value);
+      });
+      assert.ok(values.length && values.every(value => value.includes(`var(--${family}-3)`)), prop + " " + values);
+    }
+  }
 });

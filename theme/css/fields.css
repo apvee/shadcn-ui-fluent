@@ -1,12 +1,12 @@
 /* Nova uses physical utilities for inline add-ons. Mirror just those
    defaults in RTL, leaving explicit insets on the other edge intact. */
 @layer components {
-  .fluent [data-slot="input-group-addon"] {
-    &[data-align="inline-start"].pl-2 {
+  .fluent [data-slot=input-group-addon] {
+    &[data-align=inline-start].pl-2 {
       padding-inline-start: var(--spacing-2,var(--nova-x-2,--spacing(2)));
       margin-inline-start: var(--nova-addon-offset, 0);
     }
-    &[data-align="inline-end"].pr-2 {
+    &[data-align=inline-end].pr-2 {
       padding-inline-end: var(--spacing-2,var(--nova-x-2,--spacing(2)));
       margin-inline-end: var(--nova-addon-offset, 0);
     }
@@ -17,41 +17,41 @@
    utilities still run after these public utility extensions. */
 @theme inline reference { --nova-addon-2: revert-layer; }
 @utility pl-* {
-  &:where(.fluent [data-slot="input-group-addon"][data-align="inline-start"].pl-2) {
+  &:where(.fluent [data-slot=input-group-addon][data-align=inline-start].pl-2) {
     padding-left: --value(--nova-addon-*);
   }
 }
 @utility pr-* {
-  &:where(.fluent [data-slot="input-group-addon"][data-align="inline-end"].pr-2) {
+  &:where(.fluent [data-slot=input-group-addon][data-align=inline-end].pr-2) {
     padding-right: --value(--nova-addon-*);
   }
 }
 
 @layer utilities {
-  :where(.fluent [data-slot="input-group-addon"][data-align="inline-start"]).pl-2 {
+  :where(.fluent [data-slot=input-group-addon][data-align=inline-start]).pl-2 {
     &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-left: revert-layer; --nova-addon-offset: -0.3rem; }
     &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-left: revert-layer; --nova-addon-offset: -0.15rem; }
   }
-  :where(.fluent [data-slot="input-group-addon"][data-align="inline-end"]).pr-2 {
+  :where(.fluent [data-slot=input-group-addon][data-align=inline-end]).pr-2 {
     &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-right: revert-layer; --nova-addon-offset: -0.3rem; }
     &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-right: revert-layer; --nova-addon-offset: -0.15rem; }
   }
 
   /* Two add-ons already reduce both sides. */
-  :where(.fluent [data-slot="input-group"]) {
-    &:has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input.px-2\.5 {
+  :where(.fluent [data-slot=input-group]) {
+    &:has(> [data-align=inline-start]):where(:not(:has(> [data-align=inline-end]))) > input.px-2\.5 {
       padding-inline: var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5))) var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5)));
     }
-    &:has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input.px-2\.5 {
+    &:has(> [data-align=inline-end]):where(:not(:has(> [data-align=inline-start]))) > input.px-2\.5 {
       padding-inline: var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5))) var(--spacing-1_5,var(--nova-x-1_5,--spacing(1.5)));
     }
   }
 
   /* Keep the native chevron and its text clearance together. */
-  :where(.fluent [data-slot="native-select"].pl-2\.5).pr-8 {
+  :where(.fluent [data-slot=native-select].pl-2\.5).pr-8 {
     padding-inline: var(--spacing-2_5,var(--nova-x-2_5,--spacing(2.5))) var(--spacing-8,var(--nova-x-8,--spacing(8)));
   }
-  :where(.fluent [data-slot="native-select-icon"]).right-2\.5 {
+  :where(.fluent [data-slot=native-select-icon]).right-2\.5 {
     right: auto;
     inset-inline-end: --spacing(2.5);
   }
@@ -60,39 +60,39 @@
 /* Register individual type properties so Tailwind places each after its
    stock utility and before responsive replacements. */
 @utility fluent {
-  &:where(.fluent) :where(:is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]).font-medium) {
+  &:where(.fluent) :where(:is([data-slot=label], [data-slot=field-label], [data-slot=field-legend][data-variant=label]).font-medium) {
     font-weight: var(--font-weight-normal);
   }
 }
 
 @utility fluent {
-  &:where(.fluent) :where(:is([data-slot="label"], [data-slot="field-label"]).text-sm:is(.leading-none, .leading-snug)) {
+  &:where(.fluent) :where(:is([data-slot=label], [data-slot=field-label]).text-sm:is(.leading-none, .leading-snug)) {
     line-height: var(--text-sm--line-height);
   }
 }
 
 @utility fluent {
-  &:where(.fluent) :where(:is([data-slot="field-description"], [data-slot="field-error"], [data-slot="questionnaire-error"]).text-sm) {
+  &:where(.fluent) :where(:is([data-slot=field-description], [data-slot=field-error], [data-slot=questionnaire-error]).text-sm) {
     font-size: var(--text-xs);
   }
 }
 
 @utility fluent {
-  &:where(.fluent) :where([data-slot="field-description"].text-sm.leading-normal) {
+  &:where(.fluent) :where([data-slot=field-description].text-sm.leading-normal) {
     line-height: var(--text-xs--line-height);
   }
 }
 
 @utility fluent {
-  &:where(.fluent) :where(:is([data-slot="field-error"], [data-slot="questionnaire-error"]).text-sm) {
+  &:where(.fluent) :where(:is([data-slot=field-error], [data-slot=questionnaire-error]).text-sm) {
     line-height: var(--tw-leading, var(--text-xs--line-height));
   }
 }
 
 .fluent {
-  & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]):is(
-    [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
-    [data-slot="field"][data-disabled]:not([data-disabled="false"]) *,
+  & :is([data-slot=label], [data-slot=field-label], [data-slot=field-legend][data-variant=label]):is(
+    [aria-disabled=true], [data-disabled]:not([data-disabled=false]),
+    [data-slot=field][data-disabled]:not([data-disabled=false]) *,
     .peer:disabled ~ *
   ) {
     color: var(--colorNeutralForegroundDisabled);
@@ -100,14 +100,14 @@
   }
 
   /* Fluent Field and Input use palette red for validation, independently of status colors. */
-  & [data-slot="questionnaire-error"],
-  & [data-slot="field-error"] {
+  & [data-slot=questionnaire-error],
+  & [data-slot=field-error] {
     color: var(--colorPaletteRedForeground1);
   }
 
-  & [data-slot="native-select"]:disabled + [data-slot="native-select-icon"],
-  & [data-slot="select-trigger"]:is(:disabled, [data-disabled]) > svg.pointer-events-none:last-child,
-  & [data-slot="input-group"]:has(> :is(input, textarea):disabled) > [data-slot="input-group-addon"] {
+  & [data-slot=native-select]:disabled + [data-slot=native-select-icon],
+  & [data-slot=select-trigger]:is(:disabled, [data-disabled]) > svg.pointer-events-none:last-child,
+  & [data-slot=input-group]:has(> :is(input, textarea):disabled) > [data-slot=input-group-addon] {
     opacity: 1;
     color: var(--colorNeutralForegroundDisabled);
   }
@@ -115,16 +115,16 @@
 
 /* Fluent field surfaces share the same focus and validation states. */
 .fluent :where(
-  [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"],
-  [data-slot="select-trigger"], [data-slot="native-select"], [data-slot="combobox-chips"],
-  [data-slot="questionnaire-input"], [data-slot="input-otp-slot"]
+  [data-slot=input], [data-slot=textarea], [data-slot=input-group],
+  [data-slot=select-trigger], [data-slot=native-select], [data-slot=combobox-chips],
+  [data-slot=questionnaire-input], [data-slot=input-otp-slot]
 ) {
   --nova-field-stroke: var(--border);
   --nova-field-stroke-bottom: var(--input);
   --nova-field-surface: var(--background);
   --nova-field-placeholder: var(--colorNeutralForeground4);
   --nova-field-ring: var(--ring);
-  --nova-field-focus-shadow: 0 0 0 var(--nova-focus-width) var(--nova-field-ring);
+  --nova-field-focus-shadow: 0 0 0 var(--strokeWidthThin) var(--nova-field-ring);
   --nova-field-line-width: 0%;
   --nova-field-transition: var(--durationUltraFast) var(--ease-in);
   --tw-ring-shadow: 0 0 transparent;
@@ -136,7 +136,7 @@
   box-shadow: none;
 
   &::placeholder,
-  & > :is([data-slot="input-group-control"], [data-slot="command-input"], [data-slot="combobox-chip-input"])::placeholder {
+  & > :is([data-slot=input-group-control], [data-slot=command-input], [data-slot=combobox-chip-input])::placeholder {
     color: var(--nova-field-placeholder);
     opacity: 1;
   }
@@ -146,17 +146,17 @@
     --nova-field-stroke-bottom: var(--colorNeutralStrokeAccessibleHover);
   }
 
-  &:where([data-slot="select-trigger"][data-placeholder]) {
+  &:where([data-slot=select-trigger][data-placeholder]) {
     color: var(--nova-field-placeholder);
   }
 
   &:where(
     :focus-visible,
-    [data-slot="select-trigger"]:is(:focus, [aria-expanded="true"]),
-    [data-slot="native-select"]:focus,
-    [data-slot="input-group"]:has(> :is([data-slot="input-group-control"], [data-slot="command-input"]):focus),
-    [data-slot="combobox-chips"]:has(> [data-slot="combobox-chip-input"]:focus),
-    [data-slot="input-otp-slot"][data-active="true"]
+    [data-slot=select-trigger]:is(:focus, [aria-expanded=true]),
+    [data-slot=native-select]:focus,
+    [data-slot=input-group]:has(> :is([data-slot=input-group-control], [data-slot=command-input]):focus),
+    [data-slot=combobox-chips]:has(> [data-slot=combobox-chip-input]:focus),
+    [data-slot=input-otp-slot][data-active=true]
   ) {
     --nova-field-stroke: var(--colorNeutralStroke1Pressed);
     --nova-field-stroke-bottom: var(--colorNeutralStrokeAccessiblePressed);
@@ -167,21 +167,21 @@
     box-shadow: var(--nova-field-focus-shadow);
 
     @media (forced-colors: active) {
-      outline: var(--nova-focus-width) solid Highlight;
+      outline: var(--strokeWidthThin) solid Highlight;
       outline-offset: 2px;
     }
   }
 
   &:where(
-    [data-slot="input"], [data-slot="textarea"], [data-slot="input-group"],
-    [data-slot="select-trigger"], [data-slot="native-select"]
+    [data-slot=input], [data-slot=textarea], [data-slot=input-group],
+    [data-slot=select-trigger], [data-slot=native-select]
   ) {
     /* ComboboxInput styles its group. NativeSelect styles the direct child of its wrapper. */
     &:where(
       .fluent-field-underline,
-      [data-slot="native-select-wrapper"].fluent-field-underline > [data-slot="native-select"]
+      [data-slot=native-select-wrapper].fluent-field-underline > [data-slot=native-select]
     ):where(
-      :not([data-slot="textarea"], [data-slot="input-group"]:has(> textarea))
+      :not([data-slot=textarea], [data-slot=input-group]:has(> textarea))
     ) {
       --nova-field-surface: var(--colorTransparentBackground);
       --nova-field-bottom-height: var(--stroke-thin);
@@ -193,7 +193,7 @@
     /* Filled lighter shares the base surface. Both filled appearances hide the stroke. */
     &:where(
       .fluent-field-filled-darker,
-      [data-slot="native-select-wrapper"].fluent-field-filled-darker > [data-slot="native-select"]
+      [data-slot=native-select-wrapper].fluent-field-filled-darker > [data-slot=native-select]
     ) {
       --nova-field-surface: var(--muted);
     }
@@ -201,12 +201,12 @@
     @media (forced-colors: none) {
       &:where(
         :is(.fluent-field-filled-lighter, .fluent-field-filled-darker),
-        [data-slot="native-select-wrapper"]:is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > [data-slot="native-select"]
+        [data-slot=native-select-wrapper]:is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > [data-slot=native-select]
       ) {
         --nova-field-stroke: var(--colorTransparentStroke);
         --nova-field-stroke-bottom: var(--nova-field-stroke);
 
-        &:where(:hover, :focus-within, [aria-expanded="true"]) {
+        &:where(:hover, :focus-within, [aria-expanded=true]) {
           --nova-field-stroke: var(--colorTransparentStrokeInteractive);
         }
       }
@@ -214,8 +214,8 @@
   }
 
   &:where(
-    [aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"]),
-    .cn-input-otp:has([data-slot="input-otp"][aria-invalid="true"]) [data-slot="input-otp-slot"]
+    [aria-invalid=true], :has(> :is(input, textarea)[aria-invalid=true]),
+    .cn-input-otp:has([data-slot=input-otp][aria-invalid=true]) [data-slot=input-otp-slot]
   ) {
     --nova-field-stroke: var(--colorPaletteRedBorder2);
     --nova-field-stroke-bottom: var(--nova-field-stroke);
@@ -223,9 +223,9 @@
   }
 
   &:where(
-    :disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
+    :disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]),
     :has(> :is(input, textarea):disabled),
-    .cn-input-otp:has([data-slot="input-otp"]:disabled) [data-slot="input-otp-slot"]
+    .cn-input-otp:has([data-slot=input-otp]:disabled) [data-slot=input-otp-slot]
   ) {
     --nova-field-stroke: var(--colorNeutralStrokeDisabled);
     --nova-field-stroke-bottom: var(--nova-field-stroke);
@@ -239,8 +239,8 @@
      The accent overlaps that border instead of adding another stroke above it. */
   @media (forced-colors: none) {
     &:where(:not(
-      [data-slot="input-otp-slot"],
-      :disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
+      [data-slot=input-otp-slot],
+      :disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]),
       :has(> :is(input, textarea):disabled)
     )) {
       --nova-field-focus-shadow: 0 0 transparent;
@@ -271,18 +271,18 @@
 
 /* Nova also dims the inner control or wrapper around the disabled field. */
 .fluent :is(
-  .cn-input-otp:has([data-slot="input-otp"]:disabled),
-  [data-slot="input-group-control"]:disabled,
-  [data-slot="native-select-wrapper"]:has(> select:disabled)
+  .cn-input-otp:has([data-slot=input-otp]:disabled),
+  [data-slot=input-group-control]:disabled,
+  [data-slot=native-select-wrapper]:has(> select:disabled)
 ) {
   opacity: 1;
 }
 
-.fluent [data-slot="questionnaire-choice-shortcut"].font-mono {
+.fluent [data-slot=questionnaire-choice-shortcut].font-mono {
   font-family: inherit;
 }
 
-.fluent [data-slot="questionnaire-choice"] {
+.fluent [data-slot=questionnaire-choice] {
   border-color: var(--border);
 
   &:where(:hover) {
@@ -293,17 +293,17 @@
     border-color: var(--colorNeutralStroke1Pressed);
   }
 
-  &:where([data-invalid]:not([data-invalid="false"]), :has(> input[aria-invalid="true"])) {
+  &:where([data-invalid]:not([data-invalid=false]), :has(> input[aria-invalid=true])) {
     border-color: var(--colorPaletteRedBorder2);
   }
 
-  &:where([data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
+  &:where([data-disabled]:not([data-disabled=false]), :has(> input:disabled)) {
     border-color: var(--colorNeutralStrokeDisabled);
   }
 }
 
 /* The choice wrapper owns state in Questionnaire. Only paint its indicator. */
-.fluent :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="questionnaire-choice"], [data-slot="switch"]) {
+.fluent :is([data-slot=checkbox], [data-slot=radio-group-item], [data-slot=questionnaire-choice], [data-slot=switch]) {
   --nova-choice-border: var(--input);
   --nova-choice-ink: var(--input);
   --nova-choice-fill: var(--colorTransparentBackground);
@@ -327,56 +327,56 @@
     --nova-choice-dot: var(--colorCompoundBrandForeground1Pressed);
   }
 
-  &:where([data-checked]:not([data-checked="false"])) {
+  &:where([data-checked]:not([data-checked=false])) {
     --nova-choice-fill: var(--nova-choice-brand);
     --nova-choice-border: var(--nova-choice-brand);
     --nova-choice-ink: var(--colorNeutralForegroundInverted);
   }
 
   &:where(
-    [aria-checked="mixed"], [data-indeterminate],
-    [data-slot="radio-group-item"][data-checked],
-    [data-type="radio"][data-checked]:not([data-checked="false"])
+    [aria-checked=mixed], [data-indeterminate],
+    [data-slot=radio-group-item][data-checked],
+    [data-type=radio][data-checked]:not([data-checked=false])
   ) {
     --nova-choice-fill: var(--colorTransparentBackground);
     --nova-choice-border: var(--nova-choice-stroke);
     --nova-choice-ink: var(--nova-choice-dot);
   }
 
-  &:where([aria-invalid="true"], [data-invalid]:not([data-invalid="false"])) {
+  &:where([aria-invalid=true], [data-invalid]:not([data-invalid=false])) {
     --nova-choice-border: var(--colorPaletteRedBorder2);
   }
 
-  &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
+  &:where(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]), :has(> input:disabled)) {
     opacity: 1;
     --nova-choice-border: var(--colorNeutralStrokeDisabled);
     --nova-choice-ink: var(--colorNeutralForegroundDisabled);
     --nova-choice-fill: var(--colorTransparentBackground);
 
-    &:where([data-slot="switch"][data-checked]) {
+    &:where([data-slot=switch][data-checked]) {
       --nova-choice-fill: var(--colorNeutralBackgroundDisabled);
     }
-    &:where([data-slot="questionnaire-choice"]),
-    & > [data-slot="questionnaire-choice-label"] [data-slot="questionnaire-choice-description"] {
+    &:where([data-slot=questionnaire-choice]),
+    & > [data-slot=questionnaire-choice-label] [data-slot=questionnaire-choice-description] {
       color: var(--colorNeutralForegroundDisabled);
     }
   }
 
-  &:not([data-slot="questionnaire-choice"]),
-  & > [data-slot="questionnaire-choice-indicator"] {
+  &:not([data-slot=questionnaire-choice]),
+  & > [data-slot=questionnaire-choice-indicator] {
     border-color: var(--nova-choice-border);
     background-color: var(--nova-choice-fill);
     color: var(--nova-choice-ink);
   }
 
   /* Icon packages can override Nova's layered hidden utility. */
-  &:where([data-slot="questionnaire-choice"]):not([data-type="checkbox"][data-checked]:not([data-checked="false"]))
-    [data-slot="questionnaire-choice-indicator-check"] {
+  &:where([data-slot=questionnaire-choice]):not([data-type=checkbox][data-checked]:not([data-checked=false]))
+    [data-slot=questionnaire-choice-indicator-check] {
     display: none;
   }
 
-  & > [data-slot="questionnaire-choice-indicator"] > [data-slot="questionnaire-choice-indicator-dot"],
-  & > [data-slot="radio-group-indicator"] > span {
+  & > [data-slot=questionnaire-choice-indicator] > [data-slot=questionnaire-choice-indicator-dot],
+  & > [data-slot=radio-group-indicator] > span {
     background-color: currentColor;
   }
 
@@ -384,23 +384,23 @@
      directly so the indicator's background cannot override a system color. */
   @media (forced-colors: active) {
     --nova-choice-ink: Highlight;
-    &:where([data-slot="checkbox"]) { --nova-choice-ink: ButtonText; }
-    &:where([data-slot="switch"]) {
+    &:where([data-slot=checkbox]) { --nova-choice-ink: ButtonText; }
+    &:where([data-slot=switch]) {
       --nova-choice-ink: CanvasText;
       &[data-checked] {
         --nova-choice-fill: Highlight;
         --nova-choice-ink: Canvas;
       }
     }
-    &:is(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
+    &:is(:disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false]), :has(> input:disabled)) {
       --nova-choice-ink: GrayText;
       --nova-choice-fill: Canvas;
     }
 
-    & [data-slot="questionnaire-choice-indicator-dot"],
-    & > [data-slot="radio-group-indicator"] > span,
-    & > [data-slot="switch-thumb"],
-    &:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
+    & [data-slot=questionnaire-choice-indicator-dot],
+    & > [data-slot=radio-group-indicator] > span,
+    & > [data-slot=switch-thumb],
+    &:is([aria-checked=mixed], [data-indeterminate]) > [data-slot=checkbox-indicator] {
       forced-color-adjust: none;
       color: var(--nova-choice-ink);
     }
@@ -408,7 +408,7 @@
 }
 
 /* Mixed selection is identical in a table header and a standalone Checkbox. */
-.fluent [data-slot="checkbox"]:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
+.fluent [data-slot=checkbox]:is([aria-checked=mixed], [data-indeterminate]) > [data-slot=checkbox-indicator] {
   width: 8px;
   height: 8px;
   border-radius: var(--radius-xs);
@@ -416,7 +416,7 @@
   & > svg { display: none; }
 }
 
-.fluent [data-slot="switch"] {
+.fluent [data-slot=switch] {
   transition-property: background-color, border-color, color;
 
   /* A flexible spacer moves the thumb to the logical end. Its travel
@@ -428,7 +428,7 @@
   }
   &[data-checked]::before { flex-grow: 1; }
 
-  & > [data-slot="switch-thumb"] {
+  & > [data-slot=switch-thumb] {
     background-color: currentColor;
     /* Rem-sized thumbs can outgrow the fixed track under text zoom. */
     width: auto;
@@ -438,13 +438,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &, &::before, & > [data-slot="switch-thumb"] {
+    &, &::before, & > [data-slot=switch-thumb] {
       transition: none;
     }
   }
 }
 
-.fluent [data-slot="slider"] {
+.fluent [data-slot=slider] {
   --nova-slider-color: var(--colorCompoundBrandBackground);
   /* Background6 keeps the filled segment distinct on dark surfaces, where
      the reference NeutralStrokeAccessible rail approaches the brand color. */
@@ -456,31 +456,31 @@
   &:is(:active, [data-dragging]) {
     --nova-slider-color: var(--colorCompoundBrandBackgroundPressed);
   }
-  &:is([data-disabled], [aria-disabled="true"]) {
+  &:is([data-disabled], [aria-disabled=true]) {
     --nova-slider-color: var(--colorNeutralForegroundDisabled);
     --nova-slider-rail: var(--colorNeutralBackgroundDisabled);
     & > [data-disabled] { opacity: 1; }
   }
 
-  & [data-slot="slider-track"] {
+  & [data-slot=slider-track] {
     background-color: var(--nova-slider-rail);
   }
-  & [data-slot="slider-range"] {
+  & [data-slot=slider-range] {
     background-color: var(--nova-slider-color);
   }
-  & [data-slot="slider-thumb"] {
+  & [data-slot=slider-thumb] {
     background-color: var(--nova-slider-color);
     border-color: var(--border);
     box-shadow: inset 0 0 0 var(--stroke-thick) var(--background);
   }
 
   @media (forced-colors: active) {
-    & [data-slot="slider-track"] {
+    & [data-slot=slider-track] {
       forced-color-adjust: none;
       background-color: Canvas;
       outline: 1px solid CanvasText;
     }
-    & [data-slot="slider-range"], & [data-slot="slider-thumb"] {
+    & [data-slot=slider-range], & [data-slot=slider-thumb] {
       forced-color-adjust: none;
       background-color: Highlight;
       border-color: CanvasText;
@@ -490,8 +490,8 @@
 }
 
 .fluent :is(
-  [data-slot="progress-label"], [data-slot="message-footer"], [data-slot="input-group-addon"],
-  [data-slot="button-group-text"], [data-slot="navigation-menu-trigger"]
+  [data-slot=progress-label], [data-slot=message-footer], [data-slot=input-group-addon],
+  [data-slot=button-group-text], [data-slot=navigation-menu-trigger]
 ).font-medium {
   font-weight: var(--font-weight-normal);
 }
@@ -501,7 +501,7 @@
 }
 
 /* Extra actions can occupy more space than the first grid track. */
-.fluent [data-slot="questionnaire-actions"]:has(> [type="reset"]) {
+.fluent [data-slot=questionnaire-actions]:has(> [type=reset]) {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
