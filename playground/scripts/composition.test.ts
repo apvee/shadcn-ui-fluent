@@ -234,8 +234,8 @@ test("standalone field metrics retain horizontal gaps, responsive overrides and 
   await panel.setViewportSize({ width: 390, height: 800 });
   assert.deepEqual(await metrics("aside"), ["8px", "14px", "500", "10px", "14px", "21px", "-4px",
     "14px", "20px", "8px", "0px", "14px", "14px", "8px"]);
-  assert.deepEqual(await metrics("main"), ["2px", "20px", "400", "12px", "12px", "16px", "0px",
-    "12px", "16px", "8px", "0px", "12px", "12px", "2px"]);
+  assert.deepEqual(await metrics("main"), ["8px", "20px", "400", "10px", "12px", "16px", "-4px",
+    "12px", "16px", "8px", "0px", "12px", "12px", "8px"]);
   await panel.setViewportSize({ width: 1024, height: 800 });
   assert.deepEqual((await metrics("main")).slice(0, 6), ["24px", "32px", "700", "24px", "20px", "32px"]);
 });
@@ -288,7 +288,7 @@ test("pagination centers standalone arrows and keeps desktop labels and custom p
       const context = `${width}px ${dir}`;
       const standalone = width < 640 ? 4 : 2;
       assert.deepEqual(links.slice(0, standalone).map(link => link.offset), Array(standalone).fill(0), context);
-      assert.deepEqual(links.slice(0, 4).map(link => link.size), [20, 20, 20, 20], context);
+      assert.deepEqual(links.slice(0, 4).map(link => link.size), [16, 16, 16, 16], context);
       assert.deepEqual(links.slice(0, 4).map(link => link.scale), Array(4).fill(dir === "rtl" ? "-1 1" : "none"), context);
       assert.deepEqual(links.slice(2, 4).map(link => link.label), [width >= 640, width >= 640], context);
       const inset = width < 640 ? "4px" : "8px";
@@ -358,8 +358,8 @@ test("compact headers, sort buttons and cells yield to responsive classes", asyn
 
 test("popup minimums yield to responsive utilities and fit narrow positioners", async () => {
   for (const [width, available, expected] of [
-    [390, 112, [112, 112, 112, 112, 112, 112, 112, 112]],
-    [390, 360, [160, 192, 138, 160, 138, 138, 160, 160]],
+    [390, 112, [112, 112, 112, 112, 112, 96, 112, 112]],
+    [390, 360, [160, 192, 128, 160, 128, 96, 144, 124]],
     [900, 800, [320, 224, 256, 208, 224, 256, 208, 256]],
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
@@ -389,7 +389,7 @@ test("stock inline add-ons mirror within nested directions and yield to explicit
         const input = getComputedStyle(el.lastElementChild!);
         return [addon.paddingInlineStart, input.paddingInlineStart, input.paddingInlineEnd];
       }, dir);
-      assert.deepEqual(insets, [width < 768 ? "8px" : "16px", "6px", "12px"], dir);
+      assert.deepEqual(insets, [width < 768 ? "8px" : "16px", "6px", "10px"], dir);
     }
   }
 });

@@ -1,13 +1,3 @@
-@layer components {
-  .fluent [data-slot="card-footer"] {
-    gap: var(--card-spacing, var(--space-y-md)) var(--nova-card-x, var(--space-x-md));
-  }
-
-  .fluent legend + [data-slot="questionnaire-description"] {
-    margin-top: var(--space-y-xs);
-  }
-}
-
 .fluent [data-slot="card"]:is(
   .ring-1.ring-foreground\/10, .fluent-card-filled-alternative
 ):not(:focus-visible, .fluent-card-outline, .fluent-card-subtle):where(:not(:has([data-card-selection]:disabled))) {
@@ -18,20 +8,7 @@
   }
 }
 
-/* Keep custom spacing and flush images. */
 .fluent [data-slot="card"] {
-  --nova-card-x: var(--card-spacing);
-  &:not([style*="--card-spacing:"]) {
-    &[data-size="default"][class~="[--card-spacing:--spacing(4)]"] {
-      --card-spacing: var(--space-y-md);
-      --nova-card-x: var(--space-x-md);
-    }
-    &[data-size="sm"][class~="data-[size=sm]:[--card-spacing:--spacing(3)]"] {
-      --card-spacing: var(--space-y-sm);
-      --nova-card-x: var(--space-x-sm);
-    }
-  }
-
   &.fluent-card-filled-alternative {
     background-color: var(--secondary);
   }
@@ -130,101 +107,7 @@
   }
 }
 
-/* Sort before per-axis and responsive utilities. */
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card"].rounded-xl) {
-    --nova-card-r: var(--radius-sm);
-    &:where([data-size="sm"]) { --nova-card-r: var(--radius-xs); }
-    border-start-start-radius: var(--nova-card-r);
-    border-start-end-radius: var(--nova-card-r);
-    border-end-start-radius: var(--nova-card-r);
-    border-end-end-radius: var(--nova-card-r);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card"] > [class~="px-(--card-spacing)"]) {
-    padding-inline-start: var(--nova-card-x);
-    padding-inline-end: var(--nova-card-x);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card-footer"][class~="p-(--card-spacing)"]) {
-    padding-inline: var(--nova-card-x);
-    padding-block-start: 0;
-  }
-  &:where(.fluent) :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(.p-4) {
-    padding-inline: var(--space-x-2xl);
-    padding-block: var(--space-y-2xl);
-  }
-  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.p-4) {
-    padding-inline: var(--space-x-2xl);
-    padding-block: 0 var(--space-y-2xl);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(.gap-4) {
-    column-gap: var(--space-x-sm);
-    row-gap: var(--space-y-sm);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.-mx-4) {
-    margin-inline: calc(-1 * var(--space-x-2xl));
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.-mb-4) {
-    margin-bottom: calc(-1 * var(--space-y-2xl));
-  }
-}
-
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card-header"].rounded-t-xl) { border-top-left-radius: inherit; }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card-header"].rounded-t-xl) { border-top-right-radius: inherit; }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card-footer"].rounded-b-xl) { border-bottom-left-radius: inherit; }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot="card-footer"].rounded-b-xl) { border-bottom-right-radius: inherit; }
-}
-
-@layer utilities {
-  .fluent [data-slot="card"] > img:first-child {
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
-  }
-  .fluent [data-slot="card"] > img:last-child {
-    border-bottom-left-radius: inherit;
-    border-bottom-right-radius: inherit;
-  }
-  .fluent [data-slot="drawer-popup"] {
-    &[data-swipe-direction="down"][class~="data-[swipe-direction=down]:rounded-t-xl"] {
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-    &[data-swipe-direction="up"][class~="data-[swipe-direction=up]:rounded-b-xl"] {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-    &[data-swipe-direction="left"][class~="data-[swipe-direction=left]:rounded-r-xl"] {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-    &[data-swipe-direction="right"][class~="data-[swipe-direction=right]:rounded-l-xl"] {
-      border-top-left-radius: 0;
-      border-bottom-left-radius: 0;
-    }
-  }
-}
-
 .fluent :is([data-slot="card-footer"], [data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
-  &.border-t {
-    border-top-width: 0;
-  }
-
   &.bg-muted\/50 {
     background-color: transparent;
   }
@@ -252,28 +135,24 @@
   box-shadow: var(--nova-shadow-2xl);
 }
 
-/* Anchor Dialog close to the title row. Sheet uses its header padding. */
-.fluent :is(
-  [data-slot="dialog-content"]:has(> [data-slot="dialog-header"]:not(.sr-only)),
-  [data-slot="sheet-content"]:has(> [data-slot="sheet-header"].p-4:not(.sr-only))
-) > :is(
-  [data-slot="dialog-close"].absolute.top-2.right-2,
-  [data-slot="sheet-close"].absolute.top-3.right-3
-) {
-  top: calc(4 * var(--spacing) + var(--text-lg--line-height) / 2);
-  &[data-slot="dialog-close"] {
-    grid-row-start: 1;
-    top: calc(var(--text-lg--line-height) / 2);
+/* Mirror physical offsets and reserve the close target even with px-0. */
+@layer utilities {
+  :where(.fluent [data-slot="dialog-close"].absolute).right-2 {
+    right: auto;
+    inset-inline-end: calc(2 * var(--spacing));
   }
-  translate: 0 -50%;
-  right: auto;
-  inset-inline-end: var(--space-x-sm);
+  :where(.fluent [data-slot="sheet-close"].absolute).right-3 {
+    right: auto;
+    inset-inline-end: calc(3 * var(--spacing));
+  }
 }
 
 @layer components {
-  .fluent [data-slot="dialog-content"]:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only),
-  .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"].p-4:not(.sr-only) {
-    margin-inline-end: calc(7 * var(--spacing) + var(--space-x-sm));
+  .fluent [data-slot="dialog-content"]:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only) {
+    margin-inline-end: calc(9 * var(--spacing));
+  }
+  .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"]:not(.sr-only) {
+    margin-inline-end: calc(10 * var(--spacing));
   }
 }
 
@@ -318,12 +197,12 @@
   }
 
   &:where(.fluent) :where(:is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button) {
-    &:where(.h-6, .h-7, .h-8, .h-9) {
-      block-size: auto;
-      min-block-size: calc(6 * var(--spacing));
-      &:where(.h-8) { min-block-size: calc(8 * var(--spacing)); }
-      &:where(.h-9) { min-block-size: calc(10 * var(--spacing)); }
-    }
+    /* Firefox clips wrapped labels at a fixed height. Retain the stock height as a minimum. */
+    &:where(.h-6, .h-7, .h-8, .h-9) { block-size: auto; }
+    &:where(.h-6) { min-block-size: calc(6 * var(--spacing)); }
+    &:where(.h-7) { min-block-size: calc(7 * var(--spacing)); }
+    &:where(.h-8) { min-block-size: calc(8 * var(--spacing)); }
+    &:where(.h-9) { min-block-size: calc(9 * var(--spacing)); }
   }
 }
 
@@ -344,7 +223,7 @@
     [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
     [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="tooltip-content"]
   ) {
-    border: var(--stroke-thin) solid var(--colorTransparentStroke);
+    @media (forced-colors: active) { border: var(--stroke-thin) solid CanvasText; }
   }
 
   .fluent :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
@@ -448,12 +327,16 @@
   &::before, &::after {
     background-color: var(--colorNeutralStroke2);
     @media (forced-colors: active) { background-color: CanvasText; }
-    margin-inline: 0;
   }
+}
 
-  &::before { margin-inline-end: var(--space-x-xs); }
-  &::after { margin-inline-start: var(--space-x-xs); }
-
+@layer utilities {
+  :where(.fluent [data-slot="marker"][data-variant="separator"]).before\:mr-1::before {
+    margin-inline: 0 var(--spacing);
+  }
+  :where(.fluent [data-slot="marker"][data-variant="separator"]).after\:ml-1::after {
+    margin-inline: var(--spacing) 0;
+  }
 }
 
 @media (forced-colors: active) {

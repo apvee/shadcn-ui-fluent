@@ -20,12 +20,12 @@ function appearance(target: string, note = ""): Extension {
 const table: Extension[] = [
   {
     target: "Table", kind: "class", axis: "Density", values: ["fluent-table-small", "fluent-table-extra-small"],
-    description: "Medium is the default. Minimum cell content heights are 44, 34 and 24 px respectively. Rows grow with their content.",
+    description: "Medium keeps stock sizing. Small and Extra small set row minima of 34 and 24 px. Rows grow with their content.",
     example: '<Table className="fluent-table-small">…</Table>',
   },
   {
     target: "Table", kind: "class", axis: "Surface", values: ["fluent-table-card"],
-    description: "The default is flat. Card adds a shadow and rounds the table container to 12, 8 or 4 px by default, depending on density. Keep filters and pagination outside. Use aria-selected on TableRow for selected rows.",
+    description: "The default is flat. Card adds a shadow and rounds the table container to 4 px for Medium and 2 px for both compact densities with the web themes. Keep filters and pagination outside. Use aria-selected on TableRow for selected rows.",
     example: '<Table className="fluent-table-card fluent-table-extra-small">…</Table>',
   },
 ];
@@ -66,7 +66,7 @@ export const extensions: Record<string, Extension[]> = {
   card: [
     {
       target: "Card", kind: "class", axis: "Surface", values: ["fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle"],
-      description: "Omit for Filled. Use the regular size prop for the radius. Card emits data-size automatically.",
+      description: "Omit for Filled. The size prop controls spacing. Both sizes use rounded-xl.",
       example: '<Card className="fluent-card-outline" size="sm">…</Card>',
     },
     {

@@ -36,7 +36,7 @@ Append these queries to the Playground URL. See the [class reference](../README.
 
 | Page | Checks |
 |---|---|
-| `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. Check the [medium field metrics](../README.md#layout-and-responsive-classes) in Fluent and the original spacing in Nova. |
+| `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. Check that [label and hint typography](../README.md#layout-and-responsive-classes) changes while field gaps stay the same. |
 | `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. Check that the corners match a default Button. |
 | `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
 | `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |
@@ -148,11 +148,11 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 
 The [theme package](../theme/) maps native provider references to semantic roles and Tailwind utilities. Component styles also read Fluent tokens directly for states such as Button hover and press. [Playground themes](src/providerThemes.ts) supply the Web, Teams, Office and custom palettes.
 
-Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
+Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii and shadows to Fluent Design. Medium tables keep Base Nova row sizing. Small and Extra small apply the [compact density classes](../README.md#component-modifiers). Examples manage sorting and selection.
 
 The catalog [merges `SHADCN_FLUENT_RADIUS_TOKENS` last](src/providerThemes.ts) to match Document and Section. At a 16 px root font size, compare the [corner radii](../README.md#corner-radii) from `xs` through `4xl`. Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 4, 4, 8, 16, 24 and 32 px. The base radius changes from 10 to 4 px. The stock Badge keeps a pill shape.
 
-Compare [Button sizes](../README.md#layout-and-responsive-classes) in Fluent at the same root size. Small, default and large text buttons should measure 24, 32 and 40 px high. Check that Card headers and footers follow the outer corners and Dialog actions line up with the content. Ordinary numeric layout utilities keep the Tailwind scale. Use [axis tokens](../README.md#spacing-and-motion) when a custom example should track the provider’s horizontal and vertical spacing.
+Compare [Button sizes](../README.md#layout-and-responsive-classes) at the same root size in both skins. Small, default and large text buttons should measure 28, 32 and 36 px high. Check that icons keep their utility sizes and that Card and Dialog retain their padding and gaps. Ordinary numeric layout utilities keep the Tailwind scale. Use [axis tokens](../README.md#spacing-and-motion) when a custom example should track the provider’s horizontal and vertical spacing.
 
 ## Edit and verify
 

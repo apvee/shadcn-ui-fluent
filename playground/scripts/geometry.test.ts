@@ -10,8 +10,13 @@ const markup = `
   <div role="menu" id="other" class="p-1">
     <div role="menuitem" class="px-1.5"></div><div role="menuitem" class="px-1.5"></div>
   </div>
+  <div id="option" data-slot="select-item" class="pl-1.5 pr-8 md:pl-5"></div>
   <div id="options" data-slot="select-group" class="p-1"></div>
   <div id="scale" class="rounded-4xl"></div>
+  <div id="pill" class="rounded-full"></div>
+  <button id="prev" data-slot="carousel-previous" class="border-border rounded-full"></button>
+  <button id="next" data-slot="carousel-next" class="border-border rounded-none"></button>
+  <div data-slot="toast" id="root-toast" class="rounded-2xl"></div>
   <button id="small" class="group/button inline-flex gap-1 px-2.5 h-7">Small</button>
   <button id="medium" class="group/button inline-flex gap-1.5 px-2.5 h-8">Medium</button>
   <button id="large" class="group/button inline-flex gap-1.5 px-2.5 h-9">Large</button>
@@ -28,7 +33,7 @@ const markup = `
     <div role="menuitem" data-slot="dropdown-menu-item" class="px-1.5 py-1"></div></div>
 `;
 
-test("Fluent control geometry follows its own axis while layout and consumer overrides stay intact", async t => {
+test("Numeric utility geometry stays independent of explicit Fluent spacing and radius aliases", async t => {
   const { browser, css } = await layoutFixture(markup);
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -42,8 +47,10 @@ test("Fluent control geometry follows its own axis while layout and consumer ove
       }),
       icons: ["#icon-sm", "#icon-lg"].map(id => [read(id).width, read(id).height]),
       other: [read("#other").padding, read("#other > div").paddingLeft, read("#other > div + div").marginTop],
+      option: read("#option").paddingInline,
       options: read("#options").padding,
-      corners: ["#scale", "#badge", "#track", "#bar"].map(id => read(id).borderTopLeftRadius),
+      pill: read("#pill").borderTopLeftRadius,
+      corners: ["#scale", "#badge", "#track", "#prev", "#next", "#bar", "#root-toast"].map(id => read(id).borderTopLeftRadius),
       padding: ["#toast", "#popup", "#tip", "#alert"].map(id => read(id).padding),
       gaps: [read("#toast").columnGap, read("#toast > div").rowGap, read("#menu > div").paddingLeft,
         read("#menu > div + div").marginTop],
@@ -53,13 +60,13 @@ test("Fluent control geometry follows its own axis while layout and consumer ove
   });
   const first = await measure();
   assert.deepEqual(first.buttons, [
-    ["24px", "8px", "8px", "4px"], ["32px", "12px", "12px", "6px"],
-    ["40px", "16px", "16px", "6px"], ["48px", "24px", "20px", "normal"],
+    ["28px", "10px", "10px", "4px"], ["32px", "10px", "10px", "6px"],
+    ["36px", "10px", "10px", "6px"], ["48px", "24px", "20px", "normal"],
   ]);
-  assert.deepEqual(first.icons, [["24px", "24px"], ["40px", "40px"]]);
-  assert.deepEqual(first.corners, ["32px", "10000px", "4px", "4px"]);
-  assert.deepEqual(first.padding, ["12px", "16px", "4px 11px 6px", "8px 12px"]);
-  assert.deepEqual(first.gaps, ["8px", "6px", "8px", "2px"]);
+  assert.deepEqual(first.icons, [["28px", "28px"], ["36px", "36px"]]);
+  assert.deepEqual(first.corners, ["32px", "32px", first.pill, first.pill, "0px", "0px", "16px"]);
+  assert.deepEqual(first.padding, ["16px", "10px", "6px 12px", "8px 10px"]);
+  assert.deepEqual(first.gaps, ["12px", "4px", "6px", "0px"]);
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "20px";
     document.querySelector("main")!.style.cssText = "--spacingHorizontalXS:5px;--spacingVerticalXS:7px;--spacingHorizontalS:11px;--spacingVerticalS:13px;--spacingHorizontalM:15px;--spacingVerticalM:17px";
@@ -67,8 +74,24 @@ test("Fluent control geometry follows its own axis while layout and consumer ove
   const custom = await measure();
   assert.deepEqual(custom.layout, ["10px", "15px", "-40px", "40px", "11px", "13px"]);
   assert.deepEqual(custom.other, ["5px", "7.5px", "0px"]);
-  assert.equal(custom.options, "7px 5px");
-  assert.equal(custom.buttons[1][1], "15px");
-  assert.equal(custom.padding[0], "17px 15px");
-  assert.equal(custom.padding[3], "13px 15px");
+  assert.equal(custom.option, "25px 40px");
+  assert.equal(custom.options, "5px");
+  assert.equal(custom.buttons[1][1], "12.5px");
+  assert.equal(custom.padding[0], "20px");
+  assert.equal(custom.padding[3], "10px 12.5px");
+});
+
+test("an explicit button height never selects a different padding, font or variant", async t => {
+  const buttons = ["h-7", "h-[28px]", "h-8", "h-9", "h-[36px]"].map(height =>
+    `<button data-slot="button" class="group/button inline-flex gap-1.5 px-2.5 font-medium text-sm ${height}">Save</button>`
+  ).join("");
+  const { browser, css } = await layoutFixture(buttons);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>${css}</style>${withProvider('<main class="fluent">' + buttons + '</main>')}`);
+  const sizes = await page.locator("button").evaluateAll(nodes => nodes.map(node => {
+    const s = getComputedStyle(node);
+    return [s.height, s.paddingInlineStart, s.columnGap, s.fontSize, s.fontWeight];
+  }));
+  assert.deepEqual(sizes, [28, 28, 32, 36, 36].map(h => [h + "px", "10px", "6px", "14px", "600"]));
 });

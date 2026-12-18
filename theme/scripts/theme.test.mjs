@@ -324,7 +324,7 @@ test("field classes reach the painted frame", () => {
 test("Table resets its container and nested density", () => {
   const table = styles.get("table.css");
   assert.ok(table.includes('[data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card)'));
-  assert.match(table, /\.fluent \[data-slot="table"\] \{\s*--nova-table-height: 44px;\s*--nova-table-stroke: var\(--stroke-thin\)/);
+  assert.doesNotMatch(table, /\.fluent \[data-slot="table"\] \{[^{}]*--nova-table-height:/);
   assert.ok(table.includes(':has(> [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small))'));
   for (const [size, height] of [["small", 34], ["extra-small", 24]]) {
     assert.ok(table.includes(`&.fluent-table-${size} {\n    --nova-table-height: ${height}px;`));
@@ -458,20 +458,20 @@ test("inset blur is independent of radius and layout density", async () => {
   }
 });
 
-test("override geometry follows scoped scales and preserves independent axes", () => {
+test("Fluent paint uses provider tokens without replacing utility radii", () => {
   const surfaces = styles.get("surfaces.css");
   const fields = styles.get("fields.css");
   const table = styles.get("table.css");
   for (const [css, names] of [
-    [surfaces, ["radius-sm", "nova-shadow-2xl", "font-weight-semibold"]],
-    [fields, ["radius-xs", "space-y-sm", "duration-normal", "durationUltraFast", "ease-in", "ease-out"]],
+    [surfaces, ["nova-shadow-2xl", "font-weight-semibold"]],
+    [fields, ["radius-xs", "duration-normal", "durationUltraFast", "ease-in", "ease-out"]],
     [table, ["borderRadiusMedium", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
     [overrides, ["borderRadiusCircular", "durationFaster", "curveLinear"]],
   ]) {
     for (const name of names) assert.ok(css.includes("var(--" + name + ")"), name);
   }
   assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot="alert"\]\s*\{[^}]*border-radius:/);
-  assert.ok(styles.get("feedback.css").includes("border-radius: var(--borderRadiusCircular)"));
+  assert.doesNotMatch(styles.get("feedback.css"), /border-radius:/);
   assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
 
   assert.match(fields, /width: 8px;\s*height: 8px/);
@@ -529,7 +529,7 @@ function checkGeometryAndColor(decl, file, where) {
 }
 
 const externalProperties = new Set([
-  "--tw-leading", "--tw-ring-inset", "--tw-ring-offset-width", "--available-width", "--available-height",
+  "--tw-leading", "--tw-ring-inset", "--tw-ring-offset-width", "--available-width", "--available-height", "--anchor-width",
 ]);
 postcss.parse(tailwindTheme).walkDecls(/^--/, decl => externalProperties.add(decl.prop));
 
@@ -664,9 +664,9 @@ test("the scope is available without a source scan and leaves Tailwind utility n
   const { compile } = await import("tailwindcss");
   const compiler = await compile([...styles.values(), "@tailwind utilities;"].join("\n"));
   const core = compiler.build([]);
-  for (const slot of ["dialog-footer", "table-head", "context-menu-content"]) {
+  for (const slot of ["tooltip-content", "table-head", "context-menu-content"]) {
     assert.ok(core.split("}").some(rule => rule.includes(".fluent:where(.fluent) :where(") &&
-      rule.includes(slot) && /(?:block-size|min-inline-size):/.test(rule)), slot);
+      rule.includes(slot) && /(?:block-size|min-inline-size|max-inline-size):/.test(rule)), slot);
   }
   for (const [file, css] of styles) {
     postcss.parse(css).walkAtRules("utility", rule => {

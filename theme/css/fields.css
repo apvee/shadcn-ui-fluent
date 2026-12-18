@@ -1,53 +1,58 @@
-/* Mirror physical insets only in RTL. */
+/* Nova uses physical utilities for inline add-ons. Mirror just those
+   defaults in RTL, leaving explicit insets on the other edge intact. */
 @layer components {
   .fluent [data-slot="input-group-addon"] {
-    &[data-align="inline-start"].pl-2 { padding-inline-start: calc(2 * var(--spacing)); }
-    &[data-align="inline-end"].pr-2 { padding-inline-end: calc(2 * var(--spacing)); }
+    &[data-align="inline-start"].pl-2 {
+      padding-inline-start: calc(2 * var(--spacing));
+      margin-inline-start: var(--nova-addon-offset, 0);
+    }
+    &[data-align="inline-end"].pr-2 {
+      padding-inline-end: calc(2 * var(--spacing));
+      margin-inline-end: var(--nova-addon-offset, 0);
+    }
+  }
+}
+
+/* Sort the physical reset after pl/pr and before responsive padding. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="input-group-addon"][data-align="inline-start"].pl-2) {
+    --tw-sort: color;
+    padding-left: revert-layer;
+  }
+  &:where(.fluent) :where([data-slot="input-group-addon"][data-align="inline-end"].pr-2) {
+    --tw-sort: color;
+    padding-right: revert-layer;
   }
 }
 
 @layer utilities {
   :where(.fluent [data-slot="input-group-addon"][data-align="inline-start"]).pl-2 {
-    &:where(:dir(rtl)) { padding-left: 0; }
-    &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-left: 0; margin-inline-start: calc(-1 * var(--space-x-xs)); }
-    &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-left: 0; margin-inline-start: calc(-1 * var(--space-x-2xs)); }
+    &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-left: revert-layer; --nova-addon-offset: -0.3rem; }
+    &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-left: revert-layer; --nova-addon-offset: -0.15rem; }
   }
   :where(.fluent [data-slot="input-group-addon"][data-align="inline-end"]).pr-2 {
-    &:where(:dir(rtl)) { padding-right: 0; }
-    &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-right: 0; margin-inline-end: calc(-1 * var(--space-x-xs)); }
-    &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-right: 0; margin-inline-end: calc(-1 * var(--space-x-2xs)); }
+    &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-right: revert-layer; --nova-addon-offset: -0.3rem; }
+    &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-right: revert-layer; --nova-addon-offset: -0.15rem; }
   }
 
-  /* Mirror the reduced input padding alongside one or both add-ons. */
+  /* Two add-ons already reduce both sides. */
   :where(.fluent [data-slot="input-group"]) {
-    &:has(> [data-align="inline-start"]) > input.px-2\.5 {
-      padding-inline: var(--space-x-sm-nudge) var(--space-x-md);
+    &:has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input.px-2\.5 {
+      padding-inline: calc(1.5 * var(--spacing)) calc(2.5 * var(--spacing));
     }
-    &:has(> [data-align="inline-end"]) > input.px-2\.5 {
-      padding-inline: var(--space-x-md) var(--space-x-sm-nudge);
-    }
-    &:has(> [data-align="inline-start"]):has(> [data-align="inline-end"]) > input.px-2\.5 {
-      padding-inline: var(--space-x-sm-nudge);
+    &:has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input.px-2\.5 {
+      padding-inline: calc(2.5 * var(--spacing)) calc(1.5 * var(--spacing));
     }
   }
-}
 
-/* Medium Field keeps the column gap for side-by-side choices. */
-@utility fluent {
-  &:where(.fluent) :where([data-slot="field"].gap-2:not([data-orientation="horizontal"])) {
-    row-gap: var(--space-y-2xs);
+  /* Keep the native chevron and its text clearance together. */
+  :where(.fluent [data-slot="native-select"].pl-2\.5).pr-8 {
+    padding-inline: calc(2.5 * var(--spacing)) calc(8 * var(--spacing));
   }
-}
-
-@layer components {
-  .fluent [data-slot="field"][data-orientation="vertical"] > :is([data-slot="label"], [data-slot="field-label"]) {
-    padding-block: var(--space-y-2xs);
+  :where(.fluent [data-slot="native-select-icon"]).right-2\.5 {
+    right: auto;
+    inset-inline-end: calc(2.5 * var(--spacing));
   }
-}
-
-/* Nova's negative offset would overlap a preceding label at the XXS gap. */
-.fluent [data-slot="field"] > [data-slot="field-description"].nth-last-2\:-mt-1:nth-last-child(2) {
-  margin-top: 0;
 }
 
 /* Register individual type properties so Tailwind places each after its
@@ -61,12 +66,6 @@
 @utility fluent {
   &:where(.fluent) :where(:is([data-slot="label"], [data-slot="field-label"]).text-sm:is(.leading-none, .leading-snug)) {
     line-height: var(--text-sm--line-height);
-  }
-}
-
-@utility fluent {
-  &:where(.fluent) :where([data-slot="field-label"].gap-2:has(> .text-destructive)) {
-    column-gap: var(--space-x-xs);
   }
 }
 
@@ -88,38 +87,6 @@
   }
 }
 
-@layer utilities {
-  :where(.fluent [data-slot="questionnaire-error"]).mt-2 {
-    margin-block-start: var(--space-y-2xs);
-  }
-
-  /* Mirror the stock pair together. A custom inset replaces the pair. */
-  :where(.fluent [data-slot="select-trigger"][data-size="default"].pl-2\.5).pr-2 {
-    padding-inline: var(--space-x-md) var(--space-x-md-nudge);
-  }
-}
-
-@utility fluent {
-  &:where(.fluent) :where(:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"], [data-slot="questionnaire-input"]).px-2\.5) {
-    padding-inline-start: var(--space-x-md);
-    padding-inline-end: var(--space-x-md);
-  }
-}
-
-@utility fluent {
-  &:where(.fluent) :where(textarea:is([data-slot="textarea"], [data-slot="input-group-control"]).py-2) {
-    padding-block-start: var(--space-y-sm-nudge);
-    padding-block-end: var(--space-y-sm);
-  }
-}
-
-/* Two lines plus the medium frame. InputGroup owns its own borders. */
-@utility fluent {
-  &:where(.fluent) :where([data-slot="textarea"].min-h-16) {
-    min-block-size: calc(2lh + var(--space-y-lg));
-  }
-}
-
 .fluent {
   & :is([data-slot="label"], [data-slot="field-label"], [data-slot="field-legend"][data-variant="label"]):is(
     [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]),
@@ -135,65 +102,12 @@
   & [data-slot="field-error"] {
     color: var(--colorPaletteRedForeground1);
   }
-}
-
-/* NativeSelect forwards className to its wrapper. Keep the inner select's
-   padding and decorative chevron together on the logical end. */
-.fluent {
-  & [data-slot="native-select"] {
-    padding-inline: var(--space-x-md) calc(var(--space-x-md-nudge) + 20px + 2 * var(--space-x-2xs));
-    &[data-size="sm"] {
-      padding-inline: var(--space-x-sm) calc(var(--space-x-sm-nudge) + 16px + 2 * var(--space-x-2xs));
-    }
-    & + [data-slot="native-select-icon"] {
-      right: auto;
-      inset-inline-end: var(--space-x-md-nudge);
-    }
-    &[data-size="sm"] + [data-slot="native-select-icon"] {
-      inset-inline-end: var(--space-x-sm-nudge);
-    }
-  }
-
-  /* The composed Combobox trigger may carry the InputGroupButton slot. */
-  & :is(
-    [data-slot="combobox-trigger"],
-    [data-slot="input-group-addon"] > [data-slot="input-group-button"][aria-haspopup="listbox"],
-    [data-slot="select-trigger"][data-size="default"]
-  ) > svg.pointer-events-none.size-4:last-child,
-  & [data-slot="native-select"][data-size="default"] + [data-slot="native-select-icon"].size-4 {
-    width: 20px;
-    height: 20px;
-  }
 
   & [data-slot="native-select"]:disabled + [data-slot="native-select-icon"],
   & [data-slot="select-trigger"]:is(:disabled, [data-disabled]) > svg.pointer-events-none:last-child,
   & [data-slot="input-group"]:has(> :is(input, textarea):disabled) > [data-slot="input-group-addon"] {
     opacity: 1;
     color: var(--colorNeutralForegroundDisabled);
-  }
-}
-
-/* Multiple options use the same check as a medium Checkbox. */
-.fluent {
-  & [aria-multiselectable="true"] :is([data-slot="select-item"], [data-slot="combobox-item"])
-      > span.absolute.pointer-events-none.size-4 > svg,
-  & [data-slot="checkbox-indicator"] > svg,
-  & [data-slot="questionnaire-choice-indicator-check"].size-3\.5 {
-    width: 12px;
-    height: 12px;
-  }
-}
-
-/* Corner longhands follow the stock radius and precede responsive variants. */
-@utility fluent {
-  &:where(.fluent) :where(:is(
-    [data-slot="checkbox"],
-    [data-slot="questionnaire-choice"][data-type="checkbox"] > [data-slot="questionnaire-choice-indicator"]
-  ).rounded-\[4px\]) {
-    border-start-start-radius: var(--radius-xs);
-    border-start-end-radius: var(--radius-xs);
-    border-end-start-radius: var(--radius-xs);
-    border-end-end-radius: var(--radius-xs);
   }
 }
 
@@ -459,10 +373,8 @@
     display: none;
   }
 
-  & > [data-slot="questionnaire-choice-indicator"] > [data-slot="questionnaire-choice-indicator-dot"].size-2,
-  & > [data-slot="radio-group-indicator"] > span.size-2 {
-    width: 10px;
-    height: 10px;
+  & > [data-slot="questionnaire-choice-indicator"] > [data-slot="questionnaire-choice-indicator-dot"],
+  & > [data-slot="radio-group-indicator"] > span {
     background-color: currentColor;
   }
 
@@ -502,22 +414,8 @@
   & > svg { display: none; }
 }
 
-@layer components {
-  .fluent [data-slot="switch"] { padding: 1px; }
-}
-
 .fluent [data-slot="switch"] {
   transition-property: background-color, border-color, color;
-
-  &[data-size="default"] {
-    &[class~="data-[size=default]:w-[32px]"] { width: 40px; }
-    &[class~="data-[size=default]:h-[18.4px]"] { height: 20px; }
-  }
-
-  &[data-size="sm"] {
-    &[class~="data-[size=sm]:w-[24px]"] { width: 32px; }
-    &[class~="data-[size=sm]:h-[14px]"] { height: 16px; }
-  }
 
   /* A flexible spacer moves the thumb to the logical end. Its travel
      follows the available track width in both directions. */
@@ -530,8 +428,9 @@
 
   & > [data-slot="switch-thumb"] {
     background-color: currentColor;
+    /* Rem-sized thumbs can outgrow the fixed track under text zoom. */
     width: auto;
-    height: 100%;
+    max-height: 100%;
     aspect-ratio: 1;
     translate: none;
   }
@@ -561,8 +460,6 @@
     & > [data-disabled] { opacity: 1; }
   }
 
-  & > [data-base-ui-slider-control][data-orientation="horizontal"] { min-height: 32px; }
-  & > [data-base-ui-slider-control][data-orientation="vertical"] { min-width: 32px; }
   & [data-slot="slider-track"] {
     background-color: var(--nova-slider-rail);
   }
@@ -570,11 +467,9 @@
     background-color: var(--nova-slider-color);
   }
   & [data-slot="slider-thumb"] {
-    width: 20px;
-    height: 20px;
     background-color: var(--nova-slider-color);
     border-color: var(--border);
-    box-shadow: inset 0 0 0 4px var(--background);
+    box-shadow: inset 0 0 0 var(--stroke-thick) var(--background);
   }
 
   @media (forced-colors: active) {

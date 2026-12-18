@@ -425,17 +425,9 @@
 .fluent :is(.group\/button, .group\/toggle) {
   &.font-medium { font-weight: var(--font-weight-semibold); }
 
-  &:is(.h-6, .h-7) {
-    &.font-medium { font-weight: var(--font-weight-normal); }
-    &.text-\[0\.8rem\] {
-      font-size: var(--text-xs);
-      line-height: var(--tw-leading, var(--text-xs--line-height));
-    }
-  }
-
-  &.h-9.text-sm {
-    font-size: var(--text-base);
-    line-height: var(--tw-leading, var(--text-base--line-height));
+  &.text-\[0\.8rem\] {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
   }
 }
 
@@ -450,15 +442,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fluent .group\/toggle { transition-duration: 0s; }
-}
-
-/* Nova owns application icons. These controls supply their own glyphs. */
-.fluent :is(
-  :is([data-slot="dialog-close"], [data-slot="sheet-close"]).absolute.size-7,
-  [data-slot="carousel-previous"], [data-slot="carousel-next"]
-) > svg:first-child:has(+ .sr-only) {
-  width: 20px;
-  height: 20px;
 }
 
 .fluent [data-slot="toggle-group"][data-orientation="horizontal"] >
@@ -497,53 +480,42 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
-/* Clamp stock minimums to the positioner before responsive sizing. */
+/* Keep Nova's minimum until the positioner runs out of space. */
 @utility fluent {
-  &:where(.fluent) :where(
-    [data-slot="dropdown-menu-content"].min-w-32.w-\(--anchor-width\),
-    [data-slot="dropdown-menu-sub-content"].min-w-\[96px\].w-auto,
-    :is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"], [data-slot="menubar-content"]).min-w-36,
-    [data-slot="menubar-sub-content"].min-w-32
-  ) {
-    min-inline-size: min(138px, var(--available-width, 100vw));
+  &:where(.fluent) :where(:is([data-slot="dropdown-menu-content"], [data-slot="menubar-sub-content"]).min-w-32) {
+    min-inline-size: min(calc(32 * var(--spacing)), var(--available-width, 100vw));
   }
-}
-
-@utility fluent {
-  &:where(.fluent) :where(
-    [data-slot="select-content"].min-w-36.w-\(--anchor-width\),
-    [data-slot="combobox-content"].w-\(--anchor-width\)[class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]
-  ) {
-    min-inline-size: min(160px, var(--available-width, 100vw));
+  &:where(.fluent) :where([data-slot="dropdown-menu-sub-content"].min-w-\[96px\]) {
+    min-inline-size: min(96px, var(--available-width, 100vw));
+  }
+  &:where(.fluent) :where(:is(
+    [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+    [data-slot="menubar-content"], [data-slot="select-content"]
+  ).min-w-36) {
+    min-inline-size: min(calc(36 * var(--spacing)), var(--available-width, 100vw));
+  }
+  &:where(.fluent) :where([data-slot="combobox-content"][class~="min-w-[calc(var(--anchor-width)+--spacing(7))]"]) {
+    min-inline-size: min(calc(var(--anchor-width) + 7 * var(--spacing)), var(--available-width, 100vw));
   }
 }
 
 .fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset] {
-  padding-inline: calc(var(--spacing) * 7) var(--space-x-sm);
+  padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
 }
 
 .fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"] {
   @layer components {
     overflow-wrap: anywhere;
-    &.py-1 { min-height: 32px; }
   }
 
   &[aria-haspopup="menu"] > svg.ml-auto:last-child {
-    width: 20px;
-    height: 20px;
     scale: var(--nova-arrow-scale);
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
   &:is([data-inset], .pl-7):not(.pr-8) {
-    padding-inline: calc(var(--spacing) * 7) var(--space-x-sm);
+    padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
   }
-  & > .absolute.left-1\.5 { left: auto; inset-inline-start: var(--space-x-sm); }
-}
-
-@layer components {
-  .fluent :is([data-slot="select-item"], [data-slot="combobox-item"]).py-1 {
-    min-height: 32px;
-  }
+  & > .absolute.left-1\.5 { left: auto; inset-inline-start: calc(var(--spacing) * 1.5); }
 }
 
 /* Nova renders Select's own text span as a single line by default. */
@@ -552,15 +524,24 @@
   overflow-wrap: anywhere;
 }
 
+/* Mirror physical option padding after the stock pair, before responsive overrides. */
+@utility fluent {
+  &:where(.fluent) :where(:is(
+    [data-slot="select-item"], [data-slot="combobox-item"],
+    [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
+    [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
+  ).pr-8.pl-1\.5) {
+    --tw-sort: color;
+    padding-inline: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8);
+  }
+}
+
 .fluent :is(
   [data-slot="select-item"], [data-slot="combobox-item"],
   [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
 ).pr-8 {
-  /* Mirror pr-8 and right-2 in the same units as the size-4 indicator. */
-  padding-inline: var(--space-x-sm) calc(var(--spacing) * 8);
-  &[data-inset] { padding-inline-start: calc(var(--spacing) * 7); }
-
+  &[data-inset] { padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 8); }
   & > .absolute.right-2 { right: auto; inset-inline-end: calc(var(--spacing) * 2); }
 }
 
@@ -634,62 +615,5 @@
       background-color: var(--colorSubtleBackground);
       color: var(--colorNeutralForegroundDisabled);
     }
-  }
-}
-
-/* Sort before directional and responsive utilities. */
-@utility fluent {
-  &:where(.fluent) :where(:is(.group\/button, .group\/toggle):not([data-slot$="dialog-footer"] > *, [data-slot="alert-action"] > *)) {
-    &:where(.h-7) { block-size: calc(6 * var(--spacing)); }
-    &:where(.h-9) { block-size: calc(10 * var(--spacing)); }
-  }
-  &:where(.fluent) :where([data-slot="button"].size-7) {
-    inline-size: calc(6 * var(--spacing));
-    block-size: calc(6 * var(--spacing));
-  }
-  &:where(.fluent) :where([data-slot="button"].size-9) {
-    inline-size: calc(10 * var(--spacing));
-    block-size: calc(10 * var(--spacing));
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where(:is(.group\/button, .group\/toggle).px-2\.5) {
-    &:where(.h-7) {
-      padding-inline-start: var(--space-x-sm);
-      padding-inline-end: var(--space-x-sm);
-    }
-    &:where(.h-8) {
-      padding-inline-start: var(--space-x-md);
-      padding-inline-end: var(--space-x-md);
-    }
-    &:where(.h-9) {
-      padding-inline-start: var(--space-x-lg);
-      padding-inline-end: var(--space-x-lg);
-    }
-  }
-  &:where(.fluent) :where([data-slot*="menu"][role="menuitem"].px-1\.5) {
-    padding-inline-start: var(--space-x-sm);
-    padding-inline-end: var(--space-x-sm);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where(.group\/button.gap-1\.5, .group\/toggle.gap-1:not(.h-7)) {
-    column-gap: var(--space-x-sm-nudge);
-  }
-  &:where(.fluent) :where(.group\/button.gap-1, .group\/toggle.h-7.gap-1) {
-    column-gap: var(--space-x-xs);
-  }
-}
-@utility fluent {
-  &:where(.fluent) :where([data-slot*="menu"][role="menu"], [data-slot="select-group"], [data-slot="combobox-list"]):where(.p-1) {
-    padding-inline: var(--space-x-xs);
-    padding-block: var(--space-y-xs);
-  }
-}
-
-@layer components {
-  .fluent [data-slot="button-group"] > .group\/button.h-7 { min-inline-size: 24px; }
-  .fluent :is([role^="menuitem"], [role="option"]) + :is([data-slot*="menu"][role^="menuitem"]:not([data-slot="menubar-trigger"]), [data-slot="select-item"], [data-slot="combobox-item"]) {
-    margin-block-start: var(--space-y-2xs);
   }
 }

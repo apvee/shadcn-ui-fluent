@@ -65,8 +65,8 @@
   }
 
   /* Match pr-8 so the label still clears the w-5 action at larger root sizes. */
-  .fluent [data-sidebar="menu-button"]:has(~ [data-sidebar="menu-action"]) {
-    padding-inline-end: calc(var(--spacing) * 8);
+  .fluent [data-sidebar="menu-button"].p-2:has(~ [data-sidebar="menu-action"]) {
+    padding-inline: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
   }
 }
 
@@ -87,8 +87,6 @@
 
   /* Nova's default outline arrows take the Fluent CarouselButton subtle appearance. */
   .fluent :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
-    border-radius: var(--borderRadiusMedium);
-
     &:not(:disabled, [aria-disabled="true"], :hover, :active) {
       background-color: var(--colorNeutralBackgroundAlpha);
     }
@@ -121,19 +119,11 @@
   }
 }
 
-/* Draw the indicator within the existing tab bounds. */
-.fluent [data-slot="tabs-list"][data-variant="line"] {
-  & > [data-slot="tabs-trigger"]::after {
-    inset: auto var(--space-x-xs) 0;
-    height: var(--strokeWidthThicker);
-    border-radius: var(--borderRadiusCircular);
-  }
-
-  &[data-orientation="vertical"] > [data-slot="tabs-trigger"]::after {
-    inset: var(--space-y-xs) auto;
-    inset-inline-start: 0;
-    height: auto;
-    width: var(--strokeWidthThicker);
+/* Mirror the default vertical indicator on the trailing edge in RTL. */
+@layer utilities {
+  .fluent [data-slot="tabs-list"][data-orientation="vertical"] > [data-slot="tabs-trigger"][class~="group-data-vertical/tabs:after:-right-1"]::after {
+    right: auto;
+    inset-inline-end: calc(-1 * var(--spacing));
   }
 }
 
@@ -148,10 +138,6 @@
   & > [data-slot="accordion-trigger-icon"] {
     margin-left: 0;
     margin-inline-start: auto;
-    &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-      width: 20px;
-      height: 20px;
-    }
   }
 
   /* Griffel's unlayered inline display otherwise wins over Nova's hidden utilities. */
@@ -171,11 +157,6 @@
 
 /* Match Nova's default divider utility so a custom separator can opt out. */
 .fluent [data-slot="breadcrumb-list"] [data-slot="breadcrumb-separator"][class~="[&>svg]:size-3.5"] {
-  & > svg:only-child:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-    width: 16px;
-    height: 16px;
-  }
-
   & > svg:only-child:not([dir], [transform], [class*="scale-"], [class*="rotate-"]) {
     scale: var(--nova-arrow-scale);
   }
@@ -203,10 +184,6 @@
 .fluent [data-slot="pagination-link"] {
   & > svg[data-icon="inline-start"]:first-child:has(+ span.hidden.sm\:block:last-child),
   & > span.hidden.sm\:block:first-child + svg[data-icon="inline-end"]:last-child {
-    &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-      width: 20px;
-      height: 20px;
-    }
     scale: var(--nova-arrow-scale);
   }
 }

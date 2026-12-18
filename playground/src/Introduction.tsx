@@ -31,9 +31,9 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
-          Fluent tokens set colors, typography, shadows and control spacing. Both providers share a
-          corner radius profile. Numeric Tailwind utilities keep their usual layout scale. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography. A few targeted CSS rules refine details like hover and pressed states.
-          The goal is a visual balance between Nova and Fluent, without aiming for a pixel-perfect match.
+          Base Nova sets control and icon sizes, padding and gaps. Numeric Tailwind utilities keep their usual scale.
+          Fluent tokens set colors, typography, shadows and corner radii, including the colors you see when you hover over or press a button.
+          Both providers share the same radius settings. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography.
         </p>
       </section>
 

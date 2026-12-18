@@ -17,10 +17,10 @@
 - Component styles now read Fluent tokens directly in place of 84 private aliases. When overriding brand colors locally, use [`data-token-boundary` or a nested `FluentProvider`](README.md#tokens-and-tailwind) to keep a Button’s resting color in sync with hover and pressed colors.
 - Simplified Field and Card state rules and restored Tailwind’s palette order. Derived shades mix weighted white or black with the same 500 anchors.
 - Keep unmodified Base Nova components, semantic colors, [15 modifiers, 17 typography roles and 17 custom utilities](README.md#class-reference). Tailwind generates the optional utilities used by the app. Nova remains available outside Fluent scope.
-- Form columns, button widths, responsive overlays and sidebar sizing stay under [application control](README.md#layout-and-responsive-classes).
-- Stock controls use [horizontal and vertical spacing tokens](README.md#spacing-and-motion) while numeric Tailwind utilities keep their scale. Small, default and large text Buttons are 24, 32 and 40 px high at a 16 px root size.
-- [Corner radii](README.md#corner-radii) now map `rounded-4xl` to `borderRadius5XLarge`. Badge uses the circular token. Cards, table cards and dialogs use their own surface defaults.
-- Stock fields use Fluent medium labels, compact hints and validation messages, and token-based insets for text and selection controls. The theme preserves Nova outside Fluent scopes.
+- Base Nova keeps its [control and icon sizes, padding and gaps](README.md#layout-and-responsive-classes), including field spacing and Card and Dialog layouts. Numeric Tailwind utilities keep their scale. Custom layouts can use [horizontal and vertical spacing tokens](README.md#spacing-and-motion).
+- Tables use Base Nova row sizing by default. Both [compact density classes](README.md#component-modifiers) support responsive overrides. Checkbox targets stay inside their cells.
+- [Corner radii](README.md#corner-radii) now map `rounded-4xl` to `borderRadius5XLarge`. Badge uses this mapping. Card, Dialog and AlertDialog use `rounded-xl`.
+- Stock fields use Fluent label, hint and validation typography.
 - Choose [registry installation](README.md#install-with-the-shadcn-cli) or the [local package archive](README.md#manual-installation-from-the-archive). Review aliases and mount the chosen provider in the application entry.
 - Native controls follow the color scheme of each Fluent scope and portal. The theme contains accessible Trace suffixes, centers standalone Pagination arrows and applies the choice font to Questionnaire shortcuts.
 - Toast now supports `fluent-toast-inverted` and `fluent-toast-fade`. Use the fade for a single notification. Selectable Cards use the theme’s action and disabled cursors.

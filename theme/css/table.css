@@ -1,22 +1,13 @@
-/* Use the row's natural minimum so cells can grow for content, padding and
-   empty states. A height utility on the row replaces the density default. */
+/* Only compact tables set a row minimum. Keep nested tables independent. */
 @layer components {
-  .fluent [data-slot="table"] > :is(thead, tbody, tfoot) > tr {
+  .fluent [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr {
     height: var(--nova-table-height);
-  }
-
-  /* Bare slots measure content without collapsed borders. Keep Tailwind's
-     border-box sizing whenever a cell has utility classes. */
-  .fluent [data-slot="table-cell"]:not([class]) {
-    height: inherit;
-    box-sizing: content-box;
   }
 
   /* Keep the expanded target within its own cell, including when padding
      or a larger checkbox moves the control close to the adjacent column. */
   .fluent :is([data-slot="table-head"], [data-slot="table-cell"]):has(> [data-slot="checkbox"]:first-child) {
     width: max(44px, var(--spacing) * 11);
-    box-sizing: border-box;
     overflow: clip;
 
     &[data-slot="table-cell"] { height: max(32px, var(--spacing) * 8); }
@@ -50,7 +41,7 @@
 }
 
 @utility fluent {
-  &:where(.fluent) :where([data-slot="table-head"][aria-sort] > [data-slot="button"].h-8) {
+  &:where(.fluent) :where([data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small) > * > tr > [data-slot="table-head"][aria-sort] > [data-slot="button"].h-8) {
     block-size: auto;
     min-block-size: var(--nova-table-height);
   }
@@ -74,8 +65,6 @@
 }
 
 .fluent [data-slot="table"] {
-  --nova-table-height: 44px;
-  --nova-table-stroke: var(--stroke-thin);
   color: var(--foreground);
   font-size: var(--text-sm);
   line-height: var(--text-sm--line-height);
@@ -86,14 +75,16 @@
 
   &.fluent-table-extra-small {
     --nova-table-height: 24px;
-    --nova-table-stroke: 0px;
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
+
+    & > * > [data-slot="table-row"] { border-bottom-width: 0; }
+    & > [data-slot="table-footer"] { border-top-width: 0; }
   }
 }
 
 .fluent [data-slot="table-row"] {
-  border-bottom: var(--nova-table-stroke) solid var(--colorNeutralStroke2);
+  border-bottom-color: var(--colorNeutralStroke2);
 
   &:hover {
     background-color: var(--colorSubtleBackground);
@@ -145,19 +136,7 @@
   font-weight: var(--font-weight-normal);
   color: inherit;
 
-  /* The trailing sort glyph is smaller than a standard Button icon. */
-  &[aria-sort] > [data-slot="button"] {
-    & > svg:last-child, & > span:last-child:not([class], [style], [data-slot]) > svg:only-child {
-      &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
-        width: 12px;
-        height: 12px;
-      }
-    }
-  }
-
   &[aria-sort] > [data-slot="button"]:not(:disabled) {
-    border: 0;
-    border-radius: 0;
     font: inherit;
     color: inherit;
     background-color: var(--colorSubtleBackground);
@@ -174,7 +153,6 @@
 
     &:focus-visible {
       box-shadow: none;
-      border-radius: var(--borderRadiusMedium);
       outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
       outline-offset: calc(-1 * var(--stroke-thick));
     }
@@ -182,7 +160,7 @@
 }
 
 .fluent [data-slot="table-footer"] {
-  border-top: var(--nova-table-stroke) solid var(--colorNeutralStroke2);
+  border-top-color: var(--colorNeutralStroke2);
   background-color: var(--secondary);
 }
 

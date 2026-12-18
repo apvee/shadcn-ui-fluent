@@ -49,10 +49,10 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 134,900 | 135,000 |
-| Minified | 109,946 | 110,000 |
-| gzip level 9 | 16,798 | 17,000 |
-| Brotli quality 11 | 14,489 | 15,000 |
+| UTF-8 source | 122,096 | 135,000 |
+| Minified | 99,661 | 110,000 |
+| gzip level 9 | 14,985 | 17,000 |
+| Brotli quality 11 | 12,948 | 15,000 |
 
 Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
 
@@ -68,7 +68,7 @@ The original provider benchmark preceded the mixed-direction CSS changes. This l
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 361,090 minified bytes, 50,566 gzip and 38,436 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build has 13,910 bytes of headroom. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 348,066 minified bytes, 48,723 gzip and 36,990 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build has 26,934 bytes of headroom. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 
@@ -111,15 +111,17 @@ Inspect `dist/validation/changes.json` for unexpected differences and `dist/cons
 
 ## Layout review
 
-The application controls external sizes, responsive behavior and alignment across controls. Use the components layer for defaults where possible. Retain scoped exceptions for internal geometry, focus, clipping and collision prevention. Keep optional Tailwind utilities under `fluent-*`. The shared `@utility fluent` registration is reserved for stock sizing. Use `&:where(.fluent) :where(...)` so a variant such as `md:fluent` cannot apply part of the theme to an unscoped control. Test the order of the stock size, logical default and responsive replacement against the pinned compiler. Avoid substring checks on class names to infer whether a block controls layout. Check stock controls inside their real parents and exercise explicit base, directional and responsive utilities.
+Base Nova and the application own sizes, spacing, layout and variant selection. Map named radii to provider tokens. Leave numeric and arbitrary Tailwind utilities alone. A change from `h-7` to `h-[28px]` at a 16 px root must preserve button padding and type. Never infer a control variant from a height class. Test equivalent utilities and the combined result of `cn()` with [geometry probes](playground/scripts/geometry.test.ts).
+
+Keep geometric exceptions narrow and test the failure they address. Examples include translating physical offsets in RTL, containing a checkbox target, keeping a popup within available space and letting long actions wrap. Table density is an explicit opt-in. Prefer the components layer for defaults and keep optional utilities under `fluent-*`. Use `&:where(.fluent) :where(...)` so a variant such as `md:fluent` cannot apply part of the theme to an unscoped control. Test the order of the stock size, logical default and responsive replacement against the pinned compiler. Avoid substring checks on class names to infer whether a block controls layout. Check stock controls inside their real parents and exercise explicit base, directional and responsive utilities.
 
 Keep Fluent control fixes in the distributed stylesheets. Reproduce each fix in a consumer fixture without the catalog styles, then check the Playground in both skins. Preserve the stock Nova baseline. Local CSS handles catalog layout and the Nova document’s dark color scheme. The [ownership tests](playground/scripts/theme.test.mjs) check local CSS selectors and flag Tailwind variants that depend on the catalog wrapper. For custom markup, use `not-in-[.fluent]:` when an ordinary Tailwind utility would override the Fluent treatment. Check copied examples outside the wrapper, including body portals, keyboard focus and reduced motion.
 
-Keep numeric Tailwind spacing independent of Fluent theme density. Test both axes with different custom values. Verify that directional and responsive utilities still win on stock controls. Use the same [radius profile](theme/src/radius-tokens.ts) in both providers and the Playground.
+Test explicit horizontal and vertical spacing aliases with different custom values. The physical padding resets for RTL add-ons and options rely on Tailwind’s internal `--tw-sort` ordering. Recheck responsive overrides in the compiled CSS after compiler upgrades. Verify that directional and responsive utilities still win on stock controls. Use the same [radius profile](theme/src/radius-tokens.ts) in both providers and the Playground.
 
 The browser suite includes [layout probes](playground/scripts/layout.test.ts) and [composition tests](playground/scripts/composition.test.ts) with compiled Tailwind classes, merged class names and pointer checks. For additional engines with their Playwright binaries installed, run `(cd playground && PLAYGROUND_BASE=/shadcn-ui-fluent/ LAYOUT_BROWSER=firefox node --test scripts/layout.test.ts scripts/composition.test.ts scripts/*geometry.test.ts)` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20, 24 and 32 px.
 
-The layout review against `7ee0929` retired 14 slot-to-sheet associations for field composition, button groups and footer dimensions, header gaps, markers and alert actions. It added the inset Menubar label for RTL. The stabilization review added two AlertAction associations for the grid and button wrapping. The cursor review added six associations. The control review added Card, TraceTitle, QuestionnaireChoiceShortcut, ToastDescription and ToastClose. The field typography review adds FieldDescription to `fields.css`. The geometry review adds five associations in actions (AlertAction, Button, SelectGroup, ComboboxList and MenubarTrigger), three in feedback (TooltipContent, PopoverContent and HoverCardContent) and CardHeader in surfaces. The 223 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
+The geometry cleanup removed 16 slot-to-sheet associations across actions, feedback, fields and surfaces. The 207 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
 
 ## Theme overrides
 

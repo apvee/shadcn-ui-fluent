@@ -435,19 +435,19 @@ For example, keep a copied `Button` intact. Put a status class on its adjacent m
 
 ### Layout and responsive classes
 
-The application owns the layout of a copied block. Keep the Base Nova component source intact. Set field orientation on `Field`, shared columns on the parent and responsive widths on the element being sized. Fluent supplies the visual treatment, including typography, so text may wrap differently across themes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
+Base Nova sets control sizes, icon sizes, padding and gaps. Fluent maps colors, typography, shadows and [corner radii](#corner-radii) to the provider’s tokens. Text can wrap differently when the font changes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
 
-Numeric utilities such as `gap-2`, `p-3`, `-mt-8` and `h-8` still use Tailwind’s `--spacing`. Inside `.fluent`, the theme adjusts specific stock controls. At a 16 px root font size, plain text Buttons with the web themes use these defaults.
+Numeric utilities such as `gap-2`, `p-3`, `-mt-8`, `h-8` and `size-4` use Tailwind’s `--spacing`. With its default scale and a 16 px root font size, plain text Buttons in the pinned Base Nova version have these dimensions in both themes.
 
 | Button size | Height | Horizontal padding per side | Content gap |
 |---|---:|---:|---:|
-| Small (`sm`) | 24 px | 8 px | 4 px |
-| Medium (`default`) | 32 px | 12 px | 6 px |
-| Large (`lg`) | 40 px | 16 px | 6 px |
+| Small (`sm`) | 28 px | 10 px | 4 px |
+| Medium (`default`) | 32 px | 10 px | 6 px |
+| Large (`lg`) | 36 px | 10 px | 6 px |
 
-Button heights scale with the root font size. Padding and gaps follow the [provider’s spacing tokens](#spacing-and-motion). Use explicit classes such as `md:h-12 md:pr-5` for responsive adjustments. Check icon alignment, target sizes and popup placement after changing spacing.
+Use classes such as `md:h-12 md:pr-5` for responsive adjustments. To make a custom layout follow the [provider’s spacing tokens](#spacing-and-motion), opt in with classes such as `px-(--space-x-md)`. Check icon alignment, target sizes and popup placement after changing spacing.
 
-Inside Fluent, stock vertical fields use the medium label and Caption 1 for hints and validation messages. With the web themes, labels use 14 px type on a 20 px line, hints and errors use 12 px on a 16 px line, and the gap between parts is 2 px. Inputs and textareas keep their larger mobile type. Set the space between separate fields on `FieldGroup`.
+With the Fluent web themes, field labels use 14 px type on a 20 px line. Hints and validation messages use 12 px type on a 16 px line. Inputs and textareas keep their larger mobile type. Base Nova sets `gap-2` on `Field` and `gap-0.5` on `FieldContent`. Set field orientation on `Field` and shared columns and spacing between fields on `FieldGroup`.
 
 ```tsx
 <DialogContent className="md:max-w-2xl">
@@ -472,7 +472,7 @@ Inside Fluent, stock vertical fields use the medium label and Caption 1 for hint
 
 - **Forms.** A horizontal field shares space with its label. A responsive field stacks below its field group breakpoint. Use a shared grid or matching trigger widths if different controls must align. Selects can size to their content.
 - **Cursors.** Within `.fluent`, enabled buttons, menu items, options, choice controls, sliders and their supported action labels show a pointer. The same rules cover popup actions such as the Dialog close icon. Text fields keep the text cursor and context menu targets use the context menu cursor. Use semantic controls and real disabled or read-only states. Drag, resize and other explicit cursor utilities take precedence over ordinary action defaults. For a custom label outside the stock field structure, check the associated control and set its cursor explicitly if needed.
-- **Actions.** Dialog and AlertDialog footers allow stock text buttons to grow for translated labels. Add `md:h-12` to increase the height on wider screens. For a smaller button, also set the minimum, for example `md:h-7 md:min-h-7`. Keep enough room for every translation.
+- **Actions.** In Dialog and AlertDialog footers and in Alert actions, stock button heights act as minimums so long labels can wrap. Use the Button `size` prop or a responsive utility such as `md:h-12`. To shrink an action at a breakpoint, set both utilities, for example `md:h-7 md:min-h-7`. Check the longest translation at narrow widths.
 - **Alerts.** Use `AlertAction` for a button or badge. Fluent reserves a column for the action and lets long labels wrap. For a group of actions, use a wrapping container inside `AlertDescription`.
 - **Overlays.** Use `w-40 md:min-w-80` on a context menu for a wider desktop minimum. For a right Sheet use `data-[side=right]:md:w-96`. A fixed minimum such as `min-w-md` can exceed a mobile viewport. Prefer a responsive maximum such as `sm:max-w-md` on DialogContent.
 - **Pagination.** For icon-only navigation, pass `size="icon"` and `text=""` to `PaginationPrevious` and `PaginationNext`. Keep their accessible labels. The theme centers both arrows when the label is empty or hidden on small screens.
@@ -499,13 +499,13 @@ Apply the literal name through `className` on the receiving component. For field
 | Control or group | `fluent-field-filled-lighter` | Use the base fill (`--background`) against a contrasting host |
 | Control or group | `fluent-field-filled-darker` | Use the muted fill (`--muted`) for greater separation |
 | Table | `fluent-table-card` | Put the elevated surface on the scroll container |
-| Table | `fluent-table-small` | Compact rows with 34 px minimum content height |
-| Table | `fluent-table-extra-small` | Dense rows with 24 px minimum content height, 12/16 px text and no row separators |
+| Table | `fluent-table-small` | Compact rows with a 34 px minimum height |
+| Table | `fluent-table-extra-small` | Dense rows with a 24 px minimum height, 12/16 px text and no row separators |
 
 - **Alert** defaults to neutral unless destructive. Choose the announcement role according to urgency. A color change does not change semantics.
 - **Card** defaults to filled. Keep the stock size prop. For link feedback, make the Card a direct child of an anchor with `href`. For selection, add `relative` on Card and `data-card-selection` on its native checkbox. The marker is presence-based. Remove it to opt out. Keep selectable Cards as siblings because an ancestor Card sees descendant state.
 - **Fields** default to outline. Place the class on Input, Textarea, InputGroup, ComboboxInput, NativeSelect or SelectTrigger. Use InputGroup for compound frames. ComboboxInput forwards the class to the group and NativeSelect to the wrapper. Both filled variants hide the resting stroke outside forced colors. Multiline fields keep the outline if given underline.
-- **Table** defaults to flat and medium, with 44 px minimum content height. Combine the card surface with one density on Table. For simultaneous parent and child expansion keep the parent trigger within two wrappers of its cell.
+- **Table** defaults to a flat surface. Base Nova sets `h-10` on headers and `p-2` on cells. Content, padding and checkbox targets can make rows taller. Combine the card surface with either compact density on Table. For simultaneous parent and child expansion keep the parent trigger within two wrappers of its cell.
 
 ```tsx
 <>
@@ -525,7 +525,7 @@ Use separate Cards for navigation and selection. Wrap the checkbox in its label 
 
 ```tsx
 <>
-  <a href="/reports" className="block rounded-xl in-[.fluent]:rounded-sm fluent-focus">
+  <a href="/reports" className="block rounded-xl fluent-focus">
     <Card className="fluent-card-subtle">
       <CardContent>Open reports</CardContent>
     </Card>
@@ -672,12 +672,13 @@ These are the web theme values with [Document or Section](#themes-and-mode) or a
 | `rounded-3xl` | `--borderRadius4XLarge` | 24 px |
 | `rounded-4xl` | `--borderRadius5XLarge` | 32 px |
 
-Some stock components use their own defaults inside Fluent.
+The pinned Base Nova components use these utilities inside Fluent.
 
-- Badge uses `--borderRadiusCircular` for a pill. The Progress track and indicator share a 4 px radius.
-- Card uses 4 px corners with 12 px insets and gaps. With `size="sm"`, these become 2 px corners with 8 px insets and gaps. Headers, footers and flush images follow the outer corners.
-- `fluent-table-card` rounds the scroll container to 4 px at medium density and 2 px at small and extra-small densities.
-- Dialog and AlertDialog use 8 px corners, 24 px insets and an 8 px gap. Footers reach the outer edges.
+- Badge uses `rounded-4xl` for a pill. The Progress track uses `rounded-full`.
+- Card uses `rounded-xl` at both sizes. Its `--card-spacing` sets the main gap and content insets to four Tailwind spacing units by default and three with `size="sm"`.
+- Dialog and AlertDialog use `rounded-xl`, `p-4` and `gap-4`. Their footers reach the outer edges.
+
+The optional `fluent-table-card` surface rounds the scroll container to 4 px by default and 2 px with either compact density.
 
 ### Spacing and motion
 

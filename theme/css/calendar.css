@@ -98,11 +98,6 @@
     line-height: var(--text-xs--line-height);
   }
 
-  & :is(.rdp-button_previous, .rdp-button_next) > svg.size-4 {
-    width: min(20px, 100%);
-    height: min(20px, 100%);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     & [data-day] { transition-duration: 0s; }
   }

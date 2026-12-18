@@ -192,23 +192,17 @@ test("Fluent preserves application sizing, directional spacing and responsive va
       });
     }, { scope, props: fixtures.map(f => f[2]) });
     const nova = await read("");
-    const expected = structuredClone(nova);
     if (width < 768) {
       // Stock medium insets and two mobile text lines. The md: replacements win above.
       assert.deepEqual(nova[9], ["input", "10px"]);
       assert.deepEqual(nova[10], ["textarea", "64px"]);
-      expected[5] = ["button", "40px", "24px"];
-      expected[6] = ["button", "40px", "40px"];
-
-      expected[9] = ["input", "12px"];
-      expected[10] = ["textarea", "60px"];
     }
     if (width >= 768) {
       assert.deepEqual(nova[0], ["dialog-content", "672px", "0px", "48px"]);
       assert.deepEqual(nova[1], ["dialog-footer", "16px", "16px"]);
       assert.deepEqual(nova[11], ["select-trigger", "64px"]);
     }
-    assert.deepEqual(await read("fluent"), expected, `Consumer styles at ${width}px`);
+    assert.deepEqual(await read("fluent"), nova, `Consumer styles at ${width}px`);
   }
 });
 
@@ -304,6 +298,11 @@ test("RTL menu indicators and sidebar actions stay clear of labels", async () =>
       return [label.getBoundingClientRect().left - check.getBoundingClientRect().right,
         text.getBoundingClientRect().left - action.getBoundingClientRect().right];
     }, rem);
+    const padding = await page.locator("[data-sidebar=menu-button]").evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.paddingInlineStart, s.paddingInlineEnd];
+    });
+    assert.deepEqual(padding, [rem / 2 + "px", 2 * rem + "px"]);
     assert.ok(gaps.every(gap => gap >= 0), `Overlap at ${rem}px root, gaps ${gaps}`);
   }
 });
