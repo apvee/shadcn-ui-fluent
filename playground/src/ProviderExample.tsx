@@ -24,7 +24,8 @@ export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
           <CardHeader>
             <CardTitle>Inherited tokens</CardTitle>
             <CardDescription>
-              The dialog and menu use this section’s colors, even when the catalog uses Nova.
+              The dialog and menu inherit this section’s colors, fonts and spacing through their portal,
+              even when the catalog uses Nova.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">

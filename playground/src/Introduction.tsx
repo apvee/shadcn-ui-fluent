@@ -31,7 +31,9 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
-          Base Nova sets control and icon sizes, padding and gaps. Numeric Tailwind utilities keep their usual scale.
+          Base Nova chooses the layout classes. In browsers with CSS length division, numeric padding, margins
+          and gaps at the <a href={`${repository}/blob/main/README.md#spacing-and-motion`}>ten mapped steps</a> follow
+          the horizontal and vertical Fluent tokens. Tailwind still sets control and icon sizes.
           Fluent tokens set colors, typography, shadows and corner radii, including the colors you see when you hover over or press a button.
           Both providers share the same radius settings. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography.
         </p>
@@ -58,7 +60,8 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
         </p>
         <p>
           Keep your Base Nova <code>components.json</code>. Tailwind utilities such as
-          <code> bg-primary</code> use the current theme. Keep independent Nova content outside Fluent scope.
+          <code> bg-primary</code> use the current theme. External CSS can read the same color
+          through <code>var(--color-primary)</code>. Keep independent Nova content outside Fluent scope.
         </p>
       </section>
 
@@ -77,7 +80,8 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
       <section>
         <h2>Share a palette with FluentProvider</h2>
         <p>
-          If your app already uses Fluent UI React, keep that provider. Apply the
+          If your app already uses Fluent UI React, keep that provider. Spread
+          <code> SHADCN_FLUENT_RADIUS_TOKENS</code> last into its theme to match the catalog. Apply the
           <code> fluent</code> class to its root and synchronize <code>dark</code> with the palette.
           For portals outside the root, share the provider’s theme class with the portal destination.
           See the <a href={`${repository}/blob/main/README.md#wrap-the-app-in-fluentprovider`}>React and portal setup</a>.

@@ -73,7 +73,7 @@ The reference is generated locally before development and production builds. No 
 
 ## Theme classes in the Playground
 
-The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. The appearance control sets `dark`. The distributed theme sets the browser color scheme in each Fluent scope. The catalog supplies the dark browser fallback for Nova.
+The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. Both Fluent and Base UI follow the document direction. The appearance control sets `dark`. The distributed theme sets the browser color scheme in each Fluent scope. The catalog supplies the dark browser fallback for Nova.
 
 Keep Fluent control styling in the distributed theme. The Playground owns the preview layout, catalog navigation and document appearance. Loading placeholders respect reduced motion in both skins. The examples preserve stock Nova control behavior, including indeterminate Progress. Use `fluent-toast-inverted` and `fluent-toast-fade` on Toast for the optional surface and single-notification animation.
 
@@ -152,7 +152,9 @@ Nova uses the neutral preset, Geist, Lucide, default radius, default menu and su
 
 The catalog [merges `SHADCN_FLUENT_RADIUS_TOKENS` last](src/providerThemes.ts) to match Document and Section. At a 16 px root font size, compare the [corner radii](../README.md#corner-radii) from `xs` through `4xl`. Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 32 px. The base radius changes from 10 to 8 px. On Button, check 6 px corners for XS and Small and 8 px for Default and Large. The stock Badge keeps a pill shape.
 
-Compare [Button sizes](../README.md#layout-and-responsive-classes) at the same root size in both skins. Small, default and large text buttons should measure 28, 32 and 36 px high. Check that icons keep their utility sizes and that Card and Dialog retain their padding and gaps. Ordinary numeric layout utilities keep the Tailwind scale. Use [axis tokens](../README.md#spacing-and-motion) when a custom example should track the provider’s horizontal and vertical spacing.
+Compare [Button sizes](../README.md#layout-and-responsive-classes) at the same root size in both skins. Small, default and large text buttons should measure 28, 32 and 36 px high. Check that icons keep their utility sizes and that Card and Dialog retain their padding and gaps. The [directional spacing scale](../README.md#spacing-and-motion) reads ten pixel tokens per axis. In browsers with CSS length division, `gap-3` reads horizontal M for columns and vertical M for rows, scaled with the root font. Explicit `px-(--space-x-md)` uses the exact provider value. Structural classes such as `h-8`, arbitrary values and the Card’s own `--card-spacing` stay under application control.
+
+Run `pnpm test:parity` after the workspace build to include the provider, compiled token, spacing and isolated section fixtures. These exercise direct aliases, asymmetric themes, external components, Streamdown and the fallback to ordinary Tailwind spacing.
 
 ## Edit and verify
 
@@ -195,8 +197,16 @@ After checks pass on a push to `main`, GitHub Actions publishes only `playground
 
 ### Narrow layouts and token changes
 
-Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. At 768px verify that the catalog and header actions remain accessible in both skins. The secondary shadcn/ui wordmark appears from the native `lg` breakpoint.
+Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. Compare 767 and 768 px in both skins with 16, 20 and 32 px root fonts. The catalog allocates a 15 rem column when 38 rem remains for content. Below that width, **Open catalog** opens a sheet. The header wraps and its own container reveals the shadcn/ui wordmark at 60 rem.
+
+Check both directions at actual browser zoom. Open search with Ctrl+K or Cmd+K, type a filter and resize across the 53 rem boundary. Confirm the search survives, the arrow keys move focus and Escape returns to the trigger after clearing the filter and closing the sheet. Check that the header actions remain reachable and that wide examples scroll inside their previews.
 
 In **Carousel → Plugin**, activate Next with the keyboard at 320, 390 and 768 px. Verify that Previous is visible and receives focus. In **Dialog → Chat Settings**, confirm that Close and all four General selectors stay inside the viewport.
 
 In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Check both primary buttons at rest, on hover and when pressed. The dialog should follow the theme of its portal destination. Verify that the note and focus stay intact and Escape returns focus to the trigger.
+
+## Keyboard and narrow-screen checks
+
+At a 32 px root size, scroll the calendar inside **With Presets** to reach both ends of a week. In **Questionnaire → Resume**, verify that Reset changes, Previous and Next remain separate. The distributed theme handles these two cases. Wide examples can still scroll inside their preview.
+
+Two behaviors in the pinned originals need separate checks on upgrade. Calendar Single can update the focused-day marker without moving DOM focus when pressing an arrow. Selecting a day can rebuild the grid and return focus to the document. Dismissing a Toast with Escape from its close button can also leave focus on the document. Verify the actual active element as well as the visible highlight.

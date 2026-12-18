@@ -66,7 +66,7 @@ export const extensions: Record<string, Extension[]> = {
   card: [
     {
       target: "Card", kind: "class", axis: "Surface", values: ["fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle"],
-      description: "Omit for Filled. The size prop controls spacing. Both sizes use rounded-xl.",
+      description: "Omit for Filled. The size prop sets --card-spacing to four Tailwind units by default and three for sm. Both sizes use rounded-xl.",
       example: '<Card className="fluent-card-outline" size="sm">…</Card>',
     },
     {

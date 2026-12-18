@@ -52,6 +52,8 @@ Serve only `dist/section.css`. Keep the output beside its input for relative ass
 
 The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present.
 
+The script accepts the theme’s generated `space-x-*` and `space-y-*` scopes inside CSS feature queries. It anchors the spacing container to the section while keeping the inner `:scope` bound to that container. Only the expected direct-child margin and reverse declarations are allowed. A nested section starts its own scope. If the build reports `Unsupported nested @scope`, use the matching script and stylesheet versions and inspect the compiled selector. Keep unrelated nested scopes out of this build. Removing the scope limit can leak styles across widgets.
+
 Use simple keyframe identifiers such as `sales-spin`. The script rejects animation keywords such as `linear` and `infinite` as names because a shorthand may also use them for timing or repetition. Keep references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
 
 ## Mount each widget
@@ -77,7 +79,7 @@ export function mountSales(element: HTMLElement, prefix: string) {
 
 Section applies the [shared radius overrides](../README.md#themes-and-mode) to the widget and its portal. Native Fluent UI controls inside the section also see those values. Keep host controls that need their original theme outside the section. For a [direct FluentProvider](../README.md#reuse-an-existing-fluentprovider), spread `SHADCN_FLUENT_RADIUS_TOKENS` last to match Section.
 
-Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Base Nova’s [control sizes and spacing](../README.md#layout-and-responsive-classes) use Tailwind’s numeric scale. With the default scale, changing the host’s root font size also changes `h-8`, `size-4` and `gap-2` inside the widget and its portal. Use [axis tokens](../README.md#spacing-and-motion) such as `px-(--space-x-md) py-(--space-y-md)` for padding that follows the widget theme.
+Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Tailwind still sets `h-8` and `size-4`. For [mapped spacing steps](../README.md#spacing-and-motion) use pixel lengths for all ten Fluent tokens on each axis. With `spacingHorizontalM: "15px"` and `spacingVerticalM: "9px"`, `gap-3` produces a 15 px column gap and a 9 px row gap at a 16 px root in both the section and its portal. The host’s root font scales these numeric values. Browsers without CSS length division retain Tailwind’s spacing. For exact provider lengths use `px-(--space-x-md) py-(--space-y-md)`.
 
 Set `dir="ltr"` or `dir="rtl"` where direction changes. The theme uses logical properties and inherited values for icons and alignment. The section transform also rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check both button groups and calendar navigation inside a section with the opposite direction from the host.
 
@@ -95,4 +97,4 @@ node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.cs
 node scripts/fixtures/section/browser.mjs
 ```
 
-Pass `webkit` or `firefox` to the last command to select another installed browser. To test a different compatible React version, set `SECTION_REACT_ROOT` to the directory containing the matching `react` and `react-dom` packages before rebuilding the fixture. The browser check measures host styles, nested light and dark utilities, stock Button and Spinner styles, popup placement in the dedicated destination, live theme changes, keyboard focus and cleanup in both disposal orders.
+Pass `webkit` or `firefox` to the last command to select another installed browser. To test a different compatible React version, set `SECTION_REACT_ROOT` to the directory containing the matching `react` and `react-dom` packages before rebuilding the fixture. The browser check measures host styles, nested light and dark utilities, stock Button and Spinner styles, asymmetric spacing and its browser fallback, popup placement in the dedicated destination, live theme changes, keyboard focus and cleanup in both disposal orders.

@@ -36,6 +36,8 @@ export default function TypographyGuide({ skin, mode, activeAccent }: Pick<Playg
       <p className="max-w-prose text-sm">
         Choose a tag for its meaning and copy a role for its appearance.
         Each sample shows the current size, line height and weight.
+        In Fluent scopes, the default text and monospace fonts follow the provider.
+        The roles preserve your letter spacing and font features.
         {skin === "nova" && " In Nova the class has no effect. Switch to Fluent Design to apply the roles."}
       </p>
       <code className="block text-sm [overflow-wrap:anywhere]">{'<h2 className="fluent-type-large-title">Project settings</h2>'}</code>

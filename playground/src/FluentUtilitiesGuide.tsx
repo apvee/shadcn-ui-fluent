@@ -150,9 +150,16 @@ export function StorageReport() {
         <p className="my-3">
           Prefer semantic colors like <code>bg-muted text-foreground</code> for information and
           <code> text-muted-foreground</code> for secondary text. Read <code>var(--primary)</code> for
-          the primary fill. A Tailwind compiler mapping may have no corresponding DOM variable.
+          the primary fill. In Fluent scopes, the 53 managed aliases also work in CSS.
+          For example, <code>var(--color-primary)</code> reads the same fill.
           Inside Fluent, read case-sensitive native tokens such as <code>var(--colorBrandBackground)</code>.
           Supply <code>--colorBrandBackground</code> at a boundary to change that fill.
+        </p>
+        <p className="my-3">
+          With CSS length division, <code>gap-3</code> reads horizontal and vertical M independently.
+          Use pixel lengths for all 20 Fluent spacing tokens. Numeric steps scale with the root font.
+          Use <code>px-(--space-x-md)</code> for the exact horizontal M value.
+          Tailwind supplies unmapped steps, structural sizes and the fallback in older browsers.
         </p>
         <pre><code>{`<label className="block">
   Reference

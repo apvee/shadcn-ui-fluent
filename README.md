@@ -2,7 +2,7 @@
 
 [Install](#install-into-an-existing-base-nova-app) · [Providers](#wrap-the-app-in-fluentprovider) · [Next.js](#server-rendering-with-nextjs-app-router) · [SPFx](#multiple-roots-and-sharepoint-framework) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [Migration](#migrating-from-pre-v1)
 
-Apply Fluent Design to unmodified **Base Nova** components with Tailwind CSS 4. Microsoft’s `FluentProvider` supplies the theme. Keep your existing components, application state and theme selector. The CSS maps the provider’s variables to shadcn colors, typography, surfaces and interaction states.
+Apply Fluent Design to unmodified **Base Nova** components with Tailwind CSS 4. Microsoft’s `FluentProvider` supplies the theme. Keep your existing components, application state and theme selector. The CSS maps the provider’s variables to semantic colors, typography, elevation, [directional spacing](#spacing-and-motion) and interaction states.
 
 | Application | Choose |
 |---|---|
@@ -18,6 +18,7 @@ Once installed, keep writing ordinary components such as `<Button>Save changes</
 - Compile the registry TSX with the automatic JSX runtime or a framework that handles preserved JSX. The archive ships compiled ESM for applications using classic JSX.
 - Use Tailwind CSS 4 (tested with 4.3.5), Base UI 1.9.0 and Fluent UI React v9 (`@fluentui/react-components` 9.75.3). The package peer ranges are `~1.9.0` for Base UI, `^9.75.3` for Fluent and `^18.3.1 || ^19.0.0` for React and React DOM.
 - Keep one resolved copy of each runtime and its contexts within the app. In particular, the section and its controls must resolve the same Base UI modules. Use matching React types. Check with `npm ls react react-dom @base-ui/react @fluentui/react-components` or your package manager’s equivalent.
+- Use a browser with CSS `color-mix()` in OKLab for derived shades. Custom numeric spacing needs CSS typed arithmetic. Sibling spacing also needs `@scope`. Browsers missing these features keep the corresponding Tailwind spacing. The [embedded stylesheet](docs/embedded.md) requires `@scope` with scope limits for isolation.
 
 ## Install into an existing Base Nova app
 
@@ -435,9 +436,9 @@ For example, keep a copied `Button` intact. Put a status class on its adjacent m
 
 ### Layout and responsive classes
 
-Base Nova sets control sizes, icon sizes, padding and gaps. Fluent maps colors, typography, shadows and [corner radii](#corner-radii) to the provider’s tokens. Text can wrap differently when the font changes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
+Base Nova chooses the classes for control sizes, icon sizes, padding and gaps. Fluent supplies the values for [mapped spacing steps](#spacing-and-motion), colors, typography, shadows and [corner radii](#corner-radii). Text can wrap differently when the font changes. Tailwind still owns structural sizing, container sizes and breakpoints.
 
-Numeric utilities such as `gap-2`, `p-3`, `-mt-8`, `h-8` and `size-4` use Tailwind’s `--spacing`. With its default scale and a 16 px root font size, plain text Buttons in the pinned Base Nova version have these dimensions in both themes.
+With the default Tailwind scale, standard Fluent web themes and a 16 px root font size, plain text Buttons in the pinned Base Nova version have these dimensions in both skins.
 
 | Button size | Height | Horizontal padding per side | Content gap |
 |---|---:|---:|---:|
@@ -445,7 +446,7 @@ Numeric utilities such as `gap-2`, `p-3`, `-mt-8`, `h-8` and `size-4` use Tailwi
 | Medium (`default`) | 32 px | 10 px | 6 px |
 | Large (`lg`) | 36 px | 10 px | 6 px |
 
-Use classes such as `md:h-12 md:pr-5` for responsive adjustments. To make a custom layout follow the [provider’s spacing tokens](#spacing-and-motion), opt in with classes such as `px-(--space-x-md)`. Check icon alignment, target sizes and popup placement after changing spacing.
+Use classes such as `md:h-12 md:pr-5` for responsive adjustments. Check icon alignment, target sizes and popup placement after changing spacing. A wider custom theme can make a fixed-width row overflow. Allow wrapping or provide a scrollable region with keyboard access.
 
 With the Fluent web themes, field labels use 14 px type on a 20 px line. Hints and validation messages use 12 px type on a 16 px line. Inputs and textareas keep their larger mobile type. Base Nova sets `gap-2` on `Field` and `gap-0.5` on `FieldContent`. Set field orientation on `Field` and shared columns and spacing between fields on `FieldGroup`.
 
@@ -637,7 +638,7 @@ For a native toggle, expose state through the button and retain a visible cue. H
 
 ## Tokens and Tailwind
 
-Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to an 8 px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500 and derived OKLab mixes in supporting browsers.
+Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to an 8 px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500. Mixing the anchors with white or black in OKLab gives 11 shades per family, 286 in all. Absolute white and black retain Tailwind’s `#fff` and `#000` defaults, including in dark mode. Use semantic pairs such as `bg-background text-foreground` for surfaces that change with the theme. Check contrast for each actual foreground and background pair.
 
 | Need | Example |
 |---|---|
@@ -683,18 +684,68 @@ The optional `fluent-table-card` surface rounds the scroll container to 4 px by 
 
 ### Spacing and motion
 
-Use explicit axis tokens when a custom layout should follow the provider. For example, `px-(--space-x-md) py-(--space-y-md)` uses `--spacingHorizontalM` and `--spacingVerticalM`. A custom theme can change these independently. Use `gap-x-(--space-x-sm) gap-y-(--space-y-sm)` for the corresponding column and row gaps.
+Inside `.fluent`, Tailwind 4 compiles the original padding, margin, gap and sibling spacing classes against two independent Fluent axes. This also works for external registry components and Streamdown when their class names are in the app’s Tailwind scan. Precompiled third-party styles, inline lengths and custom CSS keep their own rules. The theme uses native `@utility` definitions and CSS feature queries. The existing stylesheet import is sufficient.
+
+```tsx
+import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
+import { webLightTheme } from "@fluentui/react-components"
+
+const customTheme = {
+  ...webLightTheme,
+  spacingHorizontalM: "15px",
+  spacingVerticalM: "9px",
+};
+
+export function Layout() {
+  return (
+    <FluentDocumentProvider theme={customTheme}>
+      <div className="flex gap-3 p-4" />
+      <div className="space-y-4 md:space-y-0 md:space-x-3" />
+      <div className="px-(--space-x-md) py-(--space-y-sm)" />
+      <div className="h-8 px-3" />
+    </FluentDocumentProvider>
+  )
+}
+```
+
+At a 16 px root, `gap-3` sets a 15 px column gap and a 9 px row gap. The `p-4` step uses the unchanged L tokens. In `h-8 px-3`, height stays at 32 px because `h-8` still uses Tailwind’s `--spacing`. The two horizontal insets use the custom 15 px token. At a 20 px root the same box is 40 px high with 18.75 px insets.
+
+**Use CSS pixel lengths for all 20 Fluent spacing tokens**, including zero (`"0px"`) and fractional values. Each numeric step scales once using the root font, for example `calc(var(--space-x-md) / 16px * 1rem)`. Relative units and expressions such as `rem`, `em`, `calc()` and `var()` are outside this token contract. An already relative value can scale twice. To use the provider’s exact length without root scaling, use an explicit axis alias. The third example reads horizontal M and vertical S directly, 15 px and 8 px at either root size.
 
 | Axis suffix | `2xs` | `xs` | `sm-nudge` | `sm` | `md-nudge` | `md` | `lg` | `xl` | `2xl` | `3xl` |
 |---|---|---|---|---|---|---|---|---|---|---|
+| Tailwind step | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 4 | 5 | 6 | 8 |
 | Fluent suffix | XXS | XS | SNudge | S | MNudge | M | L | XL | XXL | XXXL |
 | Web default (px) | 2 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 |
 
-Stroke widths are thin and thick. Durations are fast, normal and slow. Suppress decorative animations with `motion-reduce:animate-none` and handle script-driven motion separately.
+- Horizontal and vertical steps apply independently to physical and logical edges. Use `ps-3` and `pe-3` for inline edges that follow direction. Negative margins and negative sibling spacing use the corresponding negative length.
+- `space-x-*` and `space-y-*` use CSS `@scope` to apply logical margins to direct children except the last. Each axis has its own reverse flag. Use `space-x-reverse` or `space-y-reverse` for reversed layouts. The second example resets the vertical margin at `md` and adds horizontal spacing. Use `gap` for wrapping layouts.
+- Unmapped steps such as `3.5` and `7`, explicit values such as `p-[13px]`, `gap-[7px]` and `space-x-(--custom-space)`, and keywords such as `m-auto` keep their Tailwind meaning. Widths, heights, offsets, translations and line heights remain independent of Fluent spacing. The theme leaves `--spacing` unchanged. The stock Card’s `--card-spacing` is an explicit Tailwind calculation.
+- A specific Tailwind spacing token such as `--spacing-3` takes precedence for that step. Outside Fluent, Nova keeps its own spacing. Without CSS length division, Tailwind’s numeric values also remain active in Fluent. Explicit aliases such as `px-(--space-x-md)` still read the provider’s tokens.
+
+Stroke widths are thin and thick. The duration aliases are fast, normal and slow. With the standard shadcn animation imports, enter and exit use `durationFast` (150 ms on the web theme). Accordion and Collapsible use `durationNormal` (200 ms). Explicit `duration-300`, `duration-[375ms]` and animation-specific durations take precedence. Spin, ping and bounce use twice `durationUltraSlow`, pulse uses four times that value and caret blink keeps 1,250 ms. The animation plugin shares the duration utility with transitions. When combining an entrance animation with a transition on one element, set an explicit transition duration if you need separate timing.
+
+Use `motion-reduce:animate-none` for decorative animation and handle script-driven motion separately. The theme shortens transitions on dialogs, sheets and drawers to preserve their close lifecycle. Indeterminate Progress pulses in place to keep the loading state visible.
+
+### Shadows
+
+`shadow-2xs` and `shadow-xs` read Fluent shadow2. `shadow` and `shadow-sm` read shadow4. The md, lg, xl and 2xl steps read shadow8, shadow16, shadow28 and shadow64. These tokens can include multiple layers with custom colors. An explicit color on legacy `shadow` uses Tailwind’s two-layer geometry. Sized elevations contain complete Fluent shadow strings. For a different tint on those elevations, supply the colored shadow in your Fluent theme. `shadow-inner` uses the neutral shadow key with Tailwind’s inset geometry. The three `inset-shadow-*` levels use thin stroke units for their offsets and blur.
+
+Fluent elevations describe boxes. The six sized `drop-shadow-*` filters and five `text-shadow-*` levels keep Tailwind’s offsets, blur, colors and layer counts. Legacy `drop-shadow` retains both filters. Use an arbitrary shadow value for custom geometry and color together.
 
 ### Local token overrides
 
-Prefer semantic values such as `var(--primary)` for shared surfaces. Read native variables such as `var(--colorBrandBackground)` for Fluent-specific effects. Keep `--nova-*` private. The inline Tailwind mappings are compiler inputs, so a corresponding property such as `--color-primary` may be absent from the DOM.
+The 53 managed `@theme inline` mappings also resolve as CSS properties at each Fluent boundary. A component that reads only `--primary` or `--color-primary` sees the same fill as `bg-primary`. Direct reads of radius, font, shadow and inset shadow aliases work there too. The default font and monospace aliases follow `fontFamilyBase` and `fontFamilyMonospace`. Use native variables such as `var(--colorBrandBackground)` for Fluent-specific effects. Keep `--nova-*` private.
+
+```css
+.report {
+  color: var(--color-card-foreground);
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--default-font-family);
+}
+```
 
 To change the brand for part of a Fluent scope, add `data-token-boundary` where you override the native values. This recomputes the semantic and Tailwind mappings so a primary Button uses the local colors at rest, on hover and when pressed. A nested `FluentProvider` also recomputes the mappings.
 
@@ -715,13 +766,15 @@ Microsoft’s eight z-index references include numeric defaults for themes that 
 ```text
 Build
   @fluentui/react-theme 9.2.3 references and typography
-    → typed semantic roles and Tailwind mappings
+    → semantic roles, runtime aliases and Tailwind utility definitions
     → fluent.generated.css
   fluent.generated.css + component sheets → Tailwind CSS 4 in your app
 
 Runtime
   App theme + SHADCN_FLUENT_RADIUS_TOKENS → FluentProvider
     → --colorBrandBackground → --primary → bg-primary → Button at rest
+    → --primary → --color-primary → external CSS
+    → --spacingHorizontalM → --space-x-md → px-3 at the current root size
     → --colorBrandBackgroundHover → Button on hover
     → --colorBrandBackgroundPressed → Button when pressed
 ```
@@ -780,6 +833,8 @@ If your own wrappers accept `skin`, `intent` or `appearance` props, update how t
 ### Earlier V1 previews
 
 The `data-typography` attribute appeared after v0.9.0. Replace it with the matching [typography class](#typography), for example `data-typography="body-1-strong"` becomes `className="fluent-type-body-1-strong"`. If you already use `fluent-*` classes, keep them and check the provider setup above. For registry previews that installed TypeScript in the styles directory, [move the providers and shared mode helper](#move-existing-registry-providers).
+
+For custom themes, review [the 20 spacing tokens](#spacing-and-motion) before upgrading. Supply pixel lengths and remove duplicate density adjustments on mapped numeric utilities. Keep explicit values where a layout must ignore changes to Fluent density. Rebuild any [embedded section stylesheet](docs/embedded.md) with the matching scoping script so it recognizes generated sibling spacing rules.
 
 ### Verify the upgrade
 
