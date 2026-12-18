@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { tokens as references, webLightTheme, type Theme } from "@fluentui/react-theme";
+import { spaceDefaults, spaces } from "./spacing.ts";
 
 type Token = keyof Theme;
 
@@ -134,11 +135,6 @@ export function palette() {
   return values;
 }
 
-// CSS variables for native px-(--space-x-md) etc. Keep --spacing and --container-* intact.
-const sizes = {
-  "2xs": "XXS", xs: "XS", "sm-nudge": "SNudge", sm: "S", "md-nudge": "MNudge",
-  md: "M", lg: "L", xl: "XL", "2xl": "XXL", "3xl": "XXXL",
-} as const;
 // Outside a provider, preserve Nova's existing standalone utility metrics.
 export const defaults: Record<string, string> = {
   "--duration-fast": webLightTheme.durationFast,
@@ -146,16 +142,8 @@ export const defaults: Record<string, string> = {
   "--duration-slow": webLightTheme.durationSlow,
   "--stroke-thin": webLightTheme.strokeWidthThin,
   "--stroke-thick": webLightTheme.strokeWidthThick,
+  ...spaceDefaults,
 };
-const spaces: Record<string, string> = {};
-for (const [size, suffix] of Object.entries(sizes)) {
-  for (const [axis, direction] of [["x", "Horizontal"], ["y", "Vertical"]] as const) {
-    const key = `spacing${direction}${suffix}` as const;
-    const name = `--space-${axis}-${size}`;
-    defaults[name] = `${parseFloat(webLightTheme[key]) / 16}rem`;
-    spaces[name] = references[key];
-  }
-}
 
 const levels = {
   xs: "Base200", sm: "Base300", base: "Base400", lg: "Base500", xl: "Base600",

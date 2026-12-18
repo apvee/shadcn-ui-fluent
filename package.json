@@ -21,7 +21,7 @@
     "test:parity": "node --test scripts/parity.test.mjs && pnpm test:providers",
     "test:fluent-upgrade": "node --test scripts/fluent-upgrade.test.mjs",
     "test:fluent-consumer": "node --test scripts/fluent-consumer.test.mjs",
-    "test:providers": "node --test scripts/provider-browser.test.mjs scripts/token-browser.test.mjs && node scripts/fixtures/section/build.mjs && node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.css sales && node scripts/fixtures/section/browser.mjs"
+    "test:providers": "node --test scripts/provider-browser.test.mjs scripts/token-browser.test.mjs scripts/spacing-browser.test.mjs && node scripts/fixtures/section/build.mjs && node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.css sales && node scripts/fixtures/section/browser.mjs"
   },
   "devDependencies": {
     "lightningcss": "1.33.0",

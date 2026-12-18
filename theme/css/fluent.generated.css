@@ -732,3 +732,134 @@
     line-height: var(--lineHeightHero1000);
   }
 }
+
+@theme inline reference {
+  --nova-unit-px: 1px;
+  --nova-x-0_5: calc(var(--space-x-2xs) / 16px * 1rem);
+  --nova-y-0_5: calc(var(--space-y-2xs) / 16px * 1rem);
+  --nova-x-1: calc(var(--space-x-xs) / 16px * 1rem);
+  --nova-y-1: calc(var(--space-y-xs) / 16px * 1rem);
+  --nova-x-1_5: calc(var(--space-x-sm-nudge) / 16px * 1rem);
+  --nova-y-1_5: calc(var(--space-y-sm-nudge) / 16px * 1rem);
+  --nova-x-2: calc(var(--space-x-sm) / 16px * 1rem);
+  --nova-y-2: calc(var(--space-y-sm) / 16px * 1rem);
+  --nova-x-2_5: calc(var(--space-x-md-nudge) / 16px * 1rem);
+  --nova-y-2_5: calc(var(--space-y-md-nudge) / 16px * 1rem);
+  --nova-x-3: calc(var(--space-x-md) / 16px * 1rem);
+  --nova-y-3: calc(var(--space-y-md) / 16px * 1rem);
+  --nova-x-4: calc(var(--space-x-lg) / 16px * 1rem);
+  --nova-y-4: calc(var(--space-y-lg) / 16px * 1rem);
+  --nova-x-5: calc(var(--space-x-xl) / 16px * 1rem);
+  --nova-y-5: calc(var(--space-y-xl) / 16px * 1rem);
+  --nova-x-6: calc(var(--space-x-2xl) / 16px * 1rem);
+  --nova-y-6: calc(var(--space-y-2xl) / 16px * 1rem);
+  --nova-x-8: calc(var(--space-x-3xl) / 16px * 1rem);
+  --nova-y-8: calc(var(--space-y-3xl) / 16px * 1rem);
+}
+
+@utility p-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding: --value(--nova-y-*) --value(--nova-x-*); } } }
+@utility px-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-inline: --value(--nova-x-*); } } }
+@utility py-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-block: --value(--nova-y-*); } } }
+@utility ps-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-inline-start: --value(--nova-x-*); } } }
+@utility pe-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-inline-end: --value(--nova-x-*); } } }
+@utility pbs-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-block-start: --value(--nova-y-*); } } }
+@utility pbe-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-block-end: --value(--nova-y-*); } } }
+@utility pl-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-left: --value(--nova-x-*); } } }
+@utility pr-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-right: --value(--nova-x-*); } } }
+@utility pt-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-top: --value(--nova-y-*); } } }
+@utility pb-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { padding-bottom: --value(--nova-y-*); } } }
+@utility m-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin: --value(--nova-y-*) --value(--nova-x-*); } } }
+@utility mx-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline: --value(--nova-x-*); } } }
+@utility my-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block: --value(--nova-y-*); } } }
+@utility ms-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline-start: --value(--nova-x-*); } } }
+@utility me-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline-end: --value(--nova-x-*); } } }
+@utility mbs-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block-start: --value(--nova-y-*); } } }
+@utility mbe-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block-end: --value(--nova-y-*); } } }
+@utility ml-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-left: --value(--nova-x-*); } } }
+@utility mr-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-right: --value(--nova-x-*); } } }
+@utility mt-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-top: --value(--nova-y-*); } } }
+@utility mb-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-bottom: --value(--nova-y-*); } } }
+@utility -m-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin: calc(--value(--nova-y-*) * -1) calc(--value(--nova-x-*) * -1); } } }
+@utility -mx-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline: calc(--value(--nova-x-*) * -1); } } }
+@utility -my-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block: calc(--value(--nova-y-*) * -1); } } }
+@utility -ms-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline-start: calc(--value(--nova-x-*) * -1); } } }
+@utility -me-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-inline-end: calc(--value(--nova-x-*) * -1); } } }
+@utility -mbs-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block-start: calc(--value(--nova-y-*) * -1); } } }
+@utility -mbe-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-block-end: calc(--value(--nova-y-*) * -1); } } }
+@utility -ml-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-left: calc(--value(--nova-x-*) * -1); } } }
+@utility -mr-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-right: calc(--value(--nova-x-*) * -1); } } }
+@utility -mt-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-top: calc(--value(--nova-y-*) * -1); } } }
+@utility -mb-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { margin-bottom: calc(--value(--nova-y-*) * -1); } } }
+@utility gap-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { gap: --value(--nova-y-*) --value(--nova-x-*); } } }
+@utility gap-x-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { column-gap: --value(--nova-x-*); } } }
+@utility gap-y-* { @supports (width:calc(1px/1px*1rem)) { &:where(.fluent,.fluent *) { row-gap: --value(--nova-y-*); } } }
+@utility space-x-* {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-x: calc(--value(number) * var(--spacing));
+        --nova-space-x: --value(--nova-x-*, --spacing-*, --nova-unit-*, [*]);
+        --nova-space-x-reverse: 0;
+        margin-inline-start: calc(var(--nova-space-x) * var(--nova-space-x-reverse));
+        margin-inline-end: calc(var(--nova-space-x) * (1 - var(--nova-space-x-reverse)));
+      }
+    }
+  }
+}
+@utility -space-x-* {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-x: calc(--value(number) * var(--spacing) * -1);
+        --nova-space-x: calc(--value(--nova-x-*, --spacing-*, --nova-unit-*, [*]) * -1);
+        --nova-space-x-reverse: 0;
+        margin-inline-start: calc(var(--nova-space-x) * var(--nova-space-x-reverse));
+        margin-inline-end: calc(var(--nova-space-x) * (1 - var(--nova-space-x-reverse)));
+      }
+    }
+  }
+}
+@utility space-x-reverse {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-x-reverse: 1;
+      }
+    }
+  }
+}
+@utility space-y-* {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-y: calc(--value(number) * var(--spacing));
+        --nova-space-y: --value(--nova-y-*, --spacing-*, --nova-unit-*, [*]);
+        --nova-space-y-reverse: 0;
+        margin-block-start: calc(var(--nova-space-y) * var(--nova-space-y-reverse));
+        margin-block-end: calc(var(--nova-space-y) * (1 - var(--nova-space-y-reverse)));
+      }
+    }
+  }
+}
+@utility -space-y-* {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-y: calc(--value(number) * var(--spacing) * -1);
+        --nova-space-y: calc(--value(--nova-y-*, --spacing-*, --nova-unit-*, [*]) * -1);
+        --nova-space-y-reverse: 0;
+        margin-block-start: calc(var(--nova-space-y) * var(--nova-space-y-reverse));
+        margin-block-end: calc(var(--nova-space-y) * (1 - var(--nova-space-y-reverse)));
+      }
+    }
+  }
+}
+@utility space-y-reverse {
+  @supports (width:calc(1px/1px*1rem)) {
+    @scope (&:where(.fluent,.fluent *)) {
+      :where(& > :not(:last-child)) {
+        --nova-space-y-reverse: 1;
+      }
+    }
+  }
+}

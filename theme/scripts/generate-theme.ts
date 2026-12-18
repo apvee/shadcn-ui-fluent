@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tokens as references, typographyStyles } from "@fluentui/react-theme";
+import { spacingSteps, spacingUtilities } from "./spacing.ts";
 import { defaults, palette, radius, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
 
 function rule(selector: string, values: Record<string, string>) {
@@ -89,6 +90,8 @@ const css = [
   // The root may be supplied by a provider or a server outside the source scan.
   '@source inline("fluent");\n',
   ...textRules,
+  rule("@theme inline reference", spacingSteps),
+  spacingUtilities + "\n",
 ].join("\n");
 
 const output = new URL("../css/fluent.generated.css", import.meta.url);

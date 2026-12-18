@@ -64,6 +64,11 @@ test("provider boundaries recompute semantic roles without redefining native pro
   root.walkDecls(decl => {
     assert.doesNotMatch(decl.toString(), /\b(?:NaN|undefined)\b/);
     if (decl.parent.type !== "rule" || !decl.prop.startsWith("--")) return;
+    if (/^--nova-space-[xy](-reverse)?$/.test(decl.prop)) {
+      assert.equal(decl.parent.selector, ":where(& > :not(:last-child))");
+      assert.equal(decl.parent.parent.name, "scope");
+      return;
+    }
     assert.equal(decl.parent.selector, boundary, decl.prop);
     assert.ok(!scoped.has(decl.prop), "Duplicate " + decl.prop);
     scoped.set(decl.prop, decl.value);
@@ -542,7 +547,7 @@ function checkThemeReferences(sheets) {
     const root = postcss.parse(css, { from: file });
     function declare(name) {
       assert.ok(!providerProperties.has(name), file + " writes provider property " + name);
-      assert.match(name, /^--[a-z0-9-]+$/, file + " invalid local property " + name);
+      assert.match(name, /^--(?:[a-z0-9-]+|nova-[xy]-[012]_5)$/, file + " invalid local property " + name);
       assert.doesNotMatch(name, /^--(?:fluent-|nova-(?:fallback-|f-|\d+$))/, file);
       if (name.startsWith("--nova-")) {
         const owner = owners.get(name);
@@ -572,9 +577,14 @@ function checkThemeReferences(sheets) {
   }
   for (const [name, where] of used) assert.ok(declared.has(name), where + " unknown variable " + name);
   for (const [name, file] of owners) {
+    if (file === "fluent.generated.css" && /^--nova-(?:[xy]-[0-8](_5)?|unit-px)$/.test(name)) {
+      const prefix = name.slice(0, name.lastIndexOf("-") + 1);
+      assert.ok(styles.get(file).includes(prefix + "*"), "Unused --value() mapping " + name);
+      continue;
+    }
     assert.ok(used.has(name), file + " unused variable " + name);
-    // Apart from focus width, generated private names only back Tailwind fallbacks.
-    if (file === "fluent.generated.css" && name !== "--nova-focus-width") {
+    // The four space variables are per-child state, never provider aliases.
+    if (file === "fluent.generated.css" && !/^--nova-(focus-width|space-[xy](-reverse)?)$/.test(name)) {
       assert.ok(inlineFallbacks.has(name), file + " unexpected component alias " + name);
     }
   }
@@ -660,7 +670,7 @@ test("Nova owns the default popover surface on toasts and alert dialogs", () => 
   }
 });
 
-test("the scope is available without a source scan and leaves Tailwind utility names alone", async () => {
+test("the scope works without a scan and native extensions belong to the generator", async () => {
   const { compile } = await import("tailwindcss");
   const compiler = await compile([...styles.values(), "@tailwind utilities;"].join("\n"));
   const core = compiler.build([]);
@@ -675,9 +685,41 @@ test("the scope is available without a source scan and leaves Tailwind utility n
           assert.equal(child.type, "rule", file);
           assert.ok(child.selector.startsWith("&:where(.fluent) :where("), child.selector);
         }
-      } else {
+      } else if (file !== "fluent.generated.css") {
         assert.match(rule.params, /^fluent-/, file + " extends " + rule.params);
       }
     });
+  }
+});
+
+test("directional extensions cover only the approved families and leave structural scans unchanged", async () => {
+  const { compile } = await import("tailwindcss");
+  const source = styles.get("fluent.generated.css");
+  const families = ["p", "m", "-m"].flatMap(prefix =>
+    ["", "x", "y", "t", "b", "l", "r", "s", "e", "bs", "be"].map(axis => prefix + axis + "-*"));
+  families.push("gap-*", "gap-x-*", "gap-y-*", "space-x-*", "space-y-*",
+    "-space-x-*", "-space-y-*", "space-x-reverse", "space-y-reverse");
+  const stripped = postcss.parse(source);
+  const found = [];
+  stripped.walkAtRules("utility", rule => {
+    if (rule.params.startsWith("fluent-")) return;
+    found.push(rule.params);
+    assert.doesNotMatch(rule.toString(), /--tw-/);
+    rule.remove();
+  });
+  assert.deepEqual(found.sort(), families.sort());
+  const build = async (css, names) => (await compile(tailwindTheme + css + "\n@tailwind utilities;")).build(names);
+  const structural = "w-3 h-3 size-3 min-w-3 min-h-3 max-w-3 max-h-3 top-3 bottom-3 left-3 right-3 inset-3 translate-x-3 leading-3".split(" ");
+  for (const names of [[], structural, ["p-7", "mx-auto", "gap-[7px]", "py-px", "p-0", "p-[13px]"]]) {
+    assert.equal(await build(source, names), await build(stripped.toString(), names));
+  }
+  for (const [step, name] of [[0.5, "2xs"], [1, "xs"], [1.5, "sm-nudge"], [2, "sm"], [2.5, "md-nudge"],
+    [3, "md"], [4, "lg"], [5, "xl"], [6, "2xl"], [8, "3xl"]]) {
+    const css = await build(source, ["p-" + step, "gap-" + step, "-m-" + step, "space-x-" + step, "-space-y-" + step]);
+    for (const axis of ["x", "y"]) {
+      assert.ok(css.includes("var(--space-" + axis + "-" + name + ")"), String(step));
+      assert.ok(css.includes("--nova-space-" + axis + ":"));
+    }
+    assert.ok(css.includes("@scope"));
   }
 });
