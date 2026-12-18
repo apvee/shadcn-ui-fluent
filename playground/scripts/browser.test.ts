@@ -936,6 +936,40 @@ test("Chat Settings names the open listboxes and returns keyboard focus on Escap
   assert.equal(await dialog.getByRole("combobox", { name: "Settings section" }).count(), 1);
 });
 
+test("Field uses Fluent medium labels and captions only in the Fluent skin", async t => {
+  const page = await open(t, "?component=field", { width: 1280, height: 960 });
+  const measure = (suffix: string) => page.locator(`[id$="-${suffix}"]`).evaluate(control => {
+    const root = control.closest("[data-slot=field]")!;
+    const label = root.querySelector("[data-slot=field-label]")!;
+    const caption = root.querySelector("[data-slot=field-description],[data-slot=field-error]")!;
+    const type = (el: Element) => {
+      const style = getComputedStyle(el);
+      return [style.fontSize, style.lineHeight, style.fontWeight];
+    };
+    const children = Array.from(root.children, child => child.getBoundingClientRect());
+    return {
+      label: type(label), caption: type(caption), control: type(control),
+      padding: getComputedStyle(control).paddingInlineStart,
+      labelHeight: children[0].height,
+      gaps: children.slice(1).map((child, i) => child.top - children[i].bottom),
+    };
+  });
+  const header = page.locator("header.sticky");
+  await header.getByRole("radio", { name: "Fluent Design" }).check();
+  for (const suffix of ["input-required", "input-desc-first", "input-invalid", "textarea-invalid"]) {
+    assert.deepEqual(await measure(suffix), {
+      label: ["14px", "20px", "400"], caption: ["12px", "16px", "400"],
+      control: ["14px", "20px", "400"], padding: "12px", labelHeight: 24, gaps: [2, 2],
+    }, suffix);
+  }
+  await header.getByRole("radio", { name: "Nova" }).check();
+  const nova = await measure("input-required");
+  assert.deepEqual(nova.label, ["14px", "19.25px", "500"]);
+  assert.deepEqual(nova.caption, ["14px", "21px", "400"]);
+  assert.deepEqual(nova.gaps, [8, 8]);
+  assert.equal(nova.padding, "10px");
+});
+
 test("Horizontal Fields keeps Favorite Fruit inside its available row", async t => {
   const page = await open(t, "?component=field", { width: 1280, height: 960 });
   await page.getByRole("slider", { name: "Screen Brightness" }).waitFor({ state: "attached" });
@@ -973,7 +1007,7 @@ test("Fluent dialog portals fit the viewport and preserve content at 200% text s
   }
 });
 
-test("Fluent selection controls keep intrinsic widths and Nova insets under a provider", async t => {
+test("Fluent selection controls keep intrinsic widths and follow the provider inset", async t => {
   const page = await open(t, "");
   for (const [component, selector] of [
     ["select", "[data-slot=select-trigger].w-fit"],
@@ -998,7 +1032,7 @@ test("Fluent selection controls keep intrinsic widths and Nova insets under a pr
       return { min, narrow, explicit, inset };
     });
     assert.ok(sizes.narrow > 0 && sizes.narrow <= 220, component + " " + JSON.stringify(sizes));
-    assert.deepEqual([sizes.min, sizes.explicit, sizes.inset], ["0px", 64, "10px"], component);
+    assert.deepEqual([sizes.min, sizes.explicit, sizes.inset], ["0px", 64, "17px"], component);
   }
 });
 

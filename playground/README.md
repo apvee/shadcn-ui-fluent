@@ -36,7 +36,7 @@ Append these queries to the Playground URL. See the [class reference](../README.
 
 | Page | Checks |
 |---|---|
-| `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. In Form, try `taken@example.com` and then Reset. |
+| `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. Check the [medium field metrics](../README.md#layout-and-responsive-classes) in Fluent and the original spacing in Nova. |
 | `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. Check that the corners match a default Button. |
 | `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
 | `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |

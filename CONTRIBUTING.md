@@ -49,10 +49,10 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 130,661 | 135,000 |
-| Minified | 105,531 | 110,000 |
-| gzip level 9 | 16,607 | 17,000 |
-| Brotli quality 11 | 14,274 | 15,000 |
+| UTF-8 source | 133,499 | 135,000 |
+| Minified | 107,704 | 110,000 |
+| gzip level 9 | 16,994 | 17,000 |
+| Brotli quality 11 | 14,588 | 15,000 |
 
 Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
 
@@ -68,7 +68,7 @@ The original provider benchmark preceded the mixed-direction CSS changes. This l
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 356,680 minified bytes, 50,669 gzip and 38,415 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing roughly 5% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 358,633 minified bytes, 51,046 gzip and 38,680 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing roughly 5% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 
@@ -117,7 +117,7 @@ Keep Fluent control fixes in the distributed stylesheets. Reproduce each fix in 
 
 The browser suite includes [layout probes](playground/scripts/layout.test.ts) and [composition tests](playground/scripts/composition.test.ts) with compiled Tailwind classes, merged class names and pointer checks. For additional engines with their Playwright binaries installed, run `(cd playground && PLAYGROUND_BASE=/shadcn-ui-fluent/ LAYOUT_BROWSER=firefox node --test scripts/layout.test.ts scripts/composition.test.ts)` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20, 24 and 32 px.
 
-The layout review against `7ee0929` retired 14 slot-to-sheet associations for field composition, button groups and footer dimensions, header gaps, markers and alert actions. It added the inset Menubar label for RTL. The stabilization review added two AlertAction associations for the grid and button wrapping. The cursor review added six associations. The control review added Card, TraceTitle, QuestionnaireChoiceShortcut, ToastDescription and ToastClose. The 213 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
+The layout review against `7ee0929` retired 14 slot-to-sheet associations for field composition, button groups and footer dimensions, header gaps, markers and alert actions. It added the inset Menubar label for RTL. The stabilization review added two AlertAction associations for the grid and button wrapping. The cursor review added six associations. The control review added Card, TraceTitle, QuestionnaireChoiceShortcut, ToastDescription and ToastClose. The field typography review adds FieldDescription to `fields.css`. The 214 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
 
 ## Theme overrides
 

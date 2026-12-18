@@ -428,6 +428,8 @@ For example, keep a copied `Button` intact. Put a status class on its adjacent m
 
 The application owns the layout of a copied block. Keep the Base Nova component source intact. Set field orientation on `Field`, shared columns on the parent and responsive widths on the element being sized. Fluent supplies the visual treatment, including typography, so text may wrap differently across themes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
 
+Inside Fluent, stock vertical fields use the medium label and Caption 1 for hints and validation messages. With the web themes, labels use 14 px type on a 20 px line, hints and errors use 12 px on a 16 px line, and the gap between parts is 2 px. Inputs and textareas keep their larger mobile type. Set the space between separate fields on `FieldGroup`.
+
 ```tsx
 <DialogContent className="md:max-w-2xl">
   <DialogHeader>

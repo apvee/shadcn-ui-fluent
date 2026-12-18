@@ -15,7 +15,7 @@ const fixtures = [
   ["field", "flex flex-col gap-6", "rowGap"],
   ["field-label", "font-bold text-lg leading-8 py-4", "fontWeight lineHeight paddingTop"],
   ["input", "px-2.5 md:px-6", "paddingLeft"],
-  ["textarea", "min-h-16 md:min-h-24", "minHeight", "", "textarea"],
+  ["textarea", "min-h-16 text-base md:text-sm md:min-h-24", "minHeight", "", "textarea"],
   ["select-trigger", "w-fit md:w-16", "width"],
   ["badge", "px-2 pl-6", "paddingLeft"],
   ["toast-content", "p-4 px-6", "paddingRight"],
@@ -192,12 +192,20 @@ test("Fluent preserves application sizing, directional spacing and responsive va
       });
     }, { scope, props: fixtures.map(f => f[2]) });
     const nova = await read("");
+    const expected = structuredClone(nova);
+    if (width < 768) {
+      // Stock medium insets and two mobile text lines. The md: replacements win above.
+      assert.deepEqual(nova[9], ["input", "10px"]);
+      assert.deepEqual(nova[10], ["textarea", "64px"]);
+      expected[9] = ["input", "12px"];
+      expected[10] = ["textarea", "60px"];
+    }
     if (width >= 768) {
       assert.deepEqual(nova[0], ["dialog-content", "672px", "0px", "48px"]);
       assert.deepEqual(nova[1], ["dialog-footer", "16px", "16px"]);
       assert.deepEqual(nova[11], ["select-trigger", "64px"]);
     }
-    assert.deepEqual(await read("fluent"), nova, `Consumer styles at ${width}px`);
+    assert.deepEqual(await read("fluent"), expected, `Consumer styles at ${width}px`);
   }
 });
 

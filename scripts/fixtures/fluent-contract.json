@@ -75,8 +75,8 @@
   },
   "copies": "e7bfc86daa2ecaa1d3bfa9063c23722c7e20b380ad924001b4ae574c427e1331",
   "hooks": {
-    "count": 213,
-    "digest": "734b926042fe3dedd33197449c932e5f6e1ce0d41cfb1aebd3d78f5236da7046"
+    "count": 214,
+    "digest": "f546ddd144343f8c0d15bc7aef854bee5f13cc1c15e931c097819cf2092f058c"
   },
   "sheets": [
     "fluent.generated.css",

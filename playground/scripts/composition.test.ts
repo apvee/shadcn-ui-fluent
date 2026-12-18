@@ -123,11 +123,26 @@ const controls = `
   </div>
   <aside><button>Nova</button><input role="combobox"><textarea></textarea></aside>`;
 
+const fields = `
+  <div data-slot="field" data-orientation="vertical" class="flex flex-col gap-2 md:gap-6">
+    <label data-slot="label" class="flex text-sm leading-none font-medium md:font-bold md:leading-8">Name</label>
+    <input data-slot="input" class="px-2.5 md:px-6">
+    <p data-slot="field-description" class="text-sm leading-normal nth-last-2:-mt-1 md:text-lg md:leading-8">Hint</p>
+    <div data-slot="field-error" class="text-sm">Error</div>
+  </div>
+  <div data-slot="field" data-orientation="horizontal" class="flex gap-2">
+    <label data-slot="field-label" class="text-sm leading-snug font-medium">Choice</label>
+    <div data-slot="field-content" class="flex flex-col gap-0.5">
+      <p data-slot="field-description" class="text-sm leading-normal">Details</p>
+    </div>
+  </div>
+  <div data-slot="questionnaire-error" class="mt-2 text-sm">Required</div>`;
+
 let css: string;
 let browser: Browser;
 let page: Page;
 before(async () => {
-  const setup = await layoutFixture(html + outside + controls + pagination);
+  const setup = await layoutFixture(html + outside + controls + pagination + fields);
   css = setup.css;
   browser = setup.browser;
   page = await browser.newPage();
@@ -140,6 +155,33 @@ beforeEach(async () => {
     document.documentElement.removeAttribute("dir");
     document.documentElement.style.removeProperty("font-size");
   });
+});
+
+test("standalone field metrics retain horizontal gaps, responsive overrides and Nova siblings", async t => {
+  const panel = await browser.newPage();
+  t.after(() => panel.close());
+  await panel.setContent(`<!doctype html><style>${css}</style>${withProvider(
+    `<main class="fluent" dir="rtl">${fields}</main><aside>${fields}</aside>`)}`);
+  const metrics = (scope: string) => panel.locator(scope).evaluate(root => {
+    const style = (selector: string) => getComputedStyle(root.querySelector(selector)!);
+    const hint = style("p");
+    const error = style("[data-slot=field-error]");
+    const choice = style("[data-orientation=horizontal]");
+    const question = style("[data-slot=questionnaire-error]");
+    return [
+      style("[data-slot=field]").rowGap, style("label").lineHeight, style("label").fontWeight,
+      style("input").paddingInlineStart, hint.fontSize, hint.lineHeight, hint.marginTop,
+      error.fontSize, error.lineHeight, choice.columnGap, style("[data-slot=field-label]").paddingTop,
+      style("[data-slot=field-content] p").fontSize, question.fontSize, question.marginTop,
+    ];
+  });
+  await panel.setViewportSize({ width: 390, height: 800 });
+  assert.deepEqual(await metrics("aside"), ["8px", "14px", "500", "10px", "14px", "21px", "-4px",
+    "14px", "20px", "8px", "0px", "14px", "14px", "8px"]);
+  assert.deepEqual(await metrics("main"), ["2px", "20px", "400", "12px", "12px", "16px", "0px",
+    "12px", "16px", "8px", "0px", "12px", "12px", "2px"]);
+  await panel.setViewportSize({ width: 1024, height: 800 });
+  assert.deepEqual((await metrics("main")).slice(0, 6), ["24px", "32px", "700", "24px", "20px", "32px"]);
 });
 
 test("an explicit direction on the first Fluent scope overrides the host", async () => {
@@ -291,7 +333,7 @@ test("stock inline add-ons mirror within nested directions and yield to explicit
         const input = getComputedStyle(el.lastElementChild!);
         return [addon.paddingInlineStart, input.paddingInlineStart, input.paddingInlineEnd];
       }, dir);
-      assert.deepEqual(insets, [width < 768 ? "8px" : "16px", "6px", "10px"], dir);
+      assert.deepEqual(insets, [width < 768 ? "8px" : "16px", "6px", "12px"], dir);
     }
   }
 });
