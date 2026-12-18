@@ -1,3 +1,4 @@
+import { light, dark } from "./consumer-themes.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -43,6 +44,11 @@ export const html = renderToString(<App />)`);
   await writeFile(join(root, "client.tsx"), `
 import { hydrateRoot } from "react-dom/client"
 import App from "./App"
+window.setScope = (element, names) => {
+  const tokens = names.split(" ")
+  const theme = tokens.includes("dark") ? "${dark.name}" : "${light.name}"
+  element.className = tokens.includes("fluent") ? names + " " + theme : names
+}
 window.start = () => hydrateRoot(document.getElementById("mount"), <App />, {
   onRecoverableError(error) { window.recovery = String(error) }
 })`);
@@ -58,8 +64,9 @@ window.start = () => hydrateRoot(document.getElementById("mount"), <App />, {
   assert.ok(client.output.some(chunk => chunk.isDynamicEntry));
   const scripts = Object.fromEntries(client.output.map(chunk => ["/" + chunk.fileName, chunk.code]));
   const entry = client.output.find(chunk => chunk.isEntry).fileName;
-  const scope = prior ? 'data-skin="fluent"' : 'class="fluent"';
-  return { scripts, html: `<!doctype html><html><head><link rel="stylesheet" href="/STYLE.css"></head>
+  const scope = prior ? 'data-skin="fluent"' : `class="fluent ${light.name}"`;
+  return { scripts, html: `<!doctype html><html><head><link rel="stylesheet" href="/STYLE.css">
+    ${prior ? "" : `<style>${light.css}${dark.css}</style>`}</head>
     <body><main id="root" ${scope}><div id="mount">${html}</div><div id="popup"></div>
     <div id="sandbox"></div><span id="mode" class="dark:underline">Mode</span></main>
     <script type="module" src="/${entry}"></script></body></html>` };
@@ -119,7 +126,8 @@ export async function rehearsal(browser, prior, rendered, asset) {
     assert.ok(await page.locator("#warning").evaluate(node => {
       const probe = document.createElement("span");
       node.append(probe);
-      probe.style.backgroundColor = "var(--fluent-colorStatusWarningBackground1)";
+      probe.style.backgroundColor = document.querySelector("[data-skin]")
+        ? "var(--fluent-colorStatusWarningBackground1)" : "var(--colorStatusWarningBackground1)";
       return getComputedStyle(node).backgroundColor === getComputedStyle(probe).backgroundColor;
     }));
     return async label => {

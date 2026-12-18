@@ -125,7 +125,7 @@ export function StorageReport() {
 
       <h3 className="font-semibold">Custom classes</h3>
       <p>
-        Open any class to copy its JSX. Use these examples inside a Fluent ancestor. In Nova, native
+        Open any class to copy its JSX. Use these examples inside a Fluent provider. In Nova, native
         controls retain browser behavior and these treatments have no effect. Keep your own handlers,
         accessible names and disabled checks. Give disabled links no destination and prevent activation.
       </p>
@@ -151,20 +151,20 @@ export function StorageReport() {
           Prefer semantic colors like <code>bg-muted text-foreground</code> for information and
           <code> text-muted-foreground</code> for secondary text. Read <code>var(--primary)</code> for
           the primary fill. A Tailwind compiler mapping may have no corresponding DOM variable.
-          Inside Fluent, read exact case-sensitive aliases such as <code>var(--fluent-colorBrandBackground)</code>.
+          Inside Fluent, read case-sensitive native tokens such as <code>var(--colorBrandBackground)</code>.
           Supply <code>--colorBrandBackground</code> at a boundary to change that fill.
         </p>
         <pre><code>{`<label className="block">
   Reference
   <input placeholder="Invoice number" disabled
-    className="border border-input rounded-lg disabled:opacity-50 in-[.fluent]:placeholder:text-(color:--fluent-colorNeutralForeground4)" />
+    className="border border-input rounded-lg disabled:opacity-50 in-[.fluent]:placeholder:text-(color:--colorNeutralForeground4)" />
 </label>
 <label className="has-[:focus-visible]:outline-2">
   <input type="radio" name="delivery" className="sr-only peer" />
   <span className="peer-checked:underline">Email</span>
 </label>
 <div className="transition-colors duration-(--duration-fast) motion-reduce:transition-none">
-  <span className="text-foreground in-[.fluent]:text-(color:--fluent-colorNeutralForeground2)">Updated today</span>
+  <span className="text-foreground in-[.fluent]:text-(color:--colorNeutralForeground2)">Updated today</span>
 </div>`}</code></pre>
         <p className="mt-3">
           Use stock Button for primary actions, Skeleton while loading and Dialog for overlays.

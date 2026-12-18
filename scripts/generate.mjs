@@ -31,6 +31,9 @@ const files = [
   `${source}/LICENSE.fluentui.txt`,
   `${source}/LICENSE.shadcn.md`,
   "LICENSE",
+  `${source}/src/FluentDocumentProvider.tsx`,
+  `${source}/src/FluentSectionProvider.tsx`,
+  `${source}/src/theme-mode.ts`,
 ].map((path) => ({
   type: "registry:file",
   path,
@@ -45,10 +48,11 @@ function item(name, stylesheets, prefix) {
     type: "registry:theme",
     title: `Fluent Design for Base Nova (${stylesheets})`,
     description: `Tailwind CSS 4. Replaces matching @theme inline aliases in ${stylesheets}.`,
+    dependencies: ["@fluentui/react-components", "@base-ui/react"],
     files,
     cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
-    docs: 'Use class="fluent" on the document root or class="fluent dark" for dark mode. For an inner section use class="fluent font-sans". Remove only fluent to restore Nova on an independent root without changing the mode. Check customized aliases and keep a single double-quoted theme import when reinstalling.',
+    docs: 'Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling.',
   };
 }
 

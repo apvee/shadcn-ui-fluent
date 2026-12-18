@@ -6,6 +6,7 @@ import { RestoreFragment } from "./PageNavigation";
 import type { Navigate } from "./navigation";
 import { ProviderSkeleton } from "./LoadingSkeletons";
 
+const EmbeddedRoots = lazy(() => import("./demos/local/EmbeddedRoots"));
 const ProviderExample = lazy(() => import("./ProviderExample"));
 
 type IntroductionProps = {
@@ -15,6 +16,7 @@ type IntroductionProps = {
 };
 
 export function Introduction({ repository, navigate, mode }: IntroductionProps) {
+  const [showRoots, setShowRoots] = useState(false);
   const [showExample, setShowExample] = useState(false);
   return (
     <article className="playground-introduction">
@@ -40,23 +42,24 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
         <h2>Use the theme in your app</h2>
         <p>
           Follow the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a>,
-          then add <code>fluent</code> to the document root. For a section, include <code>font-sans</code> so
-          its controls use the local Fluent font.
-          Add the <code>dark</code> class to the same element for dark mode. Remove only <code>fluent</code> to return to Nova in the same mode.
+          then wrap the app in <code>FluentDocumentProvider</code>. It uses Microsoft’s
+          <code> FluentProvider</code> and shares the active palette with overlays mounted on the document body.
+          The catalog and sidebar frames reuse an existing Microsoft provider so switching skins preserves your edits.
         </p>
-        <pre><code>{`<section className="fluent font-sans">
-  <Button>Continue</Button>
-</section>`}</code></pre>
+        <pre><code>{`import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
+import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
+
+<FluentDocumentProvider theme={isDark ? webDarkTheme : webLightTheme}>
+  <App />
+</FluentDocumentProvider>`}</code></pre>
         <p>
-          Keep independent previews as siblings under a neutral parent. Use no theme classes for Nova light,
-          <code> dark</code> for Nova dark, <code>fluent</code> for Fluent light and <code>fluent dark</code> for Fluent dark.
-          A nested section inherits Fluent. A dark ancestor still activates Tailwind dark variants even inside a light section.
-          Each separate document or shadow root needs its own CSS, scope and portal destination.
+          Pass a complete theme. The provider infers the mode from the background.
+          Set <code>mode="dark"</code> or <code>mode="light"</code> when using dynamic or transparent colors.
+          A dark ancestor still activates Tailwind dark variants inside a light section.
         </p>
         <p>
-          Keep your Base Nova <code>components.json</code>. The registry installs the CSS and maps
-          Tailwind utilities such as <code>bg-primary</code> to theme variables. Review the changes
-          to your existing aliases before committing them.
+          Keep your Base Nova <code>components.json</code>. Tailwind utilities such as
+          <code> bg-primary</code> use the current theme. Keep independent Nova content outside Fluent scope.
         </p>
       </section>
 
@@ -75,40 +78,45 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>Share a palette with FluentProvider</h2>
         <p>
-          The light and dark web palettes work with CSS alone. If your app already uses Fluent UI React,
-          wrap the interface in <code>FluentProvider</code> to share its tokens. Keep the provider theme
-          and the <code>dark</code> class in sync.
+          If your app already uses Fluent UI React, keep that provider. Apply the
+          <code> fluent</code> class to its root and synchronize <code>dark</code> with the palette.
+          For portals outside the root, share the provider’s theme class with the portal destination.
+          See the <a href={`${repository}/blob/main/README.md#wrap-the-app-in-fluentprovider`}>React and portal setup</a>.
         </p>
-        <pre><code>{`import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components"
-
-<FluentProvider theme={isDark ? webDarkTheme : webLightTheme}>
-  <div className={isDark ? "fluent dark" : "fluent"}>
-    <App />
-  </div>
-</FluentProvider>`}</code></pre>
         <p>
-          A nested provider updates the palette for its descendants automatically. If you set Fluent
-          variables yourself on a descendant, add <code>data-token-boundary</code> to that element
-          so the theme resolves its aliases there.
+          A nested provider updates the palette for its descendants automatically. If you set native Fluent
+          variables on a descendant, add <code>data-token-boundary</code> there to recompute semantic colors.
         </p>
-
         <h3 className="font-semibold">Keep dialogs and menus in scope</h3>
         <p>
-          A popup mounted on the document body can fall outside a themed section. Place its portal
-          container inside the same provider and themed section as its trigger. See the{" "}
-          <a href={`${repository}/blob/main/README.md#wrap-the-app-in-fluentprovider`}>React and portal setup</a>.
+          Use <code>FluentSectionProvider</code> for a client-side section with its own theme and overlay destination.
+          Keep server-rendered page content under the document provider.
         </p>
+        <pre><code>{`import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section"
+
+<FluentSectionProvider theme={customTheme} dir={rtl ? "rtl" : "ltr"}>
+  <ProjectDialog />
+</FluentSectionProvider>`}</code></pre>
         <details onToggle={(event) => setShowExample(event.currentTarget.open)}>
           <summary className="font-medium">Try a nested palette and dialog</summary>
           <p className="my-3">
-            Choose Fluent Design, open the dialog and select Change accent. The buttons inside this
-            example switch between purple and green while the header keeps its own accent.
+            Open the dialog and select Change accent or Switch direction. The note stays in place
+            while the section updates independently of the header.
           </p>
           {showExample && (
             <Suspense fallback={<ProviderSkeleton />}>
               <ProviderExample mode={mode} />
             </Suspense>
           )}
+        </details>
+        <details onToggle={event => setShowRoots(event.currentTarget.open)}>
+          <summary className="font-medium">Compare two independent roots</summary>
+          <p className="my-3">
+            These simulated web parts share React and use separate React and Fluent ID prefixes.
+            Teams uses automatic mode. Teams High Contrast sets dark mode explicitly.
+            Open each menu to compare its theme with the surrounding page.
+          </p>
+          {showRoots && <Suspense fallback={<ProviderSkeleton />}><EmbeddedRoots /></Suspense>}
         </details>
       </section>
     </article>

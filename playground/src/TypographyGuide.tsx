@@ -6,7 +6,7 @@ import type { PlaygroundTheme } from "./usePlaygroundTheme";
 
 const ProviderSample = lazy(() => import("./TypographyProviderSample"));
 
-export default function TypographyGuide({ skin, mode }: Pick<PlaygroundTheme, "skin" | "mode">) {
+export default function TypographyGuide({ skin, mode, activeAccent }: Pick<PlaygroundTheme, "skin" | "mode" | "activeAccent">) {
   const list = useRef<HTMLUListElement>(null);
   const [metrics, setMetrics] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<{ role: keyof typeof typographyClasses; copied: boolean }>();
@@ -66,7 +66,7 @@ export default function TypographyGuide({ skin, mode }: Pick<PlaygroundTheme, "s
         <p className="fluent-type-caption-1 font-semibold">Caption with an explicit font-semibold utility</p>
         <details onToggle={event => setShowProvider(event.currentTarget.open)}>
           <summary className="font-medium">Try a nested FluentProvider</summary>
-          {showProvider && <Suspense fallback={<p>Loading example…</p>}><ProviderSample mode={mode} /></Suspense>}
+          {showProvider && <Suspense fallback={<p>Loading example…</p>}><ProviderSample mode={mode} activeAccent={activeAccent} /></Suspense>}
         </details>
       </div>
     </section>

@@ -24,47 +24,30 @@ test("every registry control is byte-identical to the files written by shadcn", 
   }
 });
 
-test("playground accents change only the expected Fluent brand fallbacks in each mode", async () => {
+test("all six gallery presets provide complete Fluent themes with accessible link colors", async () => {
   const { galleryAccent } = await import("../src/demos/preview/gallery-accents.ts");
-  const { teamsLightTheme, teamsDarkTheme } = await import("@fluentui/react-theme");
+  const { galleryThemes } = await import("../src/providerThemes.ts");
+  const { teamsLightTheme, teamsDarkTheme, webLightTheme, webDarkTheme } = await import("@fluentui/react-components");
   assert.equal(galleryAccent(null), "web");
   assert.equal(galleryAccent("unknown"), "web");
-  const css = await readFile(new URL("../src/demos/preview/gallery-accents.generated.css", import.meta.url), "utf8");
-  const tokens = [
-    "colorBrandBackground", "colorBrandBackgroundHover", "colorBrandBackgroundPressed",
-    "colorBrandBackground2", "colorBrandBackgroundInvertedSelected",
-    "colorBrandForegroundLink", "colorBrandForegroundLinkHover", "colorBrandForegroundLinkPressed",
-    "colorBrandStroke1", "colorBrandStroke2Contrast",
-    "colorCompoundBrandBackground", "colorCompoundBrandBackgroundHover", "colorCompoundBrandBackgroundPressed",
-    "colorCompoundBrandStroke", "colorCompoundBrandStrokeHover", "colorCompoundBrandStrokePressed",
-    "colorCompoundBrandForeground1", "colorCompoundBrandForeground1Hover", "colorCompoundBrandForeground1Pressed",
-    "colorNeutralForeground2BrandSelected",
-  ];
-  for (const accent of ["teams", "office"]) {
+  assert.ok(galleryThemes);
+  assert.deepEqual(galleryThemes.web, { light: webLightTheme, dark: webDarkTheme });
+  assert.deepEqual(galleryThemes.teams, { light: teamsLightTheme, dark: teamsDarkTheme });
+  for (const [accent, { light, dark }] of Object.entries(galleryThemes)) {
     assert.equal(galleryAccent(accent), accent);
-    const palette = [];
-    for (const mode of ["", ".dark"]) {
-      const marker = `.fluent[data-gallery-accent="${accent}"]${mode} {`;
-      assert.ok(css.includes(marker), marker);
-      const block = css.split(marker)[1].split("}")[0];
-      assert.equal(block.match(/--[\w-]+:/g)?.length, tokens.length);
-      const teams = mode ? teamsDarkTheme : teamsLightTheme;
-      palette.push(tokens.map((token) => {
-        const value = block.match(new RegExp(`--nova-fallback-${token}: (#[a-f0-9]{6});`, "i"));
-        assert.ok(value, token);
-        if (accent === "teams") assert.equal(value[1], teams[token], token);
-        else assert.notEqual(value[1], teams[token], token);
-        if (!mode && token === "colorBrandForegroundLink") {
-          const [red, green, blue] = value[1].slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
-            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-          const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-          assert.ok(1.05 / (luminance + 0.05) >= 4.5, accent);
-        }
-        return value[1];
-      }));
+    for (const theme of [light, dark]) {
+      assert.deepEqual(Object.keys(theme).sort(), Object.keys(webLightTheme).sort());
+      assert.equal(new Set([theme.colorBrandBackground, theme.colorBrandBackgroundHover,
+        theme.colorBrandBackgroundPressed]).size, 3, accent);
     }
-    assert.notDeepEqual(palette[0], palette[1]);
+    const [red, green, blue] = light.colorBrandForegroundLink.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
+      .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    assert.ok(1.05 / (luminance + 0.05) >= 4.5, accent);
   }
+  assert.equal(galleryThemes.office.light.colorBrandBackground, "#d83b01");
+  assert.equal(galleryThemes.office.light.colorBrandBackgroundHover, "#c33400");
+  assert.equal(galleryThemes.office.dark.colorBrandBackground, "#c33400");
 });
 
 test("semantic spacing composes with the installed cn helper", async () => {

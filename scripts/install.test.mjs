@@ -40,12 +40,19 @@ for (const [file, name, customized] of [
       await writeFile(join(dir, path), content);
     };
     const inputs = {
-      "package.json": JSON.stringify({ private: true, dependencies: { tailwindcss: "4.3.5" } }),
-      "tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "@/*": ["./*"] } } }),
+      "package.json": JSON.stringify({ private: true, dependencies: {
+        tailwindcss: "4.3.5", "@fluentui/react-components": "^9.75.3", "@base-ui/react": "1.9.0",
+      } }),
+      "src/main.tsx": "// Keep existing root",
+      "App.tsx": "// Keep existing App",
+      "app/layout.tsx": "// Keep existing layout",
+      "src/app/layout.tsx": "// Keep existing src layout",
+      "src/theme.ts": "// Keep host theme ownership",
+      "tsconfig.json": JSON.stringify({ compilerOptions: { paths: { "~/*": ["./*"] } } }),
       "components.json": JSON.stringify({
         style: "base-nova", rsc: file.includes("app/"), tsx: true,
         tailwind: { config: "", css: file, baseColor: "neutral", cssVariables: true },
-        aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui" },
+        aliases: { components: "~/components", utils: "~/lib/utils", ui: "~/components/ui" },
       }),
       "components/ui/button.tsx": "export const Button = () => <button />",
     };
@@ -66,8 +73,26 @@ ${customized ? `@theme inline {
 `);
     const install = (...args) => execFileSync(process.execPath, [
       "--import", mock, cli, "add", `apvee/shadcn-ui-fluent/${name}#${"a".repeat(40)}`, "-y", ...args,
-    ], { cwd: dir, env: { ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r" }, stdio: "pipe" });
+    ], {
+      cwd: dir, stdio: "pipe",
+      env: {
+        ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r", npm_config_offline: "true",
+        npm_config_update_notifier: "false", npm_config_cache: join(dir, "cache"), npm_config_ignore_scripts: "true",
+      },
+    });
     const before = await read(file);
+    if (file === "src/index.css") {
+      await t.test("an empty offline cache cannot silently omit provider dependencies", async () => {
+        await put("package.json", JSON.stringify({ private: true, packageManager: "npm@11.0.0" }));
+        assert.throws(() => install(), error => {
+          assert.match(error.stdout + error.stderr, /ENOTCACHED|only-if-cached/);
+          return true;
+        });
+        assert.equal(await read(file), before);
+        assert.ok(!(await readdir(dir)).includes("styles"));
+        await put("package.json", inputs["package.json"]);
+      });
+    }
     install("--dry-run");
     assert.equal(await read(file), before);
     assert.ok(!(await readdir(dir)).includes("styles"));
@@ -109,6 +134,16 @@ ${customized ? `@theme inline {
       const checkApp = (...args) => spawnSync(process.execPath, [
         join(root, "scripts/check-upgrade.mjs"), "--app", dir, ...args,
       ], { encoding: "utf8" });
+
+      await t.test("an incompatible installed Base UI cannot pass the application check", async () => {
+        await put("node_modules/@base-ui/react/package.json", JSON.stringify({ version: "1.8.0" }));
+        const conflict = checkApp("--fix-import");
+        assert.equal(conflict.status, 1);
+        assert.match(conflict.stderr, /@base-ui\/react 1\.8\.0/);
+        assert.equal(await read(file), first);
+        await put("node_modules/@base-ui/react/package.json", JSON.stringify({ version: "1.9.0" }));
+        assert.equal(checkApp().status, 0);
+      });
 
       await t.test("the app check rejects ineffective imports and alias conflicts without editing CSS", async t => {
         t.after(() => put(file, first));
@@ -172,6 +207,19 @@ ${customized ? `@theme inline {
       });
     }
 
+    await t.test("upgrade checks also reject a stale provider implementation", async () => {
+      const file = item.files.find(f => f.path.endsWith("FluentSectionProvider.tsx"));
+      const target = file.target.slice(2);
+      const current = await read(target);
+      await put(target, "// Local provider change\n" + current);
+      install();
+      const stale = check();
+      assert.equal(stale.status, 1);
+      assert.match(stale.stderr, /Different: FluentSectionProvider\.tsx/);
+      await put(target, current);
+      assert.equal(check().status, 0);
+    });
+
     await t.test("a successful CLI exit can leave all ten stylesheets stale", async () => {
       // Model the 0.9 layout without requiring Git history or a network connection.
       const imported = item.files.filter(f => f.path.endsWith(".css"));
@@ -227,13 +275,26 @@ test("package CSS and both registry items expose the same typed aliases", async 
   for (const item of registry.items) assert.deepEqual(item.cssVars, { theme: aliases });
 });
 
-test("both registry layouts describe the same independent class root", () => {
+test("both registry layouts deliver providers, runtime dependencies and mount guidance", async () => {
   assert.deepEqual(registry.items.map(item => item.name), ["theme", "theme-src-app"]);
   assert.equal(new Set(registry.items.map(item => item.docs)).size, 1);
-  for (const { docs } of registry.items) {
-    assert.match(docs, /class="fluent"/);
-    assert.match(docs, /class="fluent dark"/);
-    assert.doesNotMatch(docs, /data-skin/);
+  for (const { files, dependencies, docs } of registry.items) {
+    assert.deepEqual(dependencies, ["@fluentui/react-components", "@base-ui/react"]);
+    const sources = files.filter(file => /\.tsx?$/.test(file.path));
+    for (const file of sources.filter(file => file.path.endsWith(".tsx"))) {
+      const code = await readFile(join(root, file.path), "utf8");
+      assert.match(code, /^"use client";/);
+      assert.match(code, /from "\.\/theme-mode";/, "Next.js must resolve the copied TS module");
+    }
+    assert.deepEqual(sources, [
+      "FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts",
+    ].map(name => ({
+      type: "registry:file", path: "theme/src/" + name, target: "~/styles/shadcn-ui-fluent/" + name,
+    })));
+    assert.match(docs, /FluentDocumentProvider/);
+    assert.match(docs, /FluentSectionProvider/);
+    assert.match(docs, /existing FluentProvider/);
+    assert.match(docs, /theme/);
   }
 });
 

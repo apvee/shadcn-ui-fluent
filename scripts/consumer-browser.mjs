@@ -15,15 +15,15 @@ export async function checkScopedFonts(page, sectionClasses) {
     const read = () => ["#stock", "#field", ".fluent-type-caption-1"]
       .map(selector => getComputedStyle(root.querySelector(selector)).fontFamily);
     const initial = root.className;
-    root.className = classes;
+    window.setScope(root, classes);
     const section = read();
     root.style.setProperty("--fontFamilyBase", "monospace");
     const custom = read();
     root.style.removeProperty("--fontFamilyBase");
     root.className = "";
-    html.classList.add("fluent");
+    window.setScope(html, "fluent");
     const fullPage = read();
-    html.classList.remove("fluent");
+    html.className = "";
     const nova = read();
     root.className = initial;
     sample.remove();
@@ -47,9 +47,9 @@ export async function checkScopes(page, scan) {
     };
     const states = ["", "dark", "fluent", "fluent dark"];
     function measure(state) {
-      root.className = "theme-root " + state;
+      window.setScope(root, "theme-root " + state);
       return {
-        alias: style("#stock").getPropertyValue("--fluent-colorBrandBackground").trim(),
+        brand: style("#stock").getPropertyValue("--colorBrandBackground").trim(),
         stock: style("#stock").backgroundColor,
         copy: style("#copy button").backgroundColor,
         utility: style("#primary").backgroundColor, direct: style("#literal").backgroundColor,
@@ -74,7 +74,7 @@ export async function checkScopes(page, scan) {
     }
     root.removeAttribute("data-skin");
     const compound = measure("fluent-dark");
-    root.className = "fluent";
+    window.setScope(root, "fluent");
     return { snapshots, transitions, ignored, compound };
   });
   const { snapshots, transitions, ignored, compound } = results;
@@ -83,7 +83,7 @@ export async function checkScopes(page, scan) {
   for (const rows of ignored) assert.deepEqual(rows, snapshots);
   assert.deepEqual(compound, snapshots[0]);
   for (const [index, row] of snapshots.entries()) {
-    assert.equal(row.alias, ["", "", "#0f6cbd", "#115ea3"][index]);
+    assert.equal(row.brand, ["", "", "#0f6cbd", "#115ea3"][index]);
     assert.equal(row.underline, index % 2 ? "underline" : "none");
     assert.equal(row.copy, row.stock);
     assert.equal(row.stock, row.utility);
@@ -98,9 +98,9 @@ export async function checkScopes(page, scan) {
     const box = document.querySelector("#sandbox");
     const root = document.querySelector("#root");
     const capture = node => {
-      const alias = getComputedStyle(node).getPropertyValue("--fluent-colorBrandBackground").trim();
+      const brand = getComputedStyle(node).getPropertyValue("--colorBrandBackground").trim();
       node.innerHTML = '<i class="bg-primary"></i><i class="bg-sidebar-primary"></i><i class="bg-chart-1"></i>';
-      return [alias, ...[...node.children].map(el => getComputedStyle(el).backgroundColor)];
+      return [brand, ...[...node.children].map(el => getComputedStyle(el).backgroundColor)];
     };
     root.style.setProperty("--colorBrandBackground", "#123456");
     box.style.setProperty("--colorBrandBackground", "#654321");
@@ -112,8 +112,8 @@ export async function checkScopes(page, scan) {
     root.removeAttribute("style");
     return [inherited, nested, capture(box)];
   });
-  for (const [index, [alias, ...paints]] of readings.entries()) {
-    assert.equal(alias, ["#123456", "#654321", "#0f6cbd"][index]);
+  for (const [index, [brand, ...paints]] of readings.entries()) {
+    assert.equal(brand, ["#654321", "#654321", "#0f6cbd"][index]);
     assert.deepEqual(paints, Array(3).fill(["rgb(18, 52, 86)", "rgb(101, 67, 33)", "rgb(15, 108, 189)"][index]));
   }
 
@@ -188,7 +188,7 @@ async function expectStyle(node, values, label) {
     for (const [key, value] of Object.entries(values)) {
       actual[key] = getComputedStyle(node)[key];
       if (value.startsWith("color")) {
-        sample.style.color = "var(--fluent-" + value + ")";
+        sample.style.color = "var(--" + value + ")";
         expected[key] = getComputedStyle(sample).color;
       } else expected[key] = value;
     }
@@ -223,7 +223,7 @@ export async function checkUtilities(page, scan) {
     const node = box.locator("." + item.name);
     const focus = item.steps.includes("Tab");
     for (const state of ["", "dark", "fluent", "fluent dark"]) {
-      await root.evaluate((el, state) => { el.className = state; }, state);
+      await root.evaluate((el, state) => { window.setScope(el, state); }, state);
       const differences = await node.evaluate(el => {
         const a = getComputedStyle(el), b = getComputedStyle(el.nextElementSibling);
         return ["color", "backgroundColor", "borderTopWidth", "borderTopStyle", "borderTopColor",
@@ -265,7 +265,7 @@ export async function checkUtilities(page, scan) {
       await check("Disabled");
     }
   }
-  await root.evaluate(el => { el.className = "fluent"; });
+  await root.evaluate(el => { window.setScope(el, "fluent"); });
 }
 
 // Compare compiler mappings with direct reads at the same scope. An inline
@@ -287,7 +287,7 @@ export async function checkRecipes(page, inline) {
       }
     };
     for (const scope of ["", "dark", "fluent", "fluent dark"]) {
-      root.className = scope;
+      window.setScope(root, scope);
       for (const [name, value] of Object.entries(inline)) {
         const [prefix, property] = name.startsWith("color-") ? ["bg-", "backgroundColor"] :
           name.startsWith("radius-") ? ["rounded-", "borderRadius"] :
@@ -306,20 +306,20 @@ export async function checkRecipes(page, inline) {
       render("border-(length:--stroke-thin)", "borderTopWidth", "1px");
       render("border-(length:--stroke-thick)", "borderTopWidth", "2px");
     }
-    root.className = "fluent";
+    window.setScope(root, "fluent");
     box.setAttribute("data-token-boundary", "");
     box.style.cssText = "--colorNeutralStroke2:#112233;--colorNeutralForeground2:#334455;--colorNeutralForeground4:#123456;--fontSizeBase500:23px;--durationGentle:450ms;--borderRadius5XLarge:37px;--strokeWidthThin:3px;--curveLinear:linear;--shadow8Brand:0 2px 6px #123456";
     const scoped = "in-[.fluent]:";
-    render("border " + scoped + "border-(color:--fluent-colorNeutralStroke2)", "borderTopColor", "#112233");
-    render("text-foreground " + scoped + "text-(color:--fluent-colorNeutralForeground2)", "color", "#334455");
-    render("text-foreground " + scoped + "text-(length:--fluent-fontSizeBase500)", "fontSize", "23px");
-    render(scoped + "[stroke-width:var(--fluent-strokeWidthThin)]", "strokeWidth", "3px");
-    render(scoped + "rounded-(--fluent-borderRadius5XLarge)", "borderRadius", "37px");
-    render(scoped + "shadow-(--fluent-shadow8Brand)", "boxShadow", "0 2px 6px #123456");
-    render(scoped + "duration-(--fluent-durationGentle)", "transitionDuration", "450ms");
-    render(scoped + "ease-(--fluent-curveLinear)", "transitionTimingFunction", "linear");
+    render("border " + scoped + "border-(color:--colorNeutralStroke2)", "borderTopColor", "#112233");
+    render("text-foreground " + scoped + "text-(color:--colorNeutralForeground2)", "color", "#334455");
+    render("text-foreground " + scoped + "text-(length:--fontSizeBase500)", "fontSize", "23px");
+    render(scoped + "[stroke-width:var(--strokeWidthThin)]", "strokeWidth", "3px");
+    render(scoped + "rounded-(--borderRadius5XLarge)", "borderRadius", "37px");
+    render(scoped + "shadow-(--shadow8Brand)", "boxShadow", "0 2px 6px #123456");
+    render(scoped + "duration-(--durationGentle)", "transitionDuration", "450ms");
+    render(scoped + "ease-(--curveLinear)", "transitionTimingFunction", "linear");
     render("transition-colors motion-reduce:transition-none", "transitionProperty", "none");
-    box.innerHTML = '<input placeholder="Name" class="in-[.fluent]:placeholder:text-(color:--fluent-colorNeutralForeground4)">';
+    box.innerHTML = '<input placeholder="Name" class="in-[.fluent]:placeholder:text-(color:--colorNeutralForeground4)">';
     const placeholder = getComputedStyle(box.firstChild, "::placeholder").color;
     if (placeholder !== "rgb(18, 52, 86)") failures.push({ placeholder });
     box.removeAttribute("style");
@@ -364,7 +364,7 @@ export async function checkMixedUsage(page, scan) {
     node.innerHTML = '<button id="before">Start</button>' + html;
   }, examples[scan]);
   for (const state of ["fluent", "fluent dark"]) {
-    await page.locator("#root").evaluate((root, state) => { root.className = state; }, state);
+    await page.locator("#root").evaluate((root, state) => { window.setScope(root, state); }, state);
     if (await box.locator("a, button:not(#before)").count()) {
       await box.locator("#before").focus();
       await page.keyboard.press("Tab");

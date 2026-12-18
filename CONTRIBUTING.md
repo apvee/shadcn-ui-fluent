@@ -1,6 +1,6 @@
 # Contributing
 
-Use the Node version in `engines.node` and the pnpm version in `packageManager` in the root [package.json](package.json). Run these commands from the workspace root.
+Use Node 22.20.0 and pnpm 10.33.4 as pinned in the root [package.json](package.json). Run the following commands from the workspace root. The lockfile pins shadcn 4.24.1, Tailwind CSS 4.3.5, Base UI 1.9.0, Lightning CSS 1.33.0 and Playwright 1.60.0. Use the React 19.2.3 reference environment and test the [React 18.3.1 subset](README.md#react-1831-and-refs) separately.
 
 ```sh
 corepack enable
@@ -10,12 +10,14 @@ pnpm dev
 
 ## Where to make changes
 
-Start with the [theme generation architecture](README.md#theme-generation-architecture). The published reference and the root guide must match byte for byte. Edit `README.md`, copy it to `theme/README.md` and check both with `pnpm test:contract`. A package README change affects the tarball digest even if every CSS file stays identical.
+Start with the [theme generation architecture](README.md#theme-generation-architecture). The packaged reference and the root guide must match byte for byte. Edit `README.md`, copy it to `theme/README.md` and check both with `pnpm test:contract`. A package README change affects the tarball digest even if every CSS file stays identical.
 
 - **Theme** — Keep reusable styles in [theme/css](theme/css/). Scope Fluent rules to `.fluent`. Prefer existing shadcn slots and state attributes. Check [the class reference](README.md#class-reference) before adding a new public option.
-- **Tokens** — Edit the typed sources in [theme/scripts](theme/scripts/). Use the pinned Fluent exports for provider references and light and dark fallbacks. Run `pnpm build:theme` to regenerate `fluent.generated.css`.
-- **Registry** — [The generator](scripts/generate.mjs) follows imports from [tailwind.css](theme/css/tailwind.css) for file discovery. Both generators read the same `themeAliases` from [tailwind.ts](theme/scripts/tailwind.ts). Use dashless registry keys and typed Fluent token names. The CSS generator adds the leading dashes. The registry tests independently compare the shipped CSS with both items. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
-- **Playground** — Put examples and demo-only styles in [playground](playground/). The workspace dependency loads the local theme directly. Edit [the gallery generator](playground/scripts/generate-gallery-accents.ts) for accent presets and run `pnpm --dir playground gallery:accents`. Keep the installed shadcn components unchanged.
+- **Tokens** — Edit the typed sources in [theme/scripts](theme/scripts/). Use the native references and typography from `@fluentui/react-theme` 9.2.3. Microsoft’s provider supplies the values. Preserve the numeric defaults in the eight z-index references. Run `pnpm build:theme` to regenerate `fluent.generated.css` and compile the ESM providers and declarations.
+- **Providers** — Edit [theme/src](theme/src/). Use the stable exports from `@fluentui/react-components` 9.75.3. Keep the two entry points independent. Keep mode resolution deterministic across server and browser. Preserve the client directives and extensionless helper imports in registry source. [The ESM build](theme/scripts/esm-imports.mjs) adds explicit extensions in the package.
+- **Registry** — [The generator](scripts/generate.mjs) follows imports from [tailwind.css](theme/css/tailwind.css) for file discovery. Both items install ten stylesheets, three notices and the same three TypeScript files. The items request Base UI and Fluent dependencies by name so existing versions can be reused. Both generators read the same `themeAliases` from [tailwind.ts](theme/scripts/tailwind.ts). Use dashless registry keys and typed Fluent token names. The CSS generator adds the leading dashes. The registry tests independently compare the shipped CSS with both items. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
+- **Playground** — Put examples and demo-only styles in [playground](playground/). The workspace dependency loads the local theme directly. Edit [providerThemes.ts](playground/src/providerThemes.ts) for accents. Preserve all 64 shadcn modules, imported examples and their SHA-256 checks.
+- **Embedded CSS** — Keep the [scoped example](docs/embedded.md) based on the same compiled CSS. Check both the provider and its separate popup root against host styles before and after disposal.
 
 Commit the generated files alongside their sources. Keep build output, package archives and local environment files out of Git. When updating upstream components, record the pinned revision and verify the installed files against the [component hashes](playground/src/demos/registry-install.json). Preserve third-party notices.
 
@@ -23,7 +25,8 @@ Commit the generated files alongside their sources. Keep build output, package a
 
 | Change | Edit here | Verify here |
 |---|---|---|
-| Provider input, fallback sharing or an accent that must vary independently | [Token manifest](theme/scripts/fluent-tokens.ts) | Inspect `pnpm --dir theme report` and check both modes with a nested provider |
+| Native provider references or upstream token updates | [Typed references](theme/scripts/fluent-tokens.ts) | Inspect `pnpm --dir theme report` and check both modes with a nested provider |
+| Mode inference, document ownership, local portals or IDs | [Provider sources](theme/src/) | Run the [provider](theme/scripts/providers.test.mjs) and [mode](theme/scripts/theme-mode.test.mjs) checks, the documented Next.js dialog and the embedded browser fixture |
 | Which token supplies a semantic color, radius, shadow or private role | [Mappings](theme/scripts/tailwind.ts) | Run `pnpm build:registry` and compare the emitted CSS and both registry items |
 | Scope boundaries, CSS order within the generated file or typography emission | [CSS generator](theme/scripts/generate-theme.ts) | Check [theme tests](theme/scripts/theme.test.mjs), then `pnpm test:parity` against a production build |
 | Styles for an existing Nova part or a fixed modifier | The owning stylesheet in [theme/css](theme/css/) | Test the unchanged stock markup and the unthemed case. Verify that modifier selectors survive an empty scan |
@@ -42,13 +45,35 @@ Compare `git status --short --untracked-files=all` before and after the task. Re
 
 ## CSS size budgets
 
-Run `pnpm --dir theme test` to see the byte counts. The test concatenates the stylesheets imported by `theme/css/tailwind.css` in order and minifies them with the pinned Lightning CSS version. Keep the UTF-8 source below 200,000 bytes and the minified CSS below 175,000 bytes. The minified output must stay below 24,500 bytes with gzip level 9 and 20,400 bytes with Brotli quality 11. Use the pinned Node version for reproducible compression results.
+Run `pnpm --dir theme test` with the pinned Node version. The budget test concatenates the imported sheets in cascade order without the import statements, including all 34 optional utility definitions. It minifies with Lightning CSS 1.33.0 and compresses the minified result. Compare bytes before and after the change. The following limits are exclusive.
 
-The complete v1 catalog measures 180,986 source bytes, 153,078 minified, 22,787 gzip and 18,856 Brotli on Node 22.20.0. Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Measure both the distributed CSS and the compiled consumer cost. In particular, a scan with no optional classes must emit the same CSS as a build stripped of those definitions.
+| CSS measurement | Local pre-v1 build | Limit |
+|---|---:|---:|
+| UTF-8 source | 126,064 | 135,000 |
+| Minified | 102,403 | 110,000 |
+| gzip level 9 | 15,809 | 17,000 |
+| Brotli quality 11 | 13,638 | 15,000 |
+
+Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
+
+### Consumer measurements
+
+The following local Vite comparison used an account settings form with the same Button, Input, Checkbox, Switch, Dialog, Popover and lazy Textarea. Compare both light and dark operation in the same production build. Use identical scanned files, Tailwind settings and minification. Sum the entry and static JavaScript imports plus CSS, compressing each file separately. Exclude HTML, fonts and lazy chunks. These illustrative measurements are in bytes.
+
+| Application | JS gzip | CSS gzip | Initial gzip | Initial Brotli |
+|---|---:|---:|---:|---:|
+| Previous CSS, no Fluent runtime | 115,411 | 30,565 | 145,976 | 124,142 |
+| Previous CSS, existing Microsoft provider | 130,502 | 30,565 | 161,067 | 135,282 |
+| Current CSS, direct `/document` import | 131,044 | 23,056 | 154,100 | 130,019 |
+
+The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
+
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 352,651 minified bytes, 49,790 gzip and 37,827 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing about 6% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 
 ```sh
+pnpm --dir theme report
 pnpm test
 pnpm typecheck
 PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build
@@ -58,24 +83,28 @@ PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm --dir playground test:browser
 pnpm test:parity
 pnpm test:fluent-upgrade
 pnpm test:fluent-consumer
+cmp README.md theme/README.md
 git diff --check
+git diff --cached --check
 ```
 
-Run the tests before the build so stale generated files are visible. Use the same base path when building and previewing. The archive check needs a built registry. It packs the theme once, installs that file offline in separate npm and pnpm apps and verifies the files and public CSS export in both. The tarball, Git revision and SHA-256 manifest for the tarball and all three registry outputs are in `dist/validation/release/`. Verify a clean build with `(cd dist && shasum -a 256 -c validation/release/SHA256SUMS)` and compare the recorded revision with `git rev-parse HEAD`. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
+Run the tests before the build so stale generated files are visible. Use the same base path when building and previewing. The archive check needs a built registry. It packs the theme once, performs a local HTTP registry install and installs the archive offline in separate npm and pnpm apps. Verify all 23 archive entries, CSS and ESM exports, type declarations, peer identity, server markup, licenses and README bytes. The tarball, Git revision and SHA-256 manifest for the tarball and all three registry outputs are in `dist/validation/release/`. Verify a clean build with `(cd dist && shasum -a 256 -c validation/release/SHA256SUMS)` and compare the recorded revision with `git rev-parse HEAD`. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
 
 For dependency changes, commit the updated lockfile and run `pnpm audit`. Review the affected dependency paths and verify the affected examples after an update.
 
+For provider changes, verify initial server markup, hydration continuity and route changes in a production Next.js App Router consumer. Test mixed directions, keyboard return, live theme updates and cleanup while a modal is open. Run the [embedded fixture](docs/embedded.md#run-the-repository-example) in Chromium, Firefox and WebKit. Include independent bundles, unique prefixes, light sections under dark ancestors and both orders of disposal. Document any missing coverage, including real host checks. A simulated web part cannot certify SharePoint compatibility.
+
 For visual changes, follow the [Playground checks](playground/README.md#things-to-try). Compare Nova and Fluent in both light and dark modes. Include keyboard focus, disabled and invalid states where applicable. For token changes, verify that changing the provider accent also updates an open dialog.
 
-If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository. Before reinstalling the same version, run `pnpm check:upgrade --app /absolute/path/to/app` to check the managed files, global import and inline mappings. Review the [repair instructions](README.md) before using `--fix-import`. This option only normalizes plain theme imports. Resolve conflicts in the mapping blocks yourself.
+If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository. Before reinstalling the same version, run `pnpm check:upgrade --app /absolute/path/to/app` to check the managed files, global import and inline mappings. Review the [repair instructions](README.md#verify-or-reinstall-a-registry-item) before using `--fix-import`. This option only normalizes plain theme imports. Resolve conflicts in the mapping blocks yourself.
 
 Describe the change, list the checks you ran and include screenshots for visible changes. Update both the [main README](README.md) and [package README](theme/README.md) when changing public behavior.
 
 ## Regression evidence
 
-Use a full Git checkout for the install tests. The historical fixture is read from Git only to test replacement and rollback in an isolated app. No compatibility selectors ship in v1. The installer exercises three registry layouts and the packed CSS export. Verify both the generated output and the rendered result.
+Use a full Git checkout for the install tests. The historical fixture is read from Git only to test replacement and rollback in an isolated app. No compatibility selectors ship in v1. Exercise both registry items across the three stylesheet layouts and the packed package exports. Verify both the generated output and the rendered result.
 
-The fixtures under [scripts/fixtures](scripts/fixtures/) pin the reviewed Base Nova, API and computed-style contracts from `b3b291d`. They are independent of normal generation. To change one, compare an isolated build of the reference revision with the candidate using the same browser and Node versions. Inspect each changed slot, token or style in light, dark, provider and unthemed scopes with and without forced colors. Include the reason and the before/after evidence in the review. Do not refresh snapshots automatically.
+The fixtures under [scripts/fixtures](scripts/fixtures/) preserve the audited Base Nova and API contracts from `b3b291d` alongside reviewed layout and native token changes. They are independent of normal generation. To change one, compare an isolated build of the reference revision with the candidate using the same browser and Node versions. Inspect each changed slot, token or style in light, dark, provider and unthemed scopes with and without forced colors. Include the reason and the before/after evidence in the review. Do not refresh snapshots automatically.
 
 Inspect `dist/validation/changes.json` for unexpected differences and `dist/consumer/assets.json` for scanned selectors, asset hashes and compressed sizes. Test new behavior separately from the preserved contracts. Use the same literal names in the guide, Playground reference, consumer fixture and shipped CSS.
 
@@ -83,12 +112,12 @@ Inspect `dist/validation/changes.json` for unexpected differences and `dist/cons
 
 The application controls external sizes, responsive behavior and alignment across controls. Use the components layer for defaults where possible. Retain scoped exceptions for internal geometry, focus, clipping and collision prevention. Keep optional Tailwind utilities under `fluent-*`. The shared `@utility fluent` registration is reserved for stock sizing. Use `&:where(.fluent) :where(...)` so a variant such as `md:fluent` cannot apply part of the theme to an unscoped control. Test the order of the stock size, logical default and responsive replacement against the pinned compiler. Avoid substring checks on class names to infer whether a block controls layout. Check stock controls inside their real parents and exercise explicit base, directional and responsive utilities.
 
-The browser suite includes [layout probes](playground/scripts/layout.test.ts) and [composition tests](playground/scripts/composition.test.ts) with compiled Tailwind classes, merged class names and pointer checks. For additional engines with their Playwright binaries installed, run `LAYOUT_BROWSER=firefox node --test playground/scripts/layout.test.ts playground/scripts/composition.test.ts` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20 and 32 px.
+The browser suite includes [layout probes](playground/scripts/layout.test.ts) and [composition tests](playground/scripts/composition.test.ts) with compiled Tailwind classes, merged class names and pointer checks. For additional engines with their Playwright binaries installed, run `(cd playground && PLAYGROUND_BASE=/shadcn-ui-fluent/ LAYOUT_BROWSER=firefox node --test scripts/layout.test.ts scripts/composition.test.ts)` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20, 24 and 32 px.
 
 The layout review against `7ee0929` retired 14 slot-to-sheet associations for field composition, button groups and footer dimensions, header gaps, markers and alert actions. It added the inset Menubar label for RTL. The stabilization review added two AlertAction associations for the grid and button wrapping. The 202 reviewed associations in the contract are independent of the pinned source hashes and 1,304 computed-style rows. The [core digest](scripts/consumer-core.json) now covers the approved CSS graph with all 34 optional utilities removed. Review individual selector changes before accepting a new digest. Both control builds must match the empty scan byte for byte.
 
 ## Theme overrides
 
-Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. If no equivalent preserves the role across custom providers, add a typed entry to `overrideTokens` in [tailwind.ts](theme/scripts/tailwind.ts). Use its `--nova-<role>` property in the override. Keep component state local. The generator is responsible for provider references and fallbacks.
+Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. If no equivalent preserves the role across custom providers, add a typed entry to `overrideTokens` in [tailwind.ts](theme/scripts/tailwind.ts). Use its `--nova-<role>` property in the override. Keep component state local. The generator binds the role to Microsoft’s native reference. Keep Nova defaults available outside the Fluent scope.
 
 Run `pnpm build:theme` and `pnpm --dir theme test`. The checks cover direct provider references, local name collisions, missing private variables and unused roles. Any necessary direct reference needs a reproducible case, an explanation beside the declaration and a test restricted to the specific file, selector, property and token.

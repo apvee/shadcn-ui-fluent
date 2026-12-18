@@ -4,6 +4,7 @@ import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "nod
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { installArchive, packArchive } from "./archive-install.mjs";
+import { checkProviderConsumer, installProviderFixture } from "./provider-install.mjs";
 import "./check-registry.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -17,12 +18,14 @@ try {
   for (const file of ["registry.json", "theme.json", "theme-src-app.json"]) {
     sums.push(`${await digest(join(root, "dist/registry", file))}  registry/${file}`);
   }
+  await installProviderFixture(dir);
   for (const manager of ["npm", "pnpm"]) {
     const app = join(dir, manager);
     await mkdir(app);
     await writeFile(join(app, "package.json"), JSON.stringify({ private: true, packageManager }));
     await installArchive(root, app, { archive, manager });
-    console.log(`Verified ${manager} offline install, package files and public CSS export.`);
+    await checkProviderConsumer(app);
+    console.log(`Verified ${manager} offline install, package files, CSS, ESM, SSR and provider types.`);
   }
   const evidence = join(root, "dist/validation/release");
   await mkdir(evidence, { recursive: true });

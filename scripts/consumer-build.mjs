@@ -26,11 +26,11 @@ const scales = [
 ];
 const recipes = `dark:underline border border-border border-input text-foreground text-card-foreground
   transition-colors motion-reduce:transition-none text-lg text-[40px] underline bg-amber-50 bg-amber-950
-  in-[.fluent]:border-(color:--fluent-colorNeutralStroke2) in-[.fluent]:text-(color:--fluent-colorNeutralForeground2)
-  in-[.fluent]:placeholder:text-(color:--fluent-colorNeutralForeground4) in-[.fluent]:text-(length:--fluent-fontSizeBase500)
-  in-[.fluent]:[stroke-width:var(--fluent-strokeWidthThin)] in-[.fluent]:rounded-(--fluent-borderRadius5XLarge)
-  in-[.fluent]:shadow-(--fluent-shadow8Brand) in-[.fluent]:duration-(--fluent-durationGentle)
-  in-[.fluent]:ease-(--fluent-curveLinear)`;
+  in-[.fluent]:border-(color:--colorNeutralStroke2) in-[.fluent]:text-(color:--colorNeutralForeground2)
+  in-[.fluent]:placeholder:text-(color:--colorNeutralForeground4) in-[.fluent]:text-(length:--fontSizeBase500)
+  in-[.fluent]:[stroke-width:var(--strokeWidthThin)] in-[.fluent]:rounded-(--borderRadius5XLarge)
+  in-[.fluent]:shadow-(--shadow8Brand) in-[.fluent]:duration-(--durationGentle)
+  in-[.fluent]:ease-(--curveLinear)`;
 
 export async function prepareApp(app) {
   const { root } = app;

@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { tokenManifest, type Token } from "./fluent-tokens.ts";
-
-// Local aliases are resolved again at every provider boundary.
-export const ref = (key: Token) => `var(--fluent-${key})`;
+import { webLightTheme } from "@fluentui/react-theme";
+import { references, type Token } from "./fluent-tokens.ts";
 
 type ColorToken = Extract<Token, `color${string}`>;
 
@@ -44,14 +42,14 @@ export const semanticTokens = {
 
 // Keep sm, md and lg distinct. Nova uses its own scale outside the Fluent skin.
 export const radius = {
-  xs: ref("borderRadiusSmall"),
-  sm: ref("borderRadiusMedium"),
-  md: ref("borderRadiusLarge"),
-  lg: ref("borderRadiusXLarge"),
-  xl: ref("borderRadius2XLarge"),
-  "2xl": ref("borderRadius3XLarge"),
-  "3xl": ref("borderRadius4XLarge"),
-  "4xl": ref("borderRadius4XLarge"),
+  xs: references.borderRadiusSmall,
+  sm: references.borderRadiusMedium,
+  md: references.borderRadiusLarge,
+  lg: references.borderRadiusXLarge,
+  xl: references.borderRadius2XLarge,
+  "2xl": references.borderRadius3XLarge,
+  "3xl": references.borderRadius4XLarge,
+  "4xl": references.borderRadius4XLarge,
 };
 
 // Private roles that have no equivalent in the current shadcn or Tailwind scales.
@@ -216,7 +214,7 @@ export function palette() {
     assert(key && amount !== undefined, `Unknown Tailwind color ${family}-${level}`);
     const base = `--color-${family}-500`;
     const end = stop < 500 ? "white" : "black";
-    values[`--color-${family}-${level}`] = amount === 0 ? ref(key)
+    values[`--color-${family}-${level}`] = amount === 0 ? references[key]
       : `color-mix(in oklab, var(${base}), ${end} ${amount}%)`;
   }
   assert.equal(Object.keys(values).length, Object.keys(anchors).length * Object.keys(tintByStop).length);
@@ -228,20 +226,21 @@ const sizes = {
   "2xs": "XXS", xs: "XS", "sm-nudge": "SNudge", sm: "S", "md-nudge": "MNudge",
   md: "M", lg: "L", xl: "XL", "2xl": "XXL", "3xl": "XXXL",
 } as const;
+// Outside a provider, preserve Nova's existing standalone utility metrics.
 export const defaults: Record<string, string> = {
-  "--duration-fast": tokenManifest.durationFast.light,
-  "--duration-normal": tokenManifest.durationNormal.light,
-  "--duration-slow": tokenManifest.durationSlow.light,
-  "--stroke-thin": tokenManifest.strokeWidthThin.light,
-  "--stroke-thick": tokenManifest.strokeWidthThick.light,
+  "--duration-fast": webLightTheme.durationFast,
+  "--duration-normal": webLightTheme.durationNormal,
+  "--duration-slow": webLightTheme.durationSlow,
+  "--stroke-thin": webLightTheme.strokeWidthThin,
+  "--stroke-thick": webLightTheme.strokeWidthThick,
 };
 const spaces: Record<string, string> = {};
 for (const [size, suffix] of Object.entries(sizes)) {
   for (const [axis, direction] of [["x", "Horizontal"], ["y", "Vertical"]] as const) {
     const key = `spacing${direction}${suffix}` as const;
     const name = `--space-${axis}-${size}`;
-    defaults[name] = `${parseFloat(tokenManifest[key].light) / 16}rem`;
-    spaces[name] = ref(key);
+    defaults[name] = `${parseFloat(webLightTheme[key]) / 16}rem`;
+    spaces[name] = references[key];
   }
 }
 
@@ -251,43 +250,43 @@ const levels = {
 } as const;
 const typography: Record<string, string> = {};
 for (const [size, level] of Object.entries(levels)) {
-  typography[`--text-${size}`] = ref(`fontSize${level}`);
-  typography[`--text-${size}--line-height`] = ref(`lineHeight${level}`);
+  typography[`--text-${size}`] = references[`fontSize${level}`];
+  typography[`--text-${size}--line-height`] = references[`lineHeight${level}`];
 }
 for (const [size, factor] of Object.entries({ "6xl": 1.25, "7xl": 1.5, "8xl": 2, "9xl": 2.5 })) {
-  typography[`--text-${size}`] = `calc(${ref("fontSizeHero1000")} * ${factor})`;
-  typography[`--text-${size}--line-height`] = `calc(${ref("lineHeightHero1000")} * ${factor})`;
+  typography[`--text-${size}`] = `calc(${references.fontSizeHero1000} * ${factor})`;
+  typography[`--text-${size}--line-height`] = `calc(${references.lineHeightHero1000} * ${factor})`;
 }
 
-const stroke = ref("strokeWidthThin");
+const stroke = references.strokeWidthThin;
 // Fluent has no inset elevation scale. Keep the existing 0/2/4 blur steps in thin strokes.
 const inset = (steps: number) =>
-  `inset 0 ${stroke} calc(${stroke} * ${steps}) ${ref("colorNeutralShadowKey")}`;
+  `inset 0 ${stroke} calc(${stroke} * ${steps}) ${references.colorNeutralShadowKey}`;
 export const tailwindTokens: Record<string, string> = {
   ...spaces, ...typography,
-  "--font-weight-thin": `max(1, calc(${ref("fontWeightRegular")} - 300))`,
-  "--font-weight-extralight": `max(1, calc(${ref("fontWeightRegular")} - 200))`,
-  "--font-weight-light": `max(1, calc(${ref("fontWeightRegular")} - 100))`,
-  "--font-weight-extrabold": `min(1000, calc(${ref("fontWeightBold")} + 100))`,
-  "--font-weight-black": `min(1000, calc(${ref("fontWeightBold")} + 200))`,
-  "--font-weight-normal": ref("fontWeightRegular"),
-  "--font-weight-medium": ref("fontWeightMedium"),
-  "--font-weight-semibold": ref("fontWeightSemibold"),
-  "--font-weight-bold": ref("fontWeightBold"),
-  "--ease-in": ref("curveAccelerateMid"),
-  "--ease-out": ref("curveDecelerateMid"),
-  "--ease-in-out": ref("curveEasyEase"),
-  "--default-transition-duration": ref("durationNormal"),
-  "--default-transition-timing-function": ref("curveEasyEase"),
-  "--animate-spin": `spin calc(2 * ${ref("durationUltraSlow")}) ${ref("curveLinear")} infinite`,
-  "--animate-ping": `ping calc(2 * ${ref("durationUltraSlow")}) ${ref("curveDecelerateMid")} infinite`,
-  "--animate-pulse": `pulse calc(4 * ${ref("durationUltraSlow")}) ${ref("curveEasyEase")} infinite`,
-  "--animate-bounce": `bounce calc(2 * ${ref("durationUltraSlow")}) infinite`,
-  "--duration-fast": ref("durationFast"),
-  "--duration-normal": ref("durationNormal"),
-  "--duration-slow": ref("durationSlow"),
+  "--font-weight-thin": `max(1, calc(${references.fontWeightRegular} - 300))`,
+  "--font-weight-extralight": `max(1, calc(${references.fontWeightRegular} - 200))`,
+  "--font-weight-light": `max(1, calc(${references.fontWeightRegular} - 100))`,
+  "--font-weight-extrabold": `min(1000, calc(${references.fontWeightBold} + 100))`,
+  "--font-weight-black": `min(1000, calc(${references.fontWeightBold} + 200))`,
+  "--font-weight-normal": references.fontWeightRegular,
+  "--font-weight-medium": references.fontWeightMedium,
+  "--font-weight-semibold": references.fontWeightSemibold,
+  "--font-weight-bold": references.fontWeightBold,
+  "--ease-in": references.curveAccelerateMid,
+  "--ease-out": references.curveDecelerateMid,
+  "--ease-in-out": references.curveEasyEase,
+  "--default-transition-duration": references.durationNormal,
+  "--default-transition-timing-function": references.curveEasyEase,
+  "--animate-spin": `spin calc(2 * ${references.durationUltraSlow}) ${references.curveLinear} infinite`,
+  "--animate-ping": `ping calc(2 * ${references.durationUltraSlow}) ${references.curveDecelerateMid} infinite`,
+  "--animate-pulse": `pulse calc(4 * ${references.durationUltraSlow}) ${references.curveEasyEase} infinite`,
+  "--animate-bounce": `bounce calc(2 * ${references.durationUltraSlow}) infinite`,
+  "--duration-fast": references.durationFast,
+  "--duration-normal": references.durationNormal,
+  "--duration-slow": references.durationSlow,
   "--stroke-thin": stroke,
-  "--stroke-thick": ref("strokeWidthThick"),
+  "--stroke-thick": references.strokeWidthThick,
   "--nova-inset-shadow-2xs": inset(0),
   "--nova-inset-shadow-xs": inset(2),
   "--nova-inset-shadow-sm": inset(4),

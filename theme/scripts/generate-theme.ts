@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { typographyStyles } from "@fluentui/react-theme";
-import { fallbackName, fallbackOwner, parseReference, tokenKeys, tokenManifest, type Token } from "./fluent-tokens.ts";
-import { defaults, overrideTokens, palette, radius, ref, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
+import { references } from "./fluent-tokens.ts";
+import { defaults, overrideTokens, palette, radius, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
 
 function rule(selector: string, values: Record<string, string>) {
   return `${selector} {
@@ -11,53 +11,26 @@ ${Object.entries(values).map(([name, value]) => `  ${name}: ${value};`).join("\n
 `;
 }
 
-const light: Record<string, string> = {};
-const dark: Record<string, string> = {};
-const tokenAliases: Record<string, string> = {};
-
-for (const key of tokenKeys) {
-  const token = tokenManifest[key];
-  const owner = fallbackOwner(key);
-  let fallback = token.light;
-  if (owner) {
-    const name = fallbackName(owner);
-    if (owner === key) {
-      assert(!Object.hasOwn(light, name), `Duplicate fallback ${name} for ${key}`);
-      light[name] = token.light;
-      if (token.dark !== token.light) dark[name] = token.dark;
-    }
-    fallback = `var(${name})`;
-  }
-  tokenAliases[`--fluent-${key}`] = `var(${token.property}, ${fallback})`;
-}
-
 const skin = ".fluent";
 const boundary = `:is(${skin}, ${skin} .fui-FluentProvider, ${skin} [data-token-boundary])`;
 
-// Keep repeated provider prefixes together for compression, including compound colors.
-function aliasGroup(name: string) {
-  if (name.startsWith("--fluent-shadow")) return 0;
-  if (name.startsWith("--fluent-colorCompound")) return 2;
-  return name.startsWith("--fluent-color") ? 1 : 3;
-}
 const scoped: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(tokenAliases).sort(([a], [b]) => aliasGroup(a) - aliasGroup(b))),
   ...tailwindTokens,
-  ...Object.fromEntries(Object.entries(semanticTokens).map(([alias, key]) => [`--${alias}`, ref(key)])),
-  "--nova-font-sans": ref("fontFamilyBase"),
-  "--nova-font-mono": ref("fontFamilyMonospace"),
-  "--font-heading": ref("fontFamilyBase"),
-  "--nova-focus-width": ref("strokeWidthThin"),
+  ...Object.fromEntries(Object.entries(semanticTokens).map(([alias, key]) => [`--${alias}`, references[key]])),
+  "--nova-font-sans": references.fontFamilyBase,
+  "--nova-font-mono": references.fontFamilyMonospace,
+  "--font-heading": references.fontFamilyBase,
+  "--nova-focus-width": references.strokeWidthThin,
   "--radius": radius.lg,
   ...Object.fromEntries(Object.entries(radius).flatMap(([size, value]) => [
     [`--nova-radius-${size}`, value], [`--radius-${size}`, value],
   ])),
-  ...Object.fromEntries(Object.entries(shadows).map(([size, key]) => [`--nova-shadow-${size}`, ref(key)])),
+  ...Object.fromEntries(Object.entries(shadows).map(([size, key]) => [`--nova-shadow-${size}`, references[key]])),
 };
 for (const [name, key] of Object.entries(overrideTokens)) {
   const property = `--nova-${name}`;
-  assert(!/^(?:\d+$|fallback-|f-)/.test(name) && !Object.hasOwn(scoped, property), `Duplicate theme role: ${property}`);
-  scoped[property] = ref(key);
+  assert(!Object.hasOwn(scoped, property), `Duplicate theme role: ${property}`);
+  scoped[property] = references[key];
 }
 
 // Use the original four longhands so application tracking and font features survive.
@@ -65,9 +38,7 @@ const textRules = Object.entries(typographyStyles).map(([name, style]) => {
   const role = name.replace(/([A-Z0-9])/g, "-$1").toLowerCase();
   const values = Object.fromEntries(Object.entries(style).map(([key, value]) => {
     const property = key.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
-    const token = parseReference(value).property.slice(2);
-    assert(Object.hasOwn(tokenManifest, token), `Unknown typography token ${token}`);
-    return [property, ref(token as Token)];
+    return [property, value];
   }));
   const scopedText = rule(`:where(${skin}) &`, values).trimEnd().replace(/^/gm, "  ");
   return `@utility fluent-type-${role} {\n${scopedText}\n}\n`;
@@ -77,14 +48,28 @@ const textRules = Object.entries(typographyStyles).map(([name, style]) => {
 const colors = Object.fromEntries(Object.entries(palette()).sort(([a], [b]) =>
   Number(a.endsWith("-500")) - Number(b.endsWith("-500")) || (a < b ? -1 : a > b ? 1 : 0)
 ));
+// Before Griffel loads, match FluentProvider's initial paint. Detached portal
+// containers inherit the same typography without painting an opaque backdrop.
+const provider = ":where(.fui-FluentProvider.fluent)";
+const portal = ":where([data-apvee-section][data-base-ui-portal])";
+const initialStyles = [
+  rule(provider, { "background-color": references.colorNeutralBackground1 }),
+  rule(`${provider},\n${portal}`, {
+    color: references.colorNeutralForeground1,
+    "font-family": references.fontFamilyBase,
+    "font-size": references.fontSizeBase300,
+    "line-height": references.lineHeightBase300,
+    "font-weight": references.fontWeightRegular,
+    "text-align": "start",
+  }),
+].join("").trimEnd().replace(/^/gm, "  ");
+
 const css = [
   "/* Generated by pnpm build. Token names and values come from @fluentui/react-theme. */\n",
-  rule(skin, light),
-  rule(`${skin}.dark`, dark),
+  `@layer base {\n${initialStyles}\n}\n`,
   // One feature query avoids one generated fallback per derived shade in Tailwind 4.
   `@supports (color: color-mix(in oklab, red, blue)) {\n${rule(boundary, colors)}}\n`,
   rule(boundary, scoped),
-  // Keep Tailwind declarations together after the provider aliases for compression.
   rule("@theme", defaults),
   rule("@theme inline", Object.fromEntries(
     Object.entries(themeAliases).map(([name, value]) => [`--${name}`, value]),
@@ -97,10 +82,7 @@ const css = [
 const output = new URL("../css/fluent.generated.css", import.meta.url);
 
 if (process.argv.includes("--report")) {
-  const aliases = Object.fromEntries(tokenKeys.map(key => [key, {
-    ...tokenManifest[key], css: `--fluent-${key}`,
-  }]));
-  console.log(JSON.stringify({ aliases, semanticTokens, overrideTokens, radius, shadows, defaults, tailwindTokens, palette: colors }, null, 2));
+  console.log(JSON.stringify({ references, semanticTokens, overrideTokens, radius, shadows, defaults, tailwindTokens, palette: colors }, null, 2));
 } else if (process.argv.includes("--check")) {
   assert.equal(css, readFileSync(output, "utf8"), "Regenerate Fluent CSS with pnpm build");
 } else {

@@ -1,27 +1,31 @@
 # Fluent Design for shadcn/ui
 
-[Playground](https://apvee.github.io/shadcn-ui-fluent/) · [Install](#install-into-an-existing-base-nova-app) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [Architecture](#theme-generation-architecture) · [FluentProvider](#wrap-the-app-in-fluentprovider)
+[Install](#install-into-an-existing-base-nova-app) · [Providers](#wrap-the-app-in-fluentprovider) · [Next.js](#server-rendering-with-nextjs-app-router) · [SPFx](#multiple-roots-and-sharepoint-framework) · [Class reference](#class-reference) · [Tokens](#tokens-and-tailwind) · [Migration](#migrating-from-pre-v1)
 
-Apply Fluent Design to an existing **Base Nova** app with Tailwind CSS 4. Keep your shadcn components, their props and keyboard behavior. Add `fluent` to the document root. For a section inside an existing page, use `fluent font-sans` to resolve the font inside that section. Stock components pick up the CSS automatically. Use the same theme to style the extra elements in a copied block.
+Apply Fluent Design to unmodified **Base Nova** components with Tailwind CSS 4. Microsoft’s `FluentProvider` supplies the theme. Keep your existing components, application state and theme selector. The CSS maps the provider’s variables to shadcn colors, typography, surfaces and interaction states.
 
-```tsx
-<section className="fluent font-sans bg-background p-4 text-foreground">
-  <Button>Save</Button>
-  <span className="fluent-type-caption-1 fluent-foreground-success">
-    All changes saved
-  </span>
-</section>
-```
+| Application | Choose |
+|---|---|
+| A Vite app or server-rendered page with one theme for the document | [FluentDocumentProvider](#wrap-the-app-in-fluentprovider) |
+| A client-side widget, web part or independently themed region | [FluentSectionProvider](#independent-sections-and-popups) |
+| An app with an existing Microsoft provider | [Reuse FluentProvider](#reuse-an-existing-fluentprovider) |
 
-The theme ships CSS. Fluent UI React is optional. The Playground and examples use the pinned Base Nova sources, Tailwind 4.3.5 and Fluent theme 9.2.3.
+Once installed, keep writing ordinary components such as `<Button>Save changes</Button>`. For custom text, use a [typography role](#typography) and a [foreground utility](#custom-and-copied-components).
+
+## Requirements
+
+- Use React and React DOM together. React 19.2.3 is the reference for the complete catalog of 64 Base Nova modules. React 18.3.1 has [client-side composition limits](#react-1831-and-refs). React 17 is outside the supported range.
+- Compile the registry TSX with the automatic JSX runtime or a framework that handles preserved JSX. The archive ships compiled ESM for applications using classic JSX.
+- Use Tailwind CSS 4 (tested with 4.3.5), Base UI 1.9.0 and Fluent UI React v9 (`@fluentui/react-components` 9.75.3). The package peer ranges are `~1.9.0` for Base UI, `^9.75.3` for Fluent and `^18.3.1 || ^19.0.0` for React and React DOM.
+- Keep one resolved copy of each runtime and its contexts within the app. In particular, the section and its controls must resolve the same Base UI modules. Use matching React types. Check with `npm ls react react-dom @base-ui/react @fluentui/react-components` or your package manager’s equivalent.
 
 ## Install into an existing Base Nova app
 
-Check that `components.json` uses `"style": "base-nova"` and `"cssVariables": true` under `tailwind`. Keep the project's existing aliases and stylesheet path. Choose one delivery method.
+Check that `components.json` uses `"style": "base-nova"` and `"cssVariables": true` under `tailwind`. Keep the project's existing aliases and stylesheet path. Choose one delivery method. For an unreleased checkout, use the [local registry](#try-the-registry-locally) or [package archive](#manual-installation-from-the-archive).
 
 ### Install with the shadcn CLI
 
-Choose the registry item from the path in `tailwind.css` in your `components.json`.
+Choose the registry item from `tailwind.css` in `components.json`. Use these commands when the desired revision is available on GitHub.
 
 | Main stylesheet | Command from your app | Import written by the CLI |
 |---|---|---|
@@ -30,14 +34,15 @@ Choose the registry item from the path in `tailwind.css` in your `components.jso
 
 These commands read the repository’s default branch. For a build from a different revision, use a matching published ref such as `"apvee/shadcn-ui-fluent/theme#REF"` with a full commit SHA in place of `REF`. For an unpublished checkout use the [local build](#try-the-registry-locally).
 
-1. Start with a clean working tree. Review the diff after the CLI runs. It installs ten stylesheets and three license files under `styles/shadcn-ui-fluent/`.
+1. Start with a clean working tree. Review the diff after the CLI runs. The CLI installs ten stylesheets, three license files, two TSX providers and `theme-mode.ts` under `styles/shadcn-ui-fluent/`. The items request `@fluentui/react-components` and `@base-ui/react` by name to reuse existing dependencies. Check their resolved versions against the [requirements](#requirements). Pin compatible versions in the app if necessary.
 2. Check that the stylesheet imports the theme once, after Tailwind, animation and shadcn imports. For a different folder depth adjust the relative path.
 3. Review the first `@theme inline` block. The registry merges 53 mappings and may replace custom font, color, shadow or radius aliases. Preserve unrelated declarations and the Nova `:root` and `.dark` defaults. Keep all 53 managed aliases in the first block. A new block before it can cause shadcn to duplicate the mappings on reinstall.
 4. Keep local changes in app CSS. A successful CLI exit can leave old files in place. Resolve local changes explicitly before replacing managed files.
+5. [Mount the provider](#wrap-the-app-in-fluentprovider) in your own entry point. The registry leaves `main.tsx`, `App.tsx`, `layout.tsx` and your theme manager in your hands.
 
 ### Verify or reinstall a registry item
 
-From the matching source checkout, point the verifier at the application directory containing `components.json`. This read-only command checks the 13 managed files, the theme import in the configured stylesheet and the 53 Tailwind mappings.
+From the matching source checkout, point the verifier at the application directory containing `components.json`. This read-only command checks the 16 managed files, the theme import in the configured stylesheet and the 53 Tailwind mappings. It checks app-local runtime versions against the peer ranges and warns when an installation is missing or hoisted. Verify those versions separately.
 
 ```sh
 pnpm check:upgrade --app /absolute/path/to/app
@@ -65,10 +70,12 @@ The entry file loads `fluent.generated.css`, `feedback.css`, `calendar.css`, `na
 
 ### Manual installation from the archive
 
-Skip this section for registry installs. Build from the matching source checkout with `pnpm build:theme` and `pnpm --dir theme pack` after installing dependencies. Install the resulting archive in your app.
+Skip this section for registry installs. Build from the matching source checkout with `pnpm build:theme` and `pnpm --dir theme pack` after installing dependencies. Install the resulting archive in your React app. The manifest marks peers optional so importing the CSS does not force a React install. The providers require all four peers. With matching React and React DOM already installed, choose either package manager.
 
 ```sh
-pnpm add /path/to/apvee-shadcn-ui-fluent-1.0.0.tgz
+npm install /path/to/apvee-shadcn-ui-fluent-1.0.0.tgz @fluentui/react-components@9.75.3 @base-ui/react@1.9.0
+# or
+pnpm add /path/to/apvee-shadcn-ui-fluent-1.0.0.tgz @fluentui/react-components@9.75.3 @base-ui/react@1.9.0
 ```
 
 ```css
@@ -82,22 +89,307 @@ pnpm add /path/to/apvee-shadcn-ui-fluent-1.0.0.tgz
 
 Keep the existing font imports, base rules and Nova values in `:root` and `.dark`. The package supplies its own `@theme inline` block. Remove only the local declarations it replaces. The 53 mappings comprise 32 colors, eight radii, three fonts, seven shadows and three inset shadows. For example, remove the local `--radius-lg: var(--radius)` alias and retain `--radius`. Preserve additional app aliases.
 
-## Use the CSS in standalone mode
+## Wrap the app in FluentProvider
 
-| Independent root | Light | Dark |
-|---|---|---|
-| Base Nova | `<html>` | `<html class="dark">` |
-| Fluent | `<html class="fluent">` | `<html class="fluent dark">` |
+Both named providers include Microsoft’s `FluentProvider`. Mount one document owner for a full-page app. Here is a Vite entry using the package.
 
-These examples assume the Base Nova stylesheet applies `font-sans` to `html`. An inner scope inherits the font already computed on its parent. Apply `font-sans` to that scope to pick up `--fontFamilyBase` there. Omit it only to preserve the inherited application font.
+```tsx
+// src/main.tsx
+import { createRoot } from "react-dom/client"
+import { webLightTheme } from "@fluentui/react-components"
+import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
+import App from "./App"
+import "./index.css"
 
-A single theme manager can resolve the system preference and toggle `dark` independently. Remove only `fluent` to switch back to Nova. Apply the class to an ancestor of the controls. Put `dark` on the same element as `fluent` even when an outer document already uses dark mode. Tailwind’s `dark:` variant sees ancestors while the Fluent fallback palette reads the scope itself.
+createRoot(document.getElementById("root")!).render(
+  <FluentDocumentProvider theme={webLightTheme}>
+    <App />
+  </FluentDocumentProvider>
+)
+```
 
-Use sibling subtrees under a neutral parent for independent previews. A nested element cannot cancel an ancestor’s Fluent rules by omitting the class. Popups need a destination in the active scope. Inside a shadow root or separate document, load the stylesheet and establish the scope and portal destination there too.
+For registry installs, use the matching relative import below in place of each package import in this guide. These paths start from a file in `src/`. Adjust the depth for other folders.
+
+```tsx
+import { FluentDocumentProvider } from "../styles/shadcn-ui-fluent/FluentDocumentProvider"
+import { FluentSectionProvider } from "../styles/shadcn-ui-fluent/FluentSectionProvider"
+```
+
+For the ESM package, prefer the `/document` or `/section` subpath to load only the desired implementation. The root also exports both named components and their types, `FluentDocumentProviderProps` and `FluentSectionProviderProps`.
+
+| Prop | Meaning |
+|---|---|
+| `theme` (required) | A complete Microsoft `Theme`. Pass a new object for a new theme. |
+| `children` (required) | React content in the scope. |
+| `mode` | Optional `"light"` or `"dark"` override for mode-dependent styles. |
+| `dir` | Optional `"ltr"` or `"rtl"`. Defaults to the inherited Fluent direction. Both providers synchronize Base UI direction. |
+| `className` | Extra classes on the provider element. The separate portal destination receives the theme, mode and direction only. |
+| `idPrefix` | Section only. Optional stable prefix for Fluent IDs, including the provider itself. |
+
+Document renders children in the normal tree and keeps native body portals. On the client it applies the generated theme class, `fluent`, the resolved `dark` state and `dir` to `html`. It restores the previous state on cleanup. Any element in the document may inherit these styles. Give this owner exclusive control of those attributes. For mixed writing directions within an existing Microsoft provider, set `text-align: start` on your content wrapper so nested content follows its local direction. Keep preference persistence in your app and pass its result as props.
+
+### Themes and mode
+
+Choose `webLightTheme`, `webDarkTheme`, `teamsLightTheme`, `teamsDarkTheme` or `teamsHighContrastTheme` from Fluent. For a corporate accent, start from a complete theme. Supply the related states together and check contrast in each.
+
+```tsx
+import { webLightTheme, type Theme } from "@fluentui/react-components"
+
+const companyTheme: Theme = {
+  ...webLightTheme,
+  colorBrandBackground: "#7c318a",
+  colorBrandBackgroundHover: "#692975",
+  colorBrandBackgroundPressed: "#52205c",
+  colorCompoundBrandStroke: "#7c318a",
+}
+```
+
+Pass `theme={companyTheme}` to either provider. Changing the object while keeping the provider mounted lets open popups update without losing input. Select a corresponding dark theme to change the palette. Changing `mode` alone only affects the CSS mode.
+
+Without an override, both providers read `colorNeutralBackground1` on the server and client. An opaque hex color (`#RGB`, `#RRGGBB`, or either with a fully opaque alpha suffix) is dark when its linear sRGB relative luminance is below 0.18. Equality counts as light. Translucent colors, CSS variables, named colors, `rgb()` and malformed color strings resolve to light. TypeScript enforces a complete `Theme`. JavaScript callers must supply the theme object, including its background and brand keys, even with an explicit mode. Use `mode="dark"` or `mode="light"` when this heuristic misses your intent. It never consults the DOM or OS preference.
+
+### Independent sections and popups
+
+Use Section for client-rendered siblings or a separately themed area within a document. Keep Nova content outside every Fluent scope. A descendant cannot cancel inherited Fluent rules by omitting the class.
+
+```tsx
+import { teamsDarkTheme, webLightTheme } from "@fluentui/react-components"
+import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section"
+import { Button } from "@/components/ui/button"
+
+export function Projects() {
+  return (
+    <>
+      <FluentSectionProvider theme={webLightTheme} idPrefix="sales-">
+        <Button>Sales</Button>
+      </FluentSectionProvider>
+      <FluentSectionProvider theme={teamsDarkTheme} idPrefix="finance-">
+        <Button>Finance</Button>
+      </FluentSectionProvider>
+    </>
+  )
+}
+```
+
+Section leaves document theme classes and direction alone. Children mount only in the browser, inside the actual provider. A kept-mounted Base UI Popover portal establishes a separate destination under the owning document’s body for nested Base UI popups. Both roots have `data-apvee-section`. This routing relies on Base UI 1.9.0 behavior. Recheck it when upgrading. A plain nested FluentProvider can change inline colors while a dialog portaled to the body still uses the outer theme.
+
+For third-party overlays, configure their container in the correct scope or render inline. Keep toast managers local to each instance. Modal focus, scroll locks, global shortcuts, cookies and stacking order may affect the entire page. Test sibling interaction after removing an open modal.
+
+**Shared pages need a scoped stylesheet.** Global Tailwind Preflight can change the host. A global `dark:` variant can also match a dark ancestor of a light section. For cooperative hosts and browsers supporting CSS `@scope` with scope limits, follow [the embedded CSS guide](https://github.com/apvee/shadcn-ui-fluent/blob/main/docs/embedded.md) in the matching checkout (`docs/embedded.md`).
+
+1. Put competing host rules in an earlier layer. Compile one shared entry for all sections using `@custom-variant dark (&:is(:scope.dark *));`.
+2. Run `node scripts/scope-section.mjs input.css output.css widget` on the compiled CSS. Replace the sample paths and build namespace.
+3. Load only the scoped result. Test unlayered host rules, inline chart styles, fonts and the external popup destination. Section cannot isolate arbitrary host styles.
+
+### Reuse an existing FluentProvider
+
+If the app already owns a provider, add `fluent` and the matching mode class to it. Keep its existing theme manager. Use the same direction for Fluent and Base UI. For example, this light scope contains a smaller panel where `font-sans` resolves the current `--fontFamilyBase`.
+
+```tsx
+import { FluentProvider, webLightTheme } from "@fluentui/react-components"
+import { Button } from "@/components/ui/button"
+
+export function SavePanel() {
+  return (
+    <FluentProvider theme={webLightTheme} className="fluent" dir="ltr">
+      <section className="fluent font-sans bg-background p-4 text-foreground">
+        <Button>Save</Button>
+        <span className="fluent-type-caption-1 fluent-foreground-success">
+          All changes saved
+        </span>
+      </section>
+    </FluentProvider>
+  )
+}
+```
+
+A body portal outside that element needs the same variables. For **one existing document owner**, set `applyStylesToPortals={false}` on the Microsoft provider, add a child like this and wrap the app in Base UI’s `DirectionProvider` with the same direction. Set `className={dark ? "fluent dark" : "fluent"}` on the provider and pass the same boolean to the child. Remove any competing code that writes theme classes or direction to the root.
+
+```tsx
+"use client"
+
+import { useFluent, useIsomorphicLayoutEffect, useThemeClassName } from "@fluentui/react-components"
+
+export function DocumentScope({ dark }: { dark: boolean }) {
+  const name = useThemeClassName()
+  const { dir, targetDocument } = useFluent()
+
+  useIsomorphicLayoutEffect(() => {
+    const html = targetDocument?.documentElement
+    if (!html) return
+    const added = ["fluent", name].filter(value => !html.classList.contains(value))
+    const previousDark = html.classList.contains("dark")
+    const previousDir = html.getAttribute("dir")
+    html.classList.add(...added)
+    html.classList.toggle("dark", dark)
+    html.dir = dir
+    return () => {
+      html.classList.remove(...added)
+      html.classList.toggle("dark", previousDark)
+      if (previousDir === null) html.removeAttribute("dir")
+      else html.dir = previousDir
+    }
+  }, [name, dir, targetDocument, dark])
+  return null
+}
+```
+
+For a local scope, keep the document untouched. Pass a local element to the Base UI portal’s `container` when you control it. If copied components hide their portal, replace that region’s provider with Section. Avoid stacking two providers for the same scope.
+
+### Server rendering with Next.js App Router
+
+Use Document for server-rendered pages. In the local Next.js 16.5.2 webpack check with React 19.2.3, the Microsoft theme import needed a client boundary. Keep the root layout on the server and import the Fluent theme in a client component. The App Router still renders that subtree into the initial HTML.
+
+```tsx
+// src/Providers.tsx
+"use client"
+
+import type { ReactNode } from "react"
+import { webDarkTheme } from "@fluentui/react-components"
+import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <FluentDocumentProvider theme={webDarkTheme} dir="ltr">
+      {children}
+    </FluentDocumentProvider>
+  )
+}
+```
+
+```tsx
+// src/app/layout.tsx
+import type { ReactNode } from "react"
+import { Providers } from "../Providers"
+import "./globals.css"
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" dir="ltr" className="dark">
+      <body><Providers>{children}</Providers></body>
+    </html>
+  )
+}
+```
+
+```tsx
+// src/ProjectDialog.tsx
+"use client"
+
+import {
+  Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog"
+
+export function ProjectDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger>Open project</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Project</DialogTitle>
+        <DialogDescription>Review project details.</DialogDescription>
+      </DialogContent>
+    </Dialog>
+  )
+}
+```
+
+Render `<ProjectDialog />` next to a page heading. Both the heading and trigger should appear before scripts run. After hydration, open the dialog and press Escape to return focus to the trigger.
+
+Match the initial server and client theme, mode and direction. For a saved preference, pass a serializable choice from the layout and resolve it inside `Providers`. The server theme class and variables cover the provider subtree first. The generated class reaches `html` after mounting. Avoid guessing its name or reading browser preferences during the first render. If using Griffel server style extraction, coordinate the renderer and style insertion with the app’s streaming setup. The local check covered a single style bucket and a later text node. Test late component styles and navigation in your app.
+
+### Multiple roots and SharePoint Framework
+
+Use one stable CSS-safe prefix per mounted instance, even across independently built bundles. Give each React root its own `identifierPrefix` before rendering. For hydration, use the same prefix at server render and in `hydrateRoot`.
+
+| ID source | Responsibility |
+|---|---|
+| FluentProvider, theme classes and Fluent IDs | Section’s `idPrefix` wraps Fluent in `IdPrefixProvider`. Omit it to preserve inherited or default behavior. With a direct provider, place `IdPrefixProvider` outside it. |
+| React `useId` and Base UI IDs derived from it | Root `identifierPrefix`. A section prop cannot configure an existing root. |
+| Literal IDs, labels and ARIA references | Generate unique IDs and update every reference in application code. |
+| Vendor IDs, including SVG clip paths | Inspect the actual output. Separate Recharts 3.8.0 bundles can reuse clip IDs even with distinct chart IDs. Prefer a shared instance and a React-compatible `react-is`, then verify each chart. |
+
+For SPFx 1.24.x with React 18.3.1, the host owns React root creation, conversion to a complete Fluent v9 theme, updates and disposal. This example assumes a local `App` and the package distribution. In a registry app, adjust the import to reach the project’s `styles/` directory.
+
+```tsx
+import * as React from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { webLightTheme } from "@fluentui/react-components"
+import { BaseClientSideWebPart } from "@microsoft/sp-webpart-base"
+import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section"
+import App from "./App"
+
+export default class ExampleWebPart extends BaseClientSideWebPart<{}> {
+  private root?: Root
+
+  public render(): void {
+    const prefix = `wp-${this.instanceId}-`
+    this.root ??= createRoot(this.domElement, { identifierPrefix: prefix })
+    this.root.render(
+      <FluentSectionProvider theme={webLightTheme} idPrefix={prefix}>
+        <App />
+      </FluentSectionProvider>
+    )
+  }
+
+  protected onDispose(): void {
+    this.root?.unmount()
+    this.root = undefined
+  }
+}
+```
+
+SPFx is a simulated integration target. A live SharePoint workbench or tenant has not been validated. Verify your host against [Microsoft’s SPFx compatibility matrix](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility). SPFx through 1.23.x is outside this target. Test both orders of disposal with two web parts and an open modal. Verify styles, IDs, keyboard access and scroll restoration in the surviving instance.
+
+### React 18.3.1 and refs
+
+Use React 19 for the full catalog, including MessageScroller and Questionnaire (`@shadcn/react` 0.3.1 expects React 19 for these integrations). React 18 SSR is unverified. Only use React 18.3.1 for client cases where every ref reaches the native element. A successful type check or a visible popup can hide a missing ref.
+
+- In React 18, refs on the stock Button and Input function components can fail. For a programmatic focus target, put the ref on the DOM element, for example `<button ref={saveRef} className={buttonVariants()}>Save</button>`.
+- Style a Popover, DropdownMenu or Tooltip trigger directly with `buttonVariants()`. Use a real link for HoverCard navigation. Avoid `render={<Button />}` and nested wrappers that drop refs. Check placement and focus return.
+- For Dialog or Sheet, disable the stock close button with `showCloseButton={false}` and render a named close primitive such as `<DialogClose>Close</DialogClose>`. Use a native Base UI close primitive for AlertDialog cancellation if the composed button drops its ref.
+- For Combobox, the default composition can duplicate input and trigger IDs. In React 18 the visible field can stay empty after selection. Render a native input and separate trigger. With `import { Combobox as Base } from "@base-ui/react/combobox"`, add `Base.Clear` if needed.
+
+```tsx
+<PopoverTrigger className={buttonVariants({ variant: "outline" })}>
+  Open
+</PopoverTrigger>
+```
+
+Set `disabled` on the Combobox root so it reaches both the native field and the separate trigger. This is the project picker in the Playground.
+
+```tsx
+import { Combobox as Base } from "@base-ui/react/combobox";
+import {
+  Combobox, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxList, ComboboxTrigger,
+} from "@/components/ui/combobox";
+
+export function ProjectCombobox({ disabled = false }: { disabled?: boolean }) {
+  return (
+    <Combobox items={["Orders", "Sales"]} disabled={disabled}>
+      <ComboboxInput
+        aria-label="Find a project"
+        placeholder="Find a project"
+        showTrigger={false}
+        render={<input data-slot="input-group-control" className="h-8 min-w-0 flex-1 bg-transparent px-2.5 py-1 text-base outline-none md:text-sm" />}
+      >
+        <ComboboxTrigger aria-label="Open projects" />
+        <Base.Clear aria-label="Clear project">×</Base.Clear>
+      </ComboboxInput>
+      <ComboboxContent>
+        <ComboboxList>
+          {item => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+For multiple selection, get `const anchor = useComboboxAnchor()`, use `<ComboboxChips render={<div ref={anchor} />}>` and pass `anchor={anchor}` to ComboboxContent. For explicit removal, set `showRemove={false}` on the chip and put a labelled `Base.ChipRemove` inside. Verify selection, clearing, reopen, disabled input, anchoring and every ARIA relationship in your own composition. Keep the upstream files unchanged.
 
 ## Class reference
 
-Put `fluent` on an ancestor. For a section use `className="fluent font-sans"` and add `dark` there for dark mode. The scope and mode are separate from the 47 visual classes below.
+Both providers establish the `fluent` scope and apply `dark` when appropriate. These scope classes are separate from the 47 visual classes below.
 
 | Starting point | What to do | What reaches the build |
 |---|---|---|
@@ -298,183 +590,83 @@ Use standard utilities first. The theme maps `bg-primary` to a fill, `text-prima
 |---|---|
 | Normal panel | `rounded-lg border border-border bg-card text-card-foreground shadow-md` |
 | Supporting information | `text-muted-foreground` for secondary text or a stock Alert with `fluent-intent-info` |
-| Decorative edge | `border in-[.fluent]:border-(color:--fluent-colorNeutralStroke2)` or `border fluent-border-subtle` |
+| Decorative edge | `border in-[.fluent]:border-(color:--colorNeutralStroke2)` or `border fluent-border-subtle` |
 | Provider density | `px-(--space-x-md) py-(--space-y-md)` |
 | Stroke and duration | `border-(length:--stroke-thin) duration-(--duration-fast)` |
 | Motion | `transition-colors ease-in-out motion-reduce:transition-none` |
-| Font size only | `in-[.fluent]:text-(length:--fluent-fontSizeBase500)` |
-| Secondary foreground | `text-foreground in-[.fluent]:text-(color:--fluent-colorNeutralForeground2)` |
-| SVG stroke width | `in-[.fluent]:[stroke-width:var(--fluent-strokeWidthThin)]` |
-| Placeholder | `in-[.fluent]:placeholder:text-(color:--fluent-colorNeutralForeground4)` |
-| Extended radius | `in-[.fluent]:rounded-(--fluent-borderRadius5XLarge)` |
-| Provider motion | `in-[.fluent]:duration-(--fluent-durationGentle) in-[.fluent]:ease-(--fluent-curveLinear) motion-reduce:transition-none` |
-| Brand elevation | `in-[.fluent]:shadow-(--fluent-shadow8Brand)` |
+| Font size only | `in-[.fluent]:text-(length:--fontSizeBase500)` |
+| Secondary foreground | `text-foreground in-[.fluent]:text-(color:--colorNeutralForeground2)` |
+| SVG stroke width | `in-[.fluent]:[stroke-width:var(--strokeWidthThin)]` |
+| Placeholder | `in-[.fluent]:placeholder:text-(color:--colorNeutralForeground4)` |
+| Extended radius | `in-[.fluent]:rounded-(--borderRadius5XLarge)` |
+| Provider motion | `in-[.fluent]:duration-(--durationGentle) in-[.fluent]:ease-(--curveLinear) motion-reduce:transition-none` |
+| Brand elevation | `in-[.fluent]:shadow-(--shadow8Brand)` |
 
 Use a stock Button for a primary action, Dialog for overlays and Skeleton for a loading placeholder. Give decorative icons `aria-hidden="true"` and inherit text color with `currentColor`. Pair a native input with a visible label, use `disabled` for unavailable fields and associate visible error text through `aria-describedby` and `aria-invalid`. A hidden radio needs a visible focus indicator on its label.
 
 The spacing axes each support `2xs`, `xs`, `sm-nudge`, `sm`, `md-nudge`, `md`, `lg`, `xl`, `2xl` and `3xl`. Stroke widths are thin and thick. Durations are fast, normal and slow. Suppress decorative animations with `motion-reduce:animate-none` and handle script-driven motion separately.
 
-Treat properties beginning with `--nova-` as implementation details. For custom CSS, read semantic values such as `var(--primary)` or one of 467 scoped `--fluent-*` aliases such as `var(--fluent-colorBrandBackground)`. The pinned themes provide 459 web values and eight z-index reference defaults. The inline Tailwind mappings are compiler inputs. A corresponding property such as `--color-primary` may be absent from the DOM.
+Prefer semantic values such as `var(--primary)` for shared surfaces. Read native variables such as `var(--colorBrandBackground)` for Fluent-specific effects. Keep `--nova-*` private. The inline Tailwind mappings are compiler inputs, so a corresponding property such as `--color-primary` may be absent from the DOM.
 
-For custom provider input, set `--colorBrandBackground` on the active root or on a descendant marked `data-token-boundary`. The marker recomputes aliases and semantic mappings. A nested FluentProvider does this automatically. An unmarked child inherits the resolved parent values. Set hover, pressed and focus inputs separately.
+For an inline variation, override the native values on a descendant marked `data-token-boundary`. It recomputes the semantic mappings there. A nested Microsoft provider also creates a boundary. An unmarked child can inherit the already resolved parent roles. For popup changes, supply a new theme to the owner of the destination.
+
+```css
+.project-preview[data-token-boundary] {
+  --colorBrandBackground: #7c318a;
+  --colorBrandBackgroundHover: #692975;
+  --colorBrandBackgroundPressed: #52205c;
+}
+```
+
+Microsoft’s eight z-index references include numeric defaults for themes that omit those values. Use the complete reference, for example `var(--zIndexPopup, 2000)`. Background, content, overlay, popup, messages, floating, priority and debug default to 0, 1, 1000, 2000, 3000, 4000, 5000 and 6000 respectively. These values do not override the host’s stacking contexts or replace stock `z-*` utilities.
 
 ## Theme generation architecture
 
-The project ships CSS. The application builds its own Tailwind output. No generator runs in the browser.
-
 ```text
-@fluentui/react-theme 9.2.3
-  ├─ tokens + web themes → fluent-tokens.ts → token manifest ─┐
-  └─ typographyStyles ────────────────────────────────────────┤
-tailwind.ts → semantic roles, palette and inline mappings ────┤
-                                                            ▼
-                                                   generate-theme.ts
-                                                            │
-                           467 aliases + 17 text utilities  ▼
-                                                 fluent.generated.css
-                                                            │
-8 authored stylesheets → stock overrides + 13 modifiers ─────┤
-                         + 17 custom utilities              ▼
-                                                      tailwind.css
-                                                        ├─ package export
-                                                        └─ shadcn registry
-                                                            ↓
-                                application CSS + scanned JSX → Tailwind 4
+Build
+  @fluentui/react-theme 9.2.3 references and typography
+    → typed semantic roles and Tailwind mappings
+    → fluent.generated.css + component sheets
+    → Tailwind CSS 4 in your app
+
+Runtime
+  App theme → FluentProvider → --colorBrandBackground
+    → --primary → bg-primary → Base Nova Button
 ```
 
-1. **Resolve tokens.** `theme/scripts/fluent-tokens.ts` checks the pinned provider references against both web themes. It combines 459 web values with eight z-index defaults. For non-accent tokens, constant fallbacks are inlined and identical mode-dependent pairs share storage. Accent inputs keep distinct fallbacks so a palette change can vary them independently.
-2. **Compile the scope.** `theme/scripts/tailwind.ts` defines semantic roles, private overrides, radii, shadows and the numbered palette. `theme/scripts/generate-theme.ts` writes `theme/css/fluent.generated.css`. The light defaults live on `.fluent` and dark differences on `.fluent.dark`. The generator resolves aliases again at nested providers and explicit token boundaries.
-3. **Apply the component rules.** The eight authored files follow the generated sheet in `theme/css/tailwind.css`. Existing shadcn slots and state selectors receive the scoped styles. Stock modifiers stay in the CSS even when absent from JSX. The 17 typography roles and 17 custom treatments use Tailwind `@utility` and depend on source detection.
-4. **Distribute one CSS graph.** The package exports `@apvee/shadcn-ui-fluent/tailwind.css`. In the source repository, `scripts/generate.mjs` follows the same imports to create `registry.json`. The CLI installs the CSS and merges `themeAliases` into the app. Both registry items share the same files and differ in the relative import path. Choose one delivery method.
+The runtime gets native values from Microsoft. For example, `--background` reads `--colorNeutralBackground1`, `--foreground` reads `--colorNeutralForeground1`, `--primary-foreground` reads `--colorNeutralForegroundOnBrand` and `--ring` reads `--colorCompoundBrandStroke`. The app builds its own Tailwind output. No CSS generator runs in the browser.
 
-The authored CSS scopes visual changes to Fluent. Defaults in the components layer yield to application utilities. Narrow exceptions handle internal geometry such as switch travel, the space for a close icon, keyboard focus, RTL indicators and compact table density. The generator includes `@source inline("fluent")` so a root supplied at runtime gets the same layout safeguards as one in scanned JSX. The `@utility fluent` rules target stock descendants through `&:where(.fluent) :where(...)`. The first guard requires the literal scope, and the second keeps specificity low. Tailwind orders these logical sizes after stock dimensions and before responsive variants. Optional `fluent-*` utilities still require source detection. See [layout and responsive classes](#layout-and-responsive-classes) for composition examples.
+## Migrating from pre-v1
 
-For example, `bg-primary` uses the inline `--color-primary` mapping, which resolves to `--primary` in the active scope. That role reads `--fluent-colorBrandBackground`. A provider can supply `--colorBrandBackground`, otherwise the light or dark fallback applies. The stock Button and a copied element using `bg-primary` can therefore follow the same accent.
+This checkout targets 1.0.0. These changes break older standalone integrations.
 
-To inspect the inputs in a source checkout, run `pnpm --dir theme report`. Run `pnpm build:registry` to regenerate the theme and build and verify both registry items. Follow it with `pnpm check:archive` to pack the theme and verify the archive with npm and pnpm. The source checkout’s `CONTRIBUTING.md` lists the editable files and the consumer, regression and size checks. Keep generated files synchronized with their sources.
+| Previous use | Change |
+|---|---|
+| A stylesheet and the `fluent` class alone | Install the runtime peers. Mount Document or Section with a complete theme, or reuse the app’s FluentProvider. |
+| Manually setting `dark` while relying on generated web palettes | Pass the matching theme. Use an explicit mode only when necessary. |
+| An app-wide portal helper | Remove the helper. Keep normal content in Document or move independent client regions to Section. |
+| Generated `--fluent-*` token aliases | Replace the retired prefix with the native name. For example, `--fluent-colorBrandBackground` becomes `--colorBrandBackground`. Preserve the numeric defaults on z-index references. |
+| `--primary`, `bg-primary` and the 47 `fluent-*` classes | Keep these public roles and class names. |
 
-## Wrap the app in FluentProvider
+Replace the managed files together, including provider source and the shared mode helper. Recheck aliases, module deduplication and your application entry. Restart the build so the CSS scan picks up updated literals. Verify both themes, open popups and Nova siblings before switching traffic. Keep the matching previous JS, CSS and server markup for rollback.
 
-Use this optional setup to share Fluent Design tokens through `FluentProvider`. Reuse an existing root provider if you have one. The example uses React, React DOM, Base UI (`@base-ui/react` 1.9.0) and the main stylesheet configured above. Add Fluent UI React if needed. [Fluent UI React setup](https://fluent2.microsoft.design/get-started/develop/)
+## Troubleshooting and accessibility
 
-```sh
-pnpm add @fluentui/react-components@9.75.3
-```
+| Symptom | Check |
+|---|---|
+| Controls look like Nova or have missing colors | Inspect `--colorBrandBackground` and `--primary` on the control. Check for an active provider, complete theme, one stylesheet import and matching aliases. |
+| A popup uses another accent | Inspect its actual DOM parent, theme class, direction and mode. Check for duplicate Base UI dependencies and third-party body portals. |
+| Incorrect dark styles or first paint | Check the inferred mode, ancestor `.dark` selectors, server preference and direction. Review the scoped build for embedded pages. |
+| A panel loses its theme after another closes | Check Fluent and React prefixes separately. Verify that every ID and referenced element belongs to the intended instance. |
+| A utility is missing | Use a full class literal and include the source file in Tailwind’s scan. Check that the component receives the class on the intended element. |
 
-For server rendering, follow the [Next.js example](#server-rendering-with-nextjs-app-router) below.
+Test keyboard entry and return, Shift+Tab, Escape, visible focus, contrast and disabled states. Review high contrast, forced colors, reduced motion, narrow widths, zoom, long translations and both directions. Recheck form associations in copied examples. The pinned ButtonGroup demo includes a label targeting a missing `amount` ID. Supply a matching unique input ID in your own forms.
 
-For a client-rendered app such as Vite, save the [portal helper](#keep-overlays-in-the-provider) below alongside your existing `App.tsx`. At the React entry point, wrap `App` and pass `webLightTheme` or `webDarkTheme` through the `theme` prop. Put `fluent` on the provider to activate the shadcn overrides. Apply `dark` to that same element for dark mode. The `mode` prop keeps the Fluent tokens and Tailwind’s `dark:` utilities in sync.
+## Development and size
 
-```tsx
-// src/main.tsx
-import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components"
-import type { PropsWithChildren } from "react"
-import { createRoot } from "react-dom/client"
-import App from "./App"
-import { PortalBoundary } from "./PortalBoundary"
-import "./index.css"
+Use Node 22.20.0 and pnpm 10.33.4 in a source checkout. Run `pnpm dev` for the local Playground, `pnpm --dir theme report` to inspect native mappings, `pnpm build:registry` to regenerate the theme and both items, and `pnpm check:archive` to verify a packed build. Run `pnpm test`, `pnpm typecheck` and the [production and consumer checks](https://github.com/apvee/shadcn-ui-fluent/blob/main/CONTRIBUTING.md) in `CONTRIBUTING.md`.
 
-type Mode = "light" | "dark"
-
-function FluentApp({ mode, children }: PropsWithChildren<{ mode: Mode }>) {
-  const isDark = mode === "dark"
-
-  return (
-    <FluentProvider
-      theme={isDark ? webDarkTheme : webLightTheme}
-      className={isDark ? "fluent dark" : "fluent"}
-    >
-      <div className="min-h-screen bg-background font-sans text-foreground">
-        <PortalBoundary>{children}</PortalBoundary>
-      </div>
-    </FluentProvider>
-  )
-}
-
-createRoot(document.getElementById("root")!).render(
-  <FluentApp mode="light">
-    <App />
-  </FluentApp>
-)
-```
-
-Pass `mode="dark"` for a fixed dark theme, or pass your app’s current setting to update both layers when the user switches modes.
-
-### Pass a custom Fluent theme
-
-Pass your existing Fluent `Theme` object through `theme`. To customize a web theme, start from the matching light or dark theme and override the tokens you need. For example, compute the following object inside `FluentApp` and pass `theme={theme}`.
-
-```tsx
-const theme = {
-  ...(isDark ? webDarkTheme : webLightTheme),
-  colorBrandBackground: "#7c318a",
-  colorBrandBackgroundHover: "#692975",
-  colorBrandBackgroundPressed: "#52205c",
-  colorCompoundBrandStroke: isDark ? "#bd83c7" : "#7c318a",
-}
-```
-
-`FluentProvider` exposes the theme as CSS variables on its DOM element. The package resolves its aliases from these variables, so primary buttons use the same resting, hover and pressed colors. The `colorCompoundBrandStroke` token controls focus rings that use `--ring`. Sidebar menu buttons and chart surfaces use `colorStrokeFocus2` for their keyboard focus outlines. The built-in Fluent values serve as fallbacks for tokens the provider does not supply. [Fluent UI token architecture](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/docs/architecture/design-tokens.md)
-
-### Keep overlays in the provider
-
-Menus, selects, dialogs and tooltips can render outside the DOM subtree where they were declared. For each popup to inherit the active Fluent values, its portal destination must be inside both the `FluentProvider` and the `.fluent` scope.
-
-The client-rendered example above wraps `App` with the following helper for existing shadcn Base Nova components. Save it in `src/PortalBoundary.tsx`. It uses Base UI to give nested portals a destination inside the provider.
-
-```tsx
-// src/PortalBoundary.tsx
-import { Popover } from "@base-ui/react/popover"
-import { useState, type PropsWithChildren } from "react"
-
-export function PortalBoundary({ children }: PropsWithChildren) {
-  const [container, setContainer] = useState<HTMLDivElement | null>(null)
-
-  return (
-    <div ref={setContainer}>
-      <Popover.Root open={false}>
-        <Popover.Portal container={container} keepMounted>
-          {children}
-        </Popover.Portal>
-      </Popover.Root>
-    </div>
-  )
-}
-```
-
-For a nested provider with its own tokens, place another `PortalBoundary` inside that provider around the triggers. Keep the destination mounted when the theme changes. When you own a Base UI portal directly, pass an element inside the provider to its `container` prop. Other portal implementations need their own destination setting. A portal mounted at `document.body` outside a scoped provider can lose that provider’s values.
-
-### Server rendering with Next.js App Router
-
-Keep page content and triggers in the server HTML. `PortalBoundary` mounts its children in the browser, so wrapping the entire page leaves that subtree empty until hydration. Render a client provider around the normal page children and place the helper around just the dialog content. The trigger stays in the same `Dialog` and the popup inherits the provider’s tokens.
-
-```tsx
-// src/ProjectDialog.tsx
-"use client"
-
-import {
-  Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog"
-import { PortalBoundary } from "./PortalBoundary"
-
-export function ProjectDialog() {
-  return (
-    <Dialog>
-      <DialogTrigger>Open project</DialogTrigger>
-      <PortalBoundary>
-        <DialogContent>
-          <DialogTitle>Project</DialogTitle>
-          <DialogDescription>Review project details.</DialogDescription>
-        </DialogContent>
-      </PortalBoundary>
-    </Dialog>
-  )
-}
-```
-
-Render `<ProjectDialog />` next to the page content inside the active Fluent scope. With JavaScript disabled, the heading and trigger should still appear. With JavaScript enabled, open the dialog and press Escape to return focus to the trigger.
-
-This helper creates its own Base UI Popover root. Keep a Popover trigger and its content under the same root. For a server-rendered Popover trigger, use the public Base UI portal’s `container` prop directly when composing the popup. For a standalone full-page theme on `<html>` with no scoped provider, the default body portal already inherits the skin.
+The distribution CSS budgets are below 135,000 source bytes, 110,000 minified, 17,000 gzip and 15,000 Brotli. Measure application cost separately. In a local Vite production fixture switching between light and dark, initial JavaScript plus CSS was 154,100 gzip bytes with Document. With the previous stylesheet, the same app measured 145,976 gzip bytes without Fluent and 161,067 with an existing Microsoft provider. These figures exclude fonts and lazy chunks. The net change depends on which runtime dependencies the app already ships.
 
 ## License
 

@@ -73,6 +73,10 @@ test("every installed scan reaches Chromium", async t => {
             await checkHydration();
             if (app.previous && scan === "none") await rehearsal(browser, app.previous, rendered, asset);
             const { minified, gzip, brotli, selectors } = asset;
+            // The all-utilities reference measured 352651 / 49790 / 37827
+            // bytes. Keep about 6% for compiler changes in this larger app.
+            assert.ok(minified < 375_000 && gzip < 53_000 && brotli < 40_000,
+              JSON.stringify({ key, minified, gzip, brotli }));
             const hash = sha256(asset.css);
             if (principal.includes(scan)) {
               if (principalHashes.has(scan)) assert.equal(hash, principalHashes.get(scan), "Channel output drift");

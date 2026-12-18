@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { DirectionProvider } from "@/components/ui/direction";
-import { PortalBoundary } from "@/PortalBoundary";
 import { LanguageProvider, LanguageSelector, useTranslation } from "./documented/language-selector";
 
 const directions = {
@@ -15,7 +14,7 @@ function RtlPreview({ children }: { children: ReactNode }) {
     <div className="grid gap-4">
       <LanguageSelector value={language} onValueChange={setLanguage} />
       <DirectionProvider direction={dir}>
-        <div dir={dir} lang={language}><PortalBoundary>{children}</PortalBoundary></div>
+        <div dir={dir} lang={language}>{children}</div>
       </DirectionProvider>
     </div>
   );

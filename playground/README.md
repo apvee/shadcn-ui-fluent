@@ -11,6 +11,7 @@ Use Node 22.20.0 and pnpm 10.33.4. Run these commands from the workspace root.
 ```sh
 corepack enable
 pnpm install --frozen-lockfile
+pnpm build:theme
 pnpm dev
 ```
 
@@ -20,10 +21,11 @@ If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the ser
 
 The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the two radio groups in the header to switch between Nova and Fluent Design and between light and dark modes. Press Tab to reach a group and use the arrow keys to change its selection. The browser remembers the light or dark mode and accent.
 
-- In Fluent Design mode, select **Fluent accent** on any page to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
+- In Fluent Design mode, select **Fluent accent** on any page to compare Web blue, Teams purple and Office orange. Each choice supplies a complete Fluent UI v9 theme, including primary, hover, pressed and focus colors. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
 - Open [Fluent typography](https://apvee.github.io/shadcn-ui-fluent/?component=typography#fluent-typography) to compare the 17 optional text roles with the [documented web metrics](../README.md#typography). Choose a semantic HTML element independently of its visual role.
 - In **Introduction**, open [Interaction states](https://apvee.github.io/shadcn-ui-fluent/?#interaction-states). Hover over Button, press and hold it, then use Tab to check keyboard focus on Button and Input. Follow the links to Tabs, Sidebar and Dialog to check selection and focus restoration.
-- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
+- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds. Use **Switch direction** inside the dialog to verify RTL while the note stays in place.
+- Expand **Compare two independent roots** to open separate Teams and Teams High Contrast menus. Close the example to unmount both roots. This simulates a host with multiple web parts on React 19. It does not run SharePoint.
 - In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
 ### Things to try
@@ -71,7 +73,11 @@ The reference is generated locally before development and production builds. No 
 
 ## Theme classes in the Playground
 
-The theme switch toggles `fluent` on the `.playground` app root. The independent `dark` class controls the color mode. Changing the skin leaves the component tree mounted. The selected accent applies across Fluent previews. The shared portal keeps overlays inside the active scope.
+The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. The appearance control owns `dark` and the browser color scheme.
+
+Use `FluentDocumentProvider` when you own the document. The sidebar previews use the same persistent provider setup as the catalog to keep fields mounted when switching skins. The [dialog example](src/ProviderExample.tsx) uses `FluentSectionProvider` for client-side content and a dedicated portal destination. A light section inside a dark document can still match ancestor-based Tailwind `dark:` variants.
+
+[EmbeddedRoots](src/demos/local/EmbeddedRoots.tsx) creates independent React roots. For a React 18.3.1 host, supply a complete host-converted Fluent v9 theme, derive a stable CSS-safe prefix from each web part’s instance ID and use that instance for both React’s `identifierPrefix` and Fluent’s `idPrefix`. Reuse the root across renders and unmount it on disposal. The full catalog uses React 19. See the [integration guide](../README.md#wrap-the-app-in-fluentprovider) for host and component constraints.
 
 The [class reference](../README.md#class-reference) lists the 13 component modifiers, 17 typography roles and 17 custom utilities. See the [utility examples](src/FluentUtilitiesGuide.tsx) and [transcript](src/TranscriptExample.tsx) for native controls alongside stock components. Keep class names literal in scanned files. Check keyboard navigation, focus, contrast and the Nova view after editing the examples.
 
@@ -80,7 +86,7 @@ The [class reference](../README.md#class-reference) lists the 13 component modif
 | A stock control with its original shadcn props | Switch between Nova and Fluent on Button or Select. Look for an override in the [theme CSS](../theme/css/). |
 | An explicit appearance or density | Open Alert, Card, Input or Table and use **View source**. Find the receiver in [Component modifiers](../README.md#component-modifiers). |
 | A copied block or a native action | Open **Introduction → Style a copied block → Custom classes**. Expand a treatment for the code, keyboard states and compatible classes. See [Custom and copied components](../README.md#custom-and-copied-components). |
-| Type and tokens | Compare the computed Typography values with [default web metrics](../README.md#typography). Trace provider and fallback values through [Theme generation architecture](../README.md#theme-generation-architecture). |
+| Type and tokens | Compare the computed Typography values with [default web metrics](../README.md#typography). Trace native tokens and semantic roles through [Theme generation architecture](../README.md#theme-generation-architecture). |
 
 ### Attributes in imported examples
 
@@ -134,15 +140,15 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 - List each card in [Gallery order](src/demos/preview/cards.ts) with its path under `src/demos/`. The importer refreshes `preview/cards/` entries and leaves `local/cards/` untouched. Remove the source file when retiring a card.
 - A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
-The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. These preview presets are separate from the [theme generator](../CONTRIBUTING.md#where-to-make-changes).
+The [theme package](../theme/) maps native provider references to semantic roles and Tailwind utilities. [Playground themes](src/providerThemes.ts) supply the Web, Teams, Office and custom palettes.
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
 
-At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
+At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. In Fluent mode, controls use the active provider’s radii.
 
 ## Edit and verify
 
-The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through `workspace:*`. Edit `theme/css/` directly to preview changes without packing an archive. For token changes, edit the typed sources in `theme/scripts/` and regenerate CSS with `pnpm build:theme`. Run `pnpm build:registry` to refresh the aliases in `registry.json`.
+The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through `workspace:*`. Edit `theme/css/` directly to preview changes without packing an archive. For token changes, edit the typed sources in `theme/scripts/` and regenerate CSS with `pnpm build:theme`. Run `pnpm build:registry` to refresh the registry items.
 
 From the workspace root, run these checks for the Playground alone.
 
@@ -158,7 +164,7 @@ pnpm --dir playground exec playwright install chromium
 pnpm --dir playground test:browser
 ```
 
-Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates the reference, checks TypeScript and writes `playground/dist/`.
 
 The test suite includes `pnpm --dir playground check:unused`. It enables TypeScript’s unused local and parameter checks. The only allowed diagnostic is TS6133 on the original React import in [Scroll Area](src/components/ui/scroll-area.tsx). When a shadcn update removes that diagnostic, the [test](scripts/unused.test.mjs) fails so you can remove the exception and require zero diagnostics.
 

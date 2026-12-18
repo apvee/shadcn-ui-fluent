@@ -89,7 +89,7 @@
     "focus.css",
     "fields.css"
   ],
-  "tokens": "01a6383840a8d1c3e652102dff250887c9805ffcd8d617135ac46c54269a359d",
+  "tokens": "065ad9ee4982f09da9f3f2ef5dee220139a0c9f6bada0136a4cedece57344d67",
   "inline": {
     "color-accent": "var(--accent)",
     "color-accent-foreground": "var(--accent-foreground)",
@@ -147,106 +147,106 @@
   },
   "typography": {
     "fluent-type-body-1": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase300)",
-      "font-weight": "var(--fluent-fontWeightRegular)",
-      "line-height": "var(--fluent-lineHeightBase300)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase300)",
+      "font-weight": "var(--fontWeightRegular)",
+      "line-height": "var(--lineHeightBase300)"
     },
     "fluent-type-body-1-strong": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase300)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase300)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase300)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase300)"
     },
     "fluent-type-body-1-stronger": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase300)",
-      "font-weight": "var(--fluent-fontWeightBold)",
-      "line-height": "var(--fluent-lineHeightBase300)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase300)",
+      "font-weight": "var(--fontWeightBold)",
+      "line-height": "var(--lineHeightBase300)"
     },
     "fluent-type-body-2": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase400)",
-      "font-weight": "var(--fluent-fontWeightRegular)",
-      "line-height": "var(--fluent-lineHeightBase400)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase400)",
+      "font-weight": "var(--fontWeightRegular)",
+      "line-height": "var(--lineHeightBase400)"
     },
     "fluent-type-caption-1": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase200)",
-      "font-weight": "var(--fluent-fontWeightRegular)",
-      "line-height": "var(--fluent-lineHeightBase200)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase200)",
+      "font-weight": "var(--fontWeightRegular)",
+      "line-height": "var(--lineHeightBase200)"
     },
     "fluent-type-caption-1-strong": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase200)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase200)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase200)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase200)"
     },
     "fluent-type-caption-1-stronger": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase200)",
-      "font-weight": "var(--fluent-fontWeightBold)",
-      "line-height": "var(--fluent-lineHeightBase200)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase200)",
+      "font-weight": "var(--fontWeightBold)",
+      "line-height": "var(--lineHeightBase200)"
     },
     "fluent-type-caption-2": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase100)",
-      "font-weight": "var(--fluent-fontWeightRegular)",
-      "line-height": "var(--fluent-lineHeightBase100)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase100)",
+      "font-weight": "var(--fontWeightRegular)",
+      "line-height": "var(--lineHeightBase100)"
     },
     "fluent-type-caption-2-strong": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase100)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase100)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase100)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase100)"
     },
     "fluent-type-subtitle-1": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase500)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase500)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase500)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase500)"
     },
     "fluent-type-subtitle-2": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase400)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase400)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase400)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase400)"
     },
     "fluent-type-subtitle-2-stronger": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase400)",
-      "font-weight": "var(--fluent-fontWeightBold)",
-      "line-height": "var(--fluent-lineHeightBase400)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase400)",
+      "font-weight": "var(--fontWeightBold)",
+      "line-height": "var(--lineHeightBase400)"
     },
     "fluent-type-title-1": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeHero800)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightHero800)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeHero800)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightHero800)"
     },
     "fluent-type-title-2": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeHero700)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightHero700)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeHero700)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightHero700)"
     },
     "fluent-type-title-3": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeBase600)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightBase600)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeBase600)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightBase600)"
     },
     "fluent-type-large-title": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeHero900)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightHero900)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeHero900)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightHero900)"
     },
     "fluent-type-display": {
-      "font-family": "var(--fluent-fontFamilyBase)",
-      "font-size": "var(--fluent-fontSizeHero1000)",
-      "font-weight": "var(--fluent-fontWeightSemibold)",
-      "line-height": "var(--fluent-lineHeightHero1000)"
+      "font-family": "var(--fontFamilyBase)",
+      "font-size": "var(--fontSizeHero1000)",
+      "font-weight": "var(--fontWeightSemibold)",
+      "line-height": "var(--lineHeightHero1000)"
     }
   },
   "pages": {

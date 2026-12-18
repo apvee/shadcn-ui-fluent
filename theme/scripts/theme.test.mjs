@@ -7,122 +7,119 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
 import postcss from "postcss";
 import { tokens, typographyStyles, webDarkTheme, webLightTheme } from "@fluentui/react-theme";
-import { accentTokens, fallbackName } from "./fluent-tokens.ts";
 import { overrideTokens } from "./tailwind.ts";
 
 const providerProperties = new Set(Object.values(tokens).map(value => value.match(/^var\((--[\w-]+)/)[1]));
+
+const styles = new Map();
+const entryCss = await readFile(new URL("../css/tailwind.css", import.meta.url), "utf8");
+for (const node of postcss.parse(entryCss).nodes) {
+  if (node.type === "comment") continue;
+  assert.equal(node.name, "import");
+  const file = node.params.match(/^"\.\/([\w.-]+\.css)"$/)?.[1];
+  assert.ok(file && !styles.has(file), "Invalid or duplicate import: " + node.params);
+  const css = await readFile(new URL("../css/" + file, import.meta.url), "utf8");
+  assert.doesNotMatch(css, /@import\b/, file);
+  styles.set(file, css);
+}
+const overrides = [...styles].filter(([file]) => file !== "fluent.generated.css").map(([, css]) => css).join("\n");
 
 test("checked-in Fluent CSS is reproducible", () => {
   execFileSync(process.execPath, [fileURLToPath(new URL("./generate-theme.ts", import.meta.url)), "--check"]);
 });
 
-test("the browser stylesheet offers official fallbacks and provider-first aliases", async () => {
-  const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  assert.match(css, /--nova-fallback-colorBrandBackground: #0f6cbd/);
-  assert.match(css, /--nova-fallback-colorBrandBackground: #115ea3/);
-  assert.match(css, /--primary: var\(--fluent-colorBrandBackground\)/);
-  assert.match(css, /--card: var\(--fluent-colorNeutralBackground1\)/);
-  for (const alias of ["ring", "sidebar-ring"]) {
-    assert.ok(css.includes(`--${alias}: var(--fluent-colorCompoundBrandStroke);`), alias);
+const report = JSON.parse(execFileSync(process.execPath, [
+  fileURLToPath(new URL("./generate-theme.ts", import.meta.url)), "--report",
+]));
+
+test("the catalog preserves official references including the eight z-index defaults", () => {
+  assert.ok(report.references);
+  assert.deepEqual(report.references, tokens);
+  assert.ok(!Object.hasOwn(report, "aliases"));
+  assert.equal(providerProperties.size, 467);
+  const zIndex = {
+    zIndexBackground: "var(--zIndexBackground, 0)",
+    zIndexContent: "var(--zIndexContent, 1)",
+    zIndexOverlay: "var(--zIndexOverlay, 1000)",
+    zIndexPopup: "var(--zIndexPopup, 2000)",
+    zIndexMessages: "var(--zIndexMessages, 3000)",
+    zIndexFloating: "var(--zIndexFloating, 4000)",
+    zIndexPriority: "var(--zIndexPriority, 5000)",
+    zIndexDebug: "var(--zIndexDebug, 6000)",
+  };
+  const keys = Object.keys(tokens).filter(key => !Object.hasOwn(zIndex, key)).sort();
+  for (const theme of [webLightTheme, webDarkTheme]) assert.deepEqual(Object.keys(theme).sort(), keys);
+  for (const key of keys) assert.match(report.references[key], /^var\(--[\w-]+\)$/, key);
+  for (const [key, ref] of Object.entries(zIndex)) assert.equal(report.references[key], ref);
+});
+
+test("provider boundaries recompute semantic roles without redefining native properties or web defaults", () => {
+  const root = postcss.parse(styles.get("fluent.generated.css"));
+  const boundary = ":is(.fluent, .fluent .fui-FluentProvider, .fluent [data-token-boundary])";
+  const palette = root.nodes.find(node => node.name === "supports");
+  assert.equal(palette.nodes[0].selector, boundary);
+  assert.equal(palette.nodes[0].nodes.length, 286);
+  const scoped = new Map();
+  const native = new Set(Object.values(tokens));
+  root.walkDecls(decl => {
+    assert.ok(!providerProperties.has(decl.prop), "Provider-owned " + decl.prop);
+    assert.doesNotMatch(decl.toString(), /--(?:fluent-|nova-(?:fallback-|f-|\d+\b))|\b(?:NaN|undefined)\b/);
+    for (const [ref, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)[^)]*\)/g)) {
+      if (providerProperties.has(name)) assert.ok(native.has(ref), ref);
+    }
+    if (decl.parent.type !== "rule" || !decl.prop.startsWith("--")) return;
+    assert.equal(decl.parent.selector, boundary, decl.prop);
+    assert.ok(!scoped.has(decl.prop), "Duplicate " + decl.prop);
+    scoped.set(decl.prop, decl.value);
+  });
+  assert.equal(Object.keys(report.semanticTokens).length, 32);
+  for (const [name, key] of Object.entries(report.semanticTokens)) {
+    assert.equal(scoped.get("--" + name), tokens[key], name);
   }
-  assert.doesNotMatch(css, /^\s*--colorBrandBackground:/m);
+  assert.equal(scoped.get("--primary"), tokens.colorBrandBackground);
+  assert.equal(scoped.get("--primary-foreground"), tokens.colorNeutralForegroundOnBrand);
+  assert.equal(scoped.get("--card"), tokens.colorNeutralBackground1);
+  assert.equal(scoped.get("--background"), tokens.colorNeutralBackground1);
+  assert.equal(scoped.get("--foreground"), tokens.colorNeutralForeground1);
+  assert.equal(scoped.get("--border"), tokens.colorNeutralStroke1);
+  for (const name of ["--ring", "--sidebar-ring"]) assert.equal(scoped.get(name), tokens.colorCompoundBrandStroke);
 });
 
-test("compact fallback names are unique across the full provider catalog", () => {
-  const keys = Object.keys(tokens);
-  assert.equal(new Set(keys.map(fallbackName)).size, keys.length);
-  assert.match(fallbackName("colorPaletteRedBackground3"), /^--nova-\d+$/);
-  assert.equal(accentTokens.length, 20);
-  for (const key of accentTokens) assert.equal(fallbackName(key), "--nova-fallback-" + key);
+test("the first paint styles the provider and gives detached section portals only inherited styles", () => {
+  const css = postcss.parse(styles.get("fluent.generated.css"));
+  const inherited = {
+    color: tokens.colorNeutralForeground1,
+    "font-family": tokens.fontFamilyBase,
+    "font-size": tokens.fontSizeBase300,
+    "line-height": tokens.lineHeightBase300,
+    "font-weight": tokens.fontWeightRegular,
+    "text-align": "start",
+  };
+  const provider = {};
+  const portal = {};
+  css.walkAtRules("layer", layer => {
+    if (layer.params !== "base") return;
+    layer.walkRules(rule => {
+      for (const selector of rule.selectors) {
+        const target = selector === ":where(.fui-FluentProvider.fluent)" ? provider : portal;
+        if (target === portal) assert.equal(selector, ":where([data-apvee-section][data-base-ui-portal])");
+        rule.walkDecls(d => { target[d.prop] = d.value; });
+      }
+    });
+  });
+  assert.deepEqual(provider, { "background-color": tokens.colorNeutralBackground1, ...inherited });
+  assert.deepEqual(portal, inherited);
 });
 
-test("private fallback declarations use consecutive IDs without gaps for shared defaults", async () => {
-  const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const ids = new Set(Array.from(css.matchAll(/^  --nova-(\d+):/gm), match => match[1]));
-  assert.equal(ids.size, 236);
-  let next = 0;
-  for (const id of ids) assert.equal(id, String(next++));
-});
-
-test("numeric fallback names are reserved for shared defaults", () => {
+test("private mappings cannot shadow compiler roles", () => {
   const script = `
     import { overrideTokens } from "./tailwind.ts";
-    overrideTokens["42"] = "shadow2";
+    overrideTokens["shadow-sm"] = "shadow2";
     await import("./generate-theme.ts");
   `;
   assert.throws(() => execFileSync(process.execPath, ["--input-type=module", "-e", script, "--", "--report"], {
     cwd: new URL(".", import.meta.url), stdio: "pipe",
-  }), /Duplicate theme role: --nova-42/);
-});
-
-test("all Fluent tokens retain their official values and provider-first aliases", async () => {
-  const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const skin = ".fluent";
-  const boundary = `:is(${skin}, ${skin} .fui-FluentProvider, ${skin} [data-token-boundary])`;
-  const blocks = Array.from(css.matchAll(/^(.+) \{\n([^}]+)\n\}/gm));
-
-  function declarations(selector, prefix) {
-    const matches = blocks.filter(([, name]) => name === selector);
-    assert.equal(matches.length, 1, selector);
-    const [, , body] = matches[0];
-    const entries = Array.from(body.matchAll(/^  (--[\w-]+): (.*);$/gm), ([, name, value]) => [name, value])
-      .filter(([name]) => name.startsWith(prefix));
-    const values = new Map(entries);
-    assert.equal(values.size, entries.length, `Duplicate declaration in ${selector}`);
-    return values;
-  }
-
-  const palette = postcss.parse(css).nodes.find(node => node.name === "supports");
-  assert.equal(palette.nodes[0].selector, boundary);
-  assert.equal(palette.nodes[0].nodes.length, 286);
-  const light = declarations(skin, "--nova-");
-  const dark = declarations(`${skin}.dark`, "--nova-");
-  const aliases = declarations(boundary, "--fluent-");
-  const official = Object.entries(tokens);
-  assert.equal(official.length, 467);
-  const used = new Set();
-  const pairs = new Map();
-  const reserved = new Set(accentTokens.map(key => `--nova-fallback-${key}`));
-  for (const [key, value] of dark) {
-    assert.ok(light.has(key), key);
-    assert.notEqual(value, light.get(key), `Redundant dark value for ${key}`);
-  }
-  assert.equal(aliases.size, official.length);
-
-  const declared = new Set(Array.from(css.matchAll(/^  (--[\w-]+):/gm), ([, name]) => name));
-  for (const [key, reference] of official) {
-    const parsed = /^var\((--[\w-]+)(?:,\s*(\d+))?\)$/.exec(reference);
-    assert.ok(parsed, key);
-    const [, property, constant] = parsed;
-    const expectedLight = webLightTheme[key] ?? constant;
-    const expectedDark = webDarkTheme[key] ?? constant;
-    assert.notEqual(expectedLight, undefined, `Missing official light fallback for ${key}`);
-    assert.notEqual(expectedDark, undefined, `Missing official dark fallback for ${key}`);
-    const alias = aliases.get(`--fluent-${key}`);
-    const named = alias?.match(/, var\((--nova-(?:fallback-[\w-]+|\d+))\)\)$/)?.[1];
-    if (accentTokens.includes(key)) {
-      assert.equal(named, `--nova-fallback-${key}`, key);
-    } else {
-      assert.ok(!reserved.has(named), `Accent leaked into ${key}`);
-      assert.equal(Boolean(named), expectedLight !== expectedDark, key);
-    }
-    if (named) {
-      used.add(named);
-      assert.equal(alias, `var(${property}, var(${named}))`, key);
-      assert.equal(light.get(named), String(expectedLight), `Light ${key}`);
-      assert.equal(dark.get(named) ?? light.get(named), String(expectedDark), `Dark ${key}`);
-      if (!reserved.has(named)) {
-        const pair = JSON.stringify([expectedLight, expectedDark]);
-        if (pairs.has(pair)) assert.equal(named, pairs.get(pair), `Duplicate fallback for ${key}`);
-        pairs.set(pair, named);
-      }
-    } else {
-      assert.equal(expectedLight, expectedDark, key);
-      assert.equal(alias, `var(${property}, ${expectedLight})`, key);
-    }
-    assert.ok(!declared.has(property), `Provider-owned ${property} is redeclared`);
-  }
-  assert.deepEqual(used, new Set(light.keys()), "Unused fallback");
+  }), /Duplicate theme role: --nova-shadow-sm/);
 });
 
 test("the Fluent radius scale keeps small, medium and large controls distinct", async () => {
@@ -134,7 +131,7 @@ test("the Fluent radius scale keeps small, medium and large controls distinct", 
 
   for (const [size, step] of Object.entries(steps)) {
     const name = `borderRadius${step}`;
-    const reference = `var(--fluent-${name})`;
+    const reference = tokens[name];
     assert.ok(css.includes(`--nova-radius-${size}: ${reference};`), size);
     assert.ok(css.includes(`--radius-${size}: ${reference};`), size);
     if (size === "lg") assert.ok(css.includes(`--radius: ${reference};`));
@@ -194,7 +191,7 @@ test("all official roles emit four scoped longhands", () => {
     const declarations = Object.fromEntries(actual.nodes.map(d => [d.prop, d.value]));
     for (const [property, value] of Object.entries(style)) {
       const css = property.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
-      assert.equal(declarations[css], value.replace("var(--", "var(--fluent-"), role + " " + css);
+      assert.equal(declarations[css], value, role + " " + css);
     }
   }
 });
@@ -220,23 +217,10 @@ test("every generated mapping resolves to a known variable without cycles", asyn
     const aliases = [...variables].filter(([key]) => key.startsWith(`--space-${axis}-`));
     assert.equal(aliases.length, 10);
     for (const [name, value] of aliases) {
-      assert.ok(value.startsWith(`var(--fluent-spacing${direction}`), name);
+      assert.ok(value.startsWith(`var(--spacing${direction}`), name);
     }
   }
 });
-
-const styles = new Map();
-const entryCss = await readFile(new URL("../css/tailwind.css", import.meta.url), "utf8");
-for (const node of postcss.parse(entryCss).nodes) {
-  if (node.type === "comment") continue;
-  assert.equal(node.name, "import");
-  const file = node.params.match(/^"\.\/([\w.-]+\.css)"$/)?.[1];
-  assert.ok(file && !styles.has(file), "Invalid or duplicate import: " + node.params);
-  const css = await readFile(new URL("../css/" + file, import.meta.url), "utf8");
-  assert.doesNotMatch(css, /@import\b/, file);
-  styles.set(file, css);
-}
-const overrides = [...styles].filter(([file]) => file !== "fluent.generated.css").map(([, css]) => css).join("\n");
 
 test("theme CSS stays below the distribution size budgets", t => {
   // Measure the imported styles in cascade order, without the import statements.
@@ -249,7 +233,7 @@ test("theme CSS stays below the distribution size budgets", t => {
     brotli: brotliCompressSync(code, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
   };
   // Include all 34 public utility registrations in the distribution budget.
-  const limits = { source: 200_000, minified: 175_000, gzip: 24_500, brotli: 20_400 };
+  const limits = { source: 135_000, minified: 110_000, gzip: 17_000, brotli: 15_000 };
   t.diagnostic("Theme CSS bytes " + JSON.stringify(sizes));
   const failures = Object.entries(limits)
     .filter(([name, limit]) => sizes[name] >= limit)
@@ -447,8 +431,8 @@ test("only optional visual classes produce responsive candidates", async () => {
 
 test("destructive fills, validation and charts follow independent Fluent roles", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  assert.ok(css.includes("--destructive: var(--fluent-colorStatusDangerBackground3);"));
-  assert.ok(css.includes("--chart-5: var(--fluent-colorPaletteRedBackground3);"));
+  assert.ok(css.includes("--destructive: var(--colorStatusDangerBackground3);"));
+  assert.ok(css.includes("--chart-5: var(--colorPaletteRedBackground3);"));
   const fields = await readFile(new URL("../css/fields.css", import.meta.url), "utf8");
   assert.match(fields, /field-error"\] \{\s*color: var\(--nova-invalid-foreground\)/);
   assert.ok(fields.includes("--nova-field-stroke: var(--nova-invalid-border)"));
@@ -530,9 +514,6 @@ test("destructive actions use foreground ink on subtle surfaces", () => {
 });
 
 test("private roles resolve locally without adding Tailwind utilities", async () => {
-  const report = JSON.parse(execFileSync(process.execPath, [
-    fileURLToPath(new URL("./generate-theme.ts", import.meta.url)), "--report",
-  ]));
   assert.equal(report.overrideTokens["radius-control"], "borderRadiusMedium");
   assert.equal(report.overrideTokens["radius-circular"], "borderRadiusCircular");
   assert.equal(report.overrideTokens["duration-faster"], "durationFaster");
@@ -548,7 +529,7 @@ test("private roles resolve locally without adding Tailwind utilities", async ()
   });
   assert.deepEqual(report.overrideTokens, overrideTokens);
   for (const [name, key] of Object.entries(overrideTokens)) {
-    assert.equal(roles.get(name), "var(--fluent-" + key + ")", name);
+    assert.equal(roles.get(name), tokens[key], name);
   }
 });
 
@@ -620,31 +601,29 @@ test("all handwritten theme styles consume scoped roles and every private role i
 function checkAppReferences(source, file) {
   const privateName = source.match(/--nova-[\w-]+/);
   assert.ok(!privateName, file + " consumes " + privateName?.[0]);
-  for (const [, token] of source.matchAll(/--fluent-([\w-]+)/g)) {
-    assert.ok(Object.hasOwn(tokens, token), file + " unknown Fluent alias " + token);
+  assert.doesNotMatch(source, /--fluent-[\w-]+/, file + " uses a retired alias");
+  for (const [name] of source.matchAll(/--[a-z]+[A-Z][\w-]*/g)) {
+    assert.ok(providerProperties.has(name), file + " unknown Fluent property " + name);
   }
   if (!file.endsWith(".css") || file.startsWith("demos/upstream/")) return;
   postcss.parse(source, { from: file }).walkDecls(decl => {
     const where = file + ":" + decl.source.start.line + " " + decl.prop;
-    for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/gi)) {
-      assert.ok(!providerProperties.has(name), where + " directly uses " + name);
-    }
     checkGeometryAndColor(decl, file, where);
   });
 }
 
-test("app examples can read public aliases but cannot rely on private implementation names", async () => {
-  checkAppReferences("a { color: var(--fluent-colorBrandForeground1) }", "valid.css");
+test("app examples can read native tokens but cannot rely on private implementation names", async () => {
+  checkAppReferences("a { color: var(--colorBrandForeground1) }", "valid.css");
   for (const source of ["a { --nova-42: red }", 'className="text-(--nova-link)"', "var(--a, var(--nova-f-42))"]) {
     assert.throws(() => checkAppReferences(source, "bad.tsx"), /bad.tsx consumes --nova-/);
   }
   for (const bad of [
-    "color: var(--colorNeutralStroke1)", "color: var(--fluent-colorBrandbackground)",
+    "color: var(--colorBrandbackground)", "color: var(--fluent-colorBrandBackground)",
     "color: #888", "padding: var(--space-x-md)",
   ]) assert.throws(() => checkAppReferences("a { " + bad + " }", "bad.css"), /bad.css/);
   const dir = new URL("../../playground/src/", import.meta.url);
   for (const file of await readdir(dir, { recursive: true })) {
-    if (!/\.(?:css|tsx?)$/.test(file) || file === "demos/preview/gallery-accents.generated.css") continue;
+    if (!/\.(?:css|tsx?)$/.test(file)) continue;
     checkAppReferences(await readFile(new URL(file, dir), "utf8"), file);
   }
 });

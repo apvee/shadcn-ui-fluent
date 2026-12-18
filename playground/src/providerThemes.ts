@@ -1,4 +1,26 @@
-import { createDarkTheme, createLightTheme, type BrandVariants } from "@fluentui/react-components";
+import {
+  createDarkTheme, createLightTheme, teamsDarkTheme, teamsLightTheme, webDarkTheme, webLightTheme,
+  type BrandVariants, type Theme,
+} from "@fluentui/react-components";
+import type { GalleryAccent } from "./demos/preview/gallery-accents";
+
+// Microsoft Fluent UI's Office brand ramp at 60f9a22bc6e4d8428bd107f470a8a0487612c14f.
+const office = {
+  10: "#29130b", 20: "#4d2415", 30: "#792000", 40: "#99482b",
+  50: "#a52c00", 60: "#c33400", 70: "#e06a3f", 80: "#d83b01",
+  90: "#dd4f1b", 100: "#fe7948", 110: "#ff865a", 120: "#ff9973",
+  130: "#e8825d", 140: "#ffb498", 150: "#f4beaa", 160: "#f9dcd1",
+} satisfies BrandVariants;
+
+export const galleryThemes = {
+  web: { light: webLightTheme, dark: webDarkTheme },
+  teams: { light: teamsLightTheme, dark: teamsDarkTheme },
+  office: {
+    // Use darker stops from the same Office ramp behind Nova's white primary label.
+    light: { ...createLightTheme(office), colorBrandForegroundLink: office[80], colorBrandBackgroundHover: office[60] },
+    dark: { ...createDarkTheme(office), colorBrandBackground: office[60] },
+  },
+} satisfies Record<GalleryAccent, { light: Theme; dark: Theme }>;
 
 function themesFor(brand: BrandVariants) {
   return {

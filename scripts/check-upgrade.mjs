@@ -1,5 +1,6 @@
 import { readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import satisfies from "semver/functions/satisfies.js";
 import postcss from "postcss";
 
 const root = new URL("../", import.meta.url);
@@ -98,9 +99,28 @@ function checkImports(ast, entry, target, fix) {
   return true;
 }
 
+// Inspect installed versions without loading consumer code. The CLI keeps
+// already-declared dependencies, even when they predate the tested runtime.
+async function checkRuntime(app) {
+  const { peerDependencies } = JSON.parse(await readFile(new URL("theme/package.json", root), "utf8"));
+  for (const [name, range] of Object.entries(peerDependencies)) {
+    let manifest;
+    try {
+      manifest = await readFile(join(app, "node_modules", name, "package.json"), "utf8");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      console.warn(`Verify ${name} ${range} separately. No app-local installation found.`);
+      continue;
+    }
+    const { version } = JSON.parse(manifest);
+    if (!satisfies(version, range)) throw new Error(`${name} ${version} is outside the supported range ${range}.`);
+  }
+}
+
 async function checkApp(app, fix) {
   const directory = join(app, "styles/shadcn-ui-fluent");
   await checkFiles(directory);
+  await checkRuntime(app);
   const { tailwind } = JSON.parse(await readFile(join(app, "components.json"), "utf8"));
   if (!tailwind?.css) throw new Error("Set tailwind.css in components.json.");
   const entry = resolve(app, tailwind.css);

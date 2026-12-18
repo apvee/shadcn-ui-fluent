@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import type { Browser, Page } from "playwright";
-import { layoutFixture } from "./layout-fixture.ts";
+import { layoutFixture, withProvider } from "./layout-fixture.ts";
 
 // Compile classes a consumer might use but the Playground does not scan.
 const fixtures = [
@@ -84,7 +84,7 @@ before(async () => {
   const setup = await layoutFixture(html);
   browser = setup.browser;
   page = await browser.newPage();
-  await page.setContent(`<!doctype html><style>${setup.css}</style><main></main>`);
+  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider("<main></main>")}`);
 });
 beforeEach(async () => {
   await page.evaluate(html => {

@@ -4,7 +4,6 @@
 @import "@fontsource-variable/geist";
 
 @import "@apvee/shadcn-ui-fluent/tailwind.css";
-@import "./demos/preview/gallery-accents.generated.css";
 
 @source "./../node_modules/streamdown/dist";
 

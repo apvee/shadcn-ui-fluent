@@ -39,7 +39,9 @@ async function setup(root, entry, archive) {
   await mkdir(dirname(entry), { recursive: true });
   for (const [path, data] of Object.entries(inputs)) await writeFile(join(root, path), JSON.stringify(data));
   await writeFile(join(root, "package.json"), JSON.stringify({
-    private: true, type: "module", ...(!archive && { dependencies: { tailwindcss: "4.3.5" } }),
+    private: true, type: "module", ...(!archive && { dependencies: {
+      tailwindcss: "4.3.5", "@fluentui/react-components": "9.75.3", "@base-ui/react": "1.9.0",
+    } }),
   }));
 
   const foundation = postcss.parse(await read(join(workspace, "playground/src/index.css")));
@@ -107,7 +109,7 @@ export function addRegistry(app, tree, overwrite = false) {
     "-y", ...(overwrite ? ["--overwrite"] : []),
   ], {
     cwd: app.root, stdio: "pipe",
-    env: { ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r",
+    env: { ...process.env, npm_config_offline: "true", npm_config_update_notifier: "false", REGISTRY_URL: "https://ui.shadcn.com/r",
       FLUENT_FIXTURE_ROOT: tree, FLUENT_FIXTURE_REVISION: revision },
   });
 }
@@ -117,7 +119,7 @@ function checkFiles(app, stale) {
     [join(workspace, "scripts/check-upgrade.mjs"), join(app.root, managed)], { encoding: "utf8" });
   assert.equal(status, stale ? 1 : 0, stderr + stdout);
   if (stale) assert.match(stderr, /Different: .*\.css/);
-  else assert.match(stdout, /All 13 managed files match/);
+  else assert.match(stdout, /All 16 managed files match/);
 }
 
 async function install(app, tree) {
@@ -131,7 +133,7 @@ async function install(app, tree) {
     addRegistry(app, tree, tree === workspace && app.origin !== "fresh");
     const { items } = await manifest(join(tree, "registry.json"));
     const { files } = items.find(item => item.name === (app.route === "src/app/globals.css" ? "theme-src-app" : "theme"));
-    assert.equal(files.length, 13);
+    assert.equal(files.length, tree === workspace ? 16 : 13);
     for (const { path, target } of files) {
       assert.equal(await read(join(app.root, target.slice(2))), await read(join(tree, path)), target);
     }

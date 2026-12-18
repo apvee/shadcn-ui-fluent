@@ -3,15 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm reference && vite",
+    "dev": "pnpm --dir ../theme build:providers && pnpm reference && vite",
     "import:examples": "node scripts/import-examples.mjs",
     "reference": "node scripts/reference/generate.mjs",
-    "gallery:accents": "node scripts/generate-gallery-accents.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm --dir ../theme build:providers && tsc --noEmit",
     "check:unused": "node --test scripts/unused.test.mjs",
-    "build": "pnpm reference && pnpm gallery:accents && pnpm typecheck && vite build",
+    "build": "pnpm reference && pnpm typecheck && vite build",
     "test:browser": "node --test scripts/browser.test.ts scripts/layout.test.ts scripts/composition.test.ts",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "pnpm --dir ../theme build:providers && node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",

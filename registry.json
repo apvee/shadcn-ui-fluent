@@ -8,6 +8,10 @@
       "type": "registry:theme",
       "title": "Fluent Design for Base Nova (src/index.css or app/globals.css)",
       "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/index.css or app/globals.css.",
+      "dependencies": [
+        "@fluentui/react-components",
+        "@base-ui/react"
+      ],
       "files": [
         {
           "type": "registry:file",
@@ -73,6 +77,21 @@
           "type": "registry:file",
           "path": "LICENSE",
           "target": "~/styles/shadcn-ui-fluent/LICENSE"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/FluentDocumentProvider.tsx",
+          "target": "~/styles/shadcn-ui-fluent/FluentDocumentProvider.tsx"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/FluentSectionProvider.tsx",
+          "target": "~/styles/shadcn-ui-fluent/FluentSectionProvider.tsx"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/theme-mode.ts",
+          "target": "~/styles/shadcn-ui-fluent/theme-mode.ts"
         }
       ],
       "cssVars": {
@@ -135,13 +154,17 @@
       "css": {
         "@import \"../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Use class=\"fluent\" on the document root or class=\"fluent dark\" for dark mode. For an inner section use class=\"fluent font-sans\". Remove only fluent to restore Nova on an independent root without changing the mode. Check customized aliases and keep a single double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     },
     {
       "name": "theme-src-app",
       "type": "registry:theme",
       "title": "Fluent Design for Base Nova (src/app/globals.css)",
       "description": "Tailwind CSS 4. Replaces matching @theme inline aliases in src/app/globals.css.",
+      "dependencies": [
+        "@fluentui/react-components",
+        "@base-ui/react"
+      ],
       "files": [
         {
           "type": "registry:file",
@@ -207,6 +230,21 @@
           "type": "registry:file",
           "path": "LICENSE",
           "target": "~/styles/shadcn-ui-fluent/LICENSE"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/FluentDocumentProvider.tsx",
+          "target": "~/styles/shadcn-ui-fluent/FluentDocumentProvider.tsx"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/FluentSectionProvider.tsx",
+          "target": "~/styles/shadcn-ui-fluent/FluentSectionProvider.tsx"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/theme-mode.ts",
+          "target": "~/styles/shadcn-ui-fluent/theme-mode.ts"
         }
       ],
       "cssVars": {
@@ -269,7 +307,7 @@
       "css": {
         "@import \"../../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Use class=\"fluent\" on the document root or class=\"fluent dark\" for dark mode. For an inner section use class=\"fluent font-sans\". Remove only fluent to restore Nova on an independent root without changing the mode. Check customized aliases and keep a single double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the matching file in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     }
   ]
 }

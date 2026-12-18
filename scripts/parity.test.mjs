@@ -1,3 +1,4 @@
+import { light, dark } from "./consumer-themes.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,14 +29,14 @@ function fixture(state) {
     ...["", "fluent-table-card"].flatMap(surface => ["", "fluent-table-small", "fluent-table-extra-small"].map(size =>
       `<div data-slot="table-container"><table data-slot="table" class="${surface} ${size}"><tbody><tr data-slot="table-row"><td data-slot="table-cell">Cell</td></tr></tbody></table></div>`)),
   ];
-  const scope = state === "off" ? "" : state === "dark" ? "fluent dark" : "fluent";
+  const scope = state === "off" ? "" : state === "dark" ? `fluent dark ${dark.name}` : `fluent ${light.name}`;
   const boundary = state === "provider" ? 'data-token-boundary style="--colorStatusWarningBackground1:#afdeca;--fontSizeBase200:19px"' : "";
   return `<main class="${scope}"><article ${boundary}>${cases.join("")}</article></main>`;
 }
 
 async function sample(page, css, state, forcedColors) {
   await page.emulateMedia({ forcedColors });
-  await page.setContent(`<!doctype html><style>${css}*{transition:none!important}</style>${fixture(state)}`);
+  await page.setContent(`<!doctype html><style>${light.css}${dark.css}${css}*{transition:none!important}</style>${fixture(state)}`);
   return page.evaluate(keys => {
     const rows = {};
     function add(el, pseudo = "") {
@@ -64,9 +65,9 @@ test("isolated documents and shadow roots require local CSS and a local scope", 
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
-  const results = await page.evaluate(css => {
+  const results = await page.evaluate(({ css, name }) => {
     document.head.appendChild(document.createElement("style")).textContent = css;
-    document.body.className = "fluent";
+    document.body.className = "fluent " + name;
     const host = document.body.appendChild(document.createElement("div"));
     const frame = document.body.appendChild(document.createElement("iframe"));
     const sample = '<span class="fluent-status-warning fluent-type-caption-1">Review</span>';
@@ -78,16 +79,16 @@ test("isolated documents and shadow roots require local CSS and a local scope", 
     }
     return [host.attachShadow({ mode: "open" }), frame.contentDocument.body].map(tree => {
       const scope = tree.appendChild(document.createElement("section"));
-      scope.className = "fluent";
+      scope.className = "fluent " + name;
       scope.innerHTML = sample;
       const bare = measure(scope.firstChild);
       scope.className = "";
       tree.appendChild(document.createElement("style")).textContent = css;
       const inactive = measure(scope.firstChild);
-      scope.className = "fluent";
+      scope.className = "fluent " + name;
       return { bare, inactive, active: measure(scope.firstChild), reference: measure(reference.firstChild) };
     });
-  }, productionCSS());
+  }, { css: light.css + productionCSS(), name: light.name });
   for (const { bare, inactive, active, reference } of results) {
     assert.equal(bare[0], "rgba(0, 0, 0, 0)");
     assert.equal(inactive[0], bare[0]);

@@ -27,14 +27,20 @@ export async function installArchive(root, dir, { archive, manager = "npm" } = {
   const manifest = await json(join(root, "theme/package.json"));
   const registry = await json(join(root, "registry.json"));
   const files = registry.items.find(item => item.name === "theme").files;
-  const expected = ["package.json", "README.md", ...files.map(({ path }) => path.replace(/^theme\//, ""))];
+  // Registry users get TS source. Package users get the same providers compiled to ESM.
+  const providers = manifest.version === "0.9.0" ? [] :
+    ["index", "FluentDocumentProvider", "FluentSectionProvider", "theme-mode"]
+      .flatMap(name => [`dist/${name}.js`, `dist/${name}.d.ts`]);
+  const expected = ["package.json", "README.md", ...providers,
+    ...files.filter(({ path }) => !path.startsWith("theme/src/")).map(({ path }) => path.replace(/^theme\//, ""))];
   const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split("\n");
-  assert.equal(entries.length, 15);
+  assert.equal(entries.length, 15 + providers.length);
   assert.deepEqual(entries.sort(), expected.map(file => "package/" + file).sort(), "Unexpected archive contents");
 
   const app = join(dir, "package.json");
   // Keep the consumer independent of pnpm's injected npm_config_* options and user cache.
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^npm_config_/i.test(name)));
+  env.npm_config_update_notifier = "false";
   let installed = join(dir, "node_modules", "@apvee", "shadcn-ui-fluent");
   if (manager === "pnpm") {
     pnpm(["add", "--offline", "--ignore-scripts", "--store-dir", join(dir, "store"), archive], { cwd: dir, env });

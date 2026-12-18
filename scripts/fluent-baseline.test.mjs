@@ -30,6 +30,10 @@ test("the published guide and source guide match the CSS entry point", () => {
   const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
   const guide = read("README.md");
   assert.equal(guide, read("theme/README.md"));
+  assert.ok(guide.includes(read("playground/src/ProjectCombobox.tsx")), "Test the same React 18 recipe as the guide");
+  const current = guide.split("## Migrating from pre-v1")[0];
+  assert.ok(current.includes("FluentSectionProvider") && current.includes("FluentDocumentProvider"));
+  assert.doesNotMatch(current, /PortalBoundary|--fluent-/);
   const order = guide.split("\n").find(line => line.startsWith("The entry file loads"));
   assert.deepEqual(Array.from(order.matchAll(/`([a-z.]+\.css)`/g), m => m[1]), baseline.sheets);
   for (const name of ["README.md", "CONTRIBUTING.md", "playground/README.md", "CHANGELOG.md", "registry.json"]) {

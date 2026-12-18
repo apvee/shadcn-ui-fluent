@@ -1,0 +1,83 @@
+# Embedded sections in a shared page
+
+Use `FluentSectionProvider` for client-rendered widgets when the host owns the page. A separate CSS build keeps Tailwind Preflight, utilities and Fluent styles inside the section and its dedicated portal. This example requires browser support for CSS `@scope` with scope limits and a host that can coordinate stylesheet precedence.
+
+## Coordinate with the host
+
+- Use one shared section stylesheet covering the utilities used by all participating widgets. Every `[data-apvee-section]` root matches this stylesheet, including portal destinations under the document body. Different prefixes for animations cannot distinguish different CSS builds targeting the same roots.
+- Declare the host layer before the section stylesheet loads. Put competing page rules inside that layer or narrow them to native host elements. Unlayered styles such as `button { background: gold }` and `.flex { display: inline-block }` can override Tailwind inside the widget even if loaded first. Check third-party resets, global dark variants, document font size, inherited properties and stacking contexts.
+- Reserve a build namespace for the sheet and separate, stable root prefixes for each mounted React tree. Avoid shipping a second unscoped copy of the widget CSS or loading Nova defaults globally from the widget.
+- Check keyboard navigation, scroll locking and application-specific modal behavior in the target host. A modal may temporarily affect interaction with the surrounding document. The browser fixture simulates a shared page. It does not run a SharePoint workbench.
+
+```css
+/* Host stylesheet, before the section asset */
+@layer host {
+  button { font-family: Georgia, serif; }
+  .flex { display: inline-block; }
+}
+```
+
+## Build the stylesheet
+
+Start with a dedicated Tailwind 4 entry. The example assumes a CSS file next to the application's `src` directory. Scan every folder containing widget markup, including the copied Base Nova components. Keep the scope-aware dark variant so light sections and their popups remain light under a dark host.
+
+```css
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@apvee/shadcn-ui-fluent/tailwind.css";
+
+@source "./src";
+@custom-variant dark (&:is(:scope.dark *));
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+}
+```
+
+Compile this entry with Tailwind and run [the build script](../scripts/scope-section.mjs) on its emitted CSS before hashing or publishing assets. For a separate project, copy the script and install its build dependencies `postcss@8.5.34`, `postcss-selector-parser@7.2.1` and `lightningcss@1.33.0`. The script is a repository example. It runs on Node 22.20.0 and adds no browser dependency.
+
+```sh
+node scripts/scope-section.mjs dist/compiled.css dist/section.css sales
+```
+
+Serve only `dist/section.css`. Keep the output beside its input for relative asset URLs. Make sure your bundler does not inject the intermediate stylesheet. Choose a namespace such as `sales` beginning with an ASCII letter and containing letters, digits, underscores or hyphens.
+
+The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present. Use simple keyframe identifiers and keep their references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
+
+## Mount each widget
+
+```tsx
+import { createRoot } from "react-dom/client";
+import { webLightTheme } from "@fluentui/react-components";
+import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section";
+import { Sales } from "./Sales";
+
+export function mountSales(element: HTMLElement, prefix: string) {
+  const root = createRoot(element, { identifierPrefix: prefix });
+  root.render(
+    <FluentSectionProvider idPrefix={prefix} theme={webLightTheme}>
+      <Sales />
+    </FluentSectionProvider>
+  );
+  return () => root.unmount();
+}
+```
+
+Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Check nested direction with actual content, including button groups and calendar navigation. The transform uses `:dir()` for directional variants so an outer RTL page cannot flip a nested LTR group.
+
+Use a CSS-safe prefix unique to each instance, for example `sales-west-`. Within each bundle the provider and copied components need the same Base UI module graph. React's `identifierPrefix` and Fluent's `idPrefix` cover their respective generated identifiers. Choose unique literal DOM IDs separately.
+
+## Run the repository example
+
+From a workspace with installed dependencies and a matching Playwright Chromium binary, run the following commands. The [fixture](../scripts/fixtures/section/main.tsx) compiles against the Playground and loads the same production entry twice as independent modules.
+
+```sh
+pnpm --dir theme build
+node --test scripts/scope-section.test.mjs
+node scripts/fixtures/section/build.mjs
+node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.css sales
+node scripts/fixtures/section/browser.mjs
+```
+
+Pass `webkit` or `firefox` to the last command to select another installed browser. To test a different compatible React version, set `SECTION_REACT_ROOT` to the directory containing the matching `react` and `react-dom` packages before rebuilding the fixture. The browser check measures host styles, nested light and dark utilities, stock Button and Spinner styles, popup placement in the dedicated destination, live theme changes, keyboard focus and cleanup in both disposal orders.

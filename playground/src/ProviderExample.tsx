@@ -1,4 +1,4 @@
-import { FluentProvider } from "@fluentui/react-components";
+import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,64 +7,73 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PortalBoundary } from "./PortalBoundary";
+import { ProjectCombobox } from "./ProjectCombobox";
 import { providerThemes } from "./providerThemes";
 
 export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
   const [alternate, setAlternate] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [rtl, setRtl] = useState(false);
   const customTheme = providerThemes[alternate ? "green" : "purple"][mode];
 
   return (
-    <FluentProvider theme={customTheme}>
-      <PortalBoundary>
-        <div className="playground-provider bg-background p-4 text-foreground sm:p-6">
-          <Card className="max-w-xl">
-            <CardHeader>
-              <CardTitle>Inherited tokens</CardTitle>
-              <CardDescription>
-                Select Fluent Design to see the custom primary color and popup backgrounds.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-3">
-              <Button data-testid="provider-primary">Primary action</Button>
-              <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem>Profile</DropdownMenuItem>
-                    <DropdownMenuItem>Preferences</DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Select defaultValue="team">
-                <SelectTrigger aria-label="Scope"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="team">Team</SelectItem>
-                    <SelectItem value="personal">Personal</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <Dialog>
-                <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Dialog inside FluentProvider</DialogTitle>
-                    <DialogDescription>Edit the note and change the accent while the dialog is open.</DialogDescription>
-                  </DialogHeader>
-                  <Label htmlFor="provider-input">Note</Label>
-                  <Input id="provider-input" defaultValue="My notes" />
-                  <div className="flex flex-wrap gap-2">
-                    <Button data-testid="provider-portal-primary">Dialog action</Button>
-                    <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </CardContent>
-          </Card>
-        </div>
-      </PortalBoundary>
-    </FluentProvider>
+    <FluentSectionProvider theme={customTheme} dir={rtl ? "rtl" : "ltr"}>
+      <div className="playground-provider bg-background p-4 text-foreground sm:p-6">
+        <Card className="max-w-xl">
+          <CardHeader>
+            <CardTitle>Inherited tokens</CardTitle>
+            <CardDescription>
+              The dialog and menu use this section’s colors, even when the catalog uses Nova.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-3">
+            <Button data-testid="provider-primary">Primary action</Button>
+            <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" />}>Open menu</DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>Profile</DropdownMenuItem>
+                  <DropdownMenuItem>Preferences</DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Select defaultValue="team">
+              <SelectTrigger aria-label="Scope"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="team">Team</SelectItem>
+                  <SelectItem value="personal">Personal</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <Dialog>
+              <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Dialog inside FluentSectionProvider</DialogTitle>
+                  <DialogDescription>Edit the note and change the accent while the dialog is open.</DialogDescription>
+                </DialogHeader>
+                <Label htmlFor="provider-input">Note</Label>
+                <Input id="provider-input" defaultValue="My notes" />
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" onClick={() => setRtl(value => !value)}>Switch direction</Button>
+                  <Button data-testid="provider-portal-primary">Dialog action</Button>
+                  <Button variant="outline" onClick={() => setAlternate((value) => !value)}>Change accent</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <div className="w-full">
+              <p>React 18-compatible project picker</p>
+              <ProjectCombobox disabled={disabled} />
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={disabled} onChange={event => setDisabled(event.target.checked)} />
+                Disable project picker
+              </label>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </FluentSectionProvider>
   );
 }

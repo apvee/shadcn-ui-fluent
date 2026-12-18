@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { cn } from "cn";
 import type { Browser, Page } from "playwright";
-import { layoutFixture } from "./layout-fixture.ts";
+import { layoutFixture, withProvider } from "./layout-fixture.ts";
 
 // Keep Nova's layout classes, including variants that survive cn() merging.
 const head = "h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0";
@@ -56,7 +56,7 @@ before(async () => {
   const setup = await layoutFixture(html + outside);
   browser = setup.browser;
   page = await browser.newPage();
-  await page.setContent(`<!doctype html><style>${setup.css}</style><main class="fluent">${html}</main>${outside}`);
+  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}`)}`);
   await page.locator("[data-scope]").evaluate(root => root.classList.add("fluent"));
 });
 after(async () => { await browser?.close(); });

@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
 import { compile } from "tailwindcss";
+import { FluentProvider, webLightTheme } from "@fluentui/react-components";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// Use the native theme sheet in the isolated Tailwind tests, including empty scans.
+// The fixture controls the .fluent opt-in independently within this existing provider.
+export function withProvider(html: string) {
+  return renderToStaticMarkup(createElement(FluentProvider, { theme: webLightTheme },
+    createElement("div", { dangerouslySetInnerHTML: { __html: html } })));
+}
 
 // Compile only the consumer markup. The app supplies its scope at runtime.
 export async function layoutFixture(html: string) {
