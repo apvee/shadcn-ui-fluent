@@ -66,7 +66,7 @@ export function FluentUtilitiesGuide() {
             className="fluent-interactive fluent-border-interactive border fluent-focus-inset fluent-type-caption-1 rounded-md px-3 py-2 transition-colors motion-reduce:transition-none">
             {pinned && <span aria-hidden="true">✓ </span>}Pin report
           </button>
-          <button type="button" disabled className="fluent-interactive-subtle rounded-md px-3 py-2 disabled:in-[.playground:not(.fluent)]:opacity-50">Archive</button>
+          <button type="button" disabled className="fluent-interactive-subtle rounded-md px-3 py-2 not-in-[.fluent]:disabled:opacity-50">Archive</button>
           <Button disabled={!pinned} onClick={() => {
             setPinned(false);
             pinButton.current?.focus();

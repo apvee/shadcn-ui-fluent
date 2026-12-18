@@ -46,7 +46,7 @@ Append these queries to the Playground URL. See the [class reference](../README.
 | `?component=table`, `?component=data-table` | Try all densities in Fluent, enable Card and select rows. Check that pagination and filters stay outside the card. |
 | `?component=navigation-menu`, `?component=collapsible` | Use the arrow keys in the vertical menu. Expand the bottom corners and focus each radius input by its label. |
 | `?component=message`, `?component=drawer` | Switch between Arabic, Hebrew and English. Check the message alignment and the side from which the drawer opens. |
-| `?component=progress` | Compare a numeric value with `value={null}` and try reduced motion. |
+| `?component=progress` | Compare a numeric value with `value={null}`. The pinned Nova indicator has no visible fill for an unknown total. Fluent slides the indicator or pulses it with reduced motion. |
 | `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
 | `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
 
@@ -75,7 +75,9 @@ The reference is generated locally before development and production builds. No 
 
 The [catalog](src/App.tsx) keeps a Microsoft `FluentProvider` mounted so changing skins preserves edits and keyboard focus. In Fluent mode, [CatalogDocument](src/usePlaygroundTheme.ts) shares the provider’s native theme class and `fluent` with `html` for body portals. Nova removes both and uses the original CSS. The appearance control sets `dark`. The distributed theme sets the browser color scheme in each Fluent scope. The catalog supplies the dark browser fallback for Nova.
 
-Keep Fluent control styling in the distributed theme. The Playground owns the preview layout, catalog navigation and Nova-only fallbacks. Use `fluent-toast-inverted` and `fluent-toast-fade` on Toast for the optional surface and single-notification animation. To reproduce a control outside the catalog, copy its composition and use the theme entry without importing `layout.css`.
+Keep Fluent control styling in the distributed theme. The Playground owns the preview layout, catalog navigation and document appearance. Loading placeholders respect reduced motion in both skins. The examples preserve stock Nova control behavior, including indeterminate Progress. Use `fluent-toast-inverted` and `fluent-toast-fade` on Toast for the optional surface and single-notification animation.
+
+Copy the composition with its imports and use the theme entry without `layout.css`. Independent labels, links and buttons can use `not-in-[.fluent]:` for their ordinary Tailwind styling. Use `in-[.fluent]:` to reveal Fluent-only options such as table density. Both variants follow the element’s actual ancestors, including in a portal. Keep the examples independent of the catalog’s `.playground` class.
 
 Use `FluentDocumentProvider` when you own the document. The sidebar previews use the same persistent provider setup as the catalog to keep fields mounted when switching skins. The [dialog example](src/ProviderExample.tsx) uses `FluentSectionProvider` for client-side content and a dedicated portal destination. A light section inside a dark document can still match ancestor-based Tailwind `dark:` variants.
 

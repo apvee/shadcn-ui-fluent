@@ -455,6 +455,7 @@ The application owns the layout of a copied block. Keep the Base Nova component 
 - **Alerts.** Use `AlertAction` for a button or badge. Fluent reserves a column for the action and lets long labels wrap. For a group of actions, use a wrapping container inside `AlertDescription`.
 - **Overlays.** Use `w-40 md:min-w-80` on a context menu for a wider desktop minimum. For a right Sheet use `data-[side=right]:md:w-96`. A fixed minimum such as `min-w-md` can exceed a mobile viewport. Prefer a responsive maximum such as `sm:max-w-md` on DialogContent.
 - **Pagination.** For icon-only navigation, pass `size="icon"` and `text=""` to `PaginationPrevious` and `PaginationNext`. Keep their accessible labels. The theme centers both arrows when the label is empty or hidden on small screens.
+- **Progress.** Pass `value={null}` when the total is unknown. The shipped Fluent styles animate the indicator and use a pulse for reduced motion. In the pinned Base Nova version the indeterminate indicator has no visible fill. Give the progress bar a visible label so its purpose is clear in both modes.
 - **Trace and Questionnaire.** Keep a visually hidden suffix such as “opens in a new tab” in a direct `sr-only` child of `TraceTitle`. The theme contains it inside the truncated title. Choice shortcuts inherit the Questionnaire font. Other monospace text keeps the Fluent monospace token.
 - **Tables.** Set row height on `TableRow` and cell padding on `TableCell`. In compact tables, add `md:h-12` on a header, `md:py-3` on a cell or `md:h-11` on a sort button. The compact defaults still apply below the breakpoint. Checkbox targets stay inside their cell. A copied Data Table often wraps `Table` in a bordered `overflow-hidden` container. Remove that extra frame when using `fluent-table-card` so it cannot clip the shadow. To keep the wrapper for Nova, add `in-[.fluent]:contents` to a purely decorative wrapper. Keep semantic roles and scroll behavior on a separate element.
 
@@ -551,6 +552,8 @@ Explicit `font-semibold`, `font-mono` and `leading-6` can override individual pr
 ### Custom and copied components
 
 Leave reused Base Nova parts intact. Style independent elements in your own source. A custom class cannot supply missing keyboard behavior or ARIA semantics. Keep the default Nova appearance usable when the Fluent scope is removed.
+
+When a copied element needs a different color outside Fluent, scope the Tailwind color to that case. For example, `className="not-in-[.fluent]:text-destructive fluent-foreground-invalid"` uses the ordinary destructive color outside a Fluent ancestor and the provider’s validation color inside one. Combining two unconditional color utilities can let the Tailwind color win in both modes. Keep both names literal in your scanned source. The example works without the Playground wrapper or its layout stylesheet.
 
 | Class | Put it on | Purpose |
 |---|---|---|

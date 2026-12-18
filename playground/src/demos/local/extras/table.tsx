@@ -19,7 +19,7 @@ export default function TableSelection() {
 
   return (
     <ExampleWrapper className="min-h-0">
-      <div className="col-span-full in-[.playground:not(.fluent)]:hidden">
+      <div className="col-span-full not-in-[.fluent]:hidden">
         <TableDensity onChange={setSize} card={card} onCardChange={setCard} />
       </div>
       <Example title="Selected rows">
@@ -33,7 +33,7 @@ export default function TableSelection() {
           <SelectedRows />
         </Table>
       </Example>
-      <Example fluent title="Text only" containerClassName="in-[.playground:not(.fluent)]:hidden">
+      <Example fluent title="Text only" containerClassName="not-in-[.fluent]:hidden">
         <Table className={tableClassName(size, card)}>
           <TableHeader>
             <TableRow><TableHead>Report</TableHead></TableRow>

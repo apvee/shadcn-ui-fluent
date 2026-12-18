@@ -46,9 +46,9 @@ export default function TranscriptExample() {
             aria-label="Incident handoff"
             tabIndex={0}
             className="fluent-focus-inset forced-colors:focus-visible:outline-current
-              in-[.playground:not(.fluent)]:focus-visible:outline-2
-              in-[.playground:not(.fluent)]:focus-visible:-outline-offset-2
-              in-[.playground:not(.fluent)]:focus-visible:outline-current"
+              not-in-[.fluent]:focus-visible:outline-2
+              not-in-[.fluent]:focus-visible:-outline-offset-2
+              not-in-[.fluent]:focus-visible:outline-current"
           >
             <MessageScrollerContent className="p-3">
               {messages.map(message => (
@@ -78,7 +78,8 @@ function Outline() {
         <PopoverTitle>Incident handoff</PopoverTitle>
         {userMessages.map(message => (
           <button key={message.id} type="button" aria-current={currentAnchorId === message.id ? "location" : undefined}
-            className="fluent-interactive-subtle fluent-focus-inset rounded-md px-2 py-1 text-start aria-[current=location]:underline in-[.playground:not(.fluent)]:hover:bg-accent in-[.playground:not(.fluent)]:aria-[current=location]:bg-accent"
+            className="fluent-interactive-subtle fluent-focus-inset rounded-md px-2 py-1 text-start aria-[current=location]:underline
+              not-in-[.fluent]:hover:bg-accent not-in-[.fluent]:aria-[current=location]:bg-accent"
             onClick={() => scrollToMessage(message.id, {
               align: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             })}>

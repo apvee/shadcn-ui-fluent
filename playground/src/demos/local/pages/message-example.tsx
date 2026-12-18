@@ -822,7 +822,7 @@ function MessageActions() {
               </BubbleContent>
             </Bubble>
             <MessageFooter className="gap-2">
-              <span className="font-normal in-[.playground:not(.fluent)]:text-destructive fluent-foreground-error">
+              <span className="font-normal not-in-[.fluent]:text-destructive fluent-foreground-error">
                 Failed to send
               </span>
               <Button variant="secondary" size="xs">

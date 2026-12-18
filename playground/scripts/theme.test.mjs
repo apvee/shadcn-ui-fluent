@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile, realpath } from "node:fs/promises";
+import { readdir, readFile, realpath } from "node:fs/promises";
 import test from "node:test";
+import postcss from "postcss";
+import selectors from "postcss-selector-parser";
 
 test("the Playground resolves the local theme through its public workspace export", async () => {
   const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
@@ -13,7 +15,6 @@ test("the Playground resolves the local theme through its public workspace expor
 
 test("every registry control is byte-identical to the files written by shadcn", async () => {
   const { createHash } = await import("node:crypto");
-  const { readdir } = await import("node:fs/promises");
   const root = new URL("../", import.meta.url);
   const { hashes } = JSON.parse(await readFile(new URL("src/demos/registry-install.json", root), "utf8"));
   const files = await readdir(new URL("src/components/ui/", root));
@@ -223,12 +224,53 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
 });
 
-test("Nova uses the built-in indeterminate state only on the Progress page", async () => {
-  const css = await readFile(new URL("../src/demos/local/pages/progress-example.css", import.meta.url), "utf8");
-  const demo = await readFile(new URL("../src/demos/local/pages/progress-example.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(css + demo, /playground-progress-indeterminate/);
-  assert.ok(demo.includes('import "./progress-example.css"'));
-  assert.ok(demo.includes("value={null}"));
-  assert.ok(css.includes('.playground:not(.fluent) [data-component="progress"] [data-slot="progress-indicator"][data-indeterminate]'));
-  assert.ok(css.includes("prefers-reduced-motion: no-preference"));
+const src = new URL("../src/", import.meta.url);
+
+test("Playground CSS leaves control styling to Nova and the distributed Fluent theme", async () => {
+  // The catalog sizes the carousel preview, API reference, accent picker and source dialog.
+  const layout = new Map([
+    ["carousel", ['[data-component="carousel"]', "width", "margin-inline"]],
+    ["accordion-trigger", ['[aria-labelledby="api-reference"]', "overflow-wrap"]],
+    ["select-value", ["#gallery-accent", "font-size"]],
+    ["tabs", [".playground-source:modal", "width", "min-height"]],
+    ["tabs-content", [".playground-source:modal", "min-height"]],
+  ]);
+  for (const file of await readdir(src, { recursive: true })) {
+    if (!file.endsWith(".css")) continue;
+    const css = await readFile(new URL(file, src), "utf8");
+    postcss.parse(css, { from: "src/" + file }).walkRules(rule => {
+      const where = `${file}:${rule.source.start.line} ${rule.selector}`;
+      if (file === "layout.css" && rule.selector === "html.dark:not(.fluent)") {
+        assert.ok(rule.nodes.every(node => node.prop === "color-scheme"), where);
+        return;
+      }
+      const tree = selectors().astSync(rule.selector);
+      tree.walkClasses(node => assert.doesNotMatch(node.value, /^fluent(?:-|$)/, where));
+      // :has() queries the contents of a preview without targeting the control.
+      tree.walkTags(node => {
+        if (node.parent.parent.value === ":has") return;
+        assert.doesNotMatch(node.value, /^(button|input|textarea|select|progress)$/i, where);
+      });
+      tree.walkAttributes(node => {
+        if (node.attribute !== "data-slot" || /^example(?:-wrapper|-content)?$/.test(node.value)) return;
+        if (node.parent.parent.value === ":has") return;
+        const [scope, ...properties] = layout.get(node.value) ?? [];
+        assert.ok(file === "layout.css" && scope &&
+          (rule.selector.includes(scope) || rule.parent.selector?.includes(scope)) &&
+          rule.nodes.every(child => properties.includes(child.prop)), where);
+      });
+    });
+  }
+});
+
+test("example utilities work outside the Playground host", async () => {
+  const variants = [];
+  for (const file of await readdir(src, { recursive: true })) {
+    if (!/\.[jt]sx?$/.test(file)) continue;
+    const source = await readFile(new URL(file, src), "utf8");
+    for (const match of source.matchAll(/\[\S*?\.playground\S*?\]:/g)) {
+      variants.push(`${file} ${match[0]}`);
+    }
+  }
+  assert.deepEqual(variants, []);
 });

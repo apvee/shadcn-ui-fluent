@@ -509,6 +509,32 @@ async function example(page: import("playwright").Page, component: string, selec
   return target;
 }
 
+test("indeterminate Progress matches a standalone control in both skins", async t => {
+  const page = await open(t, "?component=progress");
+  const bar = page.getByRole("progressbar", { name: "Upload in progress" });
+  for (const skin of ["Nova", "Fluent Design"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    assert.equal(await bar.getAttribute("aria-valuenow"), null);
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      await page.emulateMedia({ reducedMotion });
+      const [catalog, standalone] = await bar.evaluate(el => {
+        const copy = document.body.appendChild(el.cloneNode(true) as HTMLElement);
+        const measure = (root: Element) => {
+          const indicator = root.querySelector("[data-slot=progress-indicator]")!;
+          return [getComputedStyle(indicator).animationName, indicator.getBoundingClientRect().width > 0];
+        };
+        const result = [measure(el), measure(copy)];
+        copy.remove();
+        return result;
+      });
+      assert.deepEqual(catalog, standalone, skin + " " + reducedMotion);
+      if (skin === "Fluent Design") {
+        assert.deepEqual(catalog, [reducedMotion === "reduce" ? "fluent-progress-pulse" : "fluent-progress-slide", true]);
+      }
+    }
+  }
+});
+
 test("Fluent feedback preserves badge insets and respects reduced motion", async t => {
   const page = await open(t, "");
   const badge = await example(page, "badge", "[data-slot=badge].px-2");
@@ -1688,6 +1714,33 @@ test("the guide offers a complete copyable example for each treatment", async t 
   }
 });
 
+test("copied examples keep their semantic colors outside the catalog", async t => {
+  const page = await open(t, "");
+  for (const [query, selector, nova, fluent] of [
+    ["", "#project-error", "--destructive", "--colorPaletteRedForeground1"],
+    ["?component=message", "[data-slot=message-footer] .fluent-foreground-error", "--destructive", "--colorStatusDangerForeground2"],
+    ["?component=typography", "[data-slot=example-content] a.fluent-link", "--primary", "--colorBrandForegroundLink"],
+  ]) {
+    if (query) await page.goto(server.resolvedUrls!.local[0] + query);
+    else await page.locator("#control-state").selectOption("invalid");
+    const samples = page.locator(selector);
+    await samples.first().waitFor({ state: "attached" });
+    for (const skin of ["Nova", "Fluent Design"]) {
+      await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+      const token = skin === "Nova" ? nova : fluent;
+      const matches = await samples.evaluateAll((elements, token) => elements.map(el => {
+        const copy = document.body.appendChild(el.cloneNode(false) as HTMLElement);
+        const actual = getComputedStyle(copy).color;
+        copy.style.color = "var(" + token + ")";
+        const expected = getComputedStyle(copy).color;
+        copy.remove();
+        return actual === expected && getComputedStyle(el).color === expected;
+      }), token);
+      assert.ok(matches.length && matches.every(Boolean), selector + " " + skin);
+    }
+  }
+});
+
 test("the custom action preserves keyboard state and contrast across palettes", async t => {
   const page = await open(t, "");
   const guide = page.locator("#fluent-utilities");
@@ -1701,7 +1754,15 @@ test("the custom action preserves keyboard state and contrast across palettes", 
   assert.ok(await toggle.evaluate(el => el.matches(":focus-visible")));
   await page.keyboard.press("Space");
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-  assert.ok(await guide.getByRole("button", { name: "Archive" }).isDisabled());
+  const archive = guide.getByRole("button", { name: "Archive" });
+  assert.ok(await archive.isDisabled());
+  const copiedOpacity = () => archive.evaluate(el => {
+    const copy = document.body.appendChild(el.cloneNode(false) as HTMLElement);
+    const opacity = getComputedStyle(copy).opacity;
+    copy.remove();
+    return opacity;
+  });
+  assert.equal(await copiedOpacity(), "1");
   const outline = () => toggle.evaluate(el => {
     const css = getComputedStyle(el);
     return [css.outlineWidth, css.outlineOffset, css.outlineStyle];
@@ -1730,6 +1791,7 @@ test("the custom action preserves keyboard state and contrast across palettes", 
     }
   }
   await header.getByRole("radio", { name: "Nova" }).check();
+  assert.equal(await copiedOpacity(), "0.5");
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
   // The local override remains on the element, but Nova no longer maps it to the focus stroke.
   assert.deepEqual(await toggle.evaluate(el => {
@@ -1802,6 +1864,13 @@ test("copied transcript navigates from a keyboard-accessible portal", async t =>
     await button.press("Enter");
     await popup.locator('button[aria-current=location]').filter({ hasText: name }).waitFor();
     assert.equal(await button.evaluate(el => getComputedStyle(el).textDecorationLine), "underline", skin);
+    assert.ok(await button.evaluate((el, token) => {
+      const sample = el.appendChild(document.createElement("span"));
+      sample.style.backgroundColor = "var(" + token + ")";
+      const matches = getComputedStyle(el).backgroundColor === getComputedStyle(sample).backgroundColor;
+      sample.remove();
+      return matches;
+    }, skin === "Nova" ? "--accent" : "--colorSubtleBackgroundSelected"), skin);
     assert.ok(await button.evaluate(el => el === document.activeElement));
     await page.keyboard.press("Escape");
     await popup.waitFor({ state: "hidden" });
@@ -1822,6 +1891,26 @@ test("message status text keeps the adjacent action and distinguishes warning fr
     assert.ok(await row.getByRole("button", { name: action }).isEnabled());
   }
   assert.equal(await page.getByText("Needs action", { exact: true }).count(), 1);
+});
+
+test("copied Table examples keep only the density controls and text sample Fluent-specific", async t => {
+  const page = await open(t, "?component=table");
+  const sample = page.locator("#example-text-only");
+  await sample.waitFor({ state: "attached" });
+  for (const skin of ["Nova", "Fluent Design"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    const visible = await sample.evaluate(el => {
+      const wrapper = el.closest("[data-slot=example-wrapper]")!;
+      const copy = document.body.appendChild(wrapper.cloneNode(true) as HTMLElement);
+      const result = [wrapper, copy].map(root =>
+        ["[aria-label='Table density']", "#example-text-only", "#example-selected-rows"].map(
+          selector => root.querySelector(selector)!.getClientRects().length > 0));
+      copy.remove();
+      return result;
+    });
+    const fluent = skin === "Fluent Design";
+    assert.deepEqual(visible, [[fluent, fluent, true], [fluent, fluent, true]]);
+  }
 });
 
 test("Fluent Table headers align to start regardless of language and respect explicit alignment", async t => {

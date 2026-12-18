@@ -19,6 +19,7 @@
 - Native controls follow the color scheme of each Fluent scope and portal. The theme contains accessible Trace suffixes, centers standalone Pagination arrows and applies the choice font to Questionnaire shortcuts.
 - Toast now supports `fluent-toast-inverted` and `fluent-toast-fade`. Use the fade for a single notification. Selectable Cards use the theme’s action and disabled cursors.
 - The theme supplies action cursors for enabled controls and portalled content, including Dialog and Sheet close buttons. The Playground no longer overrides Nova cursors.
+- The Playground now renders Nova’s original indeterminate Progress. Copied error messages, links, transcript controls and table options use the surrounding Fluent scope and work outside the catalog.
 - Fluent layout, alignment and directional icons follow nested explicit writing directions. The embedded CSS example preserves qualified section selectors and rejects ambiguous animation names.
 - The package no longer pins the consumer to the workspace Node version. Packing verifies generated CSS, rebuilds providers and includes the root guide. Offline npm and pnpm checks exercise the same archive with separate runtime dependencies.
 
