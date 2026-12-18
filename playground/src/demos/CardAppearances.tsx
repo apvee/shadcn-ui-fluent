@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "cn";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Example, ExampleWrapper } from "./example";
@@ -10,12 +11,13 @@ const appearances = [
 ];
 
 export default function CardAppearances() {
+  const prefix = useId();
   return (
     <ExampleWrapper className="md:grid-cols-1">
       <Example fluent title="Fluent appearances">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
-            <Card key={id} id={id} tabIndex={-1} className={appearance}>
+            <Card key={id} id={`${prefix}-${id}`} tabIndex={-1} className={appearance}>
               <CardHeader>
                 <CardTitle>{title}</CardTitle>
                 {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{appearance}</code>}
@@ -28,7 +30,7 @@ export default function CardAppearances() {
       <Example fluent title="Clickable cards">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
-            <a key={id} href={`#${id}`} aria-label={`Go to the ${title} example`}
+            <a key={id} href={`#${prefix}-${id}`} aria-label={`Go to the ${title} example`}
               className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               <Card className={appearance}>
                 <CardHeader>
@@ -51,10 +53,11 @@ export default function CardAppearances() {
 }
 
 function SelectionCards({ disabled = false }: { disabled?: boolean }) {
+  const prefix = useId();
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {appearances.map(({ id, title, appearance }) => {
-        const checkboxId = `${id}-${disabled ? "disabled" : "selection"}`;
+        const checkboxId = `${prefix}-${id}`;
         return (
           <Card key={id} className={cn("relative", appearance)}>
             <CardHeader>

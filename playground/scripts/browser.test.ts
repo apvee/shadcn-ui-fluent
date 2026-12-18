@@ -912,7 +912,8 @@ test("Chat Settings names the open listboxes and returns keyboard focus on Escap
 
 test("Horizontal Fields keeps Favorite Fruit inside its available row", async t => {
   const page = await open(t, "?component=field", { width: 1280, height: 960 });
-  const result = await page.locator("#horizontal-select").evaluate(async el => {
+  await page.getByRole("slider", { name: "Screen Brightness" }).waitFor({ state: "attached" });
+  const result = await page.locator('[id$="-horizontal-select"]').evaluate(async el => {
     await document.fonts.ready;
     const row = el.closest("[data-slot=field]")!;
     return [row.scrollWidth, row.clientWidth];
@@ -1303,7 +1304,7 @@ test("Button and Toggle application icons match Nova across sizes", async t => {
 test("horizontal pagination fields keep compact labels on one line and distribute free space", async t => {
   const page = await open(t, "?component=pagination", { width: 1573, height: 1489 });
   const compact = page.locator('label[for="select-rows-per-page"]');
-  const full = page.locator('label[for="demo-pagination-size"]');
+  const full = page.locator('label[for$="-demo-pagination-size"]');
   await compact.waitFor();
   await full.waitFor();
   await page.evaluate(() => document.fonts.ready);

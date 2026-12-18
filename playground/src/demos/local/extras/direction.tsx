@@ -1,5 +1,5 @@
 import { SearchIcon } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { DirectionProvider, useDirection } from "@/components/ui/direction"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -24,15 +24,16 @@ function DirectionSearch() {
 }
 
 export default function DirectionSwitcherExample() {
+  const id = useId()
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr")
 
   return (
     <ExampleWrapper>
       <Example title="Change direction">
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="demo-preview-language">Preview language</FieldLabel>
+          <FieldLabel htmlFor={id}>Preview language</FieldLabel>
           <NativeSelect
-            id="demo-preview-language"
+            id={id}
             value={direction}
             onChange={(event) => setDirection(event.currentTarget.value === "rtl" ? "rtl" : "ltr")}
           >

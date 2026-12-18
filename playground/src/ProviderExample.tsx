@@ -1,5 +1,5 @@
 import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { ProjectCombobox } from "./ProjectCombobox";
 import { providerThemes } from "./providerThemes";
 
 export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
+  const noteId = useId();
   const [alternate, setAlternate] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [rtl, setRtl] = useState(false);
@@ -54,8 +55,8 @@ export default function ProviderExample({ mode }: { mode: "light" | "dark" }) {
                   <DialogTitle>Dialog inside FluentSectionProvider</DialogTitle>
                   <DialogDescription>Edit the note and change the accent while the dialog is open.</DialogDescription>
                 </DialogHeader>
-                <Label htmlFor="provider-input">Note</Label>
-                <Input id="provider-input" defaultValue="My notes" />
+                <Label htmlFor={noteId}>Note</Label>
+                <Input id={noteId} defaultValue="My notes" />
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" onClick={() => setRtl(value => !value)}>Switch direction</Button>
                   <Button data-testid="provider-portal-primary">Dialog action</Button>

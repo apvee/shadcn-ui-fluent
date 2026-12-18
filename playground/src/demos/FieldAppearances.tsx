@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "cn";
 import { MapPin } from "lucide-react";
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
@@ -106,6 +107,7 @@ function AppearanceField({ kind, id, appearance, invalid, disabled, readOnly }: 
 }
 
 export function FieldAppearances({ kind }: { kind: FieldKind }) {
+  const prefix = useId();
   const examples = kind === "input" || kind === "textarea" ? textStates : states;
   const multiline = kind === "textarea" || kind === "input-group-textarea";
 
@@ -122,7 +124,7 @@ export function FieldAppearances({ kind }: { kind: FieldKind }) {
                 {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{appearance}</code>}
               </div>
               {examples.map(({ title: stateTitle, invalid, disabled, readOnly }, stateIndex) => {
-                const id = `${kind}-appearance-${appearanceIndex}-${stateIndex}`;
+                const id = `${kind}-${prefix}-appearance-${appearanceIndex}-${stateIndex}`;
                 return (
                   <Field key={stateTitle} data-invalid={invalid} data-disabled={disabled}>
                     <FieldLabel htmlFor={id}>{stateTitle}</FieldLabel>

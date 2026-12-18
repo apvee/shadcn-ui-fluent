@@ -37,6 +37,7 @@ import {
 import { IconPlaceholder } from "@/demos/icon-placeholder"
 
 export default function SidebarExample() {
+  const id = React.useId()
   const { rail, railSwitch } = usePreviewRail()
   const data = {
     versions: ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"],
@@ -236,11 +237,11 @@ export default function SidebarExample() {
           <div>
             <SidebarGroup className="py-0">
               <SidebarGroupContent className="relative">
-                <Label htmlFor="search" className="sr-only">
+                <Label htmlFor={id} className="sr-only">
                   Search
                 </Label>
                 <SidebarInput
-                  id="search"
+                  id={id}
                   type="search"
                   value={search}
                   onChange={event => setSearch(event.target.value)}

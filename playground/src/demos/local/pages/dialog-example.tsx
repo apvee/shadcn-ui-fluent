@@ -76,6 +76,7 @@ export default function DialogExample() {
 }
 
 function DialogWithForm() {
+  const prefix = React.useId()
   return (
     <Example title="With Form" className="items-center justify-center">
       <Dialog>
@@ -93,13 +94,13 @@ function DialogWithForm() {
             </DialogHeader>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="name-1">Name</FieldLabel>
-                <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
+                <FieldLabel htmlFor={`${prefix}-name-1`}>Name</FieldLabel>
+                <Input id={`${prefix}-name-1`} name="name" defaultValue="Pedro Duarte" />
               </Field>
               <Field>
-                <FieldLabel htmlFor="username-1">Username</FieldLabel>
+                <FieldLabel htmlFor={`${prefix}-username-1`}>Username</FieldLabel>
                 <Input
-                  id="username-1"
+                  id={`${prefix}-username-1`}
                   name="username"
                   defaultValue="@peduarte"
                 />
@@ -278,6 +279,7 @@ function labelListbox(labelId: string) {
 const settingsField = "@max-3xs/field-group:flex-col @max-3xs/field-group:*:w-full"
 
 function DialogChatSettings() {
+  const prefix = React.useId()
   const [tab, setTab] = React.useState("general")
   const [theme, setTheme] = React.useState("system")
   const [accentColor, setAccentColor] = React.useState("default")
@@ -328,16 +330,16 @@ function DialogChatSettings() {
                   <FieldSet>
                     <FieldGroup>
                       <Field orientation="horizontal" className={settingsField}>
-                        <FieldLabel id="theme-label" htmlFor="theme">Theme</FieldLabel>
+                        <FieldLabel id={`${prefix}-theme-label`} htmlFor={`${prefix}-theme`}>Theme</FieldLabel>
                         <Select
                           items={themes}
                           value={theme}
                           onValueChange={(value) => setTheme(value as string)}
                         >
-                          <SelectTrigger id="theme">
+                          <SelectTrigger id={`${prefix}-theme`}>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end" ref={labelListbox("theme-label")}>
+                          <SelectContent align="end" ref={labelListbox(`${prefix}-theme-label`)}>
                             <SelectGroup>
                               {themes.map((theme) => (
                                 <SelectItem
@@ -352,7 +354,7 @@ function DialogChatSettings() {
                         </Select>
                       </Field>
                       <Field orientation="horizontal" className={settingsField}>
-                        <FieldLabel id="accent-color-label" htmlFor="accent-color">
+                        <FieldLabel id={`${prefix}-accent-color-label`} htmlFor={`${prefix}-accent-color`}>
                           Accent Color
                         </FieldLabel>
                         <Select
@@ -362,10 +364,10 @@ function DialogChatSettings() {
                             setAccentColor(value as string)
                           }
                         >
-                          <SelectTrigger id="accent-color">
+                          <SelectTrigger id={`${prefix}-accent-color`}>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end" ref={labelListbox("accent-color-label")}>
+                          <SelectContent align="end" ref={labelListbox(`${prefix}-accent-color-label`)}>
                             <SelectGroup>
                               {accents.map((accent) => (
                                 <SelectItem
@@ -381,7 +383,7 @@ function DialogChatSettings() {
                       </Field>
                       <Field orientation="responsive">
                         <FieldContent>
-                          <FieldLabel id="spoken-language-label" htmlFor="spoken-language">
+                          <FieldLabel id={`${prefix}-spoken-language-label`} htmlFor={`${prefix}-spoken-language`}>
                             Spoken Language
                           </FieldLabel>
                           <FieldDescription>
@@ -397,10 +399,10 @@ function DialogChatSettings() {
                             setSpokenLanguage(value as string)
                           }
                         >
-                          <SelectTrigger id="spoken-language">
+                          <SelectTrigger id={`${prefix}-spoken-language`}>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end" ref={labelListbox("spoken-language-label")}>
+                          <SelectContent align="end" ref={labelListbox(`${prefix}-spoken-language-label`)}>
                             <SelectGroup>
                               {spokenLanguages.map((language) => (
                                 <SelectItem
@@ -415,16 +417,16 @@ function DialogChatSettings() {
                         </Select>
                       </Field>
                       <Field orientation="horizontal" className={settingsField}>
-                        <FieldLabel id="voice-label" htmlFor="voice">Voice</FieldLabel>
+                        <FieldLabel id={`${prefix}-voice-label`} htmlFor={`${prefix}-voice`}>Voice</FieldLabel>
                         <Select
                           items={voices}
                           value={voice}
                           onValueChange={(value) => setVoice(value as string)}
                         >
-                          <SelectTrigger id="voice">
+                          <SelectTrigger id={`${prefix}-voice`}>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent align="end" ref={labelListbox("voice-label")}>
+                          <SelectContent align="end" ref={labelListbox(`${prefix}-voice-label`)}>
                             <SelectGroup>
                               {voices.map((voice) => (
                                 <SelectItem
@@ -451,8 +453,8 @@ function DialogChatSettings() {
                       </FieldDescription>
                       <FieldGroup data-slot="checkbox-group">
                         <Field orientation="horizontal">
-                          <Checkbox id="push" defaultChecked disabled />
-                          <FieldLabel htmlFor="push" className="font-normal">
+                          <Checkbox id={`${prefix}-push`} defaultChecked disabled />
+                          <FieldLabel htmlFor={`${prefix}-push`} className="font-normal">
                             Push notifications
                           </FieldLabel>
                         </Field>
@@ -466,18 +468,18 @@ function DialogChatSettings() {
                       </FieldDescription>
                       <FieldGroup data-slot="checkbox-group">
                         <Field orientation="horizontal">
-                          <Checkbox id="push-tasks" />
+                          <Checkbox id={`${prefix}-push-tasks`} />
                           <FieldLabel
-                            htmlFor="push-tasks"
+                            htmlFor={`${prefix}-push-tasks`}
                             className="font-normal"
                           >
                             Push notifications
                           </FieldLabel>
                         </Field>
                         <Field orientation="horizontal">
-                          <Checkbox id="email-tasks" />
+                          <Checkbox id={`${prefix}-email-tasks`} />
                           <FieldLabel
-                            htmlFor="email-tasks"
+                            htmlFor={`${prefix}-email-tasks`}
                             className="font-normal"
                           >
                             Email notifications
@@ -490,10 +492,10 @@ function DialogChatSettings() {
                 <TabsContent value="personalization">
                   <FieldGroup>
                     <Field orientation="responsive">
-                      <FieldLabel htmlFor="nickname">Nickname</FieldLabel>
+                      <FieldLabel htmlFor={`${prefix}-nickname`}>Nickname</FieldLabel>
                       <InputGroup>
                         <InputGroupInput
-                          id="nickname"
+                          id={`${prefix}-nickname`}
                           placeholder="Broski"
                           className="@md/field-group:max-w-[200px]"
                         />
@@ -522,14 +524,14 @@ function DialogChatSettings() {
                       className="@md/field-group:flex-col @2xl/field-group:flex-row"
                     >
                       <FieldContent>
-                        <FieldLabel htmlFor="about">More about you</FieldLabel>
+                        <FieldLabel htmlFor={`${prefix}-about`}>More about you</FieldLabel>
                         <FieldDescription>
                           Tell us more about yourself. This will be used to help
                           us personalize your experience.
                         </FieldDescription>
                       </FieldContent>
                       <Textarea
-                        id="about"
+                        id={`${prefix}-about`}
                         placeholder="I'm a software engineer..."
                         className="min-h-[120px] @md/field-group:min-w-full @2xl/field-group:min-w-[300px]"
                       />
@@ -537,7 +539,7 @@ function DialogChatSettings() {
                     <FieldLabel>
                       <Field orientation="horizontal">
                         <FieldContent>
-                          <FieldLabel htmlFor="customization">
+                          <FieldLabel htmlFor={`${prefix}-customization`}>
                             Enable customizations
                           </FieldLabel>
                           <FieldDescription>
@@ -545,7 +547,7 @@ function DialogChatSettings() {
                             personalized.
                           </FieldDescription>
                         </FieldContent>
-                        <Switch id="customization" defaultChecked />
+                        <Switch id={`${prefix}-customization`} defaultChecked />
                       </Field>
                     </FieldLabel>
                   </FieldGroup>
@@ -554,7 +556,7 @@ function DialogChatSettings() {
                   <FieldGroup>
                     <Field orientation="horizontal">
                       <FieldContent>
-                        <FieldLabel htmlFor="2fa">
+                        <FieldLabel htmlFor={`${prefix}-2fa`}>
                           Multi-factor authentication
                         </FieldLabel>
                         <FieldDescription>
@@ -564,7 +566,7 @@ function DialogChatSettings() {
                           sent to your email.
                         </FieldDescription>
                       </FieldContent>
-                      <Switch id="2fa" />
+                      <Switch id={`${prefix}-2fa`} />
                     </Field>
                     <Field orientation="horizontal">
                       <FieldContent>

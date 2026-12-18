@@ -1,6 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/input-group-rtl.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
+import { useId } from "react"
 import { Search } from "lucide-react"
 
 import {
@@ -72,6 +73,7 @@ const translations: Translations = {
 }
 
 export function InputGroupRtl() {
+  const id = useId()
   const { t } = useTranslation(translations, "ar")
 
   return (
@@ -98,10 +100,10 @@ export function InputGroupRtl() {
       </InputGroup>
       <FieldGroup className="max-w-sm">
         <Field>
-          <FieldLabel htmlFor="rtl-textarea">{t.textareaLabel}</FieldLabel>
+          <FieldLabel htmlFor={id}>{t.textareaLabel}</FieldLabel>
           <InputGroup>
             <InputGroupTextarea
-              id="rtl-textarea"
+              id={id}
               placeholder={t.textareaPlaceholder}
             />
             <InputGroupAddon align="block-end">

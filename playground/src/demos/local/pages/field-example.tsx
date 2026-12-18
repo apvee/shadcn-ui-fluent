@@ -1,7 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/field-example.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { REGEXP_ONLY_DIGITS } from "input-otp"
 
 import {
@@ -64,70 +64,71 @@ export default function FieldExample() {
 }
 
 function InputFields() {
+  const prefix = useId()
   return (
     <Example title="Input Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="input-basic">Basic Input</FieldLabel>
-          <Input id="input-basic" placeholder="Enter text" />
+          <FieldLabel htmlFor={`${prefix}-input-basic`}>Basic Input</FieldLabel>
+          <Input id={`${prefix}-input-basic`} placeholder="Enter text" />
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-with-desc">
+          <FieldLabel htmlFor={`${prefix}-input-with-desc`}>
             Input with Description
           </FieldLabel>
-          <Input id="input-with-desc" placeholder="Enter your username" />
+          <Input id={`${prefix}-input-with-desc`} placeholder="Enter your username" />
           <FieldDescription>
             Choose a unique username for your account.
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-desc-first">Email Address</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-input-desc-first`}>Email Address</FieldLabel>
           <FieldDescription>
             We&apos;ll never share your email with anyone.
           </FieldDescription>
           <Input
-            id="input-desc-first"
+            id={`${prefix}-input-desc-first`}
             type="email"
             placeholder="email@example.com"
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-required">
+          <FieldLabel htmlFor={`${prefix}-input-required`}>
             Required Field <span className="text-destructive">*</span>
           </FieldLabel>
           <Input
-            id="input-required"
+            id={`${prefix}-input-required`}
             placeholder="This field is required"
             required
           />
           <FieldDescription>This field must be filled out.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-disabled">Disabled Input</FieldLabel>
-          <Input id="input-disabled" placeholder="Cannot edit" disabled />
+          <FieldLabel htmlFor={`${prefix}-input-disabled`}>Disabled Input</FieldLabel>
+          <Input id={`${prefix}-input-disabled`} placeholder="Cannot edit" disabled />
           <FieldDescription>This field is currently disabled.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="input-badge">
+          <FieldLabel htmlFor={`${prefix}-input-badge`}>
             Input with Badge{" "}
             <Badge variant="secondary" className="ml-auto">
               Recommended
             </Badge>
           </FieldLabel>
-          <Input id="input-badge" placeholder="Enter value" />
+          <Input id={`${prefix}-input-badge`} placeholder="Enter value" />
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="input-invalid">Invalid Input</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-input-invalid`}>Invalid Input</FieldLabel>
           <Input
-            id="input-invalid" aria-describedby="input-invalid-error"
+            id={`${prefix}-input-invalid`} aria-describedby={`${prefix}-input-invalid-error`}
             placeholder="This field has an error"
             aria-invalid
           />
-          <FieldError id="input-invalid-error">This field contains validation errors.</FieldError>
+          <FieldError id={`${prefix}-input-invalid-error`}>This field contains validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="input-disabled-field">Disabled Field</FieldLabel>
-          <Input id="input-disabled-field" placeholder="Cannot edit" disabled />
+          <FieldLabel htmlFor={`${prefix}-input-disabled-field`}>Disabled Field</FieldLabel>
+          <Input id={`${prefix}-input-disabled-field`} placeholder="Cannot edit" disabled />
           <FieldDescription>This field is currently disabled.</FieldDescription>
         </Field>
       </FieldGroup>
@@ -136,55 +137,56 @@ function InputFields() {
 }
 
 function TextareaFields() {
+  const prefix = useId()
   return (
     <Example title="Textarea Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="textarea-basic">Basic Textarea</FieldLabel>
-          <Textarea id="textarea-basic" placeholder="Enter your message" />
+          <FieldLabel htmlFor={`${prefix}-textarea-basic`}>Basic Textarea</FieldLabel>
+          <Textarea id={`${prefix}-textarea-basic`} placeholder="Enter your message" />
         </Field>
         <Field>
-          <FieldLabel htmlFor="textarea-comments">Comments</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-textarea-comments`}>Comments</FieldLabel>
           <Textarea
-            id="textarea-comments"
+            id={`${prefix}-textarea-comments`}
             placeholder="Share your thoughts..."
             className="min-h-[100px]"
           />
           <FieldDescription>Maximum 500 characters allowed.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="textarea-bio">Bio</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-textarea-bio`}>Bio</FieldLabel>
           <FieldDescription>
             Tell us about yourself in a few sentences.
           </FieldDescription>
           <Textarea
-            id="textarea-bio"
+            id={`${prefix}-textarea-bio`}
             placeholder="I am a..."
             className="min-h-[120px]"
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="textarea-desc-after">Message</FieldLabel>
-          <Textarea id="textarea-desc-after" placeholder="Enter your message" />
+          <FieldLabel htmlFor={`${prefix}-textarea-desc-after`}>Message</FieldLabel>
+          <Textarea id={`${prefix}-textarea-desc-after`} placeholder="Enter your message" />
           <FieldDescription>
             Enter your message so it is long enough to test the layout.
           </FieldDescription>
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="textarea-invalid">Invalid Textarea</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-textarea-invalid`}>Invalid Textarea</FieldLabel>
           <Textarea
-            id="textarea-invalid" aria-describedby="textarea-invalid-error"
+            id={`${prefix}-textarea-invalid`} aria-describedby={`${prefix}-textarea-invalid-error`}
             placeholder="This field has an error"
             aria-invalid
           />
-          <FieldError id="textarea-invalid-error">This field contains validation errors.</FieldError>
+          <FieldError id={`${prefix}-textarea-invalid-error`}>This field contains validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="textarea-disabled-field">
+          <FieldLabel htmlFor={`${prefix}-textarea-disabled-field`}>
             Disabled Field
           </FieldLabel>
           <Textarea
-            id="textarea-disabled-field"
+            id={`${prefix}-textarea-disabled-field`}
             placeholder="Cannot edit"
             disabled
           />
@@ -196,6 +198,7 @@ function TextareaFields() {
 }
 
 function SelectFields() {
+  const prefix = useId()
   const basicItems = [
     { label: "Choose an option", value: null },
     { label: "Option 1", value: "option1" },
@@ -231,9 +234,9 @@ function SelectFields() {
     <Example title="Select Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="select-basic">Basic Select</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-select-basic`}>Basic Select</FieldLabel>
           <Select items={basicItems}>
-            <SelectTrigger id="select-basic">
+            <SelectTrigger id={`${prefix}-select-basic`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -248,9 +251,9 @@ function SelectFields() {
           </Select>
         </Field>
         <Field>
-          <FieldLabel htmlFor="select-country">Country</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-select-country`}>Country</FieldLabel>
           <Select items={countryItems}>
-            <SelectTrigger id="select-country">
+            <SelectTrigger id={`${prefix}-select-country`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -268,12 +271,12 @@ function SelectFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="select-timezone">Timezone</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-select-timezone`}>Timezone</FieldLabel>
           <FieldDescription>
             Choose your local timezone for accurate scheduling.
           </FieldDescription>
           <Select items={timezoneItems}>
-            <SelectTrigger id="select-timezone">
+            <SelectTrigger id={`${prefix}-select-timezone`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -288,9 +291,9 @@ function SelectFields() {
           </Select>
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="select-invalid">Invalid Select</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-select-invalid`}>Invalid Select</FieldLabel>
           <Select items={invalidItems}>
-            <SelectTrigger id="select-invalid" aria-describedby="select-invalid-error" aria-invalid>
+            <SelectTrigger id={`${prefix}-select-invalid`} aria-describedby={`${prefix}-select-invalid-error`} aria-invalid>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -303,14 +306,14 @@ function SelectFields() {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <FieldError id="select-invalid-error">This field contains validation errors.</FieldError>
+          <FieldError id={`${prefix}-select-invalid-error`}>This field contains validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="select-disabled-field">
+          <FieldLabel htmlFor={`${prefix}-select-disabled-field`}>
             Disabled Field
           </FieldLabel>
           <Select items={disabledItems} disabled>
-            <SelectTrigger id="select-disabled-field">
+            <SelectTrigger id={`${prefix}-select-disabled-field`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -331,14 +334,15 @@ function SelectFields() {
 }
 
 function NativeSelectFields() {
+  const prefix = useId()
   return (
     <Example title="Native Select Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="native-select-basic">
+          <FieldLabel htmlFor={`${prefix}-native-select-basic`}>
             Basic Native Select
           </FieldLabel>
-          <NativeSelect id="native-select-basic">
+          <NativeSelect id={`${prefix}-native-select-basic`}>
             <NativeSelectOption value="">Choose an option</NativeSelectOption>
             <NativeSelectOption value="option1">Option 1</NativeSelectOption>
             <NativeSelectOption value="option2">Option 2</NativeSelectOption>
@@ -346,8 +350,8 @@ function NativeSelectFields() {
           </NativeSelect>
         </Field>
         <Field>
-          <FieldLabel htmlFor="native-select-country">Country</FieldLabel>
-          <NativeSelect id="native-select-country">
+          <FieldLabel htmlFor={`${prefix}-native-select-country`}>Country</FieldLabel>
+          <NativeSelect id={`${prefix}-native-select-country`}>
             <NativeSelectOption value="">
               Select your country
             </NativeSelectOption>
@@ -360,11 +364,11 @@ function NativeSelectFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="native-select-timezone">Timezone</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-native-select-timezone`}>Timezone</FieldLabel>
           <FieldDescription>
             Choose your local timezone for accurate scheduling.
           </FieldDescription>
-          <NativeSelect id="native-select-timezone">
+          <NativeSelect id={`${prefix}-native-select-timezone`}>
             <NativeSelectOption value="">Select timezone</NativeSelectOption>
             <NativeSelectOption value="utc">UTC</NativeSelectOption>
             <NativeSelectOption value="est">Eastern Time</NativeSelectOption>
@@ -372,10 +376,10 @@ function NativeSelectFields() {
           </NativeSelect>
         </Field>
         <Field>
-          <FieldLabel htmlFor="native-select-grouped">
+          <FieldLabel htmlFor={`${prefix}-native-select-grouped`}>
             Grouped Options
           </FieldLabel>
-          <NativeSelect id="native-select-grouped">
+          <NativeSelect id={`${prefix}-native-select-grouped`}>
             <NativeSelectOption value="">Select a region</NativeSelectOption>
             <NativeSelectOptGroup label="North America">
               <NativeSelectOption value="us">United States</NativeSelectOption>
@@ -393,10 +397,10 @@ function NativeSelectFields() {
           </FieldDescription>
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="native-select-invalid">
+          <FieldLabel htmlFor={`${prefix}-native-select-invalid`}>
             Invalid Native Select
           </FieldLabel>
-          <NativeSelect id="native-select-invalid" aria-describedby="native-select-invalid-error" aria-invalid>
+          <NativeSelect id={`${prefix}-native-select-invalid`} aria-describedby={`${prefix}-native-select-invalid-error`} aria-invalid>
             <NativeSelectOption value="">
               This field has an error
             </NativeSelectOption>
@@ -404,13 +408,13 @@ function NativeSelectFields() {
             <NativeSelectOption value="option2">Option 2</NativeSelectOption>
             <NativeSelectOption value="option3">Option 3</NativeSelectOption>
           </NativeSelect>
-          <FieldError id="native-select-invalid-error">This field contains validation errors.</FieldError>
+          <FieldError id={`${prefix}-native-select-invalid-error`}>This field contains validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="native-select-disabled-field">
+          <FieldLabel htmlFor={`${prefix}-native-select-disabled-field`}>
             Disabled Field
           </FieldLabel>
-          <NativeSelect id="native-select-disabled-field" disabled>
+          <NativeSelect id={`${prefix}-native-select-disabled-field`} disabled>
             <NativeSelectOption value="">Cannot select</NativeSelectOption>
             <NativeSelectOption value="option1">Option 1</NativeSelectOption>
             <NativeSelectOption value="option2">Option 2</NativeSelectOption>
@@ -424,25 +428,26 @@ function NativeSelectFields() {
 }
 
 function CheckboxFields() {
+  const prefix = useId()
   return (
     <Example title="Checkbox Fields">
       <FieldGroup>
         <Field orientation="horizontal">
-          <Checkbox id="checkbox-basic" defaultChecked />
-          <FieldLabel htmlFor="checkbox-basic">
+          <Checkbox id={`${prefix}-checkbox-basic`} defaultChecked />
+          <FieldLabel htmlFor={`${prefix}-checkbox-basic`}>
             I agree to the terms and conditions
           </FieldLabel>
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="checkbox-right">
+          <FieldLabel htmlFor={`${prefix}-checkbox-right`}>
             Accept terms and conditions
           </FieldLabel>
-          <Checkbox id="checkbox-right" />
+          <Checkbox id={`${prefix}-checkbox-right`} />
         </Field>
         <Field orientation="horizontal">
-          <Checkbox id="checkbox-with-desc" />
+          <Checkbox id={`${prefix}-checkbox-with-desc`} />
           <FieldContent>
-            <FieldLabel htmlFor="checkbox-with-desc">
+            <FieldLabel htmlFor={`${prefix}-checkbox-with-desc`}>
               Subscribe to newsletter
             </FieldLabel>
             <FieldDescription>
@@ -450,9 +455,9 @@ function CheckboxFields() {
             </FieldDescription>
           </FieldContent>
         </Field>
-        <FieldLabel htmlFor="checkbox-with-title">
+        <FieldLabel htmlFor={`${prefix}-checkbox-with-title`}>
           <Field orientation="horizontal">
-            <Checkbox id="checkbox-with-title" />
+            <Checkbox id={`${prefix}-checkbox-with-title`} />
             <FieldContent>
               <FieldTitle>Enable Touch ID</FieldTitle>
               <FieldDescription>
@@ -468,28 +473,28 @@ function CheckboxFields() {
           </FieldDescription>
           <FieldGroup className="gap-3">
             <Field orientation="horizontal">
-              <Checkbox id="pref-dark" />
-              <FieldLabel htmlFor="pref-dark">Dark mode</FieldLabel>
+              <Checkbox id={`${prefix}-pref-dark`} />
+              <FieldLabel htmlFor={`${prefix}-pref-dark`}>Dark mode</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <Checkbox id="pref-compact" />
-              <FieldLabel htmlFor="pref-compact">Compact view</FieldLabel>
+              <Checkbox id={`${prefix}-pref-compact`} />
+              <FieldLabel htmlFor={`${prefix}-pref-compact`}>Compact view</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <Checkbox id="pref-notifications" />
-              <FieldLabel htmlFor="pref-notifications">
+              <Checkbox id={`${prefix}-pref-notifications`} />
+              <FieldLabel htmlFor={`${prefix}-pref-notifications`}>
                 Enable notifications
               </FieldLabel>
             </Field>
           </FieldGroup>
         </FieldSet>
         <Field data-invalid orientation="horizontal">
-          <Checkbox id="checkbox-invalid" aria-invalid />
-          <FieldLabel htmlFor="checkbox-invalid">Invalid checkbox</FieldLabel>
+          <Checkbox id={`${prefix}-checkbox-invalid`} aria-invalid />
+          <FieldLabel htmlFor={`${prefix}-checkbox-invalid`}>Invalid checkbox</FieldLabel>
         </Field>
         <Field data-disabled orientation="horizontal">
-          <Checkbox id="checkbox-disabled-field" disabled />
-          <FieldLabel htmlFor="checkbox-disabled-field">
+          <Checkbox id={`${prefix}-checkbox-disabled-field`} disabled />
+          <FieldLabel htmlFor={`${prefix}-checkbox-disabled-field`}>
             Disabled checkbox
           </FieldLabel>
         </Field>
@@ -499,6 +504,7 @@ function CheckboxFields() {
 }
 
 function RadioFields() {
+  const prefix = useId()
   return (
     <Example title="Radio Fields">
       <FieldGroup>
@@ -506,16 +512,16 @@ function RadioFields() {
           <FieldLegend variant="label">Subscription Plan</FieldLegend>
           <RadioGroup defaultValue="free">
             <Field orientation="horizontal">
-              <RadioGroupItem value="free" id="radio-free" />
-              <FieldLabel htmlFor="radio-free">Free Plan</FieldLabel>
+              <RadioGroupItem value="free" id={`${prefix}-radio-free`} />
+              <FieldLabel htmlFor={`${prefix}-radio-free`}>Free Plan</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <RadioGroupItem value="pro" id="radio-pro" />
-              <FieldLabel htmlFor="radio-pro">Pro Plan</FieldLabel>
+              <RadioGroupItem value="pro" id={`${prefix}-radio-pro`} />
+              <FieldLabel htmlFor={`${prefix}-radio-pro`}>Pro Plan</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <RadioGroupItem value="enterprise" id="radio-enterprise" />
-              <FieldLabel htmlFor="radio-enterprise">Enterprise</FieldLabel>
+              <RadioGroupItem value="enterprise" id={`${prefix}-radio-enterprise`} />
+              <FieldLabel htmlFor={`${prefix}-radio-enterprise`}>Enterprise</FieldLabel>
             </Field>
           </RadioGroup>
         </FieldSet>
@@ -526,24 +532,24 @@ function RadioFields() {
           </FieldDescription>
           <RadioGroup>
             <Field orientation="horizontal">
-              <RadioGroupItem value="high" id="battery-high" />
-              <FieldLabel htmlFor="battery-high">High</FieldLabel>
+              <RadioGroupItem value="high" id={`${prefix}-battery-high`} />
+              <FieldLabel htmlFor={`${prefix}-battery-high`}>High</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <RadioGroupItem value="medium" id="battery-medium" />
-              <FieldLabel htmlFor="battery-medium">Medium</FieldLabel>
+              <RadioGroupItem value="medium" id={`${prefix}-battery-medium`} />
+              <FieldLabel htmlFor={`${prefix}-battery-medium`}>Medium</FieldLabel>
             </Field>
             <Field orientation="horizontal">
-              <RadioGroupItem value="low" id="battery-low" />
-              <FieldLabel htmlFor="battery-low">Low</FieldLabel>
+              <RadioGroupItem value="low" id={`${prefix}-battery-low`} />
+              <FieldLabel htmlFor={`${prefix}-battery-low`}>Low</FieldLabel>
             </Field>
           </RadioGroup>
         </FieldSet>
         <RadioGroup className="gap-6">
           <Field orientation="horizontal">
-            <RadioGroupItem value="option1" id="radio-content-1" />
+            <RadioGroupItem value="option1" id={`${prefix}-radio-content-1`} />
             <FieldContent>
-              <FieldLabel htmlFor="radio-content-1">Enable Touch ID</FieldLabel>
+              <FieldLabel htmlFor={`${prefix}-radio-content-1`}>Enable Touch ID</FieldLabel>
               <FieldDescription>
                 Enable Touch ID to quickly unlock your device.
               </FieldDescription>
@@ -551,9 +557,9 @@ function RadioFields() {
           </Field>
         </RadioGroup>
         <RadioGroup className="gap-3">
-          <FieldLabel htmlFor="radio-title-1">
+          <FieldLabel htmlFor={`${prefix}-radio-title-1`}>
             <Field orientation="horizontal">
-              <RadioGroupItem value="title1" id="radio-title-1" />
+              <RadioGroupItem value="title1" id={`${prefix}-radio-title-1`} />
               <FieldContent>
                 <FieldTitle>Enable Touch ID</FieldTitle>
                 <FieldDescription>
@@ -569,20 +575,20 @@ function RadioFields() {
             <Field data-invalid orientation="horizontal">
               <RadioGroupItem
                 value="invalid1"
-                id="radio-invalid-1"
+                id={`${prefix}-radio-invalid-1`}
                 aria-invalid
               />
-              <FieldLabel htmlFor="radio-invalid-1">
+              <FieldLabel htmlFor={`${prefix}-radio-invalid-1`}>
                 Invalid Option 1
               </FieldLabel>
             </Field>
             <Field data-invalid orientation="horizontal">
               <RadioGroupItem
                 value="invalid2"
-                id="radio-invalid-2"
+                id={`${prefix}-radio-invalid-2`}
                 aria-invalid
               />
-              <FieldLabel htmlFor="radio-invalid-2">
+              <FieldLabel htmlFor={`${prefix}-radio-invalid-2`}>
                 Invalid Option 2
               </FieldLabel>
             </Field>
@@ -594,20 +600,20 @@ function RadioFields() {
             <Field data-disabled orientation="horizontal">
               <RadioGroupItem
                 value="disabled1"
-                id="radio-disabled-1"
+                id={`${prefix}-radio-disabled-1`}
                 disabled
               />
-              <FieldLabel htmlFor="radio-disabled-1">
+              <FieldLabel htmlFor={`${prefix}-radio-disabled-1`}>
                 Disabled Option 1
               </FieldLabel>
             </Field>
             <Field data-disabled orientation="horizontal">
               <RadioGroupItem
                 value="disabled2"
-                id="radio-disabled-2"
+                id={`${prefix}-radio-disabled-2`}
                 disabled
               />
-              <FieldLabel htmlFor="radio-disabled-2">
+              <FieldLabel htmlFor={`${prefix}-radio-disabled-2`}>
                 Disabled Option 2
               </FieldLabel>
             </Field>
@@ -619,26 +625,27 @@ function RadioFields() {
 }
 
 function SwitchFields() {
+  const prefix = useId()
   return (
     <Example title="Switch Fields">
       <FieldGroup>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="switch-airplane">Airplane Mode</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-switch-airplane`}>Airplane Mode</FieldLabel>
             <FieldDescription>
               Turn on airplane mode to disable all connections.
             </FieldDescription>
           </FieldContent>
-          <Switch id="switch-airplane" />
+          <Switch id={`${prefix}-switch-airplane`} />
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="switch-dark">Dark Mode</FieldLabel>
-          <Switch id="switch-dark" />
+          <FieldLabel htmlFor={`${prefix}-switch-dark`}>Dark Mode</FieldLabel>
+          <Switch id={`${prefix}-switch-dark`} />
         </Field>
         <Field orientation="horizontal">
-          <Switch id="switch-marketing" />
+          <Switch id={`${prefix}-switch-marketing`} />
           <FieldContent>
-            <FieldLabel htmlFor="switch-marketing">Marketing Emails</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-switch-marketing`}>Marketing Emails</FieldLabel>
             <FieldDescription>
               Receive emails about new products, features, and more.
             </FieldDescription>
@@ -648,35 +655,35 @@ function SwitchFields() {
           <FieldLabel>Privacy Settings</FieldLabel>
           <FieldDescription>Manage your privacy preferences.</FieldDescription>
           <Field orientation="horizontal">
-            <Switch id="switch-profile" defaultChecked />
-            <FieldLabel htmlFor="switch-profile">
+            <Switch id={`${prefix}-switch-profile`} defaultChecked />
+            <FieldLabel htmlFor={`${prefix}-switch-profile`}>
               Make profile visible to others
             </FieldLabel>
           </Field>
           <Field orientation="horizontal">
-            <Switch id="switch-email" />
-            <FieldLabel htmlFor="switch-email">
+            <Switch id={`${prefix}-switch-email`} />
+            <FieldLabel htmlFor={`${prefix}-switch-email`}>
               Show email on profile
             </FieldLabel>
           </Field>
         </Field>
         <Field data-invalid orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="switch-invalid">Invalid Switch</FieldLabel>
-            <FieldError id="switch-invalid-error">This switch has validation errors.</FieldError>
+            <FieldLabel htmlFor={`${prefix}-switch-invalid`}>Invalid Switch</FieldLabel>
+            <FieldError id={`${prefix}-switch-invalid-error`}>This switch has validation errors.</FieldError>
           </FieldContent>
-          <Switch id="switch-invalid" aria-describedby="switch-invalid-error" aria-invalid />
+          <Switch id={`${prefix}-switch-invalid`} aria-describedby={`${prefix}-switch-invalid-error`} aria-invalid />
         </Field>
         <Field data-disabled orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="switch-disabled-field">
+            <FieldLabel htmlFor={`${prefix}-switch-disabled-field`}>
               Disabled Switch
             </FieldLabel>
             <FieldDescription>
               This switch is currently disabled.
             </FieldDescription>
           </FieldContent>
-          <Switch id="switch-disabled-field" disabled />
+          <Switch id={`${prefix}-switch-disabled-field`} disabled />
         </Field>
       </FieldGroup>
     </Example>
@@ -684,6 +691,7 @@ function SwitchFields() {
 }
 
 function SliderFields() {
+  const prefix = useId()
   const [volume, setVolume] = useState([50])
   const [brightness, setBrightness] = useState([75])
   const [temperature, setTemperature] = useState([0.3, 0.7])
@@ -694,9 +702,9 @@ function SliderFields() {
     <Example title="Slider Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="slider-volume">Volume</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-volume-label`}>Volume</FieldLabel>
           <Slider
-            id="slider-volume"
+            aria-labelledby={`${prefix}-slider-volume-label`}
             value={volume}
             onValueChange={(value) => setVolume(value as number[])}
             max={100}
@@ -704,9 +712,9 @@ function SliderFields() {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="slider-brightness">Screen Brightness</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-brightness-label`}>Screen Brightness</FieldLabel>
           <Slider
-            id="slider-brightness"
+            aria-labelledby={`${prefix}-slider-brightness-label`}
             value={brightness}
             onValueChange={(value) => setBrightness(value as number[])}
             max={100}
@@ -717,12 +725,12 @@ function SliderFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="slider-quality">Video Quality</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-quality-label`}>Video Quality</FieldLabel>
           <FieldDescription>
             Higher quality uses more bandwidth.
           </FieldDescription>
           <Slider
-            id="slider-quality"
+            aria-labelledby={`${prefix}-slider-quality-label`}
             defaultValue={[720]}
             max={1080}
             min={360}
@@ -730,11 +738,11 @@ function SliderFields() {
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="slider-temperature">
+          <FieldLabel id={`${prefix}-slider-temperature-label`}>
             Temperature Range
           </FieldLabel>
           <Slider
-            id="slider-temperature"
+            aria-labelledby={`${prefix}-slider-temperature-label`}
             value={temperature}
             onValueChange={(value) => setTemperature(value as number[])}
             min={0}
@@ -746,9 +754,9 @@ function SliderFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="slider-price-range">Price Range</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-price-range-label`}>Price Range</FieldLabel>
           <Slider
-            id="slider-price-range"
+            aria-labelledby={`${prefix}-slider-price-range-label`}
             value={priceRange}
             onValueChange={(value) => setPriceRange(value as number[])}
             max={100}
@@ -759,9 +767,9 @@ function SliderFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="slider-color-balance">Color Balance</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-color-balance-label`}>Color Balance</FieldLabel>
           <Slider
-            id="slider-color-balance"
+            aria-labelledby={`${prefix}-slider-color-balance-label`}
             value={colorBalance}
             onValueChange={(value) => setColorBalance(value as number[])}
             max={100}
@@ -773,21 +781,21 @@ function SliderFields() {
           </FieldDescription>
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="slider-invalid">Invalid Slider</FieldLabel>
+          <FieldLabel id={`${prefix}-slider-invalid-label`}>Invalid Slider</FieldLabel>
           <Slider
-            id="slider-invalid" aria-describedby="slider-invalid-error"
+            aria-labelledby={`${prefix}-slider-invalid-label`} aria-describedby={`${prefix}-slider-invalid-error`}
             defaultValue={[30]}
             max={100}
             aria-invalid
           />
-          <FieldError id="slider-invalid-error">This slider has validation errors.</FieldError>
+          <FieldError id={`${prefix}-slider-invalid-error`}>This slider has validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="slider-disabled-field">
+          <FieldLabel id={`${prefix}-slider-disabled-field-label`}>
             Disabled Slider
           </FieldLabel>
           <Slider
-            id="slider-disabled-field"
+            aria-labelledby={`${prefix}-slider-disabled-field-label`}
             defaultValue={[50]}
             max={100}
             disabled
@@ -802,6 +810,7 @@ function SliderFields() {
 }
 
 function InputOTPFields() {
+  const prefix = useId()
   const [value, setValue] = useState("")
   const [pinValue, setPinValue] = useState("")
 
@@ -809,8 +818,8 @@ function InputOTPFields() {
     <Example title="OTP Input Fields">
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="otp-basic">Verification Code</FieldLabel>
-          <InputOTP id="otp-basic" maxLength={6}>
+          <FieldLabel htmlFor={`${prefix}-otp-basic`}>Verification Code</FieldLabel>
+          <InputOTP id={`${prefix}-otp-basic`} maxLength={6}>
             <InputOTPGroup>
               <InputOTPSlot index={0} />
               <InputOTPSlot index={1} />
@@ -822,9 +831,9 @@ function InputOTPFields() {
           </InputOTP>
         </Field>
         <Field>
-          <FieldLabel htmlFor="otp-with-desc">Enter OTP</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-otp-with-desc`}>Enter OTP</FieldLabel>
           <InputOTP
-            id="otp-with-desc"
+            id={`${prefix}-otp-with-desc`}
             maxLength={6}
             value={value}
             onChange={setValue}
@@ -843,10 +852,10 @@ function InputOTPFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="otp-separator">
+          <FieldLabel htmlFor={`${prefix}-otp-separator`}>
             Two-Factor Authentication
           </FieldLabel>
-          <InputOTP id="otp-separator" maxLength={6}>
+          <InputOTP id={`${prefix}-otp-separator`} maxLength={6}>
             <InputOTPGroup>
               <InputOTPSlot index={0} />
               <InputOTPSlot index={1} />
@@ -864,9 +873,9 @@ function InputOTPFields() {
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="otp-pin">PIN Code</FieldLabel>
+          <FieldLabel htmlFor={`${prefix}-otp-pin`}>PIN Code</FieldLabel>
           <InputOTP
-            id="otp-pin"
+            id={`${prefix}-otp-pin`}
             maxLength={4}
             pattern={REGEXP_ONLY_DIGITS}
             value={pinValue}
@@ -884,8 +893,8 @@ function InputOTPFields() {
           </FieldDescription>
         </Field>
         <Field data-invalid>
-          <FieldLabel htmlFor="otp-invalid">Invalid OTP</FieldLabel>
-          <InputOTP id="otp-invalid" aria-describedby="otp-invalid-error" aria-invalid maxLength={6}>
+          <FieldLabel htmlFor={`${prefix}-otp-invalid`}>Invalid OTP</FieldLabel>
+          <InputOTP id={`${prefix}-otp-invalid`} aria-describedby={`${prefix}-otp-invalid-error`} aria-invalid maxLength={6}>
             <InputOTPGroup>
               <InputOTPSlot index={0} aria-invalid />
               <InputOTPSlot index={1} aria-invalid />
@@ -895,11 +904,11 @@ function InputOTPFields() {
               <InputOTPSlot index={5} aria-invalid />
             </InputOTPGroup>
           </InputOTP>
-          <FieldError id="otp-invalid-error">This OTP field contains validation errors.</FieldError>
+          <FieldError id={`${prefix}-otp-invalid-error`}>This OTP field contains validation errors.</FieldError>
         </Field>
         <Field data-disabled>
-          <FieldLabel htmlFor="otp-disabled-field">Disabled OTP</FieldLabel>
-          <InputOTP id="otp-disabled-field" maxLength={6} disabled>
+          <FieldLabel htmlFor={`${prefix}-otp-disabled-field`}>Disabled OTP</FieldLabel>
+          <InputOTP id={`${prefix}-otp-disabled-field`} maxLength={6} disabled>
             <InputOTPGroup>
               <InputOTPSlot index={0} />
               <InputOTPSlot index={1} />
@@ -919,6 +928,7 @@ function InputOTPFields() {
 }
 
 function HorizontalFields() {
+  const prefix = useId()
   const basicItems = [
     { label: "Select a fruit", value: null },
     { label: "Apple", value: "apple" },
@@ -931,41 +941,41 @@ function HorizontalFields() {
       <FieldGroup className="**:data-[slot=field-content]:min-w-48">
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-input">Username</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-horizontal-input`}>Username</FieldLabel>
             <FieldDescription>Enter your preferred username.</FieldDescription>
           </FieldContent>
-          <Input id="horizontal-input" placeholder="johndoe" />
+          <Input id={`${prefix}-horizontal-input`} placeholder="johndoe" />
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-textarea">Bio</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-horizontal-textarea`}>Bio</FieldLabel>
             <FieldDescription>
               Write a short description about yourself.
             </FieldDescription>
           </FieldContent>
           <Textarea
-            id="horizontal-textarea"
+            id={`${prefix}-horizontal-textarea`}
             placeholder="Tell us about yourself..."
           />
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-switch">
+            <FieldLabel htmlFor={`${prefix}-horizontal-switch`}>
               Email Notifications
             </FieldLabel>
             <FieldDescription>
               Receive email updates about your account.
             </FieldDescription>
           </FieldContent>
-          <Switch id="horizontal-switch" />
+          <Switch id={`${prefix}-horizontal-switch`} />
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-select">Favorite Fruit</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-horizontal-select`}>Favorite Fruit</FieldLabel>
             <FieldDescription>Choose your favorite fruit.</FieldDescription>
           </FieldContent>
           <Select items={basicItems}>
-            <SelectTrigger id="horizontal-select">
+            <SelectTrigger id={`${prefix}-horizontal-select`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -981,10 +991,10 @@ function HorizontalFields() {
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-native-select">Country</FieldLabel>
+            <FieldLabel htmlFor={`${prefix}-horizontal-native-select`}>Country</FieldLabel>
             <FieldDescription>Select your country.</FieldDescription>
           </FieldContent>
-          <NativeSelect id="horizontal-native-select">
+          <NativeSelect id={`${prefix}-horizontal-native-select`}>
             <NativeSelectOption value="">Select a country</NativeSelectOption>
             <NativeSelectOption value="us">United States</NativeSelectOption>
             <NativeSelectOption value="uk">United Kingdom</NativeSelectOption>
@@ -993,10 +1003,10 @@ function HorizontalFields() {
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor="horizontal-slider">Volume</FieldLabel>
+            <FieldLabel id={`${prefix}-horizontal-slider-label`}>Volume</FieldLabel>
             <FieldDescription>Adjust the volume level.</FieldDescription>
           </FieldContent>
-          <Slider id="horizontal-slider" defaultValue={[50]} max={100} />
+          <Slider aria-labelledby={`${prefix}-horizontal-slider-label`} defaultValue={[50]} max={100} />
         </Field>
       </FieldGroup>
     </Example>

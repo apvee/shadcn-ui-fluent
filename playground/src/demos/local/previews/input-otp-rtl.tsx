@@ -36,18 +36,19 @@ const translations: Translations = {
 }
 
 export function InputOTPRtl() {
+  const id = React.useId()
   const { dir, t } = useTranslation(translations, "ar")
   const [value, setValue] = React.useState("123456")
 
   return (
     <Field className="mx-auto max-w-xs">
-      <FieldLabel htmlFor="input-otp-rtl">{t.verificationCode}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t.verificationCode}</FieldLabel>
       <InputOTP
         maxLength={6}
         value={value}
         onChange={setValue}
         dir={dir}
-        id="input-otp-rtl"
+        id={id}
       >
         <InputOTPGroup>
           <InputOTPSlot index={0} />

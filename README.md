@@ -308,7 +308,7 @@ Use one stable CSS-safe prefix per mounted instance, even across independently b
 | Literal IDs, labels and ARIA references | Generate unique IDs and update every reference in application code. |
 | Vendor IDs, including SVG clip paths | Inspect the actual output. Separate Recharts 3.8.0 bundles can reuse clip IDs even with distinct chart IDs. Prefer a shared instance and a React-compatible `react-is`, then verify each chart. |
 
-Share one instance of Keyborg across the page, for example by resolving each bundle’s import to the same module URL. Test keyboard navigation after disposing either root. With independent copies of Keyborg 3.498.0, the surviving root lost Fluent’s keyboard focus indicator. ID prefixes do not isolate this tracker.
+Share one instance of Keyborg across the page, for example by resolving each bundle’s import to the same module URL. Test keyboard navigation after disposing either root. With independent copies of Keyborg 3.498.0, the surviving root stopped receiving Fluent’s `data-fui-focus-visible` attribute. ID prefixes do not isolate this tracker.
 
 For an SPFx host that provides React 18.3.1, the host owns React root creation, conversion to a complete Fluent v9 theme, updates and disposal. This example assumes a local `App` and the package distribution. In a registry app, adjust the import to reach the project’s `styles/` directory.
 

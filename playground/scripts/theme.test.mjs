@@ -144,9 +144,21 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
 
   const fieldDemo = await server.ssrLoadModule("/src/demos/local/pages/field-example.tsx");
-  const fieldTags = renderToStaticMarkup(createElement(fieldDemo.default)).match(/<[^>]+>/g);
+  const renderFields = identifierPrefix =>
+    renderToStaticMarkup(createElement(fieldDemo.default), { identifierPrefix }).match(/<[^>]+>/g);
+  const fieldTags = renderFields("first-");
+  const extractIds = tags => tags.flatMap(tag => tag.match(/ id="([^"]+)"/)?.[1] ?? []);
+  const firstIds = extractIds(fieldTags);
+  const allIds = [...firstIds, ...extractIds(renderFields("second-"))];
+  assert.equal(new Set(allIds).size, allIds.length, "field IDs must be unique across independent roots");
+  for (const tag of fieldTags) {
+    const target = tag.match(/ for="([^"]+)"/)?.[1];
+    if (target) assert.ok(firstIds.includes(target), target);
+  }
   for (const name of ["input", "textarea", "select", "native-select", "switch", "slider", "otp"]) {
-    const id = `${name}-invalid-error`;
+    const id = firstIds.find(value => value.endsWith(`-${name}-invalid-error`)
+      && (name !== "select" || !value.endsWith("-native-select-invalid-error")));
+    assert.ok(id, name);
     assert.ok(fieldTags.some(tag => tag.includes('data-slot="field-error"') && tag.includes(`id="${id}"`)), name);
     assert.ok(fieldTags.some(tag => tag.includes(`aria-describedby="${id}"`) && tag.includes('aria-invalid="true"')), name);
   }
@@ -164,6 +176,20 @@ test("the introduction and variant demos render the Base Nova controls", async (
     assert.ok(tables.every(tag => !/data-size=|data-appearance=|fluent-table-/.test(tag)), demo);
   }
 
+  const sliders = fieldTags.filter(tag => tag.includes('type="range"'));
+  assert.ok(sliders.length >= 9);
+  for (const slider of sliders) {
+    const label = slider.match(/ aria-labelledby="([^"]+)"/)?.[1];
+    assert.ok(firstIds.includes(label), slider);
+  }
+  for (const [demo, props] of [["CardAppearances", {}], ["FieldAppearances", { kind: "input" }]]) {
+    const component = await server.ssrLoadModule(`/src/demos/${demo}.tsx`);
+    const markup = renderToStaticMarkup(createElement("div", null,
+      createElement(component.default, props), createElement(component.default, props)));
+    const ids = extractIds(markup.match(/<[^>]+>/g));
+    assert.ok(ids.length > 0);
+    assert.equal(new Set(ids).size, ids.length, demo);
+  }
   const cards = await renderSlots("CardAppearances", "card");
   assert.equal(cards.length, 16);
   assert.equal(cards.filter(tag => !tag.includes("fluent-card-")).length, 4);
@@ -186,7 +212,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
       const controls = await renderSlots("FieldAppearances", kind === "combobox" ? "input-group-control" : kind, { kind });
       assert.equal(controls.length, tags.length);
       assert.ok(tags.every(tag => tag.includes("w-full")));
-      assert.ok(controls.every(tag => tag.includes('id="' + kind + '-appearance-') && !tag.includes("fluent-field-")));
+      assert.ok(controls.every(tag => tag.includes('id="' + kind + '-') && tag.includes("-appearance-") && !tag.includes("fluent-field-")));
       assert.equal(controls.filter(tag => tag.includes('aria-invalid="true"')).length, appearances);
       if (kind === "combobox") assert.ok(controls.every(tag => tag.includes('role="combobox"')));
     }
