@@ -15,13 +15,14 @@
 ### Features and retained behavior
 
 - Both providers infer light or dark mode from the theme background and accept explicit overrides. They synchronize Fluent and Base UI direction. Section supports an optional Fluent ID prefix and dedicated Base UI popup destination.
-- Component styles now read Fluent tokens directly in place of 84 private aliases. When overriding brand colors locally, use [`data-token-boundary` or a nested `FluentProvider`](README.md#tokens-and-tailwind) to keep a Button’s resting color in sync with hover and pressed colors.
+- Component styles now read Fluent tokens directly, including `--strokeWidthThin` for thin focus rings. When overriding brand colors locally, use [`data-token-boundary` or a nested `FluentProvider`](README.md#tokens-and-tailwind) to keep a Button’s resting color in sync with hover and pressed colors.
 - The 53 managed aliases now resolve in CSS at Fluent boundaries, including nested providers and dedicated portals. Default text and monospace fonts follow the active provider.
 - Simplified Field and Card state rules and restored Tailwind’s palette order. The 286 shades use Fluent anchors at 500. Absolute white and black retain their Tailwind defaults.
 - Legacy `shadow` follows shadow4 and `shadow-inner` reads the neutral shadow key. Filter and text shadows preserve their geometry, including the two layers of `drop-shadow`.
 - Enter and exit follow Fluent’s fast duration. Accordion and Collapsible follow normal duration. Explicit duration utilities take precedence.
 - Keep unmodified Base Nova components, semantic colors, [15 modifiers, 17 typography roles and 17 custom utilities](README.md#class-reference). Tailwind generates the optional utilities used by the app. Nova remains available outside Fluent scope.
 - Base Nova keeps its [control and icon sizes](README.md#layout-and-responsive-classes). Tailwind keeps structural sizing, unmapped steps and arbitrary lengths. In browsers with typed arithmetic, mapped spacing scales with the root font. CSS `@scope` isolates sibling margins and reversal.
+- Mapped margins on `::before` and `::after` follow the local Fluent spacing scale. Padding, margin and gap preserve both values of a Tailwind token such as `--spacing-wide: 10px 20px` in Nova and Fluent.
 - Constrained cards can scroll to every calendar date. Questionnaire reset actions wrap to prevent overlap on narrow screens.
 - The Playground uses available width to switch between the permanent catalog and a sheet. The header wraps and wide examples scroll locally.
 - Tables use Base Nova row sizing by default. Both [compact density classes](README.md#component-modifiers) support responsive overrides. Checkbox targets stay inside their cells.

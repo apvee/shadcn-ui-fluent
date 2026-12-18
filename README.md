@@ -684,7 +684,7 @@ The optional `fluent-table-card` surface rounds the scroll container to 4 px by 
 
 ### Spacing and motion
 
-Inside `.fluent`, Tailwind 4 compiles the original padding, margin, gap and sibling spacing classes against two independent Fluent axes. This also works for external registry components and Streamdown when their class names are in the app’s Tailwind scan. Precompiled third-party styles, inline lengths and custom CSS keep their own rules. The theme uses native `@utility` definitions and CSS feature queries. The existing stylesheet import is sufficient.
+Keep the original Tailwind padding, margin, gap and sibling spacing classes. Inside `.fluent`, mapped numeric steps read the local provider’s horizontal and vertical spacing. Outside Fluent, the same classes use Tailwind’s spacing. This also works for external registry components and Streamdown when their class names are in the app’s Tailwind scan. Precompiled third-party styles, inline lengths and custom CSS keep their own rules. The existing stylesheet import is sufficient.
 
 ```tsx
 import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
@@ -719,9 +719,11 @@ At a 16 px root, `gap-3` sets a 15 px column gap and a 9 px row gap. The `p-4` s
 | Web default (px) | 2 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 |
 
 - Horizontal and vertical steps apply independently to physical and logical edges. Use `ps-3` and `pe-3` for inline edges that follow direction. Negative margins and negative sibling spacing use the corresponding negative length.
+- Pseudo-elements inherit the same spacing. For example, `before:mr-4` and `after:ml-1` use horizontal L and XS. The stock Marker separator has its own logical margins to keep the lines aligned in both directions.
 - `space-x-*` and `space-y-*` use CSS `@scope` to apply logical margins to direct children except the last. Each axis has its own reverse flag. Use `space-x-reverse` or `space-y-reverse` for reversed layouts. The second example resets the vertical margin at `md` and adds horizontal spacing. Use `gap` for wrapping layouts.
 - Unmapped steps such as `3.5` and `7`, explicit values such as `p-[13px]`, `gap-[7px]` and `space-x-(--custom-space)`, and keywords such as `m-auto` keep their Tailwind meaning. Widths, heights, offsets, translations and line heights remain independent of Fluent spacing. The theme leaves `--spacing` unchanged. The stock Card’s `--card-spacing` is an explicit Tailwind calculation.
-- A specific Tailwind spacing token such as `--spacing-3` takes precedence for that step. Outside Fluent, Nova keeps its own spacing. Without CSS length division, Tailwind’s numeric values also remain active in Fluent. Explicit aliases such as `px-(--space-x-md)` still read the provider’s tokens.
+- A specific Tailwind spacing token such as `--spacing-3` takes precedence for that step. A property-specific token such as `--padding-3` takes precedence over `--spacing-3` for padding only. The same priority applies to `--margin-*`, `--gap-*` and `--space-*`. With `@theme { --spacing-wide: 10px 20px; }`, both Nova and Fluent keep the two values together. `gap-wide` sets 10 px between rows and 20 px between columns. `p-wide` and `m-wide` apply 10 px to the top and bottom and 20 px to the left and right.
+- Without CSS length division, Tailwind’s numeric values remain active in Fluent. Explicit aliases such as `px-(--space-x-md)` still read the provider’s tokens.
 
 Stroke widths are thin and thick. The duration aliases are fast, normal and slow. With the standard shadcn animation imports, enter and exit use `durationFast` (150 ms on the web theme). Accordion and Collapsible use `durationNormal` (200 ms). Explicit `duration-300`, `duration-[375ms]` and animation-specific durations take precedence. Spin, ping and bounce use twice `durationUltraSlow`, pulse uses four times that value and caret blink keeps 1,250 ms. The animation plugin shares the duration utility with transitions. When combining an entrance animation with a transition on one element, set an explicit transition duration if you need separate timing.
 

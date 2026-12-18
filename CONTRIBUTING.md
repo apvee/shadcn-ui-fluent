@@ -50,14 +50,14 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 133,377 | 135,000 |
-| Minified | 109,781 | 110,000 |
-| gzip level 9 | 16,390 | 17,000 |
-| Brotli quality 11 | 14,120 | 15,000 |
+| UTF-8 source | 131,775 | 135,000 |
+| Minified | 109,438 | 110,000 |
+| gzip level 9 | 16,328 | 17,000 |
+| Brotli quality 11 | 14,055 | 15,000 |
 
 Review the complete CSS graph before updating its digest. The [token browser checks](scripts/token-browser.test.mjs) cover all 53 runtime aliases, 6,006 contrast pairs, default fonts, legacy shadows and motion. The contrast pairs measure potential combinations across seven profiles. Evaluate accessibility on the actual foreground and surface as well.
 
-Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
+Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. Omit quotes around attribute values only when the value is a valid CSS identifier. The contract audit parses data-slot attributes in both spellings. When grouping cursor rules, preserve specificity and test disabled and read-only controls alongside explicit cursor utilities. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
 
 ### Consumer measurements
 
@@ -71,7 +71,7 @@ The following historical benchmark preceded the mixed-direction CSS changes. Thi
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 374,877 minified bytes, 51,625 gzip and 38,680 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build has 123 bytes of headroom. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 364,729 minified bytes, 50,952 gzip and 38,155 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build is 10,271 bytes below its limit. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 
@@ -122,7 +122,9 @@ Keep geometric exceptions narrow and test the failure they address. Examples inc
 
 Keep Fluent control fixes in the distributed stylesheets. Reproduce each fix in a consumer fixture without the catalog styles, then check the Playground in both skins. Preserve the stock Nova baseline. Local CSS handles catalog layout and the Nova document’s dark color scheme. The [ownership tests](playground/scripts/theme.test.mjs) check local CSS selectors and flag Tailwind variants that depend on the catalog wrapper. For custom markup, use `not-in-[.fluent]:` when an ordinary Tailwind utility would override the Fluent treatment. Check copied examples outside the wrapper, including body portals, keyboard focus and reduced motion.
 
-Test explicit horizontal and vertical spacing aliases with different custom values. Use the public functional utility API to reset physical edges on RTL add-ons and options. Preserve logical defaults in the components layer. The generator pairs `@theme reference` fallbacks with scoped runtime values for typed arithmetic. Its `@scope` rules target direct siblings and must pass the embedded transform in both bundle orders. Recheck responsive overrides in the compiled CSS after compiler upgrades. Verify that directional and responsive utilities still win on stock controls. Use the same [radius profile](theme/src/radius-tokens.ts) in both providers and the Playground.
+Test explicit horizontal and vertical spacing aliases with different custom values. Padding, margin and gap read local `--nova-x-*` and `--nova-y-*` values without a selector variant. The generator’s `@theme reference` fallbacks use Tailwind’s `--spacing` outside Fluent and in browsers without typed arithmetic. Check pseudo-element margins as well as the stock Marker separator. Keep explicit Tailwind shorthands such as `--spacing-wide: 10px 20px` intact in both skins. Only sibling spacing needs `@scope`. Verify direct children and reversal in both bundle orders of the embedded fixture.
+
+Use the public functional utility API to reset physical edges on RTL add-ons and options. Preserve logical defaults in the components layer. Recheck responsive overrides in the compiled CSS after compiler upgrades. Verify that directional and responsive utilities still win on stock controls. Use the same [radius profile](theme/src/radius-tokens.ts) in both providers and the Playground.
 
 The browser suite includes [layout probes](playground/scripts/layout.test.ts) and [composition tests](playground/scripts/composition.test.ts) with compiled Tailwind classes, merged class names and pointer checks. For additional engines with their Playwright binaries installed, run `(cd playground && PLAYGROUND_BASE=/shadcn-ui-fluent/ LAYOUT_BROWSER=firefox node --test scripts/layout.test.ts scripts/composition.test.ts scripts/*geometry.test.ts)` and repeat with `webkit`. Check the live examples in the [Playground](playground/README.md#things-to-try). Compare bounds as well as scroll sizes and test RTL with root sizes of 16, 20, 24 and 32 px.
 
