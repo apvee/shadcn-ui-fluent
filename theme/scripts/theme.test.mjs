@@ -721,7 +721,7 @@ test("native extensions cover only the approved families and leave structural sc
     ["", "x", "y", "t", "b", "l", "r", "s", "e", "bs", "be"].map(axis => prefix + axis + "-*"));
   families.push("gap-*", "gap-x-*", "gap-y-*", "space-x-*", "space-y-*",
     "-space-x-*", "-space-y-*", "space-x-reverse", "space-y-reverse");
-  families.push("shadow", "shadow-*", "animate-*");
+  families.push("shadow-*", "animate-*");
   const stripped = postcss.parse(source);
   const found = [];
   stripped.walkAtRules("utility", rule => {

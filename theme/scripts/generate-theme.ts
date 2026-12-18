@@ -81,8 +81,10 @@ const initialStyles = [
 // Keep native shadow stacks, rings and the plugin's animation shorthands.
 // An explicit tint uses Tailwind's two-layer geometry because an opaque
 // Fluent elevation can contain any number of already-colored layers.
-const effects = `@utility shadow {
-  @layer defaults { --nova-elevation: ${themeAliases["shadow-sm"]}; }
+// Do not inherit a parent tint when a modifier bypasses the static utility.
+const effects = `@property --nova-elevation {
+  syntax: "*";
+  inherits: false;
 }
 @utility shadow-* {
   --nova-tint: --value(--color-*, [color]);
@@ -128,7 +130,7 @@ const css = [
     "--nova-time-out": references.durationFast,
     ...Object.fromEntries(["accordion-up", "accordion-down", "collapsible-up", "collapsible-down"]
       .map(name => ["--nova-time-" + name, references.durationNormal])),
-    "--shadow": "var(--nova-elevation)",
+    "--shadow": `var(--nova-elevation, ${themeAliases["shadow-sm"]})`,
     "--shadow-inner": "inset 0 2px 4px var(--nova-inner, rgb(0 0 0 / 0.05))",
   }),
   effects, motion,

@@ -729,7 +729,7 @@ Use `motion-reduce:animate-none` for decorative animation and handle script-driv
 
 ### Shadows
 
-`shadow-2xs` and `shadow-xs` read Fluent shadow2. `shadow` and `shadow-sm` read shadow4. The md, lg, xl and 2xl steps read shadow8, shadow16, shadow28 and shadow64. These tokens can include multiple layers with custom colors. An explicit color on legacy `shadow` uses Tailwind’s two-layer geometry. Sized elevations contain complete Fluent shadow strings. For a different tint on those elevations, supply the colored shadow in your Fluent theme. `shadow-inner` uses the neutral shadow key with Tailwind’s inset geometry. The three `inset-shadow-*` levels use thin stroke units for their offsets and blur.
+`shadow-2xs` and `shadow-xs` read Fluent shadow2. `shadow` and `shadow-sm` read shadow4. The md, lg, xl and 2xl steps read shadow8, shadow16, shadow28 and shadow64. These tokens can include multiple layers with custom colors. An explicit color on legacy `shadow` uses Tailwind’s two-layer geometry. An opacity modifier alone, such as `shadow/50`, keeps the full Fluent elevation. Use `shadow shadow-black/50` for an explicit half-opacity tint. Sized elevations contain complete Fluent shadow strings. For a different tint on those elevations, supply the colored shadow in your Fluent theme. `shadow-inner` uses the neutral shadow key with Tailwind’s inset geometry. The three `inset-shadow-*` levels use thin stroke units for their offsets and blur.
 
 Fluent elevations describe boxes. The six sized `drop-shadow-*` filters and five `text-shadow-*` levels keep Tailwind’s offsets, blur, colors and layer counts. Legacy `drop-shadow` retains both filters. Use an arbitrary shadow value for custom geometry and color together.
 

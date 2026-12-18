@@ -792,12 +792,13 @@
   --nova-time-accordion-down: var(--durationNormal);
   --nova-time-collapsible-up: var(--durationNormal);
   --nova-time-collapsible-down: var(--durationNormal);
-  --shadow: var(--nova-elevation);
+  --shadow: var(--nova-elevation, var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)));
   --shadow-inner: inset 0 2px 4px var(--nova-inner, rgb(0 0 0 / 0.05));
 }
 
-@utility shadow {
-  @layer defaults { --nova-elevation: var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)); }
+@property --nova-elevation {
+  syntax: "*";
+  inherits: false;
 }
 @utility shadow-* {
   --nova-tint: --value(--color-*, [color]);

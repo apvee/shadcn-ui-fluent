@@ -50,9 +50,9 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 133,372 | 135,000 |
-| Minified | 109,783 | 110,000 |
-| gzip level 9 | 16,383 | 17,000 |
+| UTF-8 source | 133,377 | 135,000 |
+| Minified | 109,781 | 110,000 |
+| gzip level 9 | 16,390 | 17,000 |
 | Brotli quality 11 | 14,120 | 15,000 |
 
 Review the complete CSS graph before updating its digest. The [token browser checks](scripts/token-browser.test.mjs) cover all 53 runtime aliases, 6,006 contrast pairs, default fonts, legacy shadows and motion. The contrast pairs measure potential combinations across seven profiles. Evaluate accessibility on the actual foreground and surface as well.
@@ -71,7 +71,7 @@ The following historical benchmark preceded the mixed-direction CSS changes. Thi
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 374,869 minified bytes, 51,528 gzip and 38,713 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build has 131 bytes of headroom. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 374,877 minified bytes, 51,625 gzip and 38,680 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively. The minified build has 123 bytes of headroom. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 

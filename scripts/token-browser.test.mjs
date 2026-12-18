@@ -84,7 +84,7 @@ const candidates = [
   "animate-spin animate-ping animate-pulse animate-bounce animate-caret-blink motion-reduce:animate-none",
   "duration-[375ms] animation-duration-250 animation-duration-[313ms]",
   "shadow-[#123456]/[.5] shadow-[#123456]/50 shadow-[#123456]/[50%] transition-all transition-colors",
-  "shadow-current shadow-transparent",
+  "shadow-current shadow-transparent shadow/50",
   "shadow shadow-inner drop-shadow shadow-[#123456] drop-shadow-[#123456] text-shadow-[#123456]",
   "shadow-[1px_2px_3px_#123456] drop-shadow-[1px_2px_3px_#123456] text-shadow-[1px_2px_3px_#123456]",
   ...Object.values(aliases).map(([utility]) => utility),
@@ -287,6 +287,16 @@ function inspect({ aliases, inline, shades, tint, sizes, roles, shadows, animati
         if (!["#123456", "color-mix(in oklab,#123456 100%,transparent)"].some(value => actual.includes(bg(value)))) failures.push({ scope, classes, actual });
       }
     }
+    // A modifier on the bare elevation can bypass the static shadow utility.
+    // It must still resolve locally, even when an ancestor has a tint.
+    const parent = root.appendChild(document.createElement("div"));
+    parent.className = "shadow shadow-[#123456]";
+    const nested = parent.appendChild(document.createElement("div"));
+    nested.className = "shadow/50";
+    const ownShadow = getComputedStyle(nested).boxShadow;
+    const elevation = read("shadow", "boxShadow");
+    check("shadow/50", ownShadow, elevation, "local elevation");
+    parent.remove();
     for (const [utility, color] of [["shadow-current", "#123456"], ["shadow-transparent", "transparent"]]) {
       sample.removeAttribute("style");
       sample.style.color = "#123456";
