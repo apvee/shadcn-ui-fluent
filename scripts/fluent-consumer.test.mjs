@@ -14,7 +14,7 @@ import { loadAsset, rehearsal, renderApp } from "./consumer-render.mjs";
 
 const { inline } = JSON.parse(await readFile(new URL("./fixtures/fluent-contract.json", import.meta.url), "utf8"));
 const output = join(workspace, "dist/consumer");
-const guide = await readFile(join(workspace, "theme/README.md"), "utf8");
+const guide = await readFile(join(workspace, "README.md"), "utf8");
 const sectionClasses = guide.match(/<section className="([^"]+)">/)?.[1];
 const origins = ["fresh", "v0.9.0"];
 const principal = ["none", "two", "all"];
@@ -73,7 +73,7 @@ test("every installed scan reaches Chromium", async t => {
             await checkHydration();
             if (app.previous && scan === "none") await rehearsal(browser, app.previous, rendered, asset);
             const { minified, gzip, brotli, selectors } = asset;
-            // The all-utilities reference measured 352651 / 49790 / 37827
+            // The all-utilities reference measured 352100 / 49814 / 37830
             // bytes. Keep about 6% for compiler changes in this larger app.
             assert.ok(minified < 375_000 && gzip < 53_000 && brotli < 40_000,
               JSON.stringify({ key, minified, gzip, brotli }));

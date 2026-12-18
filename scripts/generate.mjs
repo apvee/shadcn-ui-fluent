@@ -9,25 +9,17 @@ const destination = "styles/shadcn-ui-fluent";
 const entry = "tailwind.css";
 const read = (file) => readFile(new URL(file, root), "utf8");
 
-// Collect only files reachable from the package entry point.
-const cssFiles = new Set();
-async function collect(file) {
-  if (cssFiles.has(file)) return;
-  cssFiles.add(file);
-  const css = postcss.parse(await read(`${source}/css/${file}`));
-  for (const node of css.nodes) {
-    if (node.type !== "atrule") continue;
-    if (node.name === "import") {
-      const match = /^"\.\/([\w.-]+\.css)"$/.exec(node.params);
-      assert.ok(match, `Review unsupported theme import: ${node.params}`);
-      await collect(match[1]);
-    }
-  }
+// The entry lists all sheets in cascade order. Nested imports are unsupported.
+const cssFiles = [entry];
+for (const node of postcss.parse(await read(`${source}/css/${entry}`)).nodes) {
+  if (node.type === "comment") continue;
+  const match = node.type === "atrule" && node.name === "import" && /^"\.\/([\w.-]+\.css)"$/.exec(node.params);
+  assert.ok(match && !cssFiles.includes(match[1]), `Invalid or duplicate theme import: ${node}`);
+  cssFiles.push(match[1]);
 }
 
-await collect(entry);
 const styles = [
-  ...Array.from(cssFiles, (file) => `${source}/css/${file}`),
+  ...cssFiles.map(file => `${source}/css/${file}`),
   `${source}/LICENSE.fluentui.txt`,
   `${source}/LICENSE.shadcn.md`,
   "LICENSE",

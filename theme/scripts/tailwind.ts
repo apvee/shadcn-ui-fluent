@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { webLightTheme } from "@fluentui/react-theme";
-import { references, type Token } from "./fluent-tokens.ts";
+import { tokens as references, webLightTheme, type Theme } from "@fluentui/react-theme";
+
+type Token = keyof Theme;
 
 type ColorToken = Extract<Token, `color${string}`>;
 

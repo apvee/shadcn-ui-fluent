@@ -8,9 +8,11 @@
     "reference": "node scripts/reference/generate.mjs",
     "typecheck": "pnpm --dir ../theme build:providers && tsc --noEmit",
     "check:unused": "node --test scripts/unused.test.mjs",
-    "build": "pnpm reference && pnpm typecheck && vite build",
+    "build": "pnpm typecheck && pnpm build:app",
     "test:browser": "node --test scripts/browser.test.ts scripts/layout.test.ts scripts/composition.test.ts",
-    "test": "pnpm --dir ../theme build:providers && node --test scripts/*.test.mjs"
+    "test": "pnpm --dir ../theme build:providers && pnpm test:unit",
+    "build:app": "pnpm reference && vite build",
+    "test:unit": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",

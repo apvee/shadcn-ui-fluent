@@ -24,16 +24,14 @@
     "LICENSE.fluentui.txt",
     "LICENSE.shadcn.md"
   ],
-  "engines": {
-    "node": "22.20.0"
-  },
   "scripts": {
     "build": "pnpm build:css && pnpm build:providers",
     "build:css": "node scripts/generate-theme.ts",
     "build:providers": "tsc -p tsconfig.build.json && node scripts/esm-imports.mjs",
     "test": "pnpm build:providers && node --test scripts/*.test.mjs",
-    "typecheck": "tsc --noEmit && pnpm build:providers",
-    "report": "node scripts/generate-theme.ts --report"
+    "typecheck": "tsc --noEmit",
+    "report": "node scripts/generate-theme.ts --report",
+    "prepack": "node scripts/generate-theme.ts --check && node scripts/prepack.mjs && pnpm build:providers"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",

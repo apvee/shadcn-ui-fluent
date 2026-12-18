@@ -48,15 +48,27 @@ const outside = `<aside class="md:fluent">
     </div>
   </div>
 </aside>`;
-const html = `${tables}<section style="--anchor-width:96px">${menus}</section>`;
+const directionProbe = `
+  <div data-slot="button-group">
+    <button data-slot="button" class="rounded-l-lg">One</button>
+    <button data-slot="button" class="rounded-r-lg!">Two</button>
+  </div>
+  <div data-slot="breadcrumb-list">
+    <span data-slot="breadcrumb-separator" class="[&>svg]:size-3.5"><svg></svg></span>
+  </div>
+  <div data-slot="table-head" class="text-left">Name</div>
+`;
+const html = `${tables}<section style="--anchor-width:96px">${menus}</section>
+  <div dir="rtl" lang="en"><div id="direction" dir="ltr" lang="ar"><div class="fluent">${directionProbe}</div></div></div>`;
 
+const manual = `<div dir="rtl"><div id="manual" class="fluent" dir="ltr">${directionProbe}</div></div>`;
 let browser: Browser;
 let page: Page;
 before(async () => {
   const setup = await layoutFixture(html + outside);
   browser = setup.browser;
   page = await browser.newPage();
-  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}`)}`);
+  await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}${manual}`)}`);
   await page.locator("[data-scope]").evaluate(root => root.classList.add("fluent"));
 });
 after(async () => { await browser?.close(); });
@@ -65,6 +77,31 @@ beforeEach(async () => {
     document.documentElement.removeAttribute("dir");
     document.documentElement.style.removeProperty("font-size");
   });
+});
+
+test("an explicit direction on the first Fluent scope overrides the host", async () => {
+  const panel = page.locator("#manual");
+  const arrow = panel.locator("svg");
+  assert.equal(await arrow.evaluate(el => getComputedStyle(el).scale), "none");
+  await panel.evaluate(el => el.setAttribute("dir", "rtl"));
+  assert.equal(await arrow.evaluate(el => getComputedStyle(el).scale), "-1 1");
+});
+
+test("nested groups, arrows and table headers follow local direction regardless of language", async () => {
+  for (const dir of ["ltr", "rtl", "ltr"]) {
+    const state = await page.locator("#direction").evaluate((root, dir) => {
+      root.setAttribute("dir", dir);
+      root.setAttribute("lang", dir === "rtl" ? "en" : "ar");
+      const style = (selector: string) => getComputedStyle(root.querySelector(selector)!);
+      return [
+        style("button").borderTopLeftRadius,
+        style("button:last-child").borderTopRightRadius,
+        style("svg").scale,
+        style("[data-slot=table-head]").textAlign,
+      ];
+    }, dir);
+    assert.deepEqual(state, dir === "rtl" ? ["0px", "0px", "-1 1", "start"] : ["8px", "8px", "none", "left"]);
+  }
 });
 
 test("checkbox hit areas stop at the adjacent cell with custom and stock padding", async () => {

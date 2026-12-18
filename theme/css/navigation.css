@@ -1,3 +1,18 @@
+/* Vite lowers :dir() to a language test. Inherit non-logical values
+   from the nearest explicit direction, including detached portal roots. */
+.fluent:not(.fluent *), .fluent [dir="ltr"] {
+  --nova-nav-offset: -6px;
+  --nova-nav-clip: inset(-1px -1px -1px var(--nova-nav-offset));
+  --nova-arrow-scale: none;
+  --nova-text-left: left;
+}
+
+.fluent[dir="rtl"], .fluent [dir="rtl"] {
+  --nova-nav-clip: inset(-1px var(--nova-nav-offset) -1px -1px);
+  --nova-arrow-scale: -1 1;
+  --nova-text-left: start;
+}
+
 @media (forced-colors: none) {
   .fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"][data-active]:not(:focus-visible) {
     border-color: var(--border);
@@ -39,18 +54,18 @@
 
 /* Mirror Nova's physical defaults and reserve space for the trailing action. */
 @layer utilities {
-  .fluent :is([data-slot="sidebar-wrapper"], [data-slot="sidebar"]) [data-sidebar="menu-sub"].border-l:is([dir="rtl"], [dir="rtl"] *) {
+  .fluent :is([data-slot="sidebar-wrapper"], [data-slot="sidebar"]) [data-sidebar="menu-sub"].border-l {
     border-left-width: 0;
     border-inline-start-width: var(--stroke-thin);
   }
 
-  .fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]).right-1:is([dir="rtl"], [dir="rtl"] *) {
+  .fluent :is([data-sidebar="menu-action"], [data-sidebar="menu-badge"]).right-1 {
     right: auto;
     inset-inline-end: var(--spacing);
   }
 
   /* Match pr-8 so the label still clears the w-5 action at larger root sizes. */
-  .fluent [data-sidebar="menu-button"]:is([dir="rtl"], [dir="rtl"] *):has(~ [data-sidebar="menu-action"]) {
+  .fluent [data-sidebar="menu-button"]:has(~ [data-sidebar="menu-action"]) {
     padding-inline-end: calc(var(--spacing) * 8);
   }
 }
@@ -124,17 +139,15 @@
 
 .fluent [data-slot="accordion-trigger"] {
   &.font-medium { font-weight: var(--font-weight-normal); }
-  &.text-left:is([dir="rtl"], [dir="rtl"] *) { text-align: start; }
+  &.text-left { text-align: var(--nova-text-left); }
   &.hover\:underline:hover { text-decoration: none; }
   &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
     color: var(--nova-disabled-foreground);
     opacity: 1;
   }
   & > [data-slot="accordion-trigger-icon"] {
-    &:is([dir="rtl"], [dir="rtl"] *) {
-      margin-left: 0;
-      margin-inline-start: auto;
-    }
+    margin-left: 0;
+    margin-inline-start: auto;
     &:not([class*="size-"], [class*=" w-"], [class*=" h-"], [class^="w-"], [class^="h-"]) {
       width: 20px;
       height: 20px;
@@ -163,8 +176,8 @@
     height: 16px;
   }
 
-  &:is([dir="rtl"], [dir="rtl"] *) > svg:only-child:not([dir], [transform], [class*="scale-"], [class*="rotate-"]) {
-    scale: -1 1;
+  & > svg:only-child:not([dir], [transform], [class*="scale-"], [class*="rotate-"]) {
+    scale: var(--nova-arrow-scale);
   }
 }
 
@@ -176,7 +189,7 @@
       width: 20px;
       height: 20px;
     }
-    &:is([dir="rtl"], [dir="rtl"] *) { scale: -1 1; }
+    scale: var(--nova-arrow-scale);
   }
 }
 

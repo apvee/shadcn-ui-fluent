@@ -7,6 +7,13 @@ import selectors from "postcss-selector-parser";
 const marker = "[data-apvee-section]";
 const roots = new Set([":root", ":host", "html"]);
 const identifier = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
+// In tokenized shorthands a keyword cannot be distinguished from a name.
+const animationKeywords = new Set([
+  "none", "auto", "initial", "inherit", "unset", "revert", "revert-layer", "default",
+  "linear", "ease", "ease-in", "ease-in-out", "ease-out", "step-start", "step-end",
+  "infinite", "normal", "reverse", "alternate", "alternate-reverse",
+  "forwards", "backwards", "both", "running", "paused",
+]);
 
 // An implicit descendant selector inside @scope cannot select the scope root.
 const anchor = selectors(tree => {
@@ -14,12 +21,16 @@ const anchor = selectors(tree => {
   // fallback) for :dir(). Neither respects a nested opposite direction.
   tree.walkPseudos(node => {
     if (node.value !== ":is" && node.value !== ":where") return;
-    const alternatives = node.nodes.map(part => part.toString().trim().replaceAll('"', ""));
-    if (alternatives.length === 3 && alternatives[0].startsWith(":is(:lang(")) alternatives.shift();
-    const dir = alternatives[0]?.match(/^\[dir=(rtl|ltr)\]$/)?.[1];
-    if (dir && alternatives.length === 2 && alternatives[1] === alternatives[0] + " *") {
-      node.replaceWith(selectors().astSync(`${node.value}(:dir(${dir}))`).first.first);
+    if (node.nodes.length !== 2 && node.nodes.length !== 3) return;
+    const [descendant, self, fallback] = node.nodes.map(part =>
+      part.toString().trim().replace(/["']/g, "")).reverse();
+    const dir = self?.match(/^\[dir=(rtl|ltr)\]$/)?.[1];
+    if (!dir || descendant !== self + " *") return;
+    if (fallback && fallback !== `:dir(${dir})`) {
+      const language = fallback.match(/^:(is|not)\(:lang\([a-z-]+\)(?:,\s*:lang\([a-z-]+\))*\)$/);
+      if (language?.[1] !== (dir === "rtl" ? "is" : "not")) return;
     }
+    node.replaceWith(selectors().astSync(`${node.value}(:dir(${dir}))`).first.first);
   });
   tree.walkClasses(node => {
     if (node.value === "fluent") node.replaceWith(selectors.pseudo({ value: ":scope" }));
@@ -28,7 +39,10 @@ const anchor = selectors(tree => {
     }
   });
   tree.walkAttributes(node => {
-    if (node.attribute === "data-apvee-section") node.replaceWith(selectors.pseudo({ value: ":scope" }));
+    if (node.attribute !== "data-apvee-section") return;
+    const scope = selectors.pseudo({ value: ":scope" });
+    if (node.operator) node.parent.insertBefore(node, scope);
+    else node.replaceWith(scope);
   });
 });
 
@@ -74,6 +88,7 @@ export function scopeSection(source, namespace) {
     // including imports, fonts and conditional global definitions.
     if (rule.parent !== input) throw rule.error("Unsupported nested @" + rule.name);
     if (rule.name === "keyframes" && identifier.test(rule.params)) {
+      if (animationKeywords.has(rule.params.toLowerCase())) throw rule.error("Unsupported ambiguous @keyframes name");
       names.set(rule.params, namespace + "-" + rule.params);
       rule.params = names.get(rule.params);
     } else if (rule.name === "property" && /^--[\w-]+$/.test(rule.params)) {

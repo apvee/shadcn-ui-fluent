@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { typographyStyles } from "@fluentui/react-theme";
-import { references } from "./fluent-tokens.ts";
+import { tokens as references, typographyStyles } from "@fluentui/react-theme";
 import { defaults, overrideTokens, palette, radius, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
 
 function rule(selector: string, values: Record<string, string>) {

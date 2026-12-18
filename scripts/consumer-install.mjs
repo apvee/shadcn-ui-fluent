@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import postcss from "postcss";
-import { installArchive } from "./archive-install.mjs";
+import { installArchive, packArchive, verifiedArchive } from "./archive-install.mjs";
 
 export const workspace = resolve(import.meta.dirname, "..");
 export const routes = ["src/index.css", "app/globals.css", "src/app/globals.css", "archive"];
@@ -46,7 +46,7 @@ async function setup(root, entry, archive) {
 
   const foundation = postcss.parse(await read(join(workspace, "playground/src/index.css")));
   foundation.walkAtRules("import", rule => {
-    if (rule.params.includes("gallery-accents") || (!archive && rule.params.includes(publicExport))) rule.remove();
+    if (!archive && rule.params.includes(publicExport)) rule.remove();
     else if (rule.params.startsWith('"tailwindcss"')) rule.params = '"tailwindcss" source(none)';
   });
   foundation.walkAtRules("source", rule => rule.remove());
@@ -116,7 +116,7 @@ export function addRegistry(app, tree, overwrite = false) {
 
 async function install(app, tree) {
   if (app.route === "archive") {
-    assert.equal(await installArchive(tree, app.root), app.resolvedTheme);
+    assert.equal(await installArchive(tree, app.root, { archive: app.archive }), app.resolvedTheme);
   } else {
     const { items } = await manifest(join(tree, "registry.json"));
     const { files } = items.find(item => item.name === (app.route === "src/app/globals.css" ? "theme-src-app" : "theme"));
@@ -159,6 +159,7 @@ export async function withInstalledTheme(route, origin, inspect, { built = false
       app.previous = fixture(join(temp, "rollback"));
       await cp(app.root, app.previous.root, { recursive: true });
     }
+    if (archive) app.archive = await verifiedArchive(workspace) ?? await packArchive(workspace, temp);
     await install(app, workspace);
     await checkApp();
     await verifyAliases(app);

@@ -84,8 +84,28 @@ test("directional utility selectors use the nearest direction, including inside 
     .fluent .row:is([dir="rtl"], [dir="rtl"] *) { color: red }
     .arrow:where(:is(:lang(ar),:lang(he)),[dir=rtl],[dir=rtl] *) { rotate: 180deg }
     .caption:where([dir=ltr],[dir=ltr] *) { color: blue }
+    .ltr:where(:dir(ltr), [dir="ltr"], [dir="ltr"] *) { color: white }
+    .rtl:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) { color: black }
+    .label:where(:not(:lang(ar),:lang(he)),[dir=ltr],[dir=ltr] *) { rotate: 45deg }
   `, "sales");
   assert.doesNotMatch(result, /\[dir=|:lang\(/);
   assert.match(result, /:dir\(rtl\)/);
   assert.match(result, /:dir\(ltr\)/);
+});
+
+test("qualified section markers still filter roots by their attribute value", () => {
+  const result = scopeSection('[data-apvee-section="other"] .item { color:red }', "sales");
+  assert.match(result, /:scope\[data-apvee-section=other\] \.item/);
+});
+
+test("custom language selectors keep alternatives outside the compiler fallback", () => {
+  const result = scopeSection(".x:where(:is(:lang(ar),.custom),[dir=rtl],[dir=rtl] *) { color:red }", "sales");
+  assert.match(result, /\.custom/);
+});
+
+test("keyframe names cannot collide with animation shorthand keywords", () => {
+  for (const name of ["linear", "Ease-In", "infinite", "alternate", "paused", "both", "none", "inherit"]) {
+    assert.throws(() => scopeSection(`@keyframes ${name} { to { opacity:0 } }
+      .item { animation: spin var(--duration) linear }`, "sales"), /keyframes/i);
+  }
 });

@@ -20,7 +20,7 @@ function Part() {
   };
   Object.assign(window, { ["flip" + id]: () => setDark(value => !value), version });
   const sample = (
-    <div className="probe flex w-32 md:h-12 p-4 bg-primary fluent-type-body-1 [--probe-mode:light] dark:[--probe-mode:dark]">
+    <div className="probe flex w-32 md:h-12 p-4 bg-primary fluent-type-body-1 [--probe-mode:light] dark:[--probe-mode:dark] rtl:[--probe-rtl:yes] ltr:[--probe-ltr:yes]">
       Hello
     </div>
   );

@@ -57,8 +57,8 @@
 }
 
 @layer utilities {
-  :where(.fluent [data-slot="table-head"]:is([dir="rtl"], [dir="rtl"] *)).text-left {
-    text-align: start;
+  :where(.fluent [data-slot="table-head"]).text-left {
+    text-align: var(--nova-text-left);
   }
 }
 

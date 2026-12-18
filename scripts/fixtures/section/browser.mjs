@@ -12,6 +12,26 @@ const js = await readFile(join(out, "part.js"), "utf8");
 const browser = await driver[engine].launch({ headless: true });
 const hostRules = "button {font-family:Courier;color:maroon;background:gold;border-radius:20px} .flex {display:inline-block}";
 
+// Exercise the actual Vite output before the embedded transform can repair it.
+async function checkOrdinaryDirections() {
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><main class="fluent" dir="rtl" lang="en" style="--radius-lg:8px">
+    <div dir="ltr" lang="ar"><div data-slot="button-group">
+      <button data-slot="button" class="rounded-lg"></button><button data-slot="button"></button>
+    </div></div></main>`);
+  await page.addStyleTag({ content: await readFile(join(out, "compiled.css"), "utf8") });
+  const edges = await page.locator("button").first().evaluate(button => {
+    const wrapper = button.parentElement.parentElement;
+    return ["ltr", "rtl", "ltr"].map(dir => {
+      wrapper.dir = dir;
+      wrapper.lang = dir === "rtl" ? "en" : "ar";
+      return getComputedStyle(button).borderTopLeftRadius;
+    });
+  });
+  assert.deepEqual(edges, ["8px", "0px", "8px"]);
+  await page.close();
+}
+
 async function check(first) {
   const page = await browser.newPage({ viewport: { width: 1573, height: 1489 } });
   page.setDefaultTimeout(5000);
@@ -62,11 +82,12 @@ async function check(first) {
       const value = name => style.getPropertyValue(name).trim();
       return [
         value("--primary") === value("--colorBrandBackground") && !!value("--primary"),
-        style.direction, style.display, style.width, style.height, style.padding, style.fontSize,
+        style.direction, value("--probe-" + style.direction), value(style.direction === "rtl" ? "--probe-ltr" : "--probe-rtl"),
+        style.display, style.width, style.height, style.padding, style.fontSize,
         style.fontFamily.includes("Segoe"), !!el.closest("body > [data-apvee-section]"),
       ];
     });
-    assert.deepEqual(state, [true, dark ? "rtl" : "ltr", "flex", "128px", "48px", "16px", "14px", true, external]);
+    assert.deepEqual(state, [true, dark ? "rtl" : "ltr", "yes", "", "flex", "128px", "48px", "16px", "14px", true, external]);
   };
   await verify("#a > .fluent > .probe", true, false);
   await verify("#nested .probe", false, false);
@@ -125,6 +146,7 @@ async function check(first) {
 }
 
 try {
+  await checkOrdinaryDirections();
   await check("a");
   await check("b");
 } finally {

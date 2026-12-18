@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { basename, join, sep } from "node:path";
@@ -32,7 +32,7 @@ function offlinePackages() {
     visited.add(source);
     for (const dep of Object.keys(dependencies ?? {})) visit(manifest, dep);
   }
-  for (const name of ["react", "react-dom", "tailwindcss", "@types/react", "@types/react-dom", ...runtime]) {
+  for (const name of ["react", "react-dom", "tailwindcss", "@types/react", "@types/react-dom", "cn", ...runtime]) {
     visit(join(root, "playground/package.json"), name);
   }
   // scheduler is both React DOM's dependency and a Fluent peer. Declare it
@@ -100,14 +100,28 @@ export async function installProviderFixture(dir, registryDir = join(root, "dist
   console.log("Verified a clean shadcn HTTP install with local Fluent and Base UI packages.");
 }
 
+// Copy local sources instead of linking a consumer back to the workspace.
+// pnpm can preserve multiple versions through its parent-specific overrides.
+// npm resolves the compatible top-level sources with --install-links.
+export function consumerManifest(manager) {
+  const { overrides, versions, dependencies } = offlinePackages();
+  const { packageManager } = json(join(root, "package.json"));
+  if (manager === "npm") {
+    const sources = Object.entries(overrides).filter(([name]) => !name.includes(">"));
+    return { private: true, dependencies: Object.fromEntries(sources) };
+  }
+  for (const name of ["cn", ...runtime]) dependencies[name] = versions[name];
+  return { private: true, packageManager, dependencies, pnpm: { overrides } };
+}
+
 export async function checkProviderConsumer(dir) {
   const pkg = "@apvee/shadcn-ui-fluent";
-  // npm and pnpm consumers share the real peers installed one directory above.
+  // Each consumer must supply its own peers, including the provider’s copy.
   const consumer = createRequire(join(dir, "package.json"));
   const provider = createRequire(consumer.resolve(`${pkg}/tailwind.css`));
   for (const name of ["react", "react-dom", ...runtime]) {
     const module = consumer.resolve(name);
-    assert.ok(module.startsWith(join(dir, "../node_modules") + sep), module);
+    assert.ok(module.startsWith(join(dir, "node_modules") + sep), module);
     assert.equal(provider.resolve(name), module, `Duplicate runtime: ${name}`);
   }
   const code = `
@@ -142,7 +156,8 @@ import { FluentSectionProvider as RegistryWidget } from "@/components/fluent/Flu
 // @ts-expect-error A section requires a complete theme.
 <Widget>Invalid</Widget>;
 `);
-  await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ extends: "../tsconfig.json", files: ["usage.tsx"] }));
+  await cp(join(dir, "../registry/src/components"), join(dir, "src/components"), { recursive: true });
+  await cp(join(dir, "../registry/tsconfig.json"), join(dir, "tsconfig.json"));
   execFileSync(process.execPath, [
     join(root, "theme/node_modules/typescript/bin/tsc"), "--noEmit", "--strict", "--skipLibCheck",
     "--target", "es2022", "--module", "esnext", "--moduleResolution", "bundler", "--jsx", "react-jsx", "--project", "tsconfig.json",

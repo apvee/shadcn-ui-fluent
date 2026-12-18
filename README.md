@@ -87,7 +87,7 @@ The entry file loads `fluent.generated.css`, `feedback.css`, `calendar.css`, `na
 
 ### Manual installation from the archive
 
-Skip this section for registry installs. Build from the matching source checkout with `pnpm build:theme` and `pnpm --dir theme pack` after installing dependencies. Install the resulting archive in your React app. The manifest marks peers optional so importing the CSS does not force a React install. The providers require all four peers. With matching React and React DOM already installed, choose either package manager.
+Skip this section for registry installs. After installing workspace dependencies in the matching checkout, run `pnpm --dir theme pack`. The prepack hook checks the generated CSS, copies this guide and rebuilds the ESM providers and declarations. If the CSS is stale, regenerate it with `pnpm build:theme` and review the changes before packing. The Node version pin applies only to the source workspace. Install the resulting archive in your React app. The manifest marks peers optional so importing the CSS does not force a React install. The providers require all four peers. With matching React and React DOM already installed, choose either package manager.
 
 ```sh
 npm install /path/to/apvee-shadcn-ui-fluent-1.0.0.tgz @fluentui/react-components@9.75.3 @base-ui/react@1.9.0
@@ -145,7 +145,7 @@ For the ESM package, prefer the `/document` or `/section` subpath to load only t
 | `className` | Extra classes on the provider element. The separate portal destination receives the theme, mode and direction only. |
 | `idPrefix` | Section only. Optional stable prefix for Fluent IDs, including the provider itself. |
 
-Document renders children in the normal tree and keeps native body portals. On the client it applies the generated theme class, `fluent`, the resolved `dark` state and `dir` to `html`. It restores the previous state on cleanup. Any element in the document may inherit these styles. Give this owner exclusive control of those attributes. For mixed writing directions within an existing Microsoft provider, set `text-align: start` on your content wrapper so nested content follows its local direction. Keep preference persistence in your app and pass its result as props.
+Document renders children in the normal tree and keeps native body portals. On the client it applies the generated theme class, `fluent`, the resolved `dark` state and `dir` to `html`. It restores the previous state on cleanup. Any element in the document may inherit these styles. Give this owner exclusive control of those attributes. Pass `dir` to the provider and set `dir="ltr"` or `dir="rtl"` where content changes direction. Fluent layout uses logical properties. Icons, clipping and alignment inherit values from the nearest explicit direction within the scope. Check the original Tailwind directional variants separately. For mixed writing directions within an existing Microsoft provider, set `text-align: start` on your content wrapper so nested content follows its local direction. Keep preference persistence in your app and pass its result as props.
 
 ### Themes and mode
 
@@ -194,6 +194,8 @@ Section leaves document theme classes and direction alone. Children mount only i
 
 For third-party overlays, configure their container in the correct scope or render inline. Keep toast managers local to each instance. Modal focus, scroll locks, global shortcuts, cookies and stacking order may affect the entire page. Test sibling interaction after removing an open modal.
 
+**Coordinate one open modal across independent roots.** Overlapping dialogs from separate bundles can both be hidden from assistive technology even while one has focus. Ask the active dialog to close and wait for DOM removal and focus restoration before opening another. Keep both roots mounted. If dialogs overlap, close both newest first and check keyboard access and scrolling before continuing.
+
 **Shared pages need a scoped stylesheet.** Global Tailwind Preflight can change the host. A global `dark:` variant can also match a dark ancestor of a light section. For cooperative hosts and browsers supporting CSS `@scope` with scope limits, follow [the embedded CSS guide](https://github.com/apvee/shadcn-ui-fluent/blob/main/docs/embedded.md) in the matching checkout (`docs/embedded.md`).
 
 1. Put competing host rules in an earlier layer. Compile one shared entry for all sections using `@custom-variant dark (&:is(:scope.dark *));`.
@@ -202,7 +204,7 @@ For third-party overlays, configure their container in the correct scope or rend
 
 ### Reuse an existing FluentProvider
 
-If the app already owns a provider, add `fluent` and the matching mode class to it. Keep its existing theme manager. Use the same direction for Fluent and Base UI. For example, this light scope contains a smaller panel where `font-sans` resolves the current `--fontFamilyBase`.
+If the app already owns a provider, add `fluent` and the matching mode class to it. Keep its existing theme manager. Use the same direction for Fluent and Base UI. If you apply `fluent` manually, put `dir` on the first element with that class. A direction set only outside that scope can leave arrows and alignment in their LTR defaults. For example, this light scope contains a smaller panel where `font-sans` resolves the current `--fontFamilyBase`.
 
 ```tsx
 import { FluentProvider, webLightTheme } from "@fluentui/react-components"
@@ -659,17 +661,60 @@ The runtime gets native values from Microsoft. For example, `--background` reads
 
 ## Migrating from pre-v1
 
-This checkout targets 1.0.0. These changes break older standalone integrations.
+**Upgrading from v0.9.0 requires changes to your app.** V1 drops standalone palettes and the old styling attributes. Update your entry point, component calls and custom selectors by hand. Keep the stock Base Nova component files.
 
-| Previous use | Change |
-|---|---|
-| A stylesheet and the `fluent` class alone | Install the runtime peers. Mount Document or Section with a complete theme, or reuse the app’s FluentProvider. |
-| Manually setting `dark` while relying on generated web palettes | Pass the matching theme. Use an explicit mode only when necessary. |
-| An app-wide portal helper | Remove the helper. Keep normal content in Document or move independent client regions to Section. |
-| Generated `--fluent-*` token aliases | Replace the retired prefix with the native name. For example, `--fluent-colorBrandBackground` becomes `--colorBrandBackground`. Preserve the numeric defaults on z-index references. |
-| `--primary`, `bg-primary` and the 47 `fluent-*` classes | Keep these public roles and class names. |
+1. [Preview and update the registry item](#upgrade-or-reinstall-a-registry-item) or [replace the archive](#manual-installation-from-the-archive). Keep one `tailwind.css` import and update all ten stylesheets together, including the entry file whose import order changed. Check the [runtime dependencies](#requirements) and the 53 Tailwind aliases.
+2. Remove `data-skin="fluent"` and the copied `PortalBoundary` helper. Pass a complete theme, for example `theme={isDark ? webDarkTheme : webLightTheme}`. Changing `mode` alone cannot supply a palette. Choose one setup.
+   - Mount [FluentDocumentProvider](#wrap-the-app-in-fluentprovider) for a whole document or [FluentSectionProvider](#independent-sections-and-popups) for an independent client region. Both set `fluent` and manage `dark`.
+   - [Reuse an existing Microsoft provider](#reuse-an-existing-fluentprovider) with `className={isDark ? "fluent dark" : "fluent"}` and synchronize the portal destination.
+3. Update your CSS, Tailwind variants and tests from `[data-skin="fluent"]` to `.fluent` and from `in-data-[skin=fluent]:` to `in-[.fluent]:`. Keep Nova siblings outside Fluent scopes.
+4. Keep semantic values such as `--primary` and `bg-primary`. Replace reads of generated `--fluent-*` aliases with native variables. For example, change `var(--fluent-colorBrandBackground)` to `var(--colorBrandBackground)` and `var(--fluent-zIndexPopup)` to `var(--zIndexPopup, 2000)`. Preserve the [numeric defaults for all eight z-index tokens](#tokens-and-tailwind).
 
-Update the managed files together. If your registry install has TypeScript files in the styles directory, [move the providers and shared mode helper](#move-existing-registry-providers). Recheck aliases, module deduplication and your application entry. Restart the build so the CSS scan picks up updated literals. Verify both themes, open popups and Nova siblings before switching traffic. Keep the matching previous JS, CSS and server markup for rollback.
+### Replace v0.9.0 styling attributes
+
+Remove each attribute below and merge its class into the component’s existing `className`. Choose one class per option. A Table can combine one surface and one density.
+
+| Component | v0.9.0 attribute | V1 class |
+|---|---|---|
+| Alert | `data-intent="info"` | `fluent-intent-info` |
+| Alert | `data-intent="success"` | `fluent-intent-success` |
+| Alert | `data-intent="warning"` | `fluent-intent-warning` |
+| Alert | `data-intent="error"` | `fluent-intent-error` |
+| Card | `data-appearance="filled-alternative"` | `fluent-card-filled-alternative` |
+| Card | `data-appearance="outline"` | `fluent-card-outline` |
+| Card | `data-appearance="subtle"` | `fluent-card-subtle` |
+| Single-line control | `data-appearance="underline"` | `fluent-field-underline` |
+| Control or group | `data-appearance="filled-lighter"` | `fluent-field-filled-lighter` |
+| Control or group | `data-appearance="filled-darker"` | `fluent-field-filled-darker` |
+| Table | `data-appearance="card"` | `fluent-table-card` |
+| Table | `data-size="small"` | `fluent-table-small` |
+| Table | `data-size="extra-small"` | `fluent-table-extra-small` |
+| Table | `data-size="medium"` | Omit the density class |
+
+Omit modifiers for a filled Card, an outlined field or a flat Table. An Alert without an intent is neutral unless destructive. Use `fluent-intent-info` to override a destructive Alert explicitly. Put field classes on `Input`, `Textarea`, `InputGroup`, `ComboboxInput`, `NativeSelect` or `SelectTrigger`. Use the group for compound fields. Underline applies only to single-line fields.
+
+```diff
+-<Card size="sm" data-appearance="outline" className="relative">
++<Card size="sm" className="relative fluent-card-outline">
+   <CardContent>{summary}</CardContent>
+ </Card>
+-<Table data-appearance="card" data-size="small">
++<Table className="fluent-table-card fluent-table-small">
+   <TableBody>{rows}</TableBody>
+ </Table>
+```
+
+**Replace `data-size` only where you set Table density.** Keep Nova’s `size` and `variant` props, generated `data-size`, `data-variant` and `data-slot`, and state such as `data-state="selected"`, `aria-selected`, `aria-invalid`, `checked` and `disabled`. Keep `data-card-selection` on the native checkbox and `data-token-boundary` on local token overrides.
+
+If your own wrappers accept `skin`, `intent` or `appearance` props, update how they choose the provider or class. Select from complete literals, for example `className={failed ? "fluent-intent-error" : "fluent-intent-success"}`. The Playground’s `data-demo-appearance="inverted"` was local to the Toast demo. If you copied it, update its CSS selector and markup together to use the demo’s local `demo-toast-inverted` class.
+
+### Earlier V1 previews
+
+The `data-typography` attribute appeared after v0.9.0. Replace it with the matching [typography class](#typography), for example `data-typography="body-1-strong"` becomes `className="fluent-type-body-1-strong"`. If you already use `fluent-*` classes, keep them and check the provider setup above. For registry previews that installed TypeScript in the styles directory, [move the providers and shared mode helper](#move-existing-registry-providers).
+
+### Verify the upgrade
+
+Rebuild so Tailwind finds the new literals. Verify both themes, popup colors and focus, Table density, selected rows and Nova siblings. Deploy server markup, JavaScript and CSS together and keep the previous set for rollback.
 
 ## Troubleshooting and accessibility
 
@@ -685,9 +730,9 @@ Test keyboard entry and return, Shift+Tab, Escape, visible focus, contrast and d
 
 ## Development and size
 
-Use Node 22.20.0 and pnpm 10.33.4 in a source checkout. Run `pnpm dev` for the local Playground, `pnpm --dir theme report` to inspect native mappings, `pnpm build:registry` to regenerate the theme and both items, and `pnpm check:archive` to verify a packed build. Run `pnpm test`, `pnpm typecheck` and the [production and consumer checks](https://github.com/apvee/shadcn-ui-fluent/blob/main/CONTRIBUTING.md) in `CONTRIBUTING.md`.
+Use Node 22.20.0 and pnpm 10.33.4 in a source checkout. Run `pnpm dev` for the local Playground, `pnpm --dir theme report` to inspect native mappings, `pnpm build:registry` to regenerate the CSS and both items. With the registry built and Playwright Chromium installed, run `pnpm check:archive` to verify the same archive in separate offline npm and pnpm apps, including an open popup during a theme change. Run `pnpm test`, `pnpm typecheck` and the [production and consumer checks](https://github.com/apvee/shadcn-ui-fluent/blob/main/CONTRIBUTING.md) in `CONTRIBUTING.md`.
 
-The distribution CSS budgets are below 135,000 source bytes, 110,000 minified, 17,000 gzip and 15,000 Brotli. Measure application cost separately. In a local Vite production fixture switching between light and dark, initial JavaScript plus CSS was 154,100 gzip bytes with Document. With the previous stylesheet, the same app measured 145,976 gzip bytes without Fluent and 161,067 with an existing Microsoft provider. These figures exclude fonts and lazy chunks. The net change depends on which runtime dependencies the app already ships.
+The distribution CSS budgets are below 135,000 source bytes, 110,000 minified, 17,000 gzip and 15,000 Brotli. Measure application cost separately. In the original Vite provider benchmark before the mixed-direction CSS changes, initial JavaScript plus CSS was 154,100 gzip bytes with Document. With the previous stylesheet, the same app measured 145,976 gzip bytes without Fluent and 161,067 with an existing Microsoft provider. These figures exclude fonts and lazy chunks. The net change depends on which runtime dependencies the app already ships.
 
 ## License
 

@@ -33,6 +33,8 @@ part.dispose = () => root.unmount();
 function App() {
   const [dark, setDark] = useState(id === "a");
   part.switch = () => setDark(value => !value);
+  const [open, setOpen] = useState(false);
+  part.setOpen = setOpen;
   const editor = (
     <Popover>
       <PopoverTrigger>{id}</PopoverTrigger>
@@ -43,7 +45,7 @@ function App() {
     <Provider theme={dark ? teamsDarkTheme : webLightTheme} dir={dark ? "rtl" : "ltr"}
       className="${provider === "FluentProvider" ? "fluent" : "panel"}" ${section ? "idPrefix={prefix}" : ""}>
       {part.modal ? (
-        <Dialog>
+        <Dialog {...(part.modal === "controlled" ? { open, onOpenChange: setOpen } : {})}>
           <DialogTrigger>Open {id}</DialogTrigger>
           <DialogContent>
             <DialogTitle>Project {id}</DialogTitle>
@@ -99,6 +101,9 @@ async function mount(page, code, id, prefix, modal = false) {
 const brand = node => getComputedStyle(node).getPropertyValue("--colorBrandBackground").trim();
 const trigger = (page, id) => page.locator("#" + id + " button");
 const dispose = handle => handle.evaluate(part => part.dispose());
+const hidden = el => Boolean(el.closest('[aria-hidden="true"], [inert]'));
+const overflow = page => page.evaluate(() =>
+  [document.documentElement, document.body].map(node => getComputedStyle(node).overflow));
 
 test("a bare provider loses body portal tokens, the document export keeps them and restores html", async t => {
   for (const [name, entry] of [
@@ -190,15 +195,68 @@ test("independent sections preserve Tab re-entry, popup identity, references and
   }
 });
 
+async function mountControlledDialogs(page) {
+  const code = await bundle("FluentSectionProvider", "@apvee/shadcn-ui-fluent/section");
+  const parts = {};
+  for (const id of ["a", "b"]) parts[id] = await mount(page, code, id, id + "-", "controlled");
+  return parts;
+}
+
+test("the host hands off controlled dialogs between independent sections without unmounting either root", async t => {
+  const page = await setup(t);
+  const parts = await mountControlledDialogs(page);
+  const baseline = await overflow(page);
+  const host = page.locator("#before");
+  for (const id of ["a", "b", "a"]) {
+    const button = trigger(page, id);
+    await button.focus();
+    await parts[id].evaluate(part => part.setOpen(true));
+    await page.waitForFunction(() => document.activeElement.closest("[data-slot=dialog-content]"));
+    const dialog = page.locator("[data-slot=dialog-content]");
+    assert.equal(await dialog.count(), 1);
+    assert.equal(await dialog.evaluate(hidden), false);
+    assert.equal(await page.getByRole("dialog", { name: "Project " + id }).count(), 1);
+    assert.equal(await dialog.evaluate(brand), await button.evaluate(brand));
+    assert.equal(await host.evaluate(hidden), true);
+    await page.keyboard.press("Tab");
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
+
+    await parts[id].evaluate(part => part.setOpen(false));
+    await page.waitForFunction(id => !document.querySelector("[data-slot=dialog-content]") &&
+      document.activeElement === document.querySelector("#" + id + " button"), id);
+    assert.equal(await host.evaluate(hidden), false);
+    for (const root of ["a", "b"]) assert.equal(await trigger(page, root).evaluate(hidden), false);
+    assert.deepEqual(await overflow(page), baseline);
+  }
+  for (const part of Object.values(parts)) await dispose(part);
+});
+
+test("closing all controlled dialogs after overlapping requests restores host access", async t => {
+  const page = await setup(t);
+  const parts = await mountControlledDialogs(page);
+  const baseline = await overflow(page);
+  // Only test recovery. A dialog can be mounted but absent from the accessibility tree.
+  for (const [id, open] of [["a", true], ["b", true], ["b", false], ["a", false]]) {
+    await parts[id].evaluate((part, open) => part.setOpen(open), open);
+    await page.waitForFunction(({ id, open }) => [...document.querySelectorAll("[data-slot=dialog-title]")]
+      .some(title => title.textContent === "Project " + id) === open, { id, open });
+  }
+  const host = page.locator("#before");
+  assert.equal(await host.evaluate(hidden), false);
+  for (const id of ["a", "b"]) assert.equal(await trigger(page, id).evaluate(hidden), false);
+  await host.focus();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "before");
+  assert.deepEqual(await overflow(page), baseline);
+  for (const part of Object.values(parts)) await dispose(part);
+});
+
 test("disposing a section with a nested modal releases the host for the next root", async t => {
   const code = await bundle("FluentSectionProvider", "@apvee/shadcn-ui-fluent");
   for (const first of ["a", "b"]) {
     const page = await setup(t);
     const parts = {};
     for (const id of ["a", "b"]) parts[id] = await mount(page, code, id, id + "-", true);
-    const overflow = () => page.evaluate(() =>
-      [document.documentElement, document.body].map(node => getComputedStyle(node).overflow));
-    const baseline = await overflow();
+    const baseline = await overflow(page);
     for (const id of [first, first === "a" ? "b" : "a"]) {
       const open = trigger(page, id);
       await open.click();
@@ -213,7 +271,7 @@ test("disposing a section with a nested modal releases the host for the next roo
       await page.waitForFunction(() => !document.querySelector('[data-slot="dialog-content"], [data-slot="popover-content"]'));
       await page.locator("#before").focus();
       assert.equal(await page.evaluate(() => document.activeElement.id), "before");
-      assert.deepEqual(await overflow(), baseline);
+      assert.deepEqual(await overflow(page), baseline);
     }
   }
 });

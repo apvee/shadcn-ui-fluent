@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, sep } from "node:path";
@@ -30,6 +32,29 @@ export async function packArchive(root, dir) {
   return join(dir, `apvee-shadcn-ui-fluent-${version}.tgz`);
 }
 
+// A dirty pack must stay ineligible even if the source edits are later reverted.
+export function packageRevision(root) {
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const dirty = git("status", "--porcelain", "--", "theme", "README.md", "pnpm-lock.yaml", "package.json");
+  return git("rev-parse", "HEAD") + (dirty ? "-dirty" : "");
+}
+
+export async function verifiedArchive(root) {
+  const release = join(root, "dist/validation/release");
+  const stamp = join(release, "revision.txt");
+  if (!existsSync(stamp)) return;
+  const revision = (await readFile(stamp, "utf8")).trim();
+  if (revision.endsWith("-dirty") || revision !== packageRevision(root)) return;
+  const { version } = await json(join(root, "theme/package.json"));
+  const name = `apvee-shadcn-ui-fluent-${version}.tgz`;
+  const archive = join(release, name);
+  const hash = createHash("sha256").update(await readFile(archive)).digest("hex");
+  const sums = await readFile(join(release, "SHA256SUMS"), "utf8");
+  assert.ok(sums.split("\n").includes(`${hash}  validation/release/${name}`), "Release archive checksum mismatch");
+  console.log(`Reusing verified ${name} (${hash})`);
+  return archive;
+}
+
 export async function installArchive(root, dir, { archive, manager = "npm" } = {}) {
   archive ??= await packArchive(root, dir);
   const manifest = await json(join(root, "theme/package.json"));
@@ -55,16 +80,18 @@ export async function installArchive(root, dir, { archive, manager = "npm" } = {
   } else {
     assert.equal(manager, "npm");
     execFileSync("npm", [
-      "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock",
+      "install", "--offline", "--install-links", "--ignore-scripts", "--no-audit", "--no-fund", "--no-package-lock",
       "--cache", join(dir, "cache"), archive,
     ], { cwd: dir, env });
   }
   const resolved = await realpath(createRequire(app).resolve("@apvee/shadcn-ui-fluent/tailwind.css"));
   assert.equal(resolved, join(installed, "css/tailwind.css"));
+  // pnpm pack strips the workspace-only prepack hook.
+  delete manifest.scripts.prepack;
   assert.deepEqual(await json(join(installed, "package.json")), manifest);
   for (const file of expected) {
     if (file === "package.json") continue;
-    const source = await readFile(join(root, "theme", file));
+    const source = await readFile(file === "README.md" && providers.length ? join(root, file) : join(root, "theme", file));
     const actual = await readFile(join(installed, file));
     assert.ok(actual.equals(source), `Installed file differs from source: ${file}`);
   }

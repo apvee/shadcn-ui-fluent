@@ -8,6 +8,8 @@ Use `FluentSectionProvider` for client-rendered widgets when the host owns the p
 - Declare the host layer before the section stylesheet loads. Put competing page rules inside that layer or narrow them to native host elements. Unlayered styles such as `button { background: gold }` and `.flex { display: inline-block }` can override Tailwind inside the widget even if loaded first. Check third-party resets, global dark variants, document font size, inherited properties and stacking contexts.
 - Reserve a build namespace for the sheet and separate, stable root prefixes for each mounted React tree. Avoid shipping a second unscoped copy of the widget CSS or loading Nova defaults globally from the widget.
 - Share a single Keyborg module across bundles. For example, configure each build to import it from the same host-provided URL and verify the emitted imports. With separate copies of Keyborg 3.498.0, disposing one root can stop Fluent from tracking keyboard focus in another. React and Fluent ID prefixes cannot prevent this. After each disposal, click outside the remaining widget and tab back in. Check the focus indicator as well as the active element.
+- Coordinate modal dialogs across independent roots. Allow only one open modal on the page. Request closure, wait for the dialog to leave the DOM and confirm focus has returned before opening the next one. Keep both roots mounted during the handoff.
+- Two independently bundled dialogs can both have an `aria-hidden` ancestor even while the newer one holds focus. Removing the older root can expose the host while the other dialog is still open. After accidental overlap, close both dialogs newest first and verify keyboard access, scrolling and host visibility before reopening. The provider does not arbitrate between applications.
 - Check keyboard navigation, scroll locking and application-specific modal behavior in the target host. A modal may temporarily affect interaction with the surrounding document. The browser fixture simulates a shared page. It does not run a SharePoint workbench.
 
 ```css
@@ -46,7 +48,9 @@ node scripts/scope-section.mjs dist/compiled.css dist/section.css sales
 
 Serve only `dist/section.css`. Keep the output beside its input for relative asset URLs. Make sure your bundler does not inject the intermediate stylesheet. Choose a namespace such as `sales` beginning with an ASCII letter and containing letters, digits, underscores or hyphens.
 
-The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present. Use simple keyframe identifiers and keep their references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
+The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present.
+
+Use simple keyframe identifiers such as `sales-spin`. The script rejects animation keywords such as `linear` and `infinite` as names because a shorthand may also use them for timing or repetition. Keep references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
 
 ## Mount each widget
 
@@ -69,7 +73,7 @@ export function mountSales(element: HTMLElement, prefix: string) {
 }
 ```
 
-Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Check nested direction with actual content, including button groups and calendar navigation. The transform uses `:dir()` for directional variants so an outer RTL page cannot flip a nested LTR group.
+Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Set `dir="ltr"` or `dir="rtl"` where direction changes. The theme uses logical properties and inherited values for icons and alignment. The section transform also rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check both button groups and calendar navigation inside a section with the opposite direction from the host.
 
 Use a CSS-safe prefix unique to each instance, for example `sales-west-`. Within each bundle the provider and copied components need the same Base UI module graph. React's `identifierPrefix` and Fluent's `idPrefix` cover their respective generated identifiers. Choose unique literal DOM IDs separately.
 

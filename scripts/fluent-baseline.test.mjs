@@ -5,6 +5,7 @@ import { readBaseline, inspectContracts, checkContracts } from "./fluent-baselin
 
 const baseline = readBaseline();
 const current = await inspectContracts();
+const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 test("pinned UI source and manifest agree with the reference", () => {
   checkContracts(current);
@@ -26,17 +27,21 @@ test("public theme contract is stable", () => {
   assert.equal(Object.keys(baseline.typography).length, 17);
 });
 
-test("the published guide and source guide match the CSS entry point", () => {
-  const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+test("the guide matches the React 18 recipe and CSS entry point", () => {
   const guide = read("README.md");
-  assert.equal(guide, read("theme/README.md"));
   assert.ok(guide.includes(read("playground/src/ProjectCombobox.tsx")), "Test the same React 18 recipe as the guide");
-  const current = guide.split("## Migrating from pre-v1")[0];
-  assert.ok(current.includes("FluentSectionProvider") && current.includes("FluentDocumentProvider"));
-  assert.doesNotMatch(current, /PortalBoundary|--fluent-/);
   const order = guide.split("\n").find(line => line.startsWith("The entry file loads"));
   assert.deepEqual(Array.from(order.matchAll(/`([a-z.]+\.css)`/g), m => m[1]), baseline.sheets);
-  for (const name of ["README.md", "CONTRIBUTING.md", "playground/README.md", "CHANGELOG.md", "registry.json"]) {
-    assert.doesNotMatch(read(name), /data-(?:skin|intent|typography|appearance|demo-appearance)\b/, name);
+});
+
+test("current guidance uses providers and excludes retired styling hooks outside migration notes", () => {
+  const guide = read("README.md").replace(/^## Migrating from pre-v1\n[\s\S]*?(?=^## )/m, "");
+  const changes = read("CHANGELOG.md").replace(/^### Breaking changes\n[\s\S]*?(?=^#{2,3} )/m, "");
+  assert.ok(guide.includes("FluentSectionProvider") && guide.includes("FluentDocumentProvider"));
+  const retired = /PortalBoundary|--fluent-|data-(?:skin|intent|typography|appearance|demo-appearance)\b/;
+  assert.doesNotMatch(guide, retired, "README.md");
+  assert.doesNotMatch(changes, retired, "CHANGELOG.md");
+  for (const name of ["CONTRIBUTING.md", "playground/README.md", "registry.json"]) {
+    assert.doesNotMatch(read(name), retired, name);
   }
 });

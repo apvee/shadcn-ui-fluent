@@ -8,11 +8,9 @@ import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document";
 import { webDarkTheme } from "@fluentui/react-components";
 
 test("the documented Next.js dialog keeps the trigger in the server HTML", async t => {
-  const guides = await Promise.all(["README.md", "theme/README.md"].map(path =>
-    readFile(new URL("../../" + path, import.meta.url), "utf8")));
-  const snippets = guides.map(text => text.split("// src/ProjectDialog.tsx\n")[1]?.split("\n```")[0]);
-  assert.ok(snippets[0], "ProjectDialog");
-  assert.equal(snippets[0], snippets[1]);
+  const guide = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  const snippet = guide.split("// src/ProjectDialog.tsx\n")[1]?.split("\n```")[0];
+  assert.ok(snippet, "ProjectDialog");
   const example = "/src/ProjectDialog.tsx";
   const server = await createServer({
     cacheDir: "node_modules/.vite-ssr-test",
@@ -22,7 +20,7 @@ test("the documented Next.js dialog keeps the trigger in the server HTML", async
       name: "readme-examples",
       enforce: "pre",
       resolveId(id) { if (id === example) return id; },
-      load(id) { if (id === example) return snippets[0]; },
+      load(id) { if (id === example) return snippet; },
     }],
   });
   t.after(() => server.close());

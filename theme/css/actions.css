@@ -15,13 +15,17 @@
 /* Nova defaults to horizontal without an orientation attribute. Its last
    slot uses rounded-r-lg!, so mirror that edge in the same cascade layer. */
 @layer utilities {
-  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]):is([dir="rtl"], [dir="rtl"] *) {
+  .fluent [data-slot="button-group"]:not([data-orientation="vertical"]) {
     & > :nth-child(1 of [data-slot]):has(~ [data-slot]) {
-      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+      border-radius: 0;
+      border-start-start-radius: var(--radius-lg);
+      border-end-start-radius: var(--radius-lg);
     }
 
     & > [data-slot] ~ :nth-last-child(1 of [data-slot]) {
-      border-radius: var(--radius-lg) 0 0 var(--radius-lg) !important;
+      border-radius: 0 !important;
+      border-start-end-radius: var(--radius-lg) !important;
+      border-end-end-radius: var(--radius-lg) !important;
     }
 
     & > [data-slot] ~ [data-slot].border {
@@ -65,17 +69,11 @@
   ) {
     /* Reveal the indicator on the leading side only. Keep collapsed labels
        clipped and leave room for Nova's 1px outline on the other edges. */
-    --nova-nav-offset: -6px;
     position: relative;
     overflow: visible;
-    clip-path: inset(-1px -1px -1px var(--nova-nav-offset));
+    clip-path: var(--nova-nav-clip);
     background-color: var(--nova-secondary-selected);
     font-weight: var(--font-weight-semibold);
-
-    /* The production CSS transform rewrites :dir() to a language test. */
-    &:is([dir="rtl"], [dir="rtl"] *) {
-      clip-path: inset(-1px var(--nova-nav-offset) -1px -1px);
-    }
 
     /* Fluent Nav starts 6px outside the row (10px padding minus 16px offset). */
     &::before {
@@ -418,13 +416,21 @@
   height: 20px;
 }
 
-.fluent [data-slot="toggle-group"][data-orientation="horizontal"]:is([dir="rtl"], [dir="rtl"] *) >
+.fluent [data-slot="toggle-group"][data-orientation="horizontal"] >
   [data-slot="toggle-group-item"][data-spacing="0"] {
-  &:first-child:not(:last-child) { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
-  &:last-child:not(:first-child) { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+  &:first-child:not(:last-child) {
+    border-radius: 0;
+    border-start-start-radius: var(--radius-lg);
+    border-end-start-radius: var(--radius-lg);
+  }
+  &:last-child:not(:first-child) {
+    border-radius: 0;
+    border-start-end-radius: var(--radius-lg);
+    border-end-end-radius: var(--radius-lg);
+  }
   &[data-variant="outline"]:not(:first-child) {
-    border-left-width: var(--stroke-thin);
-    border-right-width: 0;
+    border-inline-end-width: var(--stroke-thin);
+    border-inline-start-width: 0;
   }
 }
 
@@ -468,7 +474,7 @@
   }
 }
 
-.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset]:is([dir="rtl"], [dir="rtl"] *) {
+.fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset] {
   padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
 }
 
@@ -483,15 +489,13 @@
   &[aria-haspopup="menu"] > svg.ml-auto:last-child {
     width: 20px;
     height: 20px;
+    scale: var(--nova-arrow-scale);
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
-  &:is([dir="rtl"], [dir="rtl"] *) {
-    &:is([data-inset], .pl-7):not(.pr-8) {
-      padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
-    }
-    & > .absolute.left-1\.5 { left: auto; right: calc(var(--spacing) * 1.5); }
-    &[aria-haspopup="menu"] > svg.ml-auto:last-child { scale: -1 1; }
+  &:is([data-inset], .pl-7):not(.pr-8) {
+    padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
   }
+  & > .absolute.left-1\.5 { left: auto; inset-inline-start: calc(var(--spacing) * 1.5); }
 }
 
 @layer components {
@@ -510,12 +514,12 @@
   [data-slot="select-item"], [data-slot="combobox-item"],
   [data-slot="context-menu-checkbox-item"], [data-slot="context-menu-radio-item"],
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
-).pr-8:is([dir="rtl"], [dir="rtl"] *) {
+).pr-8 {
   /* Mirror pr-8 and right-2 in the same units as the size-4 indicator. */
   padding-inline: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8);
   &[data-inset] { padding-inline-start: calc(var(--spacing) * 7); }
 
-  & > .absolute.right-2 { right: auto; left: calc(var(--spacing) * 2); }
+  & > .absolute.right-2 { right: auto; inset-inline-end: calc(var(--spacing) * 2); }
 }
 
 .fluent [data-slot="command-item"] > .ml-auto {

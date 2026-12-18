@@ -5,7 +5,8 @@
 ### Breaking changes
 
 - Fluent styling now requires Microsoft’s FluentProvider and a complete v9 theme. Older CSS-only setups need a provider. The generated light and dark web palettes and the `--fluent-*` token aliases have been removed. Follow the [migration guide](README.md#migrating-from-pre-v1) for native replacements.
-- Choose one document owner for server rendering and body portals. Use client-rendered sections for independent widgets. Remove the earlier portal helper. Existing providers can [reuse their theme and context](README.md#reuse-an-existing-fluentprovider).
+- Replace v0.9.0’s `data-skin="fluent"` with the `fluent` class. Document and Section set it automatically. Remove the copied `PortalBoundary` helper. Choose one document owner for server rendering and body portals or client-rendered sections for independent widgets. Existing providers can [reuse their theme and context](README.md#reuse-an-existing-fluentprovider).
+- Move Alert `data-intent`, Card, field and Table `data-appearance`, and caller-set Table `data-size` to [component classes](README.md#migrating-from-pre-v1). Keep Nova’s own size and variant props and state attributes. If you tried the preview’s `data-typography`, switch to `fluent-type-*` classes. The old styling attributes have no compatibility layer.
 - Both registry items now install the providers and `theme-mode.ts` under `@components/fluent/`, resolved through `aliases.components`. The ten stylesheets and three license files stay in `styles/shadcn-ui-fluent/`. [Preview the upgrade with shadcn](README.md#upgrade-or-reinstall-a-registry-item) and [migrate earlier provider imports](README.md#move-existing-registry-providers).
 - The registry requests Fluent and Base UI dependencies. The ESM package adds named exports, types and dedicated `/document` and `/section` entry points alongside `/tailwind.css`.
 
@@ -15,8 +16,10 @@
 - Keep unmodified Base Nova components, semantic colors, [13 modifiers, 17 typography roles and 17 custom utilities](README.md#class-reference). Tailwind generates the optional utilities used by the app. Nova remains available outside Fluent scope.
 - Form columns, button widths, responsive overlays and sidebar sizing stay under [application control](README.md#layout-and-responsive-classes).
 - Choose [registry installation](README.md#install-with-the-shadcn-cli) or the [local package archive](README.md#manual-installation-from-the-archive). Review aliases and mount the chosen provider in the application entry.
+- Fluent layout, alignment and directional icons follow nested explicit writing directions. The embedded CSS example preserves qualified section selectors and rejects ambiguous animation names.
+- The package no longer pins the consumer to the workspace Node version. Packing verifies generated CSS, rebuilds providers and includes the root guide. Offline npm and pnpm checks exercise the same archive with separate runtime dependencies.
 
 ### Support limits
 
 - React 19 is the full catalog reference. React 18.3.1 has [client-side ref and composition limits](README.md#react-1831-and-refs). MessageScroller and Questionnaire require React 19. React 17 is unsupported.
-- SPFx 1.24.x is a simulated target. Verify the host supplies a supported React version. Shared pages require [coordinated CSS and one Keyborg instance](docs/embedded.md), separate root and Fluent prefixes, and application checks for literal and third-party IDs. Verify host behavior and overlay ownership in the target environment.
+- SPFx 1.24.x is a simulated target. Verify the host supplies a supported React version. Shared pages require [coordinated CSS and one Keyborg instance](docs/embedded.md), separate root and Fluent prefixes, and application checks for literal and third-party IDs. Coordinate one open modal across independent roots. Overlapping dialogs can both be hidden from assistive technology. Verify host behavior and overlay ownership in the target environment.

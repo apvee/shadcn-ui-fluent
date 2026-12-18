@@ -76,7 +76,7 @@ test("documentation matches the active class catalog", () => {
   assert.deepEqual([...typographyRoles].sort(), Object.keys(roles).sort())
   for (const role of typographyRoles) assert.equal(typographyClasses[role], "fluent-type-" + role)
   const read = path => readFileSync(new URL("../../" + path, import.meta.url),"utf8")
-  const guides = ["README.md", "theme/README.md"].map(read)
+  const guide = read("README.md")
   const css = JSON.parse(read("registry.json")).items[0].files
     .filter(({ path }) => path.endsWith(".css"))
     .map(({ path }) => read(path)).join("\n")
@@ -91,7 +91,7 @@ test("documentation matches the active class catalog", () => {
       if (entry.kind === "structural") {
         assert.equal(entry.attribute, "data-card-selection")
         assert.ok(example.includes(entry.attribute) && css.includes("[" + entry.attribute))
-        for (const guide of guides) assert.ok(guide.includes(entry.attribute))
+        assert.ok(guide.includes(entry.attribute))
         continue
       }
       assert.equal(entry.kind, "class")
@@ -105,7 +105,7 @@ test("documentation matches the active class catalog", () => {
   assert.equal(names.size, 47)
   assert.deepEqual(names, new Set([...customNames, ...native, ...Object.values(typographyClasses)]))
   for (const name of names) {
-    for (const guide of guides) assert.ok(guide.includes("`" + name + "`"), name)
+    assert.ok(guide.includes("`" + name + "`"), name)
     assert.match(css, new RegExp("(?:\\.|@utility )" + name + "(?![\\w-])"), name)
   }
   assert.deepEqual(extensions.textarea[0].values, ["fluent-field-filled-lighter","fluent-field-filled-darker"])
