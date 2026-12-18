@@ -13,6 +13,8 @@
 ### Features and retained behavior
 
 - Both providers infer light or dark mode from the theme background and accept explicit overrides. They synchronize Fluent and Base UI direction. Section supports an optional Fluent ID prefix and dedicated Base UI popup destination.
+- Component styles now read Fluent tokens directly in place of 84 private aliases. When overriding brand colors locally, use [`data-token-boundary` or a nested `FluentProvider`](README.md#tokens-and-tailwind) to keep a Button’s resting color in sync with hover and pressed colors.
+- Simplified Field and Card state rules and restored Tailwind’s palette order. Derived shades mix weighted white or black with the same 500 anchors.
 - Keep unmodified Base Nova components, semantic colors, [15 modifiers, 17 typography roles and 17 custom utilities](README.md#class-reference). Tailwind generates the optional utilities used by the app. Nova remains available outside Fluent scope.
 - Form columns, button widths, responsive overlays and sidebar sizing stay under [application control](README.md#layout-and-responsive-classes).
 - Stock fields use Fluent medium labels, compact hints and validation messages, and token-based insets for text and selection controls. The theme preserves Nova outside Fluent scopes.

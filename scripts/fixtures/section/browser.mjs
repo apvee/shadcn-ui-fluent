@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { out } from "./build.mjs";
 
 const require = createRequire(new URL("../../../playground/package.json", import.meta.url));
+const { webDarkTheme, webLightTheme } = require("@fluentui/react-components");
 const driver = require(process.env.SECTION_PLAYWRIGHT || "playwright");
 const engine = process.argv[2] || "chromium";
 const css = await readFile(join(out, "section.css"), "utf8");
@@ -89,6 +90,20 @@ async function check(first) {
       ];
     });
     assert.deepEqual(state, [true, dark ? "rtl" : "ltr", "yes", "", "flex", "128px", "48px", "16px", "14px", true, external]);
+    const [token, actual, expected] = await probe.evaluate(el => {
+      const error = document.createElement("span");
+      error.dataset.slot = "field-error";
+      const reference = document.createElement("span");
+      reference.style.color = "var(--colorPaletteRedForeground1)";
+      el.append(error, reference);
+      const colors = [getComputedStyle(el).getPropertyValue("--colorPaletteRedForeground1").trim(),
+        getComputedStyle(error).color, getComputedStyle(reference).color];
+      error.remove();
+      reference.remove();
+      return colors;
+    });
+    assert.equal(token, (dark ? webDarkTheme : webLightTheme).colorPaletteRedForeground1, selector);
+    assert.equal(actual, expected, selector);
   };
   await verify("#a > .fluent > .probe", true, false);
   await verify("#nested .probe", false, false);
@@ -130,6 +145,7 @@ async function check(first) {
     const ids = await page.locator("[id]").evaluateAll(els => els.map(el => el.id));
     assert.equal(new Set(ids).size, ids.length, JSON.stringify(ids));
     await page.evaluate(id => window["flip" + id](), id);
+    await verify("#" + id + " > .fluent > .probe", id !== "a", false);
     await verify("#popup" + id + " .probe", id !== "a", true);
     assert(await popup.evaluate(el => window.original === el));
     if (id === other) {

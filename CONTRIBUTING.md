@@ -27,7 +27,7 @@ Commit the generated files alongside their sources. Keep build output, package a
 |---|---|---|
 | Native provider references or upstream token updates | [Typed references](theme/scripts/tailwind.ts) | Inspect `pnpm --dir theme report` and check both modes with a nested provider |
 | Mode inference, document ownership, local portals or IDs | [Provider sources](theme/src/) | Run the [provider](theme/scripts/providers.test.mjs) and [mode](theme/scripts/theme-mode.test.mjs) checks, the documented Next.js dialog and the embedded browser fixture |
-| Which token supplies a semantic color, radius, shadow or private role | [Mappings](theme/scripts/tailwind.ts) | Run `pnpm build:registry` and compare the emitted CSS and both registry items |
+| Which token supplies a semantic color, radius, shadow or Tailwind utility | [Mappings](theme/scripts/tailwind.ts) | Run `pnpm build:registry` and compare the emitted CSS and both registry items |
 | Scope boundaries, CSS order within the generated file or typography emission | [CSS generator](theme/scripts/generate-theme.ts) | Check [theme tests](theme/scripts/theme.test.mjs), then `pnpm test:parity` against a production build |
 | Styles for an existing Nova part or a fixed modifier | The owning stylesheet in [theme/css](theme/css/) | Test the unchanged stock markup and the unthemed case. Verify that modifier selectors survive an empty scan |
 | A reusable visual treatment for copied controls | The relevant `@utility` block in [actions](theme/css/actions.css), [surfaces](theme/css/surfaces.css), [feedback](theme/css/feedback.css), [fields](theme/css/fields.css) or [focus](theme/css/focus.css) | Update the [example metadata](playground/src/reference/fluent-utilities.ts) and [independent consumer expectations](scripts/consumer-utilities.mjs). Test empty, isolated, combined and responsive scans |
@@ -49,10 +49,10 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 133,499 | 135,000 |
-| Minified | 107,704 | 110,000 |
-| gzip level 9 | 16,994 | 17,000 |
-| Brotli quality 11 | 14,588 | 15,000 |
+| UTF-8 source | 129,795 | 135,000 |
+| Minified | 104,393 | 110,000 |
+| gzip level 9 | 15,875 | 17,000 |
+| Brotli quality 11 | 13,747 | 15,000 |
 
 Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
 
@@ -68,7 +68,7 @@ The original provider benchmark preceded the mixed-direction CSS changes. This l
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 358,633 minified bytes, 51,046 gzip and 38,680 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing roughly 5% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 355,432 minified bytes, 49,746 gzip and 37,859 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing at least 5% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 
@@ -121,6 +121,8 @@ The layout review against `7ee0929` retired 14 slot-to-sheet associations for fi
 
 ## Theme overrides
 
-Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. If no equivalent preserves the role across custom providers, add a typed entry to `overrideTokens` in [tailwind.ts](theme/scripts/tailwind.ts). Use its `--nova-<role>` property in the override. Keep component state local. The generator binds the role to Microsoft’s native reference. Keep Nova defaults available outside the Fluent scope.
+Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. For a Fluent-specific role, use the exact reference from `@fluentui/react-theme` in the owning stylesheet, for example `var(--colorBrandBackgroundHover)`. Never assign values to Fluent’s native tokens in the distributed theme. Keep component state local and preserve Nova defaults outside Fluent scopes.
 
-Run `pnpm build:theme` and `pnpm --dir theme test`. The checks cover direct provider references, local name collisions, missing private variables and unused roles. Any necessary direct reference needs a reproducible case, an explanation beside the declaration and a test restricted to the specific file, selector, property and token.
+Keep palette entries in Tailwind’s order. Put the weighted white or black first in each `color-mix()`, followed by the family’s 500 anchor.
+
+Run `pnpm build:theme` and `pnpm --dir theme test`. Check native reads against the SDK references, including fallback values, and reject writes to provider tokens. Verify [local brand overrides](README.md#tokens-and-tailwind) with and without a boundary, inside a nested provider and in an open popup.

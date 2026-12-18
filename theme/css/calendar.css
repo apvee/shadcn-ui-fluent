@@ -14,11 +14,11 @@
     & :is(.rdp-range_start, .rdp-range_end),
     & :is(.rdp-range_start, .rdp-range_end)::after,
     & [data-range-middle="true"] {
-      background-color: var(--nova-primary-inverted-selected);
+      background-color: var(--colorBrandBackgroundInvertedSelected);
     }
 
     & [data-range-middle="true"] {
-      color: var(--nova-foreground-static);
+      color: var(--colorNeutralForeground1Static);
     }
 
     & :is([data-range-start="true"], [data-range-end="true"]) {
@@ -27,13 +27,13 @@
     }
 
     & [data-selected-single="true"] {
-      background-color: var(--nova-primary-inverted-selected);
-      color: var(--nova-foreground-static);
+      background-color: var(--colorBrandBackgroundInvertedSelected);
+      color: var(--colorNeutralForeground1Static);
 
       &::after {
         position: absolute;
         inset: 0;
-        border: var(--stroke-thin) solid var(--nova-primary-border);
+        border: var(--stroke-thin) solid var(--colorBrandStroke1);
         border-radius: inherit;
         content: "";
         pointer-events: none;
@@ -77,7 +77,7 @@
       }
 
       &:is([data-selected-single="true"], [data-range-middle="true"]) > span {
-        color: var(--nova-foreground-static);
+        color: var(--colorNeutralForeground1Static);
       }
 
       &:is([data-range-start="true"], [data-range-end="true"]) > span {

@@ -40,7 +40,7 @@ Append these queries to the Playground URL. See the [class reference](../README.
 | `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. Check that the corners match a default Button. |
 | `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
 | `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |
-| `?component=card` | Compare Filled, Filled alternative, Outline and Subtle. Follow a link, select a checkbox and compare disabled cards. |
+| `?component=card` | Compare Filled, Filled alternative, Outline and Subtle. Check hover and pressed states on a linked card, toggle a checkbox and compare disabled cards. |
 | `?component=input`, `?component=combobox`, `?component=select`, `?component=native-select` | Compare all four appearances. Press Tab to check keyboard focus and inspect invalid and disabled states. In Input and Textarea, try editing a read-only value. |
 | `?component=textarea`, `?component=input-group` | Underline applies to single-line fields only. Try the Reset button in a textarea group. |
 | `?component=table`, `?component=data-table` | Try all densities in Fluent, enable Card and select rows. Check that pagination and filters stay outside the card. |
@@ -146,7 +146,7 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 - List each card in [Gallery order](src/demos/preview/cards.ts) with its path under `src/demos/`. The importer refreshes `preview/cards/` entries and leaves `local/cards/` untouched. Remove the source file when retiring a card.
 - A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
-The [theme package](../theme/) maps native provider references to semantic roles and Tailwind utilities. [Playground themes](src/providerThemes.ts) supply the Web, Teams, Office and custom palettes.
+The [theme package](../theme/) maps native provider references to semantic roles and Tailwind utilities. Component styles also read Fluent tokens directly for states such as Button hover and press. [Playground themes](src/providerThemes.ts) supply the Web, Teams, Office and custom palettes.
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
 
@@ -197,4 +197,4 @@ Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack 
 
 In **Carousel → Plugin**, activate Next with the keyboard at 320, 390 and 768 px. Verify that Previous is visible and receives focus. In **Dialog → Chat Settings**, confirm that Close and all four General selectors stay inside the viewport.
 
-In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Both primary buttons should update, the note and focus should remain intact and Escape should return focus to the trigger.
+In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Check both primary buttons at rest, on hover and when pressed. The dialog should follow the theme of its portal destination. Verify that the note and focus stay intact and Escape returns focus to the trigger.

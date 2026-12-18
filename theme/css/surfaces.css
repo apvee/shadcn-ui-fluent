@@ -42,7 +42,7 @@
 
   &.fluent-card-outline {
     position: relative;
-    background-color: var(--nova-transparent);
+    background-color: var(--colorTransparentBackground);
   }
 
   &:is(.fluent-card-outline, :has([data-card-selection]:checked, [data-card-selection]:disabled))::after {
@@ -55,36 +55,36 @@
   }
 
   &.fluent-card-subtle {
-    background-color: var(--nova-subtle);
+    background-color: var(--colorSubtleBackground);
   }
 
   &:where(a[href] > *, :has([data-card-selection]:enabled)) {
-    --nova-card-hover: var(--nova-background-hover);
-    --nova-card-pressed: var(--nova-background-pressed);
-    --nova-card-hover-text: var(--nova-foreground-hover);
+    --nova-card-hover: var(--colorNeutralBackground1Hover);
+    --nova-card-pressed: var(--colorNeutralBackground1Pressed);
+    --nova-card-hover-text: var(--colorNeutralForeground1Hover);
 
     &.fluent-card-filled-alternative {
-      --nova-card-hover: var(--nova-secondary-hover);
-      --nova-card-pressed: var(--nova-secondary-pressed);
-      --nova-card-hover-text: var(--nova-subdued-foreground-hover);
+      --nova-card-hover: var(--colorNeutralBackground2Hover);
+      --nova-card-pressed: var(--colorNeutralBackground2Pressed);
+      --nova-card-hover-text: var(--colorNeutralForeground2Hover);
     }
 
     &.fluent-card-outline {
-      --nova-card-hover: var(--nova-transparent-hover);
-      --nova-card-pressed: var(--nova-transparent-pressed);
+      --nova-card-hover: var(--colorTransparentBackgroundHover);
+      --nova-card-pressed: var(--colorTransparentBackgroundPressed);
 
       &:is(a:hover > *)::after {
-        border-color: var(--nova-border-hover);
+        border-color: var(--colorNeutralStroke1Hover);
       }
 
       &:is(a:active > *)::after {
-        border-color: var(--nova-border-pressed);
+        border-color: var(--colorNeutralStroke1Pressed);
       }
     }
 
     &.fluent-card-subtle {
       --nova-card-hover: var(--accent);
-      --nova-card-pressed: var(--nova-subtle-pressed);
+      --nova-card-pressed: var(--colorSubtleBackgroundPressed);
     }
 
     &:is(a:hover > *, :hover:has([data-card-selection]:enabled)) {
@@ -98,45 +98,33 @@
   }
 
   &:has([data-card-selection]:enabled:checked) {
-    --nova-card-selected: var(--nova-background-selected);
-    --nova-card-selected-text: var(--nova-foreground-selected);
-    background-color: var(--nova-card-selected);
-
-    &.fluent-card-filled-alternative {
-      --nova-card-selected: var(--nova-secondary-selected);
-      --nova-card-selected-text: var(--nova-subdued-foreground-selected);
+    background-color: var(--colorNeutralBackground1Selected);
+    &:hover { color: var(--colorNeutralForeground1Selected); }
+    &:where(.fluent-card-filled-alternative) {
+      background-color: var(--colorNeutralBackground2Selected);
+      &:hover { color: var(--colorNeutralForeground2Selected); }
     }
-
-    &.fluent-card-outline {
-      --nova-card-selected: var(--nova-transparent-selected);
-    }
-
-    &.fluent-card-subtle {
-      --nova-card-selected: var(--nova-subtle-selected);
-    }
-
-    &:hover {
-      color: var(--nova-card-selected-text);
-    }
+    &:where(.fluent-card-outline) { background-color: var(--colorTransparentBackgroundSelected); }
+    &:where(.fluent-card-subtle) { background-color: var(--colorSubtleBackgroundSelected); }
 
     &::after {
-      border-color: var(--nova-border-selected);
+      border-color: var(--colorNeutralStroke1Selected);
       @media (forced-colors: active) { border: var(--stroke-thick) solid Highlight; }
     }
   }
 
   &:has([data-card-selection]:disabled) {
     cursor: not-allowed;
-    color: var(--nova-disabled-foreground);
-    background-color: var(--nova-disabled);
+    color: var(--colorNeutralForegroundDisabled);
+    background-color: var(--colorNeutralBackgroundDisabled);
     box-shadow: var(--nova-shadow-xs);
 
     &::after {
-      border-color: var(--nova-disabled-border);
+      border-color: var(--colorNeutralStrokeDisabled);
     }
 
     &.fluent-card-outline {
-      background-color: var(--nova-transparent);
+      background-color: var(--colorTransparentBackground);
       box-shadow: none;
     }
   }
@@ -160,12 +148,12 @@
   [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"],
   [data-slot="drawer-overlay"], [data-slot="sheet-overlay"]
 ) {
-  background-color: var(--nova-overlay);
+  background-color: var(--colorBackgroundOverlay);
   backdrop-filter: none;
 
   /* Base UI marks the nested viewport or popup, not the adjacent backdrop. */
   &:has(+ [data-nested]) {
-    background-color: var(--nova-transparent);
+    background-color: var(--colorTransparentBackground);
   }
 }
 
@@ -266,7 +254,7 @@
     [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
     [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="tooltip-content"]
   ) {
-    border: var(--stroke-thin) solid var(--nova-transparent-border);
+    border: var(--stroke-thin) solid var(--colorTransparentStroke);
   }
 
   .fluent :is([data-slot="popover-content"], [data-slot="hover-card-content"]) {
@@ -346,21 +334,21 @@
 }
 
 .fluent [data-slot="avatar"][data-size="sm"] > [data-slot="avatar-fallback"][class~="group-data-[size=sm]/avatar:text-xs"] {
-  font-size: var(--nova-caption-small);
+  font-size: var(--fontSizeBase100);
 }
 
 .fluent :is(
   [data-slot="field-description"], [data-slot="empty-description"], [data-slot="item-description"]
 )[class~="[&>a:hover]:text-primary"] > a[href]:not([aria-disabled="true"], [class*="text-"]) {
-  color: var(--nova-link);
+  color: var(--colorBrandForegroundLink);
 
-  &:hover { color: var(--nova-link-hover); }
+  &:hover { color: var(--colorBrandForegroundLinkHover); }
   &:active { color: var(--foreground); }
 }
 
 .fluent [data-slot="item"].focus-visible\:ring-\[3px\]:focus-visible {
   box-shadow: none;
-  outline: var(--stroke-thick) solid var(--nova-focus-outline);
+  outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
   outline-offset: var(--stroke-thin);
 }
 
@@ -371,11 +359,11 @@
   }
 
   &.text-muted-foreground {
-    color: var(--nova-subdued-foreground);
+    color: var(--colorNeutralForeground2);
   }
 
   &::before, &::after {
-    background-color: var(--nova-border-subtle);
+    background-color: var(--colorNeutralStroke2);
     @media (forced-colors: active) { background-color: CanvasText; }
     margin-inline: 0;
   }
@@ -446,24 +434,24 @@
 
 @utility fluent-surface-inverted {
   :where(.fluent) & {
-    background-color: var(--nova-inverted);
-    color: var(--nova-inverted-foreground);
+    background-color: var(--colorNeutralBackgroundInverted);
+    color: var(--colorNeutralForegroundInverted2);
   }
 }
 
 @utility fluent-surface-brand-subtle {
   :where(.fluent) & {
-    background-color: var(--nova-primary-subtle);
+    background-color: var(--colorBrandBackground2);
     color: var(--foreground);
   }
 }
 
 @utility fluent-foreground-brand {
-  :where(.fluent) & { color: var(--nova-brand-foreground); }
+  :where(.fluent) & { color: var(--colorCompoundBrandForeground1); }
 }
 
 @utility fluent-border-subtle {
-  :where(.fluent) & { border-color: var(--nova-border-subtle); }
+  :where(.fluent) & { border-color: var(--colorNeutralStroke2); }
 }
 
 @utility fluent-border-interactive {
@@ -471,14 +459,14 @@
     border-color: var(--border);
 
     &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
-      border-color: var(--nova-border-selected);
+      border-color: var(--colorNeutralStroke1Selected);
     }
     @media (hover: hover) {
-      &:where(:hover) { border-color: var(--nova-border-hover); }
+      &:where(:hover) { border-color: var(--colorNeutralStroke1Hover); }
     }
-    &:where(:active:is(:hover, :focus-visible)) { border-color: var(--nova-border-pressed); }
+    &:where(:active:is(:hover, :focus-visible)) { border-color: var(--colorNeutralStroke1Pressed); }
     &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-      border-color: var(--nova-disabled-border);
+      border-color: var(--colorNeutralStrokeDisabled);
     }
   }
 }

@@ -27,16 +27,16 @@
 
     &[data-active]:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
       &:hover::after {
-        background-color: var(--nova-ring-hover);
+        background-color: var(--colorCompoundBrandStrokeHover);
       }
 
       &:active::after {
-        background-color: var(--nova-ring-pressed);
+        background-color: var(--colorCompoundBrandStrokePressed);
       }
     }
 
     &:where(:disabled, [aria-disabled="true"], [data-disabled])::after {
-      background-color: var(--nova-disabled-foreground);
+      background-color: var(--colorNeutralForegroundDisabled);
     }
   }
 
@@ -73,28 +73,28 @@
 @media (forced-colors: none) {
   .fluent :is([data-slot="navigation-menu-link"], [data-slot="navigation-menu-trigger"], [data-slot="menubar-trigger"]):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
     &:is([aria-current="page"], [aria-expanded="true"], [data-popup-open], [data-open]) {
-      background-color: var(--nova-secondary-selected);
+      background-color: var(--colorNeutralBackground2Selected);
     }
 
     &:hover {
-      background-color: var(--nova-navigation-hover);
+      background-color: var(--colorNeutralBackground4Hover);
     }
 
     &:active {
-      background-color: var(--nova-navigation-pressed);
+      background-color: var(--colorNeutralBackground4Pressed);
     }
   }
 
   /* Nova's default outline arrows take the Fluent CarouselButton subtle appearance. */
   .fluent :is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border {
-    border-radius: var(--nova-radius-control);
+    border-radius: var(--borderRadiusMedium);
 
     &:not(:disabled, [aria-disabled="true"], :hover, :active) {
-      background-color: var(--nova-background-alpha);
+      background-color: var(--colorNeutralBackgroundAlpha);
     }
 
     &:not(:focus-visible) {
-      border-color: var(--nova-transparent-border);
+      border-color: var(--colorTransparentStroke);
     }
   }
 }
@@ -102,15 +102,15 @@
 .fluent [data-slot="tabs-trigger"] {
   &.text-foreground\/60 {
     color: var(--muted-foreground);
-    &:hover { color: var(--nova-subdued-foreground-hover); }
-    &:active { color: var(--nova-subdued-foreground-pressed); }
+    &:hover { color: var(--colorNeutralForeground2Hover); }
+    &:active { color: var(--colorNeutralForeground2Pressed); }
     &[data-active] {
       color: var(--foreground);
-      &:hover { color: var(--nova-foreground-hover); }
-      &:active { color: var(--nova-foreground-pressed); }
+      &:hover { color: var(--colorNeutralForeground1Hover); }
+      &:active { color: var(--colorNeutralForeground1Pressed); }
     }
     &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
-      color: var(--nova-disabled-foreground);
+      color: var(--colorNeutralForegroundDisabled);
       opacity: 1;
     }
   }
@@ -125,15 +125,15 @@
 .fluent [data-slot="tabs-list"][data-variant="line"] {
   & > [data-slot="tabs-trigger"]::after {
     inset: auto var(--space-x-xs) 0;
-    height: var(--nova-stroke-thicker);
-    border-radius: var(--nova-radius-circular);
+    height: var(--strokeWidthThicker);
+    border-radius: var(--borderRadiusCircular);
   }
 
   &[data-orientation="vertical"] > [data-slot="tabs-trigger"]::after {
     inset: var(--space-y-xs) auto;
     inset-inline-start: 0;
     height: auto;
-    width: var(--nova-stroke-thicker);
+    width: var(--strokeWidthThicker);
   }
 }
 
@@ -142,7 +142,7 @@
   &.text-left { text-align: var(--nova-text-left); }
   &.hover\:underline:hover { text-decoration: none; }
   &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
-    color: var(--nova-disabled-foreground);
+    color: var(--colorNeutralForegroundDisabled);
     opacity: 1;
   }
   & > [data-slot="accordion-trigger-icon"] {
@@ -164,9 +164,9 @@
 .fluent [data-slot="breadcrumb-page"].font-normal { font-weight: var(--font-weight-semibold); }
 
 .fluent [data-slot="breadcrumb-link"].hover\:text-foreground {
-  color: var(--nova-subdued-foreground);
-  &:hover { color: var(--nova-subdued-foreground-hover); }
-  &:active { color: var(--nova-subdued-foreground-pressed); }
+  color: var(--colorNeutralForeground2);
+  &:hover { color: var(--colorNeutralForeground2Hover); }
+  &:active { color: var(--colorNeutralForeground2Pressed); }
 }
 
 /* Match Nova's default divider utility so a custom separator can opt out. */

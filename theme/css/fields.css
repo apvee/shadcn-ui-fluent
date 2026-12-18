@@ -123,14 +123,14 @@
     [data-slot="field"][data-disabled]:not([data-disabled="false"]) *,
     .peer:disabled ~ *
   ) {
-    color: var(--nova-disabled-foreground);
+    color: var(--colorNeutralForegroundDisabled);
     opacity: 1;
   }
 
   /* Fluent Field and Input use palette red for validation, independently of status colors. */
   & [data-slot="questionnaire-error"],
   & [data-slot="field-error"] {
-    color: var(--nova-invalid-foreground);
+    color: var(--colorPaletteRedForeground1);
   }
 }
 
@@ -166,7 +166,7 @@
   & [data-slot="select-trigger"]:is(:disabled, [data-disabled]) > svg.pointer-events-none:last-child,
   & [data-slot="input-group"]:has(> :is(input, textarea):disabled) > [data-slot="input-group-addon"] {
     opacity: 1;
-    color: var(--nova-disabled-foreground);
+    color: var(--colorNeutralForegroundDisabled);
   }
 }
 
@@ -198,19 +198,17 @@
   --nova-field-stroke: var(--border);
   --nova-field-stroke-bottom: var(--input);
   --nova-field-surface: var(--background);
-  --nova-field-ink: var(--foreground);
-  --nova-field-placeholder: var(--nova-placeholder);
+  --nova-field-placeholder: var(--colorNeutralForeground4);
   --nova-field-ring: var(--ring);
   --nova-field-focus-shadow: 0 0 0 var(--nova-focus-width) var(--nova-field-ring);
   --nova-field-line-width: 0%;
-  --nova-field-line-duration: var(--nova-duration-ultra-fast);
-  --nova-field-line-easing: var(--ease-in);
+  --nova-field-transition: var(--durationUltraFast) var(--ease-in);
   --tw-ring-shadow: 0 0 transparent;
   --tw-ring-offset-shadow: 0 0 transparent;
   background-color: var(--nova-field-surface);
   border-color: var(--nova-field-stroke);
   border-bottom-color: var(--nova-field-stroke-bottom);
-  color: var(--nova-field-ink);
+  color: var(--foreground);
   box-shadow: none;
 
   &::placeholder,
@@ -220,12 +218,12 @@
   }
 
   &:where(:hover) {
-    --nova-field-stroke: var(--nova-border-hover);
-    --nova-field-stroke-bottom: var(--nova-input-hover);
+    --nova-field-stroke: var(--colorNeutralStroke1Hover);
+    --nova-field-stroke-bottom: var(--colorNeutralStrokeAccessibleHover);
   }
 
   &:where([data-slot="select-trigger"][data-placeholder]) {
-    --nova-field-ink: var(--nova-field-placeholder);
+    color: var(--nova-field-placeholder);
   }
 
   &:where(
@@ -236,11 +234,10 @@
     [data-slot="combobox-chips"]:has(> [data-slot="combobox-chip-input"]:focus),
     [data-slot="input-otp-slot"][data-active="true"]
   ) {
-    --nova-field-stroke: var(--nova-border-pressed);
-    --nova-field-stroke-bottom: var(--nova-input-pressed);
+    --nova-field-stroke: var(--colorNeutralStroke1Pressed);
+    --nova-field-stroke-bottom: var(--colorNeutralStrokeAccessiblePressed);
     --nova-field-line-width: 100%;
-    --nova-field-line-duration: var(--duration-normal);
-    --nova-field-line-easing: var(--ease-out);
+    --nova-field-transition: var(--duration-normal) var(--ease-out);
     --tw-ring-color: var(--nova-field-ring);
     --tw-ring-shadow: var(--nova-field-focus-shadow);
     box-shadow: var(--nova-field-focus-shadow);
@@ -262,7 +259,7 @@
     ):where(
       :not([data-slot="textarea"], [data-slot="input-group"]:has(> textarea))
     ) {
-      --nova-field-surface: var(--nova-transparent);
+      --nova-field-surface: var(--colorTransparentBackground);
       --nova-field-bottom-height: var(--stroke-thin);
       border-radius: 0;
       border-top-color: transparent;
@@ -282,11 +279,11 @@
         :is(.fluent-field-filled-lighter, .fluent-field-filled-darker),
         [data-slot="native-select-wrapper"]:is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > [data-slot="native-select"]
       ) {
-        --nova-field-stroke: var(--nova-transparent-border);
+        --nova-field-stroke: var(--colorTransparentStroke);
         --nova-field-stroke-bottom: var(--nova-field-stroke);
 
         &:where(:hover, :focus-within, [aria-expanded="true"]) {
-          --nova-field-stroke: var(--nova-transparent-border-interactive);
+          --nova-field-stroke: var(--colorTransparentStrokeInteractive);
         }
       }
     }
@@ -296,9 +293,9 @@
     [aria-invalid="true"], :has(> :is(input, textarea)[aria-invalid="true"]),
     .cn-input-otp:has([data-slot="input-otp"][aria-invalid="true"]) [data-slot="input-otp-slot"]
   ) {
-    --nova-field-stroke: var(--nova-invalid-border);
+    --nova-field-stroke: var(--colorPaletteRedBorder2);
     --nova-field-stroke-bottom: var(--nova-field-stroke);
-    --nova-field-ring: var(--nova-invalid-border);
+    --nova-field-ring: var(--colorPaletteRedBorder2);
   }
 
   &:where(
@@ -306,11 +303,11 @@
     :has(> :is(input, textarea):disabled),
     .cn-input-otp:has([data-slot="input-otp"]:disabled) [data-slot="input-otp-slot"]
   ) {
-    --nova-field-stroke: var(--nova-disabled-border);
+    --nova-field-stroke: var(--colorNeutralStrokeDisabled);
     --nova-field-stroke-bottom: var(--nova-field-stroke);
-    --nova-field-ink: var(--nova-disabled-foreground);
-    --nova-field-placeholder: var(--nova-field-ink);
-    background-color: var(--nova-transparent);
+    color: var(--colorNeutralForegroundDisabled);
+    --nova-field-placeholder: var(--colorNeutralForegroundDisabled);
+    background-color: var(--colorTransparentBackground);
     opacity: 1;
   }
 
@@ -337,7 +334,7 @@
         100% 100%,
         100% var(--nova-field-bottom-height, max(var(--radius-lg), var(--stroke-thin)));
       transition:
-        background-size var(--nova-field-line-duration) var(--nova-field-line-easing),
+        background-size var(--nova-field-transition),
         background-color var(--duration-normal),
         border-color var(--duration-normal);
 
@@ -365,19 +362,19 @@
   border-color: var(--border);
 
   &:where(:hover) {
-    border-color: var(--nova-border-hover);
+    border-color: var(--colorNeutralStroke1Hover);
   }
 
   &:where(:has(> input:focus-visible)) {
-    border-color: var(--nova-border-pressed);
+    border-color: var(--colorNeutralStroke1Pressed);
   }
 
   &:where([data-invalid]:not([data-invalid="false"]), :has(> input[aria-invalid="true"])) {
-    border-color: var(--nova-invalid-border);
+    border-color: var(--colorPaletteRedBorder2);
   }
 
   &:where([data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
-    border-color: var(--nova-disabled-border);
+    border-color: var(--colorNeutralStrokeDisabled);
   }
 }
 
@@ -385,31 +382,31 @@
 .fluent :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="questionnaire-choice"], [data-slot="switch"]) {
   --nova-choice-border: var(--input);
   --nova-choice-ink: var(--input);
-  --nova-choice-fill: var(--nova-transparent);
-  --nova-choice-brand: var(--nova-brand-active);
+  --nova-choice-fill: var(--colorTransparentBackground);
+  --nova-choice-brand: var(--colorCompoundBrandBackground);
   --nova-choice-stroke: var(--ring);
-  --nova-choice-dot: var(--nova-brand-foreground);
+  --nova-choice-dot: var(--colorCompoundBrandForeground1);
 
   &:where(:hover) {
-    --nova-choice-border: var(--nova-input-hover);
-    --nova-choice-ink: var(--nova-input-hover);
-    --nova-choice-brand: var(--nova-brand-active-hover);
-    --nova-choice-stroke: var(--nova-ring-hover);
-    --nova-choice-dot: var(--nova-brand-foreground-hover);
+    --nova-choice-border: var(--colorNeutralStrokeAccessibleHover);
+    --nova-choice-ink: var(--colorNeutralStrokeAccessibleHover);
+    --nova-choice-brand: var(--colorCompoundBrandBackgroundHover);
+    --nova-choice-stroke: var(--colorCompoundBrandStrokeHover);
+    --nova-choice-dot: var(--colorCompoundBrandForeground1Hover);
   }
 
   &:where(:active) {
-    --nova-choice-border: var(--nova-input-pressed);
-    --nova-choice-ink: var(--nova-input-pressed);
-    --nova-choice-brand: var(--nova-brand-active-pressed);
-    --nova-choice-stroke: var(--nova-ring-pressed);
-    --nova-choice-dot: var(--nova-brand-foreground-pressed);
+    --nova-choice-border: var(--colorNeutralStrokeAccessiblePressed);
+    --nova-choice-ink: var(--colorNeutralStrokeAccessiblePressed);
+    --nova-choice-brand: var(--colorCompoundBrandBackgroundPressed);
+    --nova-choice-stroke: var(--colorCompoundBrandStrokePressed);
+    --nova-choice-dot: var(--colorCompoundBrandForeground1Pressed);
   }
 
   &:where([data-checked]:not([data-checked="false"])) {
     --nova-choice-fill: var(--nova-choice-brand);
     --nova-choice-border: var(--nova-choice-brand);
-    --nova-choice-ink: var(--nova-on-brand);
+    --nova-choice-ink: var(--colorNeutralForegroundInverted);
   }
 
   &:where(
@@ -417,27 +414,27 @@
     [data-slot="radio-group-item"][data-checked],
     [data-type="radio"][data-checked]:not([data-checked="false"])
   ) {
-    --nova-choice-fill: var(--nova-transparent);
+    --nova-choice-fill: var(--colorTransparentBackground);
     --nova-choice-border: var(--nova-choice-stroke);
     --nova-choice-ink: var(--nova-choice-dot);
   }
 
   &:where([aria-invalid="true"], [data-invalid]:not([data-invalid="false"])) {
-    --nova-choice-border: var(--nova-invalid-border);
+    --nova-choice-border: var(--colorPaletteRedBorder2);
   }
 
   &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]), :has(> input:disabled)) {
     opacity: 1;
-    --nova-choice-border: var(--nova-disabled-border);
-    --nova-choice-ink: var(--nova-disabled-foreground);
-    --nova-choice-fill: var(--nova-transparent);
+    --nova-choice-border: var(--colorNeutralStrokeDisabled);
+    --nova-choice-ink: var(--colorNeutralForegroundDisabled);
+    --nova-choice-fill: var(--colorTransparentBackground);
 
     &:where([data-slot="switch"][data-checked]) {
-      --nova-choice-fill: var(--nova-disabled);
+      --nova-choice-fill: var(--colorNeutralBackgroundDisabled);
     }
     &:where([data-slot="questionnaire-choice"]),
     & > [data-slot="questionnaire-choice-label"] [data-slot="questionnaire-choice-description"] {
-      color: var(--nova-disabled-foreground);
+      color: var(--colorNeutralForegroundDisabled);
     }
   }
 
@@ -539,20 +536,20 @@
 }
 
 .fluent [data-slot="slider"] {
-  --nova-slider-color: var(--nova-brand-active);
+  --nova-slider-color: var(--colorCompoundBrandBackground);
   /* Background6 keeps the filled segment distinct on dark surfaces, where
      the reference NeutralStrokeAccessible rail approaches the brand color. */
-  --nova-slider-rail: var(--nova-track);
+  --nova-slider-rail: var(--colorNeutralBackground6);
 
   &:hover {
-    --nova-slider-color: var(--nova-brand-active-hover);
+    --nova-slider-color: var(--colorCompoundBrandBackgroundHover);
   }
   &:is(:active, [data-dragging]) {
-    --nova-slider-color: var(--nova-brand-active-pressed);
+    --nova-slider-color: var(--colorCompoundBrandBackgroundPressed);
   }
   &:is([data-disabled], [aria-disabled="true"]) {
-    --nova-slider-color: var(--nova-disabled-foreground);
-    --nova-slider-rail: var(--nova-disabled);
+    --nova-slider-color: var(--colorNeutralForegroundDisabled);
+    --nova-slider-rail: var(--colorNeutralBackgroundDisabled);
     & > [data-disabled] { opacity: 1; }
   }
 
@@ -595,5 +592,5 @@
 }
 
 @utility fluent-foreground-invalid {
-  :where(.fluent) & { color: var(--nova-invalid-foreground); }
+  :where(.fluent) & { color: var(--colorPaletteRedForeground1); }
 }

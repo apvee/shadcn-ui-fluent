@@ -47,7 +47,7 @@
 
 .fluent .group\/button {
   transition-property: background, border, color;
-  transition-duration: var(--nova-duration-faster);
+  transition-duration: var(--durationFaster);
   transition-timing-function: var(--default-transition-timing-function);
 
   &.active\:not-aria-\[haspopup\]\:translate-y-px:active:not([aria-haspopup]) {
@@ -88,18 +88,18 @@
   [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
   [data-sidebar="menu-action"], [data-sidebar="group-action"]
 ) {
-  color: var(--nova-subdued-foreground);
-  --nova-action-hover: var(--nova-secondary-hover);
-  --nova-action-pressed: var(--nova-secondary-pressed);
-  --nova-action-hover-text: var(--nova-subdued-foreground-hover);
-  --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+  color: var(--colorNeutralForeground2);
+  --nova-action-hover: var(--colorNeutralBackground2Hover);
+  --nova-action-pressed: var(--colorNeutralBackground2Pressed);
+  --nova-action-hover-text: var(--colorNeutralForeground2Hover);
+  --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
   transition-property: background-color, color, width, height, padding, transform, rotate;
-  transition-duration: var(--nova-duration-faster);
-  transition-timing-function: var(--nova-ease-linear);
+  transition-duration: var(--durationFaster);
+  transition-timing-function: var(--curveLinear);
 
   &:where([data-sidebar="menu-action"], [data-sidebar="group-action"]) {
     --nova-action-hover: var(--accent);
-    --nova-action-pressed: var(--nova-subtle-pressed);
+    --nova-action-pressed: var(--colorSubtleBackgroundPressed);
   }
 
   @layer components {
@@ -119,7 +119,7 @@
     position: relative;
     overflow: visible;
     clip-path: var(--nova-nav-clip);
-    background-color: var(--nova-secondary-selected);
+    background-color: var(--colorNeutralBackground2Selected);
     font-weight: var(--font-weight-semibold);
 
     /* Fluent Nav starts 6px outside the row (10px padding minus 16px offset). */
@@ -131,31 +131,31 @@
       margin-block: auto;
       inline-size: 4px;
       block-size: 20px;
-      border-radius: var(--nova-radius-circular);
-      background-color: var(--nova-brand-foreground);
+      border-radius: var(--borderRadiusCircular);
+      background-color: var(--colorCompoundBrandForeground1);
       pointer-events: none;
     }
 
     & > svg:first-child:not(.ml-auto, .ms-auto) {
-      color: var(--nova-subdued-foreground-brand-selected);
+      color: var(--colorNeutralForeground2BrandSelected);
     }
   }
 
   /* Base UI opens menus on pointer-down. Tooltips also set data-popup-open. */
   &:where([aria-haspopup="menu"][data-popup-open]) {
-    background-color: var(--nova-subtle-selected);
+    background-color: var(--colorSubtleBackgroundSelected);
     --nova-action-hover: var(--nova-action-pressed);
     --nova-action-hover-text: var(--nova-action-pressed-text);
   }
 
   &:focus-visible {
     --tw-ring-shadow: 0 0 transparent;
-    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
     outline-offset: calc(-1 * var(--stroke-thick));
   }
 
   &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-    color: var(--nova-disabled-foreground);
+    color: var(--colorNeutralForegroundDisabled);
     background-color: transparent;
     opacity: 1;
 
@@ -186,21 +186,21 @@
       color: var(--foreground);
 
       &:where(.group\/button[aria-expanded="true"], [aria-pressed="true"]) {
-        --nova-action-stroke: var(--nova-border-selected);
-        background-color: var(--nova-background-selected);
-        color: var(--nova-foreground-selected);
+        --nova-action-stroke: var(--colorNeutralStroke1Selected);
+        background-color: var(--colorNeutralBackground1Selected);
+        color: var(--colorNeutralForeground1Selected);
       }
 
       &:hover {
-        --nova-action-stroke: var(--nova-border-hover);
-        background-color: var(--nova-background-hover);
-        color: var(--nova-foreground-hover);
+        --nova-action-stroke: var(--colorNeutralStroke1Hover);
+        background-color: var(--colorNeutralBackground1Hover);
+        color: var(--colorNeutralForeground1Hover);
       }
 
       &:active:is(:hover, :focus-visible) {
-        --nova-action-stroke: var(--nova-border-pressed);
-        background-color: var(--nova-background-pressed);
-        color: var(--nova-foreground-pressed);
+        --nova-action-stroke: var(--colorNeutralStroke1Pressed);
+        background-color: var(--colorNeutralBackground1Pressed);
+        color: var(--colorNeutralForeground1Pressed);
       }
 
       &:where(:not(:focus-visible, [aria-invalid="true"])) {
@@ -209,9 +209,9 @@
     }
 
     &:where(:disabled, [aria-disabled="true"], [data-disabled]) {
-      background-color: var(--nova-disabled);
-      color: var(--nova-disabled-foreground);
-      border-color: var(--nova-disabled-border);
+      background-color: var(--colorNeutralBackgroundDisabled);
+      color: var(--colorNeutralForegroundDisabled);
+      border-color: var(--colorNeutralStrokeDisabled);
       opacity: 1;
     }
   }
@@ -220,7 +220,7 @@
   .fluent :where(.group\/button, [data-slot="badge"]):where(.bg-destructive\/10.text-destructive):where(
     :not(:disabled, [aria-disabled="true"], [data-disabled])
   ) {
-    color: var(--nova-danger-foreground-strong);
+    color: var(--colorStatusDangerForeground2);
   }
 
   /* The pinned Nova variants identify themselves through their utility classes.
@@ -229,44 +229,44 @@
     .group\/button:where(.bg-primary, .aria-expanded\:bg-muted, .bg-destructive\/10, .hover\:underline),
     .bg-transparent:where([data-slot="toggle"], [data-slot="toggle-group-item"]):where(:not(.border-input))
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
-    --nova-action-hover: var(--nova-primary-hover);
-    --nova-action-pressed: var(--nova-primary-pressed);
+    --nova-action-hover: var(--colorBrandBackgroundHover);
+    --nova-action-pressed: var(--colorBrandBackgroundPressed);
     --nova-action-hover-text: var(--primary-foreground);
     --nova-action-pressed-text: var(--primary-foreground);
 
     &:is(.aria-expanded\:bg-muted, [data-slot="toggle"], [data-slot="toggle-group-item"]) {
-      --nova-action-rest: var(--nova-subtle);
-      --nova-action-rest-text: var(--nova-subdued-foreground);
-      --nova-action-expanded: var(--nova-subtle-selected);
+      --nova-action-rest: var(--colorSubtleBackground);
+      --nova-action-rest-text: var(--colorNeutralForeground2);
+      --nova-action-expanded: var(--colorSubtleBackgroundSelected);
       --nova-action-hover: var(--accent);
-      --nova-action-pressed: var(--nova-subtle-pressed);
-      --nova-action-hover-text: var(--nova-subdued-foreground-hover);
-      --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+      --nova-action-pressed: var(--colorSubtleBackgroundPressed);
+      --nova-action-hover-text: var(--colorNeutralForeground2Hover);
+      --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
     }
 
     &.aria-expanded\:bg-muted.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
-      --nova-action-rest: var(--nova-transparent);
+      --nova-action-rest: var(--colorTransparentBackground);
       --nova-action-rest-text: var(--foreground);
-      --nova-action-expanded: var(--nova-transparent-selected);
-      --nova-action-hover: var(--nova-transparent-hover);
-      --nova-action-pressed: var(--nova-transparent-pressed);
-      --nova-action-hover-text: var(--nova-foreground-hover);
-      --nova-action-pressed-text: var(--nova-foreground-pressed);
+      --nova-action-expanded: var(--colorTransparentBackgroundSelected);
+      --nova-action-hover: var(--colorTransparentBackgroundHover);
+      --nova-action-pressed: var(--colorTransparentBackgroundPressed);
+      --nova-action-hover-text: var(--colorNeutralForeground1Hover);
+      --nova-action-pressed-text: var(--colorNeutralForeground1Pressed);
     }
 
     &.bg-destructive\/10 {
-      --nova-action-hover: var(--nova-danger);
-      --nova-action-pressed: var(--nova-danger-pressed);
-      --nova-action-hover-text: var(--nova-danger-foreground);
-      --nova-action-pressed-text: var(--nova-danger-foreground-strong);
+      --nova-action-hover: var(--colorStatusDangerBackground1);
+      --nova-action-pressed: var(--colorStatusDangerBackground2);
+      --nova-action-hover-text: var(--colorStatusDangerForeground1);
+      --nova-action-pressed-text: var(--colorStatusDangerForeground2);
     }
 
     &.hover\:underline {
-      --nova-action-rest: var(--nova-transparent);
-      --nova-action-rest-text: var(--nova-link);
-      --nova-action-hover: var(--nova-transparent);
-      --nova-action-pressed: var(--nova-transparent);
-      --nova-action-hover-text: var(--nova-link-hover);
+      --nova-action-rest: var(--colorTransparentBackground);
+      --nova-action-rest-text: var(--colorBrandForegroundLink);
+      --nova-action-hover: var(--colorTransparentBackground);
+      --nova-action-pressed: var(--colorTransparentBackground);
+      --nova-action-hover-text: var(--colorBrandForegroundLinkHover);
       --nova-action-pressed-text: var(--foreground);
     }
 
@@ -276,8 +276,8 @@
     }
 
     &:where(.bg-transparent[aria-pressed="true"]) {
-      background-color: var(--nova-subtle-selected);
-      color: var(--nova-subdued-foreground-selected);
+      background-color: var(--colorSubtleBackgroundSelected);
+      color: var(--colorNeutralForeground2Selected);
     }
 
     &:where(.aria-expanded\:bg-muted[aria-expanded="true"]) {
@@ -291,20 +291,20 @@
         border-color: var(--border);
 
         &:hover {
-          border-color: var(--nova-border-hover);
+          border-color: var(--colorNeutralStroke1Hover);
         }
       }
 
       &:active:is(:hover, :focus-visible) {
-        border-color: var(--nova-border-pressed);
+        border-color: var(--colorNeutralStroke1Pressed);
       }
     }
   }
 
   .fluent .group\/button:is(.bg-primary, .bg-destructive\/10):where(:disabled, [aria-disabled="true"], [data-disabled]) {
-    background-color: var(--nova-disabled);
-    color: var(--nova-disabled-foreground);
-    border-color: var(--nova-transparent-border);
+    background-color: var(--colorNeutralBackgroundDisabled);
+    color: var(--colorNeutralForegroundDisabled);
+    border-color: var(--colorTransparentStroke);
     opacity: 1;
   }
 
@@ -314,13 +314,13 @@
   ):where(
     :disabled, [aria-disabled="true"], [data-disabled]
   ) {
-    background-color: var(--nova-transparent);
-    color: var(--nova-disabled-foreground);
-    border-color: var(--nova-transparent-border);
+    background-color: var(--colorTransparentBackground);
+    color: var(--colorNeutralForegroundDisabled);
+    border-color: var(--colorTransparentStroke);
     opacity: 1;
 
     &.group\/button.border-border:not([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
-      border-color: var(--nova-disabled-border);
+      border-color: var(--colorNeutralStrokeDisabled);
     }
   }
 
@@ -328,29 +328,29 @@
     [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
-    --nova-action-hover: var(--nova-background-hover);
-    --nova-action-pressed: var(--nova-background-pressed);
-    --nova-action-hover-text: var(--nova-subdued-foreground-hover);
-    --nova-action-pressed-text: var(--nova-subdued-foreground-pressed);
+    --nova-action-hover: var(--colorNeutralBackground1Hover);
+    --nova-action-pressed: var(--colorNeutralBackground1Pressed);
+    --nova-action-hover-text: var(--colorNeutralForeground2Hover);
+    --nova-action-pressed-text: var(--colorNeutralForeground2Pressed);
 
     &:where([data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]) {
-      --nova-action-hover-text: var(--nova-foreground-hover);
-      --nova-action-pressed-text: var(--nova-foreground-pressed);
+      --nova-action-hover-text: var(--colorNeutralForeground1Hover);
+      --nova-action-pressed-text: var(--colorNeutralForeground1Pressed);
     }
 
     &[data-variant="destructive"] {
       /* Keep Nova's text utility replaceable and let its icon follow each state. */
       &:where([class~="data-[variant=destructive]:text-destructive"]) {
-        color: var(--nova-danger-foreground-strong);
+        color: var(--colorStatusDangerForeground2);
       }
       & > svg {
         --destructive: currentColor;
       }
 
-      --nova-action-hover: var(--nova-danger);
-      --nova-action-pressed: var(--nova-danger-pressed);
-      --nova-action-hover-text: var(--nova-danger-foreground);
-      --nova-action-pressed-text: var(--nova-danger-foreground-strong);
+      --nova-action-hover: var(--colorStatusDangerBackground1);
+      --nova-action-pressed: var(--colorStatusDangerBackground2);
+      --nova-action-hover-text: var(--colorStatusDangerForeground1);
+      --nova-action-pressed-text: var(--colorStatusDangerForeground2);
     }
 
     &:is(
@@ -394,7 +394,7 @@
   }
 
   &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-    color: var(--nova-disabled-foreground);
+    color: var(--colorNeutralForegroundDisabled);
     opacity: 1;
   }
 
@@ -576,15 +576,15 @@
 
 @utility fluent-link {
   :where(.fluent) & {
-    color: var(--nova-link);
+    color: var(--colorBrandForegroundLink);
     text-decoration-line: underline;
 
     @media (hover: hover) {
-      &:where(:hover) { color: var(--nova-link-hover); }
+      &:where(:hover) { color: var(--colorBrandForegroundLinkHover); }
     }
     &:where(:active:is(:hover, :focus-visible)) { color: var(--foreground); }
     &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-      color: var(--nova-disabled-foreground);
+      color: var(--colorNeutralForegroundDisabled);
     }
   }
 }
@@ -596,48 +596,48 @@
     color: var(--foreground);
 
     &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
-      background-color: var(--nova-background-selected);
-      color: var(--nova-foreground-selected);
+      background-color: var(--colorNeutralBackground1Selected);
+      color: var(--colorNeutralForeground1Selected);
     }
     @media (hover: hover) {
       &:where(:hover) {
-        background-color: var(--nova-background-hover);
-        color: var(--nova-foreground-hover);
+        background-color: var(--colorNeutralBackground1Hover);
+        color: var(--colorNeutralForeground1Hover);
       }
     }
     &:where(:active:is(:hover, :focus-visible)) {
-      background-color: var(--nova-background-pressed);
-      color: var(--nova-foreground-pressed);
+      background-color: var(--colorNeutralBackground1Pressed);
+      color: var(--colorNeutralForeground1Pressed);
     }
     &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-      background-color: var(--nova-disabled);
-      color: var(--nova-disabled-foreground);
+      background-color: var(--colorNeutralBackgroundDisabled);
+      color: var(--colorNeutralForegroundDisabled);
     }
   }
 }
 
 @utility fluent-interactive-subtle {
   :where(.fluent) & {
-    background-color: var(--nova-subtle);
-    color: var(--nova-subdued-foreground);
+    background-color: var(--colorSubtleBackground);
+    color: var(--colorNeutralForeground2);
 
     &:where([aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="location"]) {
-      background-color: var(--nova-subtle-selected);
-      color: var(--nova-subdued-foreground-selected);
+      background-color: var(--colorSubtleBackgroundSelected);
+      color: var(--colorNeutralForeground2Selected);
     }
     @media (hover: hover) {
       &:where(:hover) {
         background-color: var(--accent);
-        color: var(--nova-subdued-foreground-hover);
+        color: var(--colorNeutralForeground2Hover);
       }
     }
     &:where(:active:is(:hover, :focus-visible)) {
-      background-color: var(--nova-subtle-pressed);
-      color: var(--nova-subdued-foreground-pressed);
+      background-color: var(--colorSubtleBackgroundPressed);
+      color: var(--colorNeutralForeground2Pressed);
     }
     &:where(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"])) {
-      background-color: var(--nova-subtle);
-      color: var(--nova-disabled-foreground);
+      background-color: var(--colorSubtleBackground);
+      color: var(--colorNeutralForegroundDisabled);
     }
   }
 }

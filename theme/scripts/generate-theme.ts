@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tokens as references, typographyStyles } from "@fluentui/react-theme";
-import { defaults, overrideTokens, palette, radius, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
+import { defaults, palette, radius, semanticTokens, shadows, tailwindTokens, themeAliases } from "./tailwind.ts";
 
 function rule(selector: string, values: Record<string, string>) {
   return `${selector} {
@@ -26,11 +26,6 @@ const scoped: Record<string, string> = {
   ])),
   ...Object.fromEntries(Object.entries(shadows).map(([size, key]) => [`--nova-shadow-${size}`, references[key]])),
 };
-for (const [name, key] of Object.entries(overrideTokens)) {
-  const property = `--nova-${name}`;
-  assert(!Object.hasOwn(scoped, property), `Duplicate theme role: ${property}`);
-  scoped[property] = references[key];
-}
 
 // Use the original four longhands so application tracking and font features survive.
 const textRules = Object.entries(typographyStyles).map(([name, style]) => {
@@ -43,10 +38,7 @@ const textRules = Object.entries(typographyStyles).map(([name, style]) => {
   return `@utility fluent-type-${role} {\n${scopedText}\n}\n`;
 });
 
-// Keep the repeated color-mix declarations together, followed by their anchors.
-const colors = Object.fromEntries(Object.entries(palette()).sort(([a], [b]) =>
-  Number(a.endsWith("-500")) - Number(b.endsWith("-500")) || (a < b ? -1 : a > b ? 1 : 0)
-));
+const colors = palette();
 // Before Griffel loads, match FluentProvider's initial paint. Detached portal
 // containers inherit the same typography without painting an opaque backdrop.
 const provider = ":where(.fui-FluentProvider.fluent)";
@@ -88,7 +80,7 @@ const css = [
 const output = new URL("../css/fluent.generated.css", import.meta.url);
 
 if (process.argv.includes("--report")) {
-  console.log(JSON.stringify({ references, semanticTokens, overrideTokens, radius, shadows, defaults, tailwindTokens, palette: colors }, null, 2));
+  console.log(JSON.stringify({ references, semanticTokens, radius, shadows, defaults, tailwindTokens, palette: colors }, null, 2));
 } else if (process.argv.includes("--check")) {
   assert.equal(css, readFileSync(output, "utf8"), "Regenerate Fluent CSS with pnpm build");
 } else {

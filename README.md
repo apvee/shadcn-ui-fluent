@@ -642,7 +642,7 @@ The spacing axes each support `2xs`, `xs`, `sm-nudge`, `sm`, `md-nudge`, `md`, `
 
 Prefer semantic values such as `var(--primary)` for shared surfaces. Read native variables such as `var(--colorBrandBackground)` for Fluent-specific effects. Keep `--nova-*` private. The inline Tailwind mappings are compiler inputs, so a corresponding property such as `--color-primary` may be absent from the DOM.
 
-For an inline variation, override the native values on a descendant marked `data-token-boundary`. It recomputes the semantic mappings there. A nested Microsoft provider also creates a boundary. An unmarked child can inherit the already resolved parent roles. For popup changes, supply a new theme to the owner of the destination.
+To change the brand for part of a Fluent scope, add `data-token-boundary` where you override the native values. This recomputes the semantic and Tailwind mappings so a primary Button uses the local colors at rest, on hover and when pressed. A nested `FluentProvider` also recomputes the mappings.
 
 ```css
 .project-preview[data-token-boundary] {
@@ -652,6 +652,8 @@ For an inline variation, override the native values on a descendant marked `data
 }
 ```
 
+If you set the same three properties on an unmarked descendant, the Button inherits the parent’s resolved `--primary` at rest. Hover and pressed states read `--colorBrandBackgroundHover` and `--colorBrandBackgroundPressed` directly, so they use the local colors. A popup takes its theme from the owner of its portal destination. Change that owner’s theme to update the popup.
+
 Microsoft’s eight z-index references include numeric defaults for themes that omit those values. Use the complete reference, for example `var(--zIndexPopup, 2000)`. Background, content, overlay, popup, messages, floating, priority and debug default to 0, 1, 1000, 2000, 3000, 4000, 5000 and 6000 respectively. These values do not override the host’s stacking contexts or replace stock `z-*` utilities.
 
 ## Theme generation architecture
@@ -660,15 +662,17 @@ Microsoft’s eight z-index references include numeric defaults for themes that 
 Build
   @fluentui/react-theme 9.2.3 references and typography
     → typed semantic roles and Tailwind mappings
-    → fluent.generated.css + component sheets
-    → Tailwind CSS 4 in your app
+    → fluent.generated.css
+  fluent.generated.css + component sheets → Tailwind CSS 4 in your app
 
 Runtime
-  App theme → FluentProvider → --colorBrandBackground
-    → --primary → bg-primary → Base Nova Button
+  App theme → FluentProvider
+    → --colorBrandBackground → --primary → bg-primary → Button at rest
+    → --colorBrandBackgroundHover → Button on hover
+    → --colorBrandBackgroundPressed → Button when pressed
 ```
 
-The runtime gets native values from Microsoft. For example, `--background` reads `--colorNeutralBackground1`, `--foreground` reads `--colorNeutralForeground1`, `--primary-foreground` reads `--colorNeutralForegroundOnBrand` and `--ring` reads `--colorCompoundBrandStroke`. The app builds its own Tailwind output. No CSS generator runs in the browser.
+Microsoft’s provider supplies the native values. The distributed stylesheets only read them, and tests validate the references against `@fluentui/react-theme`. Shared mappings include `--background` from `--colorNeutralBackground1`, `--foreground` from `--colorNeutralForeground1`, `--primary-foreground` from `--colorNeutralForegroundOnBrand` and `--ring` from `--colorCompoundBrandStroke`. The app builds its own Tailwind output. No CSS generator runs in the browser.
 
 ## Migrating from pre-v1
 

@@ -76,8 +76,16 @@ function paginationArrows(iconOnly: boolean, padding = "") {
 const pagination = `<nav class="fluent">
   ${paginationArrows(true)}${paginationArrows(false)}
   ${paginationArrows(true, "px-1! sm:px-2!")}${paginationArrows(false, "pl-4 pr-4")}
-  <span style="color:var(--nova-disabled-foreground)"></span>
+  <span style="color:var(--colorNeutralForegroundDisabled)"></span>
 </nav><nav>${paginationArrows(true)}${paginationArrows(false)}</nav>`;
+
+const boundaries = ["", "data-token-boundary", 'class="fui-FluentProvider"'];
+const primaryButtons = `<main class="fluent" style="--colorBrandBackground:#123456">
+  ${boundaries.map(boundary => `
+    <div ${boundary} style="--colorBrandBackground:#345678;--colorBrandBackgroundHover:#456789;--colorBrandBackgroundPressed:#56789a">
+      <button data-slot="button" class="group/button inline-flex transition-all bg-primary text-primary-foreground hover:bg-primary/80">Save</button>
+    </div>`).join("")}
+</main>`;
 
 // Keep these isolated from the Playground and exercise Nova's actual cursor utilities.
 const controls = `
@@ -142,7 +150,7 @@ let css: string;
 let browser: Browser;
 let page: Page;
 before(async () => {
-  const setup = await layoutFixture(html + outside + controls + pagination + fields);
+  const setup = await layoutFixture(html + outside + controls + pagination + fields + primaryButtons);
   css = setup.css;
   browser = setup.browser;
   page = await browser.newPage();
@@ -155,6 +163,54 @@ beforeEach(async () => {
     document.documentElement.removeAttribute("dir");
     document.documentElement.style.removeProperty("font-size");
   });
+});
+
+test("primary buttons inherit their resting color from the nearest boundary and read local hover and pressed colors", async t => {
+  const panel = await browser.newPage();
+  t.after(() => panel.close());
+  await panel.setContent(`<!doctype html><style>${css}</style>${withProvider(primaryButtons)}`);
+  for (const [index, boundary] of boundaries.entries()) {
+    const context = boundary || "unmarked child";
+    const button = panel.locator("button").nth(index);
+    const background = () => button.evaluate(el => {
+      el.getAnimations().forEach(animation => animation.finish());
+      return getComputedStyle(el).backgroundColor;
+    });
+    await panel.mouse.move(600, 400);
+    assert.equal(await background(), boundary ? "rgb(52, 86, 120)" : "rgb(18, 52, 86)", context);
+    await button.hover();
+    assert.equal(await background(), "rgb(69, 103, 137)", context);
+    await panel.mouse.down();
+    assert.equal(await background(), "rgb(86, 120, 154)", context);
+    await panel.mouse.up();
+  }
+});
+
+test("disabled Select text takes precedence over its placeholder and selected Cards retain their colors on hover", async t => {
+  const panel = await browser.newPage();
+  t.after(() => panel.close());
+  const states = `<main class="fluent" style="
+    --colorNeutralForeground4:#111; --colorNeutralForegroundDisabled:#222;
+    --colorNeutralForeground1Selected:#333; --colorNeutralForeground2Selected:#444;
+    --colorNeutralBackground1Selected:#555; --colorNeutralBackground2Selected:#666">
+    <button data-slot="select-trigger" data-placeholder>Choose</button>
+    <div data-slot="card"><input type="checkbox" data-card-selection checked>Default</div>
+    <div data-slot="card" class="fluent-card-filled-alternative"><input type="checkbox" data-card-selection checked>Alternative</div>
+  </main>`;
+  await panel.setContent(`<!doctype html><style>${css}</style>${withProvider(states)}`);
+  const trigger = panel.locator("button");
+  assert.equal(await trigger.evaluate(el => getComputedStyle(el).color), "rgb(17, 17, 17)");
+  await trigger.evaluate(el => el.setAttribute("disabled", ""));
+  assert.equal(await trigger.evaluate(el => getComputedStyle(el).color), "rgb(34, 34, 34)");
+  const expected = [
+    ["rgb(51, 51, 51)", "rgb(85, 85, 85)"],
+    ["rgb(68, 68, 68)", "rgb(102, 102, 102)"],
+  ];
+  for (const [index, colors] of expected.entries()) {
+    const card = panel.locator("[data-slot=card]").nth(index);
+    await card.hover();
+    assert.deepEqual(await card.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]), colors);
+  }
 });
 
 test("standalone field metrics retain horizontal gaps, responsive overrides and Nova siblings", async t => {

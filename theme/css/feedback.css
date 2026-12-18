@@ -4,7 +4,7 @@
 }
 
 .fluent [data-slot="skeleton"] {
-  &.bg-muted { background-color: var(--nova-stencil); }
+  &.bg-muted { background-color: var(--colorNeutralStencil1); }
 
   &.animate-pulse {
     animation-duration: 1s;
@@ -14,12 +14,12 @@
 
 .fluent [data-slot="progress"] {
   & > [data-slot="progress-track"].bg-muted {
-    background-color: var(--nova-track);
+    background-color: var(--colorNeutralBackground6);
     @media (forced-colors: active) { background-color: CanvasText; }
   }
 
   & [data-slot="progress-indicator"].bg-primary {
-    background-color: var(--nova-brand-active);
+    background-color: var(--colorCompoundBrandBackground);
     @media (forced-colors: active) { background-color: Highlight; }
   }
 
@@ -33,12 +33,12 @@
     width: 33%;
     background-image: linear-gradient(
       to right,
-      var(--nova-track) 0%,
-      var(--nova-transparent) 50%,
-      var(--nova-track) 100%
+      var(--colorNeutralBackground6) 0%,
+      var(--colorTransparentBackground) 50%,
+      var(--colorNeutralBackground6) 100%
     );
     /* Continuous progress uses a complete traversal, independent of transition duration. */
-    animation: fluent-progress-slide 3s var(--nova-ease-linear) infinite;
+    animation: fluent-progress-slide 3s var(--curveLinear) infinite;
 
     @media (prefers-reduced-motion: reduce) {
       width: 100%;
@@ -89,8 +89,8 @@
   [data-slot="spinner"],
   [data-slot="toast"][data-type="loading"] [data-slot="toast-icon"] > svg
 ) {
-  --spinner-track: var(--nova-primary-border-contrast);
-  --spinner-arc: var(--nova-primary-border);
+  --spinner-track: var(--colorBrandStroke2Contrast);
+  --spinner-arc: var(--colorBrandStroke1);
   fill: none;
   stroke: none;
   background: conic-gradient(
@@ -106,20 +106,20 @@
   );
   /* Fluent Spinner synchronizes two continuous loops independently of transition timing. */
   --nova-spinner-period: 1.5s;
-  animation: spin var(--nova-spinner-period) var(--nova-ease-linear) infinite,
+  animation: spin var(--nova-spinner-period) var(--curveLinear) infinite,
     fluent-spinner-arc var(--nova-spinner-period) var(--default-transition-timing-function) infinite;
 
   @media (forced-colors: none) {
     :is([data-slot="button"], [data-slot="badge"]).bg-primary > & {
-      --spinner-track: var(--nova-border-alpha);
-      --spinner-arc: var(--nova-border-on-primary);
+      --spinner-track: var(--colorNeutralStrokeAlpha2);
+      --spinner-arc: var(--colorNeutralStrokeOnBrand2);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     --nova-spinner-start: 120deg;
     --nova-spinner-sweep: 240deg;
-    animation: spin 1.8s var(--nova-ease-linear) infinite;
+    animation: spin 1.8s var(--curveLinear) infinite;
   }
 
   @media (forced-colors: active) {
@@ -143,18 +143,18 @@
 }
 
 .fluent :is([data-slot="toast"], [data-sonner-toast].cn-toast[data-styled="true"]) {
-  border-radius: var(--nova-radius-control);
+  border-radius: var(--borderRadiusMedium);
 
   &:not(:focus-visible) {
-    border-color: var(--nova-transparent-border);
+    border-color: var(--colorTransparentStroke);
     box-shadow: var(--nova-shadow-md);
   }
 }
 
 .fluent [data-slot="toast"] {
   &.fluent-toast-inverted {
-    color: var(--nova-inverted-foreground);
-    background-color: var(--nova-inverted);
+    color: var(--colorNeutralForegroundInverted2);
+    background-color: var(--colorNeutralBackgroundInverted);
 
     & [data-slot="toast-description"],
     & [data-slot="toast-close"]:not(:hover, :active, :disabled) {
@@ -164,7 +164,7 @@
 
   /* A single notification can fade in place. Keep Base UI's swipe exits. */
   &.fluent-toast-fade:not([data-swipe-direction]) {
-    transition: opacity var(--nova-duration-slower) var(--default-transition-timing-function) var(--duration-normal);
+    transition: opacity var(--durationSlower) var(--default-transition-timing-function) var(--duration-normal);
 
     &:is([data-starting-style], [data-ending-style]) {
       transform: none;
@@ -176,19 +176,19 @@
   }
 
   &[data-type="info"] {
-    --toast-icon-color: var(--nova-subdued-foreground);
+    --toast-icon-color: var(--colorNeutralForeground2);
   }
 
   &[data-type="success"] {
-    --toast-icon-color: var(--nova-success-foreground);
+    --toast-icon-color: var(--colorStatusSuccessForeground1);
   }
 
   &[data-type="warning"] {
-    --toast-icon-color: var(--nova-warning-foreground);
+    --toast-icon-color: var(--colorStatusWarningForeground1);
   }
 
   &[data-type="error"] {
-    --toast-icon-color: var(--nova-danger-foreground);
+    --toast-icon-color: var(--colorStatusDangerForeground1);
   }
 
   & [data-slot="toast-icon"] > svg {
@@ -207,21 +207,21 @@
     .fluent-intent-error,
     .text-destructive:not(.fluent-intent-info, .fluent-intent-success, .fluent-intent-warning)
   ) {
-    --nova-alert-icon: var(--nova-danger-foreground);
-    background-color: var(--nova-danger);
-    border-color: var(--nova-danger-border);
+    --nova-alert-icon: var(--colorStatusDangerForeground1);
+    background-color: var(--colorStatusDangerBackground1);
+    border-color: var(--colorStatusDangerBorder1);
   }
 
   &.fluent-intent-success {
-    --nova-alert-icon: var(--nova-success-foreground);
-    background-color: var(--nova-success);
-    border-color: var(--nova-success-border);
+    --nova-alert-icon: var(--colorStatusSuccessForeground1);
+    background-color: var(--colorStatusSuccessBackground1);
+    border-color: var(--colorStatusSuccessBorder1);
   }
 
   &.fluent-intent-warning {
-    --nova-alert-icon: var(--nova-warning-icon);
-    background-color: var(--nova-warning);
-    border-color: var(--nova-warning-border);
+    --nova-alert-icon: var(--colorStatusWarningForeground3);
+    background-color: var(--colorStatusWarningBackground1);
+    border-color: var(--colorStatusWarningBorder1);
   }
 
   & > svg {
@@ -286,12 +286,12 @@
   [data-slot="trace-collapsible-trigger"]:has([data-status="error"]),
   [data-slot="code-block"][data-variant="destructive"] :is([data-slot="code-block-header"], [data-slot="code-block-title"])
 ) {
-  color: var(--nova-danger-foreground-strong);
+  color: var(--colorStatusDangerForeground2);
 }
 
 .fluent [data-slot="code-block-line"][data-variant="removed"] {
-  &.bg-destructive\/10 { background-color: var(--nova-danger); }
-  &::after { color: var(--nova-danger-foreground-strong); }
+  &.bg-destructive\/10 { background-color: var(--colorStatusDangerBackground1); }
+  &::after { color: var(--colorStatusDangerForeground2); }
 }
 
 .fluent [data-slot="trace-line"][data-status="pending"] {
@@ -310,36 +310,36 @@
 
 @utility fluent-status-success {
   :where(.fluent) & {
-    background-color: var(--nova-success);
-    color: var(--nova-success-foreground);
-    border: var(--stroke-thin) solid var(--nova-success-border);
+    background-color: var(--colorStatusSuccessBackground1);
+    color: var(--colorStatusSuccessForeground1);
+    border: var(--stroke-thin) solid var(--colorStatusSuccessBorder1);
   }
 }
 
 @utility fluent-status-warning {
   :where(.fluent) & {
-    background-color: var(--nova-warning);
-    color: var(--nova-warning-foreground);
-    border: var(--stroke-thin) solid var(--nova-warning-border);
+    background-color: var(--colorStatusWarningBackground1);
+    color: var(--colorStatusWarningForeground1);
+    border: var(--stroke-thin) solid var(--colorStatusWarningBorder1);
   }
 }
 
 @utility fluent-status-error {
   :where(.fluent) & {
-    background-color: var(--nova-danger);
-    color: var(--nova-danger-foreground);
-    border: var(--stroke-thin) solid var(--nova-danger-border);
+    background-color: var(--colorStatusDangerBackground1);
+    color: var(--colorStatusDangerForeground1);
+    border: var(--stroke-thin) solid var(--colorStatusDangerBorder1);
   }
 }
 
 @utility fluent-foreground-success {
-  :where(.fluent) & { color: var(--nova-success-foreground); }
+  :where(.fluent) & { color: var(--colorStatusSuccessForeground1); }
 }
 
 @utility fluent-foreground-warning {
-  :where(.fluent) & { color: var(--nova-warning-foreground); }
+  :where(.fluent) & { color: var(--colorStatusWarningForeground1); }
 }
 
 @utility fluent-foreground-error {
-  :where(.fluent) & { color: var(--nova-danger-foreground-strong); }
+  :where(.fluent) & { color: var(--colorStatusDangerForeground2); }
 }

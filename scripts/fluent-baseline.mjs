@@ -84,8 +84,8 @@ export function inspectContracts() {
   const report = JSON.parse(execFileSync(process.execPath, ["theme/scripts/generate-theme.ts", "--report"],
     { cwd: root, encoding: "utf8" }));
   // The internal identifiers can change independently of the provider contract.
-  const { references, semanticTokens, overrideTokens, defaults, palette, shadows, radius, tailwindTokens } = report;
-  const tokens = digest({ references, semanticTokens, overrideTokens, defaults, palette, shadows, radius, tailwindTokens });
+  const { references, semanticTokens, defaults, palette, shadows, radius, tailwindTokens } = report;
+  const tokens = digest({ references, semanticTokens, defaults, palette, shadows, radius, tailwindTokens });
   const revisions = {
     audited: "b3b291deb5d53e12d614257ecabc35f7521f83f3",
     previous: "8deb0624e325cb787ccf9b05b53bba8df7c74557",

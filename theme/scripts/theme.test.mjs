@@ -7,9 +7,9 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
 import postcss from "postcss";
 import { tokens, typographyStyles, webDarkTheme, webLightTheme } from "@fluentui/react-theme";
-import { overrideTokens } from "./tailwind.ts";
 
-const providerProperties = new Set(Object.values(tokens).map(value => value.match(/^var\((--[\w-]+)/)[1]));
+const providerProperties = new Map(Object.entries(tokens).map(([key, value]) => ["--" + key, value]));
+const tailwindTheme = await readFile(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
 
 const styles = new Map();
 const entryCss = await readFile(new URL("../css/tailwind.css", import.meta.url), "utf8");
@@ -33,9 +33,10 @@ const report = JSON.parse(execFileSync(process.execPath, [
 ]));
 
 test("the catalog preserves official references including the eight z-index defaults", () => {
-  assert.ok(report.references);
+  assert.deepEqual(Object.keys(report).sort(), [
+    "defaults", "palette", "radius", "references", "semanticTokens", "shadows", "tailwindTokens",
+  ]);
   assert.deepEqual(report.references, tokens);
-  assert.ok(!Object.hasOwn(report, "aliases"));
   assert.equal(providerProperties.size, 467);
   const zIndex = {
     zIndexBackground: "var(--zIndexBackground, 0)",
@@ -60,13 +61,8 @@ test("provider boundaries recompute semantic roles without redefining native pro
   assert.equal(palette.nodes[0].selector, boundary);
   assert.equal(palette.nodes[0].nodes.length, 286);
   const scoped = new Map();
-  const native = new Set(Object.values(tokens));
   root.walkDecls(decl => {
-    assert.ok(!providerProperties.has(decl.prop), "Provider-owned " + decl.prop);
-    assert.doesNotMatch(decl.toString(), /--(?:fluent-|nova-(?:fallback-|f-|\d+\b))|\b(?:NaN|undefined)\b/);
-    for (const [ref, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)[^)]*\)/g)) {
-      if (providerProperties.has(name)) assert.ok(native.has(ref), ref);
-    }
+    assert.doesNotMatch(decl.toString(), /\b(?:NaN|undefined)\b/);
     if (decl.parent.type !== "rule" || !decl.prop.startsWith("--")) return;
     assert.equal(decl.parent.selector, boundary, decl.prop);
     assert.ok(!scoped.has(decl.prop), "Duplicate " + decl.prop);
@@ -121,17 +117,6 @@ test("the first paint styles the provider and gives detached section portals onl
   assert.deepEqual(dark, { "color-scheme": "dark" });
 });
 
-test("private mappings cannot shadow compiler roles", () => {
-  const script = `
-    import { overrideTokens } from "./tailwind.ts";
-    overrideTokens["shadow-sm"] = "shadow2";
-    await import("./generate-theme.ts");
-  `;
-  assert.throws(() => execFileSync(process.execPath, ["--input-type=module", "-e", script, "--", "--report"], {
-    cwd: new URL(".", import.meta.url), stdio: "pipe",
-  }), /Duplicate theme role: --nova-shadow-sm/);
-});
-
 test("the Fluent radius scale keeps small, medium and large controls distinct", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
   const steps = {
@@ -149,15 +134,29 @@ test("the Fluent radius scale keeps small, medium and large controls distinct", 
   }
 });
 
+test("the palette keeps Tailwind order and mixes each shade with its own Fluent anchor", () => {
+  const names = Array.from(tailwindTheme.matchAll(/^  (--color-[a-z]+-\d+):/gm), m => m[1]);
+  const root = postcss.parse(styles.get("fluent.generated.css"));
+  const palette = root.nodes.find(node => node.name === "supports").first;
+  assert.deepEqual(palette.nodes.map(decl => decl.prop), names);
+  const references = new Set(providerProperties.values());
+  for (const { prop, value } of palette.nodes) {
+    const level = Number(prop.split("-").at(-1));
+    if (level === 500) {
+      assert.ok(references.has(value), prop);
+      continue;
+    }
+    const anchor = prop.replace(/\d+$/, "500");
+    const end = level < 500 ? "white" : "black";
+    assert.match(value, new RegExp(`^color-mix\\(in oklab, ${end} [1-9]\\d?%, var\\(${anchor}\\)\\)$`), prop);
+  }
+});
+
 test("Tailwind preserves structural classes and exposes semantic values", async () => {
   const { compile } = await import("tailwindcss");
-  const theme = await readFile(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const colors = [...theme.matchAll(/--color-([a-z]+-\d+):/g)].map(m => m[1]);
-  assert.equal(colors.length, 286);
-  for (const name of colors) assert.ok(css.includes("  --color-" + name + ":"), name);
   const entry = await readFile(new URL("../css/tailwind.css", import.meta.url), "utf8");
-  const compiler = await compile(theme + "\n" + css + entry.replace(/^@import .*$/gm, "") + "\n@tailwind utilities;");
+  const compiler = await compile(tailwindTheme + "\n" + css + entry.replace(/^@import .*$/gm, "") + "\n@tailwind utilities;");
   const compiled = compiler.build([
     "px-3", "size-4", "max-w-md", "sm:p-4", "gap-4", "max-w-4", "w-md",
     "px-(--space-x-md)", "py-(--space-y-md)", "bg-blue-500/50", "text-destructive-foreground",
@@ -278,8 +277,8 @@ test("composed sidebar buttons retain navigation motion before shared interactio
 test("Table ships through the theme entry point and uses provider-aware Fluent tokens", () => {
   const table = styles.get("table.css");
   assert.doesNotMatch(table, /data-component|\.playground\b/);
-  for (const name of ["nova-primary-subtle", "nova-border-subtle", "nova-focus-outline", "nova-shadow-sm"]) {
-    assert.ok(table.includes("var(--" + name + ")"), name);
+  for (const value of [tokens.colorBrandBackground2, tokens.colorNeutralStroke2, tokens.colorStrokeFocus2, "var(--nova-shadow-sm)"]) {
+    assert.ok(table.includes(value), value);
   }
 });
 
@@ -304,7 +303,7 @@ test("only the class scope and 15 native modifiers reach automatic selectors", (
 test("explicit info cancels destructive fallback", () => {
   const alerts = styles.get("feedback.css");
   assert.ok(alerts.includes(".text-destructive:not(.fluent-intent-info, .fluent-intent-success, .fluent-intent-warning)"));
-  assert.match(alerts, /&\.fluent-intent-warning\s*\{\s*--nova-alert-icon: var\(--nova-warning-icon\)/);
+  assert.match(alerts, /&\.fluent-intent-warning\s*\{\s*--nova-alert-icon: var\(--colorStatusWarningForeground3\)/);
 });
 
 test("Card surface does not suppress checked and disabled borders", () => {
@@ -363,24 +362,25 @@ test("surfaces and statuses pair their paints while foregrounds own only ink", (
     assert.equal(rule.nodes.length, Object.keys(declarations).length, name);
     assert.deepEqual(Object.fromEntries(rule.nodes.map(d => [d.prop, d.value])), declarations, name);
   }
-  for (const [name, role] of Object.entries({
-    success: "success-foreground", warning: "warning-foreground", error: "danger-foreground-strong",
-    invalid: "invalid-foreground", brand: "brand-foreground",
-  })) expectPaint("foreground-" + name, { color: `var(--nova-${role})` });
-  for (const [status, role] of [["success", "success"], ["warning", "warning"], ["error", "danger"]]) {
+  for (const [name, color] of Object.entries({
+    success: tokens.colorStatusSuccessForeground1, warning: tokens.colorStatusWarningForeground1,
+    error: tokens.colorStatusDangerForeground2, invalid: tokens.colorPaletteRedForeground1,
+    brand: tokens.colorCompoundBrandForeground1,
+  })) expectPaint("foreground-" + name, { color });
+  for (const [status, role] of [["success", "Success"], ["warning", "Warning"], ["error", "Danger"]]) {
     expectPaint("status-" + status, {
-      "background-color": `var(--nova-${role})`,
-      color: `var(--nova-${role}-foreground)`,
-      border: `var(--stroke-thin) solid var(--nova-${role}-border)`,
+      "background-color": tokens[`colorStatus${role}Background1`],
+      color: tokens[`colorStatus${role}Foreground1`],
+      border: `var(--stroke-thin) solid ${tokens[`colorStatus${role}Border1`]}`,
     });
   }
   expectPaint("surface-inverted", {
-    "background-color": "var(--nova-inverted)", color: "var(--nova-inverted-foreground)",
+    "background-color": tokens.colorNeutralBackgroundInverted, color: tokens.colorNeutralForegroundInverted2,
   });
   expectPaint("surface-brand-subtle", {
-    "background-color": "var(--nova-primary-subtle)", color: "var(--foreground)",
+    "background-color": tokens.colorBrandBackground2, color: "var(--foreground)",
   });
-  expectPaint("border-subtle", { "border-color": "var(--nova-border-subtle)" });
+  expectPaint("border-subtle", { "border-color": tokens.colorNeutralStroke2 });
 });
 
 test("custom actions respect state priority without owning layout or hit testing", () => {
@@ -420,7 +420,7 @@ test("focus utilities keep distinct offsets and system highlight", () => {
   for (const [name, offset] of [["fluent-focus", "2px"], ["fluent-focus-inset", "calc(-1 * var(--stroke-thick))"]]) {
     const rule = rules.get(name);
     assert.ok(rule, name);
-    assert.equal(rule.nodes.find(node => node.prop === "outline").value, "var(--stroke-thick) solid var(--nova-focus-outline)");
+    assert.equal(rule.nodes.find(node => node.prop === "outline").value, `var(--stroke-thick) solid ${tokens.colorStrokeFocus2}`);
     assert.equal(rule.nodes.find(node => node.prop === "outline-offset").value, offset);
     const forced = rule.nodes.find(node => node.name === "media" && node.params === "(forced-colors: active)");
     assert.equal(forced?.nodes[0].prop, "outline-color");
@@ -430,8 +430,7 @@ test("focus utilities keep distinct offsets and system highlight", () => {
 
 test("only optional visual classes produce responsive candidates", async () => {
   const { compile } = await import("tailwindcss");
-  const theme = await readFile(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
-  const compiler = await compile(theme + [...styles.values()].join("") + "\n@tailwind utilities;");
+  const compiler = await compile(tailwindTheme + [...styles.values()].join("") + "\n@tailwind utilities;");
   const names = [...Object.values(customUtilities).flat(), ...utilityRules(styles.get("fluent.generated.css")).keys()];
   const prefixed = [...names, ...Object.values(nativeClasses).flat()].map(name => "md:" + name);
   const compiled = compiler.build(prefixed);
@@ -445,8 +444,8 @@ test("destructive fills, validation and charts follow independent Fluent roles",
   assert.ok(css.includes("--destructive: var(--colorStatusDangerBackground3);"));
   assert.ok(css.includes("--chart-5: var(--colorPaletteRedBackground3);"));
   const fields = await readFile(new URL("../css/fields.css", import.meta.url), "utf8");
-  assert.match(fields, /field-error"\] \{\s*color: var\(--nova-invalid-foreground\)/);
-  assert.ok(fields.includes("--nova-field-stroke: var(--nova-invalid-border)"));
+  assert.match(fields, /field-error"\] \{\s*color: var\(--colorPaletteRedForeground1\)/);
+  assert.ok(fields.includes("--nova-field-stroke: " + tokens.colorPaletteRedBorder2));
 });
 
 test("inset blur is independent of radius and layout density", async () => {
@@ -465,14 +464,14 @@ test("override geometry follows scoped scales and preserves independent axes", (
   const table = styles.get("table.css");
   for (const [css, names] of [
     [surfaces, ["radius-lg", "nova-shadow-2xl", "font-weight-semibold"]],
-    [fields, ["radius-xs", "space-y-sm", "duration-normal", "nova-duration-ultra-fast", "ease-in", "ease-out"]],
-    [table, ["nova-radius-control", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
-    [overrides, ["nova-radius-circular", "nova-duration-faster", "nova-ease-linear"]],
+    [fields, ["radius-xs", "space-y-sm", "duration-normal", "durationUltraFast", "ease-in", "ease-out"]],
+    [table, ["borderRadiusMedium", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
+    [overrides, ["borderRadiusCircular", "durationFaster", "curveLinear"]],
   ]) {
     for (const name of names) assert.ok(css.includes("var(--" + name + ")"), name);
   }
   assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot="alert"\]\s*\{[^}]*border-radius:/);
-  assert.equal(overrides.match(/border-radius: var\(--nova-radius-control\)/g)?.length, 3);
+  assert.equal(overrides.match(/border-radius: var\(--borderRadiusMedium\)/g)?.length, 3);
   assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
 
   assert.match(fields, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
@@ -508,8 +507,8 @@ test("pressed links keep readable foreground on neutral surfaces", () => {
 test("destructive actions use foreground ink on subtle surfaces", () => {
   const css = styles.get("actions.css");
   assert.ok(css.includes('[class~="data-[variant=destructive]:text-destructive"]'));
-  assert.doesNotMatch(css, /--destructive: var\(--nova-danger-foreground/);
-  assert.ok(css.includes("color: var(--nova-danger-foreground-strong)"));
+  assert.doesNotMatch(css, /--destructive: var\(--colorStatusDangerForeground/);
+  assert.ok(css.includes("color: " + tokens.colorStatusDangerForeground2));
   assert.match(css, /& > svg \{\s*--destructive: currentColor;/);
   assert.ok(css.includes(String.raw`.bg-destructive\/10.text-destructive`));
   for (const theme of [webLightTheme, webDarkTheme]) {
@@ -524,89 +523,96 @@ test("destructive actions use foreground ink on subtle surfaces", () => {
   }
 });
 
-test("private roles resolve locally without adding Tailwind utilities", async () => {
-  assert.equal(report.overrideTokens["radius-control"], "borderRadiusMedium");
-  assert.equal(report.overrideTokens["radius-circular"], "borderRadiusCircular");
-  assert.equal(report.overrideTokens["duration-faster"], "durationFaster");
-  assert.equal(report.overrideTokens["primary-hover"], "colorBrandBackgroundHover");
-  const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  const roles = new Map();
-  postcss.parse(css).walkDecls(/^--nova-/, decl => {
-    const name = decl.prop.slice("--nova-".length);
-    if (!Object.hasOwn(overrideTokens, name)) return;
-    assert.ok(decl.parent.selector?.includes("[data-token-boundary]"), decl.prop);
-    assert.ok(!roles.has(name), decl.prop);
-    roles.set(name, decl.value);
-  });
-  assert.deepEqual(report.overrideTokens, overrideTokens);
-  for (const [name, key] of Object.entries(overrideTokens)) {
-    assert.equal(roles.get(name), tokens[key], name);
-  }
-});
-
 function checkGeometryAndColor(decl, file, where) {
   if (file !== "index.css") assert.doesNotMatch(decl.value, /#[\da-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i, where);
   if (/^(padding|margin)$/.test(decl.prop)) assert.doesNotMatch(decl.value, /^var\(--space-x-[\w-]+\)$/, where);
 }
 
-function inspectOverrides(css, file, used, declared = new Set()) {
-  postcss.parse(css, { from: file }).walkDecls(decl => {
-    const where = file + ":" + decl.source.start.line + " " + decl.prop;
-    if (decl.prop.startsWith("--nova-")) {
-      assert.ok(!Object.hasOwn(overrideTokens, decl.prop.slice("--nova-".length)), where + " shadows a private role");
-      declared.add(decl.prop);
-    }
-    function check(name) {
-      assert.ok(!providerProperties.has(name) && !/^--(?:fluent-|nova-(?:fallback-|f-|\d+$))/.test(name),
-        where + " directly uses " + name);
-    }
-    check(decl.prop);
-    for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/gi)) {
-      check(name);
-      if (name.startsWith("--nova-")) used.add(name);
-    }
-    checkGeometryAndColor(decl, file, where);
-  });
-}
+const externalProperties = new Set([
+  "--tw-leading", "--tw-ring-inset", "--tw-ring-offset-width", "--available-width", "--available-height",
+]);
+postcss.parse(tailwindTheme).walkDecls(/^--/, decl => externalProperties.add(decl.prop));
 
-function checkConsumers(roles, used, declared) {
-  for (const name of used) assert.ok(declared.has(name), "Unknown variable: " + name);
-  for (const name of Object.keys(roles)) {
-    assert.ok(used.has("--nova-" + name), "Unused private role: " + name);
+function checkThemeReferences(sheets) {
+  const declared = new Set(externalProperties);
+  const inlineFallbacks = new Set();
+  const owners = new Map();
+  const used = new Map();
+  for (const [file, css] of sheets) {
+    const root = postcss.parse(css, { from: file });
+    function declare(name) {
+      assert.ok(!providerProperties.has(name), file + " writes provider property " + name);
+      assert.match(name, /^--[a-z0-9-]+$/, file + " invalid local property " + name);
+      assert.doesNotMatch(name, /^--(?:fluent-|nova-(?:fallback-|f-|\d+$))/, file);
+      if (name.startsWith("--nova-")) {
+        const owner = owners.get(name);
+        assert.ok(!owner || owner === file, file + " shadows " + name + " from " + owner);
+        owners.set(name, file);
+      }
+      declared.add(name);
+    }
+    root.walkAtRules(/^property$/i, rule => declare(rule.params));
+    root.walkDecls(decl => {
+      const where = file + ":" + decl.source.start.line + " " + decl.prop;
+      if (decl.prop.startsWith("--")) declare(decl.prop);
+      if (file !== "fluent.generated.css") checkGeometryAndColor(decl, file, where);
+      assert.doesNotMatch(decl.value, /\\/, where + " escaped value");
+      // Match only the start so that nested var() calls are checked independently.
+      for (const match of decl.value.matchAll(/\bvar\(\s*(--[\w-]+)?/gi)) {
+        const name = match[1];
+        assert.ok(name, where + " expected a variable name");
+        if (decl.parent.name === "theme" && decl.parent.params === "inline" && decl.value.startsWith("var(" + name + ",")) {
+          inlineFallbacks.add(name);
+        }
+        const expected = providerProperties.get(name);
+        if (expected) assert.ok(decl.value.startsWith(expected, match.index), where + " expected " + expected);
+        else used.set(name, where);
+      }
+    });
+  }
+  for (const [name, where] of used) assert.ok(declared.has(name), where + " unknown variable " + name);
+  for (const [name, file] of owners) {
+    assert.ok(used.has(name), file + " unused variable " + name);
+    // Apart from focus width, generated private names only back Tailwind fallbacks.
+    if (file === "fluent.generated.css" && name !== "--nova-focus-width") {
+      assert.ok(inlineFallbacks.has(name), file + " unexpected component alias " + name);
+    }
   }
 }
 
-test("override guard catches raw provider names, nested fallbacks and unused roles", () => {
-  const used = new Set();
-  for (const name of ["--nova-42", "--nova-f-42", "--fluent-shadow4", "--colorNeutralStroke1"]) {
-    for (const decl of [name + ": red", "color: var(--color, var(" + name + "))"]) {
-      assert.throws(() => inspectOverrides("a { " + decl + " }", "sample.css", used), /directly uses/);
-    }
-  }
-  assert.throws(() => inspectOverrides("a { --nova-link: red }", "sample.css", used), /shadows a private role/);
-  assert.throws(() => checkConsumers({}, new Set(["--nova-typo"]), new Set()), /Unknown variable/);
+test("theme references preserve native names and fallbacks even inside other functions", () => {
+  const check = css => checkThemeReferences([["sample.css", css]]);
+  check(`/* var(--unknown) */ a {
+    border: 1px solid var(--colorNeutralStroke1);
+    z-index: var(--local-layer, var(--zIndexPopup, 2000));
+    --local-layer: 100;
+    width: calc(2 * var(--spacing));
+  }`);
   for (const value of [
-    "1px solid var(--colorNeutralStroke1)", "var(--border, var( --fluent-shadow4))",
-    "var(--nova-fallback-colorBrandBackground)", "var(--nova-f-42)",
-  ]) {
-    assert.throws(() => inspectOverrides("a { border: " + value + " }", "sample.css", used),
-      /sample.css:1 border directly uses --/);
+    "var(--colorBrandbackground)", "var(--shadow5)", "var(--nova-typo)", "var(--fluent-shadow4)",
+    "var(--tw-leading, var(--colorBrandBackground, red))", "var(--zIndexPopup)", "var(--zIndexPopup, 1000)",
+  ]) assert.throws(() => check("a { color: " + value + " }"), /sample.css:1 color (unknown variable|expected)/, value);
+  for (const name of ["--colorBrandBackground", "--shadow4", "--zIndexPopup"]) {
+    assert.throws(() => check("a { " + name + ": initial }"), /writes provider property/);
+    assert.throws(() => check("@property " + name + " {}"), /writes provider property/);
   }
-  inspectOverrides("/* var(--fluent-shadow4) */ a { color: var(--nova-link) }", "sample.css", used);
-  const declared = new Set(["--nova-link"]);
-  checkConsumers({ link: "colorBrandForegroundLink" }, used, declared);
-  assert.throws(() => checkConsumers({ orphan: "shadow2" }, used, declared), /Unused private role: orphan/);
+  assert.throws(() => check("a { --colorBrandbackground: red; color: var(--colorBrandbackground) }"), /local property/);
+  assert.throws(() => check(String.raw`a { --colorBrandBackgroun\64: red }`), /local property/);
+  assert.throws(() => check(String.raw`a { z-index: v\61r(--zIndexPopup, 4) }`), /escaped/);
+  assert.throws(() => checkThemeReferences([
+    ["fluent.generated.css", "a { --nova-link: var(--colorBrandForegroundLink) }"],
+    ["sample.css", "b { color: var(--nova-link) }"],
+  ]), /component alias/);
+  assert.throws(() => check("a { color: #888 }"), /sample.css:1 color/);
+  assert.throws(() => check("a { --nova-orphan: red }"), /unused variable/);
+  assert.throws(() => checkThemeReferences([
+    ["fluent.generated.css", "a { --nova-shadow-sm: var(--shadow4) }"],
+    ["sample.css", "b { --nova-shadow-sm: none }"],
+  ]), /shadows --nova-shadow-sm/);
 });
 
-test("all handwritten theme styles consume scoped roles and every private role is used", async () => {
-  const used = new Set();
-  const declared = new Set();
-  const generated = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
-  postcss.parse(generated).walkDecls(/^--nova-/, decl => declared.add(decl.prop));
-  for (const [file, css] of styles) {
-    if (file !== "fluent.generated.css") inspectOverrides(css, file, used, declared);
-  }
-  checkConsumers(overrideTokens, used, declared);
+test("theme CSS reads exact Fluent references and resolves local variables", () => {
+  checkThemeReferences(styles);
 });
 
 function checkAppReferences(source, file) {

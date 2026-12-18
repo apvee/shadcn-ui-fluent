@@ -25,6 +25,7 @@ import { useState } from "react";
 import { webLightTheme, teamsDarkTheme } from "@fluentui/react-components";
 import { ${provider} as Provider } from "${entry}";
 import { Popover, PopoverTrigger, PopoverContent } from "./components/ui/popover";
+import { FieldError } from "./components/ui/field";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "./components/ui/dialog";
 const part = window.part;
 const { id, prefix } = part;
@@ -38,7 +39,10 @@ function App() {
   const editor = (
     <Popover>
       <PopoverTrigger>{id}</PopoverTrigger>
-      <PopoverContent aria-label={id}><input aria-label="Message" /></PopoverContent>
+      <PopoverContent aria-label={id}>
+        <input aria-label="Message" />
+        <FieldError>Check the message</FieldError>
+      </PopoverContent>
     </Popover>
   );
   return (
@@ -129,11 +133,21 @@ test("a bare provider loses body portal tokens, the document export keeps them a
         assert.equal(await page.locator("html").evaluate(scheme), mode);
         assert.equal(await button.evaluate(scheme), mode);
         assert.equal(await popup.locator("input").evaluate(scheme), mode);
+        const error = popup.locator("[data-slot=field-error]");
+        const ink = await error.evaluate(el => getComputedStyle(el).color);
+        assert.equal(ink, await button.evaluate(el => {
+          const sample = el.appendChild(document.createElement("span"));
+          sample.style.color = "var(--colorPaletteRedForeground1)";
+          const value = getComputedStyle(sample).color;
+          sample.remove();
+          return value;
+        }));
+        return ink;
       };
-      await checkScheme("dark");
+      const darkInk = await checkScheme("dark");
       await instance.evaluate(part => part.switch());
       await page.waitForFunction(() => document.documentElement.dir === "ltr");
-      await checkScheme("light");
+      assert.notEqual(await checkScheme("light"), darkInk);
     }
     await dispose(instance);
     assert.equal(await page.locator("html").getAttribute("class"), "host");

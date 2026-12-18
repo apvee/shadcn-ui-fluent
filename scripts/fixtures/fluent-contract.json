@@ -89,7 +89,7 @@
     "focus.css",
     "fields.css"
   ],
-  "tokens": "d280f92b16b6b91c46fa41bb03d014275ebc3ddcec844b1375e827a0c8782274",
+  "tokens": "749d712b9c424a40dbb57360935a6850efea3373af20969bdd28aec259c4e7a5",
   "inline": {
     "color-accent": "var(--accent)",
     "color-accent-foreground": "var(--accent-foreground)",

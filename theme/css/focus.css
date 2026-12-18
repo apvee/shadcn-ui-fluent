@@ -3,7 +3,7 @@
 }
 
 .fluent [data-slot="chart"] .recharts-wrapper svg.recharts-surface:focus-visible {
-  outline: var(--stroke-thick) solid var(--nova-focus-outline);
+  outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
   outline-offset: calc(-1 * var(--stroke-thick));
 }
 
@@ -33,15 +33,15 @@
     &:where([data-slot="scroll-area-thumb"]) { background-color: var(--input); }
 
     &:hover {
-      background-color: var(--nova-input-hover);
+      background-color: var(--colorNeutralStrokeAccessibleHover);
     }
 
     &:is(:active, [data-separator="active"], [data-dragging]) {
-      background-color: var(--nova-input-pressed);
+      background-color: var(--colorNeutralStrokeAccessiblePressed);
     }
 
     &[aria-disabled="true"] {
-      background-color: var(--nova-disabled-border);
+      background-color: var(--colorNeutralStrokeDisabled);
     }
   }
 
@@ -79,7 +79,7 @@
 
 @utility fluent-focus {
   :where(.fluent) &:focus-visible {
-    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
     outline-offset: 2px;
     @media (forced-colors: active) { outline-color: Highlight; }
   }
@@ -87,7 +87,7 @@
 
 @utility fluent-focus-inset {
   :where(.fluent) &:focus-visible {
-    outline: var(--stroke-thick) solid var(--nova-focus-outline);
+    outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
     outline-offset: calc(-1 * var(--stroke-thick));
     @media (forced-colors: active) { outline-color: Highlight; }
   }

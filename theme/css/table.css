@@ -97,10 +97,10 @@
 }
 
 .fluent [data-slot="table-row"] {
-  border-bottom: var(--nova-table-stroke) solid var(--nova-border-subtle);
+  border-bottom: var(--nova-table-stroke) solid var(--colorNeutralStroke2);
 
   &:hover {
-    background-color: var(--nova-subtle);
+    background-color: var(--colorSubtleBackground);
   }
 }
 
@@ -111,7 +111,7 @@
   }
 
   &:hover {
-    color: var(--nova-foreground-hover);
+    color: var(--colorNeutralForeground1Hover);
     background-color: var(--accent);
   }
 
@@ -120,18 +120,18 @@
   &:has(> * > [aria-expanded="true"],
         > * > :not(table) > [aria-expanded="true"],
         > * > :not(table) > :not(table) > [aria-expanded="true"]) {
-    background-color: var(--nova-subtle-selected);
+    background-color: var(--colorSubtleBackgroundSelected);
   }
 
   &:is([role="button"], [role="link"]):active:not([aria-disabled="true"]) {
-    color: var(--nova-foreground-pressed);
-    background-color: var(--nova-subtle-pressed);
+    color: var(--colorNeutralForeground1Pressed);
+    background-color: var(--colorSubtleBackgroundPressed);
   }
 
   &:is([data-state="selected"], [aria-selected="true"]) {
     color: var(--foreground);
-    background-color: var(--nova-primary-subtle);
-    border-color: var(--nova-transparent-border-interactive);
+    background-color: var(--colorBrandBackground2);
+    border-color: var(--colorTransparentStrokeInteractive);
 
     @media (forced-colors: active) {
       outline: var(--stroke-thin) solid Highlight;
@@ -141,7 +141,7 @@
 }
 
 .fluent :is([data-slot="table-head"], [data-slot="table-cell"]):focus-visible {
-  outline: var(--stroke-thick) solid var(--nova-focus-outline);
+  outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
   outline-offset: calc(-1 * var(--stroke-thick));
 }
 
@@ -164,29 +164,29 @@
     border-radius: 0;
     font: inherit;
     color: inherit;
-    background-color: var(--nova-subtle);
+    background-color: var(--colorSubtleBackground);
 
     &:hover {
-      color: var(--nova-foreground-hover);
+      color: var(--colorNeutralForeground1Hover);
       background-color: var(--accent);
     }
 
     &:active {
-      color: var(--nova-foreground-pressed);
-      background-color: var(--nova-subtle-pressed);
+      color: var(--colorNeutralForeground1Pressed);
+      background-color: var(--colorSubtleBackgroundPressed);
     }
 
     &:focus-visible {
       box-shadow: none;
-      border-radius: var(--nova-radius-control);
-      outline: var(--stroke-thick) solid var(--nova-focus-outline);
+      border-radius: var(--borderRadiusMedium);
+      outline: var(--stroke-thick) solid var(--colorStrokeFocus2);
       outline-offset: calc(-1 * var(--stroke-thick));
     }
   }
 }
 
 .fluent [data-slot="table-footer"] {
-  border-top: var(--nova-table-stroke) solid var(--nova-border-subtle);
+  border-top: var(--nova-table-stroke) solid var(--colorNeutralStroke2);
   background-color: var(--secondary);
 }
 
