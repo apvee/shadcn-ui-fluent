@@ -9,7 +9,7 @@
     "typecheck": "pnpm --dir ../theme build:providers && tsc --noEmit",
     "check:unused": "node --test scripts/unused.test.mjs",
     "build": "pnpm typecheck && pnpm build:app",
-    "test:browser": "node --test scripts/browser.test.ts scripts/layout.test.ts scripts/composition.test.ts",
+    "test:browser": "node --test scripts/*.test.ts",
     "test": "pnpm --dir ../theme build:providers && pnpm test:unit",
     "build:app": "pnpm reference && vite build",
     "test:unit": "node --test scripts/*.test.mjs"

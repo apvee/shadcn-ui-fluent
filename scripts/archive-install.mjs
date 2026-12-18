@@ -62,7 +62,7 @@ export async function installArchive(root, dir, { archive, manager = "npm" } = {
   const files = registry.items.find(item => item.name === "theme").files;
   // Registry users get TS source. Package users get the same providers compiled to ESM.
   const providers = manifest.version === "0.9.0" ? [] :
-    ["index", "FluentDocumentProvider", "FluentSectionProvider", "theme-mode"]
+    ["index", "FluentDocumentProvider", "FluentSectionProvider", "theme-mode", "radius-tokens"]
       .flatMap(name => [`dist/${name}.js`, `dist/${name}.d.ts`]);
   const expected = ["package.json", "README.md", ...providers,
     ...files.filter(({ path }) => !path.startsWith("theme/src/")).map(({ path }) => path.replace(/^theme\//, ""))];

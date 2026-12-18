@@ -1,35 +1,38 @@
-/* Use logical edges for Nova's stock add-ons. The components layer lets
-   consumer padding and margins take precedence, even inside nested scopes. */
+/* Mirror physical insets only in RTL. */
 @layer components {
   .fluent [data-slot="input-group-addon"] {
-    &[data-align="inline-start"].pl-2 {
-      padding-inline-start: calc(2 * var(--spacing));
-      &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-inline-start: -0.3rem; }
-      &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-inline-start: -0.15rem; }
-    }
-    &[data-align="inline-end"].pr-2 {
-      padding-inline-end: calc(2 * var(--spacing));
-      &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-inline-end: -0.3rem; }
-      &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-inline-end: -0.15rem; }
-    }
+    &[data-align="inline-start"].pl-2 { padding-inline-start: calc(2 * var(--spacing)); }
+    &[data-align="inline-end"].pr-2 { padding-inline-end: calc(2 * var(--spacing)); }
   }
 }
 
-/* Nova's has-variant reduces physical padding next to an add-on. Apply the
-   reduction to the corresponding logical side on single-ended groups. */
 @layer utilities {
+  :where(.fluent [data-slot="input-group-addon"][data-align="inline-start"]).pl-2 {
+    &:where(:dir(rtl)) { padding-left: 0; }
+    &[class~="has-[>button]:ml-[-0.3rem]"]:has(> button) { margin-left: 0; margin-inline-start: calc(-1 * var(--space-x-xs)); }
+    &[class~="has-[>kbd]:ml-[-0.15rem]"]:has(> kbd) { margin-left: 0; margin-inline-start: calc(-1 * var(--space-x-2xs)); }
+  }
+  :where(.fluent [data-slot="input-group-addon"][data-align="inline-end"]).pr-2 {
+    &:where(:dir(rtl)) { padding-right: 0; }
+    &[class~="has-[>button]:mr-[-0.3rem]"]:has(> button) { margin-right: 0; margin-inline-end: calc(-1 * var(--space-x-xs)); }
+    &[class~="has-[>kbd]:mr-[-0.15rem]"]:has(> kbd) { margin-right: 0; margin-inline-end: calc(-1 * var(--space-x-2xs)); }
+  }
+
+  /* Mirror the reduced input padding alongside one or both add-ons. */
   :where(.fluent [data-slot="input-group"]) {
-    &:has(> [data-align="inline-start"]):not(:has(> [data-align="inline-end"])) > input.px-2\.5 {
-      padding-inline: calc(1.5 * var(--spacing)) var(--space-x-md);
+    &:has(> [data-align="inline-start"]) > input.px-2\.5 {
+      padding-inline: var(--space-x-sm-nudge) var(--space-x-md);
     }
-    &:has(> [data-align="inline-end"]):not(:has(> [data-align="inline-start"])) > input.px-2\.5 {
-      padding-inline: var(--space-x-md) calc(1.5 * var(--spacing));
+    &:has(> [data-align="inline-end"]) > input.px-2\.5 {
+      padding-inline: var(--space-x-md) var(--space-x-sm-nudge);
+    }
+    &:has(> [data-align="inline-start"]):has(> [data-align="inline-end"]) > input.px-2\.5 {
+      padding-inline: var(--space-x-sm-nudge);
     }
   }
 }
 
-/* Medium Field uses a padded label and a single XXS gap on either side
-   of the control. Keep the column gap for side-by-side choices. */
+/* Medium Field keeps the column gap for side-by-side choices. */
 @utility fluent {
   &:where(.fluent) :where([data-slot="field"].gap-2:not([data-orientation="horizontal"])) {
     row-gap: var(--space-y-2xs);
@@ -181,12 +184,17 @@
   }
 }
 
-/* Keep Nova's square indicators on the same scale without changing radio choices. */
-.fluent :is(
-  [data-slot="checkbox"].rounded-\[4px\],
-  [data-slot="questionnaire-choice"][data-type="checkbox"] > [data-slot="questionnaire-choice-indicator"]
-) {
-  border-radius: var(--radius-sm);
+/* Corner longhands follow the stock radius and precede responsive variants. */
+@utility fluent {
+  &:where(.fluent) :where(:is(
+    [data-slot="checkbox"],
+    [data-slot="questionnaire-choice"][data-type="checkbox"] > [data-slot="questionnaire-choice-indicator"]
+  ).rounded-\[4px\]) {
+    border-start-start-radius: var(--radius-xs);
+    border-start-end-radius: var(--radius-xs);
+    border-end-start-radius: var(--radius-xs);
+    border-end-end-radius: var(--radius-xs);
+  }
 }
 
 /* Fluent field surfaces share the same focus and validation states. */
@@ -487,8 +495,8 @@
 
 /* Mixed selection is identical in a table header and a standalone Checkbox. */
 .fluent [data-slot="checkbox"]:is([aria-checked="mixed"], [data-indeterminate]) > [data-slot="checkbox-indicator"] {
-  width: var(--space-x-sm);
-  height: var(--space-y-sm);
+  width: 8px;
+  height: 8px;
   border-radius: var(--radius-xs);
   background-color: currentColor;
   & > svg { display: none; }

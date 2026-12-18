@@ -2,6 +2,7 @@ import {
   createDarkTheme, createLightTheme, teamsDarkTheme, teamsLightTheme, webDarkTheme, webLightTheme,
   type BrandVariants, type Theme,
 } from "@fluentui/react-components";
+import { SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
 import type { GalleryAccent } from "./demos/preview/gallery-accents";
 
 // Microsoft Fluent UI's Office brand ramp at 60f9a22bc6e4d8428bd107f470a8a0487612c14f.
@@ -12,20 +13,25 @@ const office = {
   130: "#e8825d", 140: "#ffb498", 150: "#f4beaa", 160: "#f9dcd1",
 } satisfies BrandVariants;
 
+// This catalog mounts FluentProvider directly to keep state across skin switches.
+function profile(theme: Theme): Theme {
+  return { ...theme, ...SHADCN_FLUENT_RADIUS_TOKENS };
+}
+
 export const galleryThemes = {
-  web: { light: webLightTheme, dark: webDarkTheme },
-  teams: { light: teamsLightTheme, dark: teamsDarkTheme },
+  web: { light: profile(webLightTheme), dark: profile(webDarkTheme) },
+  teams: { light: profile(teamsLightTheme), dark: profile(teamsDarkTheme) },
   office: {
     // Use darker stops from the same Office ramp behind Nova's white primary label.
-    light: { ...createLightTheme(office), colorBrandForegroundLink: office[80], colorBrandBackgroundHover: office[60] },
-    dark: { ...createDarkTheme(office), colorBrandBackground: office[60] },
+    light: profile({ ...createLightTheme(office), colorBrandForegroundLink: office[80], colorBrandBackgroundHover: office[60] }),
+    dark: profile({ ...createDarkTheme(office), colorBrandBackground: office[60] }),
   },
 } satisfies Record<GalleryAccent, { light: Theme; dark: Theme }>;
 
 function themesFor(brand: BrandVariants) {
   return {
-    light: { ...createLightTheme(brand), colorNeutralBackground1: "#fff3fc" },
-    dark: { ...createDarkTheme(brand), colorNeutralBackground1: "#302632" },
+    light: profile({ ...createLightTheme(brand), colorNeutralBackground1: "#fff3fc" }),
+    dark: profile({ ...createDarkTheme(brand), colorNeutralBackground1: "#302632" }),
   };
 }
 

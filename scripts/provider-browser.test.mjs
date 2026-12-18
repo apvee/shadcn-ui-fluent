@@ -104,6 +104,11 @@ async function mount(page, code, id, prefix, modal = false) {
 
 const brand = node => getComputedStyle(node).getPropertyValue("--colorBrandBackground").trim();
 const scheme = node => getComputedStyle(node).colorScheme;
+const radii = node => {
+  const style = getComputedStyle(node);
+  return ["Large", "XLarge", "2XLarge"].map(size => style.getPropertyValue("--borderRadius" + size).trim());
+};
+const expectedRadii = ["4px", "4px", "8px"];
 const trigger = (page, id) => page.locator("#" + id + " button");
 const dispose = handle => handle.evaluate(part => part.dispose());
 const hidden = el => Boolean(el.closest('[aria-hidden="true"], [inert]'));
@@ -133,6 +138,8 @@ test("a bare provider loses body portal tokens, the document export keeps them a
         assert.equal(await page.locator("html").evaluate(scheme), mode);
         assert.equal(await button.evaluate(scheme), mode);
         assert.equal(await popup.locator("input").evaluate(scheme), mode);
+        assert.deepEqual(await button.evaluate(radii), expectedRadii);
+        assert.deepEqual(await popup.evaluate(radii), expectedRadii);
         const error = popup.locator("[data-slot=field-error]");
         const ink = await error.evaluate(el => getComputedStyle(el).color);
         assert.equal(ink, await button.evaluate(el => {
@@ -189,6 +196,8 @@ test("independent sections preserve Tab re-entry, popup identity, references and
       const initial = await popup.evaluate(brand);
       assert.ok(initial);
       assert.equal(initial, await button.evaluate(brand));
+      assert.deepEqual(await button.evaluate(radii), expectedRadii);
+      assert.deepEqual(await popup.evaluate(radii), expectedRadii);
       assert.equal(await button.evaluate(scheme), id === "a" ? "dark" : "light");
       assert.equal(await input.evaluate(scheme), id === "a" ? "dark" : "light");
       assert.equal(await page.locator("html").getAttribute("class"), "host");
@@ -216,6 +225,7 @@ test("independent sections preserve Tab re-entry, popup identity, references and
         getComputedStyle(document.querySelector("[data-slot=popover-content]"))
           .getPropertyValue("--colorBrandBackground").trim() !== value, initial);
       assert.equal(await popup.evaluate(brand), await button.evaluate(brand));
+      assert.deepEqual(await popup.evaluate(radii), expectedRadii);
       assert.equal(await input.evaluate(scheme), id === "a" ? "light" : "dark");
       assert.ok(await node.evaluate(el => el.isConnected && el.value === "Keep"));
       await dispose(parts[id]);

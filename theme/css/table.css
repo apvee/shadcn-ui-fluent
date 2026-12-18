@@ -65,15 +65,11 @@
 /* Keep the surface on the scroll container so the corners stay in view. */
 .fluent [data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card) {
   background-color: var(--card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--borderRadiusMedium);
   box-shadow: var(--nova-shadow-sm);
 
-  &:has(> [data-slot="table"].fluent-table-small) {
-    border-radius: var(--radius-lg);
-  }
-
-  &:has(> [data-slot="table"].fluent-table-extra-small) {
-    border-radius: var(--radius-sm);
+  &:has(> [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small)) {
+    border-radius: var(--borderRadiusSmall);
   }
 }
 

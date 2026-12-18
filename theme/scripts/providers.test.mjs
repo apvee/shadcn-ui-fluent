@@ -6,7 +6,32 @@ import { useDirection } from "@base-ui/react/direction-provider";
 import {
   FluentProvider, IdPrefixProvider, teamsDarkTheme, useFluent, useThemeClassName, webLightTheme,
 } from "@fluentui/react-components";
-import { FluentDocumentProvider, FluentSectionProvider } from "@apvee/shadcn-ui-fluent";
+import { FluentDocumentProvider, FluentSectionProvider, SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
+
+const expectedRadii = {
+  borderRadiusLarge: "4px",
+  borderRadiusXLarge: "4px",
+  borderRadius2XLarge: "8px",
+};
+
+test("manual FluentProvider users can import just the three radius overrides", () => {
+  assert.deepEqual(SHADCN_FLUENT_RADIUS_TOKENS, expectedRadii);
+});
+
+for (const Provider of [FluentDocumentProvider, FluentSectionProvider]) {
+  test(`${Provider.name} overrides only the shared radii and preserves the caller's theme`, () => {
+    const theme = Object.freeze({
+      ...webLightTheme, borderRadiusMedium: "3px", borderRadiusLarge: "9px",
+      borderRadiusXLarge: "11px", borderRadius2XLarge: "13px", colorBrandBackground: "#ab3456",
+    });
+    const html = renderToString(element(Provider, { theme }, "Save"));
+    for (const [token, value] of Object.entries({ ...theme, ...expectedRadii })) {
+      if (token.startsWith("borderRadius") || token === "colorBrandBackground") {
+        assert.ok(html.includes(`--${token}: ${value};`), token);
+      }
+    }
+  });
+}
 
 function Trigger() {
   const { dir } = useFluent();

@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { layoutFixture, withProvider } from "./layout-fixture.ts";
+
+const markup = `
+  <div id="layout" class="grid gap-2 p-3 -mt-8 h-8"></div>
+  <div id="explicit" class="grid gap-x-(--space-x-sm) gap-y-(--space-y-sm)"></div>
+  <button id="icon-sm" data-slot="button" class="group/button size-7">+</button>
+  <button id="icon-lg" data-slot="button" class="group/button size-9">+</button>
+  <div role="menu" id="other" class="p-1">
+    <div role="menuitem" class="px-1.5"></div><div role="menuitem" class="px-1.5"></div>
+  </div>
+  <div id="options" data-slot="select-group" class="p-1"></div>
+  <div id="scale" class="rounded-4xl"></div>
+  <button id="small" class="group/button inline-flex gap-1 px-2.5 h-7">Small</button>
+  <button id="medium" class="group/button inline-flex gap-1.5 px-2.5 h-8">Medium</button>
+  <button id="large" class="group/button inline-flex gap-1.5 px-2.5 h-9">Large</button>
+  <button id="override" class="group/button h-9 px-2.5 pl-6 md:h-12 md:pr-5">Custom</button>
+  <div id="badge" data-slot="badge" class="rounded-4xl px-2">Tag</div>
+  <div data-slot="progress"><div id="track" data-slot="progress-track" class="rounded-full bg-muted">
+    <div id="bar" data-slot="progress-indicator" class="bg-primary"></div>
+  </div></div>
+  <div id="toast" data-slot="toast-content" class="flex p-4 gap-3"><div class="flex flex-col gap-1"></div></div>
+  <div id="popup" data-slot="popover-content" class="p-2.5"></div>
+  <div id="tip" data-slot="tooltip-content" class="px-3 py-1.5"></div>
+  <div id="alert" data-slot="alert" class="px-2.5 py-2"></div>
+  <div id="menu" data-slot="dropdown-menu-content" role="menu"><div role="menuitem" data-slot="dropdown-menu-item" class="px-1.5 py-1"></div>
+    <div role="menuitem" data-slot="dropdown-menu-item" class="px-1.5 py-1"></div></div>
+`;
+
+test("Fluent control geometry follows its own axis while layout and consumer overrides stay intact", async t => {
+  const { browser, css } = await layoutFixture(markup);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>${css}</style>${withProvider('<main class="fluent">' + markup + '</main>')}`);
+  const measure = () => page.evaluate(() => {
+    const read = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+    return {
+      buttons: ["#small", "#medium", "#large", "#override"].map(id => {
+        const s = read(id);
+        return [s.height, s.paddingLeft, s.paddingRight, s.columnGap];
+      }),
+      icons: ["#icon-sm", "#icon-lg"].map(id => [read(id).width, read(id).height]),
+      other: [read("#other").padding, read("#other > div").paddingLeft, read("#other > div + div").marginTop],
+      options: read("#options").padding,
+      corners: ["#scale", "#badge", "#track", "#bar"].map(id => read(id).borderTopLeftRadius),
+      padding: ["#toast", "#popup", "#tip", "#alert"].map(id => read(id).padding),
+      gaps: [read("#toast").columnGap, read("#toast > div").rowGap, read("#menu > div").paddingLeft,
+        read("#menu > div + div").marginTop],
+      layout: [read("#layout").gap, read("#layout").padding, read("#layout").marginTop, read("#layout").height,
+        read("#explicit").columnGap, read("#explicit").rowGap],
+    };
+  });
+  const first = await measure();
+  assert.deepEqual(first.buttons, [
+    ["24px", "8px", "8px", "4px"], ["32px", "12px", "12px", "6px"],
+    ["40px", "16px", "16px", "6px"], ["48px", "24px", "20px", "normal"],
+  ]);
+  assert.deepEqual(first.icons, [["24px", "24px"], ["40px", "40px"]]);
+  assert.deepEqual(first.corners, ["32px", "10000px", "4px", "4px"]);
+  assert.deepEqual(first.padding, ["12px", "16px", "4px 11px 6px", "8px 12px"]);
+  assert.deepEqual(first.gaps, ["8px", "6px", "8px", "2px"]);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+    document.querySelector("main")!.style.cssText = "--spacingHorizontalXS:5px;--spacingVerticalXS:7px;--spacingHorizontalS:11px;--spacingVerticalS:13px;--spacingHorizontalM:15px;--spacingVerticalM:17px";
+  });
+  const custom = await measure();
+  assert.deepEqual(custom.layout, ["10px", "15px", "-40px", "40px", "11px", "13px"]);
+  assert.deepEqual(custom.other, ["5px", "7.5px", "0px"]);
+  assert.equal(custom.options, "7px 5px");
+  assert.equal(custom.buttons[1][1], "15px");
+  assert.equal(custom.padding[0], "17px 15px");
+  assert.equal(custom.padding[3], "13px 15px");
+});

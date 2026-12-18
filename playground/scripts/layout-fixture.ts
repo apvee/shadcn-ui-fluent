@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium, firefox, webkit } from "playwright";
+import { SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
 import { compile } from "tailwindcss";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
 import { createElement } from "react";
@@ -9,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 // Use the native theme sheet in the isolated Tailwind tests, including empty scans.
 // The fixture controls the .fluent opt-in independently within this existing provider.
 export function withProvider(html: string) {
-  return renderToStaticMarkup(createElement(FluentProvider, { theme: webLightTheme },
+  return renderToStaticMarkup(createElement(FluentProvider, { theme: { ...webLightTheme, ...SHADCN_FLUENT_RADIUS_TOKENS } },
     createElement("div", { dangerouslySetInnerHTML: { __html: html } })));
 }
 

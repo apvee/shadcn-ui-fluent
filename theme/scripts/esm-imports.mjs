@@ -6,6 +6,6 @@ for (const name of ["FluentDocumentProvider", "FluentSectionProvider"]) {
   for (const suffix of [".js", ".d.ts"]) {
     const file = new URL(`../dist/${name}${suffix}`, import.meta.url);
     const source = readFileSync(file, "utf8");
-    writeFileSync(file, source.replaceAll('from "./theme-mode"', 'from "./theme-mode.js"'));
+    writeFileSync(file, source.replaceAll(/from "\.\/(theme-mode|radius-tokens)"/g, 'from "./$1.js"'));
   }
 }

@@ -31,7 +31,7 @@ const styles = [
 
 // Resolve React files through the app's components alias. CSS imports remain
 // relative to the configured stylesheet and point to the project-root assets.
-const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts"].map(name => ({
+const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts", "radius-tokens.ts"].map(name => ({
   type: "registry:file",
   path: `${source}/src/${name}`,
   target: `@components/fluent/${name}`,
@@ -47,7 +47,7 @@ function item(name, stylesheets, prefix) {
     files: [...styles, ...providers],
     cssVars: { theme: themeAliases },
     css: { [`@import "${prefix}${destination}/${entry}"`]: {} },
-    docs: 'Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling.',
+    docs: 'Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components. To reuse your existing FluentProvider, import SHADCN_FLUENT_RADIUS_TOKENS from the same fluent folder (radius-tokens.ts) and spread it last into your theme. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling.',
   };
 }
 

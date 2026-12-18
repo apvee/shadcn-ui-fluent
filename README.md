@@ -34,14 +34,14 @@ Choose the registry item from `tailwind.css` in `components.json`. Use these com
 
 These commands read the repository’s default branch. For a build from a different revision, use a matching published ref such as `"apvee/shadcn-ui-fluent/theme#REF"` with a full commit SHA in place of `REF`. For an unpublished checkout use the [local build](#try-the-registry-locally).
 
-Start with a clean working tree. For an existing installation, [preview the upgrade](#upgrade-or-reinstall-a-registry-item) first. Both items install the same 16 files in two locations.
+Start with a clean working tree. For an existing installation, [preview the upgrade](#upgrade-or-reinstall-a-registry-item) first. Both items install the same 17 files in two locations.
 
 | Registry target | Installed files |
 |---|---|
 | `~/styles/shadcn-ui-fluent/` | Ten stylesheets and three license files under `styles/shadcn-ui-fluent/` at the app root |
-| `@components/fluent/` | `FluentDocumentProvider.tsx`, `FluentSectionProvider.tsx` and their shared `theme-mode.ts` under the directory configured by `aliases.components` in `components.json` |
+| `@components/fluent/` | `FluentDocumentProvider.tsx`, `FluentSectionProvider.tsx`, `theme-mode.ts` and `radius-tokens.ts` under the directory configured by `aliases.components` in `components.json` |
 
-For example, with `"components": "@/components"` and `@/*` mapped to `./src/*`, the three TypeScript files land in `src/components/fluent/`. If `@/*` maps to `./*`, they land in `components/fluent/`. The stylesheet location stays the same.
+For example, with `"components": "@/components"` and `@/*` mapped to `./src/*`, the four TypeScript files land in `src/components/fluent/`. If `@/*` maps to `./*`, they land in `components/fluent/`. The stylesheet location stays the same.
 
 1. Review the diff after the CLI runs. The items request `@fluentui/react-components` and `@base-ui/react` by name to reuse existing dependencies. Check their resolved versions against the [requirements](#requirements). Pin compatible versions in the app if necessary.
 2. Check that the stylesheet imports the theme once, after Tailwind, animation and shadcn imports. For a different folder depth adjust the relative path.
@@ -71,7 +71,7 @@ For rollback, restore the app and lockfile from your checkpoint and reinstall de
 ### Move existing registry providers
 
 1. Save a clean checkpoint or backup. Check `styles/shadcn-ui-fluent/` for `FluentDocumentProvider.tsx`, `FluentSectionProvider.tsx` and `theme-mode.ts`. Review any local edits and any files already present in the new `fluent/` directory under your components alias.
-2. Install the matching registry item. Compare the old and new copies before replacing any local work. Keep both providers and their helper together. Update all imports and re-exports to use the [new provider paths](#wrap-the-app-in-fluentprovider).
+2. Install the matching registry item. Compare the old and new copies before replacing any local work. Keep both providers together with `theme-mode.ts` and `radius-tokens.ts`. Update all imports and re-exports to use the [new provider paths](#wrap-the-app-in-fluentprovider).
 3. After confirming that nothing references the old copies and that local edits are preserved, remove only the obsolete TypeScript files from the styles directory. Keep the CSS, licenses and stylesheet import in place.
 4. Review the diff, build your app and confirm that the mounted providers use the new paths.
 
@@ -132,7 +132,7 @@ import { FluentDocumentProvider } from "@/components/fluent/FluentDocumentProvid
 import { FluentSectionProvider } from "@/components/fluent/FluentSectionProvider"
 ```
 
-The CLI resolves `@components` during installation. For example, with `"components": "~/shared/widgets"` and `~/*` mapped to `./src/*`, import Section from `~/shared/widgets/fluent/FluentSectionProvider` and Document from `~/shared/widgets/fluent/FluentDocumentProvider`. Each provider imports `./theme-mode` itself.
+The CLI resolves `@components` during installation. For example, with `"components": "~/shared/widgets"` and `~/*` mapped to `./src/*`, import Section from `~/shared/widgets/fluent/FluentSectionProvider` and Document from `~/shared/widgets/fluent/FluentDocumentProvider`. Each provider imports `./theme-mode` and `./radius-tokens` itself.
 
 For the ESM package, prefer the `/document` or `/section` subpath to load only the desired implementation. The root also exports both named components and their types, `FluentDocumentProviderProps` and `FluentSectionProviderProps`.
 
@@ -164,6 +164,10 @@ const companyTheme: Theme = {
 ```
 
 Pass `theme={companyTheme}` to either provider. Changing the object while keeping the provider mounted lets open popups update without losing input. Select a corresponding dark theme to change the palette. Changing `mode` alone only affects the CSS mode.
+
+Both providers use `useMemo` to merge `SHADCN_FLUENT_RADIUS_TOKENS` last whenever the theme object changes. This sets `borderRadiusLarge` and `borderRadiusXLarge` to 4 px and `borderRadius2XLarge` to 8 px, even for custom themes. All other tokens keep your values. The merge leaves the original theme untouched.
+
+These [radii](#corner-radii) also affect native Fluent UI controls in the same scope. For example, a Microsoft `<Avatar shape="square" size={96} />` uses `borderRadiusXLarge`, so its web theme corners change from 8 to 4 px. Keep controls that need the original radii in a separate theme scope.
 
 Without an override, both providers read `colorNeutralBackground1` on the server and client. An opaque hex color (`#RGB`, `#RRGGBB`, or either with a fully opaque alpha suffix) is dark when its linear sRGB relative luminance is below 0.18. Equality counts as light. Translucent colors, CSS variables, named colors, `rgb()` and malformed color strings resolve to light. TypeScript enforces a complete `Theme`. JavaScript callers must supply the theme object, including its background and brand keys, even with an explicit mode. Use `mode="dark"` or `mode="light"` when this heuristic misses your intent. It never consults the DOM or OS preference.
 
@@ -204,15 +208,20 @@ For third-party overlays, configure their container in the correct scope or rend
 
 ### Reuse an existing FluentProvider
 
-If the app already owns a provider, add `fluent` and the matching mode class to it. Keep its existing theme manager. Use the same direction for Fluent and Base UI. If you apply `fluent` manually, put `dir` on the first element with that class. A direction set only outside that scope can leave arrows and alignment in their LTR defaults. For example, this light scope contains a smaller panel where `font-sans` resolves the current `--fontFamilyBase`.
+If the app already owns a provider, keep its theme manager. To match Document and Section, spread `SHADCN_FLUENT_RADIUS_TOKENS` last into each complete theme. Import it from the package root as shown below or from `@/components/fluent/radius-tokens` for a registry install with the default components alias. Omitting the spread keeps the provider’s own radii.
+
+Add `fluent` and the matching mode class to the provider. Use the same direction for Fluent and Base UI. Put `dir` on the first element with `fluent`. A direction set only outside that scope can leave arrows and alignment in their LTR defaults.
 
 ```tsx
 import { FluentProvider, webLightTheme } from "@fluentui/react-components"
+import { SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent"
 import { Button } from "@/components/ui/button"
+
+const panelTheme = { ...webLightTheme, ...SHADCN_FLUENT_RADIUS_TOKENS }
 
 export function SavePanel() {
   return (
-    <FluentProvider theme={webLightTheme} className="fluent" dir="ltr">
+    <FluentProvider theme={panelTheme} className="fluent" dir="ltr">
       <section className="fluent font-sans bg-background p-4 text-foreground">
         <Button>Save</Button>
         <span className="fluent-type-caption-1 fluent-foreground-success">
@@ -428,6 +437,16 @@ For example, keep a copied `Button` intact. Put a status class on its adjacent m
 
 The application owns the layout of a copied block. Keep the Base Nova component source intact. Set field orientation on `Field`, shared columns on the parent and responsive widths on the element being sized. Fluent supplies the visual treatment, including typography, so text may wrap differently across themes. The theme leaves the Tailwind spacing scale, container sizes and breakpoints intact.
 
+Numeric utilities such as `gap-2`, `p-3`, `-mt-8` and `h-8` still use Tailwind’s `--spacing`. Inside `.fluent`, the theme adjusts specific stock controls. At a 16 px root font size, plain text Buttons with the web themes use these defaults.
+
+| Button size | Height | Horizontal padding per side | Content gap |
+|---|---:|---:|---:|
+| Small (`sm`) | 24 px | 8 px | 4 px |
+| Medium (`default`) | 32 px | 12 px | 6 px |
+| Large (`lg`) | 40 px | 16 px | 6 px |
+
+Button heights scale with the root font size. Padding and gaps follow the [provider’s spacing tokens](#spacing-and-motion). Use explicit classes such as `md:h-12 md:pr-5` for responsive adjustments. Check icon alignment, target sizes and popup placement after changing spacing.
+
 Inside Fluent, stock vertical fields use the medium label and Caption 1 for hints and validation messages. With the web themes, labels use 14 px type on a 20 px line, hints and errors use 12 px on a 16 px line, and the gap between parts is 2 px. Inputs and textareas keep their larger mobile type. Set the space between separate fields on `FieldGroup`.
 
 ```tsx
@@ -506,7 +525,7 @@ Use separate Cards for navigation and selection. Wrap the checkbox in its label 
 
 ```tsx
 <>
-  <a href="/reports" className="block rounded-xl fluent-focus">
+  <a href="/reports" className="block rounded-xl in-[.fluent]:rounded-sm fluent-focus">
     <Card className="fluent-card-subtle">
       <CardContent>Open reports</CardContent>
     </Card>
@@ -618,7 +637,7 @@ For a native toggle, expose state through the button and retain a visible cue. H
 
 ## Tokens and Tailwind
 
-Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to an 8px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500 and derived OKLab mixes in supporting browsers. Keep numeric Tailwind spacing and breakpoints unchanged.
+Use standard utilities first. The theme maps `bg-primary` to a fill, `text-primary-foreground` to its label, `rounded-lg` to a 4 px default and `shadow-md` to Fluent shadow8. The 26 numbered color families use Fluent anchors at 500 and derived OKLab mixes in supporting browsers.
 
 | Need | Example |
 |---|---|
@@ -632,13 +651,46 @@ Use standard utilities first. The theme maps `bg-primary` to a fill, `text-prima
 | Secondary foreground | `text-foreground in-[.fluent]:text-(color:--colorNeutralForeground2)` |
 | SVG stroke width | `in-[.fluent]:[stroke-width:var(--strokeWidthThin)]` |
 | Placeholder | `in-[.fluent]:placeholder:text-(color:--colorNeutralForeground4)` |
-| Extended radius | `in-[.fluent]:rounded-(--borderRadius5XLarge)` |
+| Extended radius | `rounded-4xl` |
 | Provider motion | `in-[.fluent]:duration-(--durationGentle) in-[.fluent]:ease-(--curveLinear) motion-reduce:transition-none` |
 | Brand elevation | `in-[.fluent]:shadow-(--shadow8Brand)` |
 
 Use a stock Button for a primary action, Dialog for overlays and Skeleton for a loading placeholder. Give decorative icons `aria-hidden="true"` and inherit text color with `currentColor`. Pair a native input with a visible label, use `disabled` for unavailable fields and associate visible error text through `aria-describedby` and `aria-invalid`. A hidden radio needs a visible focus indicator on its label.
 
-The spacing axes each support `2xs`, `xs`, `sm-nudge`, `sm`, `md-nudge`, `md`, `lg`, `xl`, `2xl` and `3xl`. Stroke widths are thin and thick. Durations are fast, normal and slow. Suppress decorative animations with `motion-reduce:animate-none` and handle script-driven motion separately.
+### Corner radii
+
+These are the web theme values with [Document or Section](#themes-and-mode) or a [manually merged theme](#reuse-an-existing-fluentprovider). Each utility reads a distinct token, even when the values coincide.
+
+| Tailwind utility | Fluent variable | Radius |
+|---|---|---:|
+| `rounded-xs` | `--borderRadiusSmall` | 2 px |
+| `rounded-sm` | `--borderRadiusMedium` | 4 px |
+| `rounded-md` | `--borderRadiusLarge` | 4 px |
+| `rounded-lg` and the base `--radius` | `--borderRadiusXLarge` | 4 px |
+| `rounded-xl` | `--borderRadius2XLarge` | 8 px |
+| `rounded-2xl` | `--borderRadius3XLarge` | 16 px |
+| `rounded-3xl` | `--borderRadius4XLarge` | 24 px |
+| `rounded-4xl` | `--borderRadius5XLarge` | 32 px |
+
+Some stock components use their own defaults inside Fluent.
+
+- Badge uses `--borderRadiusCircular` for a pill. The Progress track and indicator share a 4 px radius.
+- Card uses 4 px corners with 12 px insets and gaps. With `size="sm"`, these become 2 px corners with 8 px insets and gaps. Headers, footers and flush images follow the outer corners.
+- `fluent-table-card` rounds the scroll container to 4 px at medium density and 2 px at small and extra-small densities.
+- Dialog and AlertDialog use 8 px corners, 24 px insets and an 8 px gap. Footers reach the outer edges.
+
+### Spacing and motion
+
+Use explicit axis tokens when a custom layout should follow the provider. For example, `px-(--space-x-md) py-(--space-y-md)` uses `--spacingHorizontalM` and `--spacingVerticalM`. A custom theme can change these independently. Use `gap-x-(--space-x-sm) gap-y-(--space-y-sm)` for the corresponding column and row gaps.
+
+| Axis suffix | `2xs` | `xs` | `sm-nudge` | `sm` | `md-nudge` | `md` | `lg` | `xl` | `2xl` | `3xl` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fluent suffix | XXS | XS | SNudge | S | MNudge | M | L | XL | XXL | XXXL |
+| Web default (px) | 2 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 |
+
+Stroke widths are thin and thick. Durations are fast, normal and slow. Suppress decorative animations with `motion-reduce:animate-none` and handle script-driven motion separately.
+
+### Local token overrides
 
 Prefer semantic values such as `var(--primary)` for shared surfaces. Read native variables such as `var(--colorBrandBackground)` for Fluent-specific effects. Keep `--nova-*` private. The inline Tailwind mappings are compiler inputs, so a corresponding property such as `--color-primary` may be absent from the DOM.
 
@@ -666,7 +718,7 @@ Build
   fluent.generated.css + component sheets → Tailwind CSS 4 in your app
 
 Runtime
-  App theme → FluentProvider
+  App theme + SHADCN_FLUENT_RADIUS_TOKENS → FluentProvider
     → --colorBrandBackground → --primary → bg-primary → Button at rest
     → --colorBrandBackgroundHover → Button on hover
     → --colorBrandBackgroundPressed → Button when pressed
@@ -681,7 +733,7 @@ Microsoft’s provider supplies the native values. The distributed stylesheets o
 1. [Preview and update the registry item](#upgrade-or-reinstall-a-registry-item) or [replace the archive](#manual-installation-from-the-archive). Keep one `tailwind.css` import and update all ten stylesheets together, including the entry file whose import order changed. Check the [runtime dependencies](#requirements) and the 53 Tailwind aliases.
 2. Remove `data-skin="fluent"` and the copied `PortalBoundary` helper. Pass a complete theme, for example `theme={isDark ? webDarkTheme : webLightTheme}`. Changing `mode` alone cannot supply a palette. Choose one setup.
    - Mount [FluentDocumentProvider](#wrap-the-app-in-fluentprovider) for a whole document or [FluentSectionProvider](#independent-sections-and-popups) for an independent client region. Both set `fluent` and manage `dark`.
-   - [Reuse an existing Microsoft provider](#reuse-an-existing-fluentprovider) with `className={isDark ? "fluent dark" : "fluent"}` and synchronize the portal destination.
+   - [Reuse an existing Microsoft provider](#reuse-an-existing-fluentprovider) with `SHADCN_FLUENT_RADIUS_TOKENS` spread last into the theme. Set `className={isDark ? "fluent dark" : "fluent"}` and synchronize the portal destination.
 3. Update your CSS, Tailwind variants and tests from `[data-skin="fluent"]` to `.fluent` and from `in-data-[skin=fluent]:` to `in-[.fluent]:`. Keep Nova siblings outside Fluent scopes.
 4. Keep semantic values such as `--primary` and `bg-primary`. Replace reads of generated `--fluent-*` aliases with native variables. For example, change `var(--fluent-colorBrandBackground)` to `var(--colorBrandBackground)` and `var(--fluent-zIndexPopup)` to `var(--zIndexPopup, 2000)`. Preserve the [numeric defaults for all eight z-index tokens](#tokens-and-tailwind).
 

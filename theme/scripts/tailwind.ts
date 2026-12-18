@@ -41,7 +41,7 @@ export const semanticTokens = {
   "sidebar-ring": "colorCompoundBrandStroke",
 } as const satisfies Record<string, ColorToken>;
 
-// Keep sm, md and lg distinct. Nova uses its own scale outside the Fluent skin.
+// Keep the Fluent token references distinct even when a profile shares values.
 export const radius = {
   xs: references.borderRadiusSmall,
   sm: references.borderRadiusMedium,
@@ -50,7 +50,7 @@ export const radius = {
   xl: references.borderRadius2XLarge,
   "2xl": references.borderRadius3XLarge,
   "3xl": references.borderRadius4XLarge,
-  "4xl": references.borderRadius4XLarge,
+  "4xl": references.borderRadius5XLarge,
 };
 
 export const shadows = {
@@ -92,7 +92,7 @@ const shadowDefaults = new Map(Array.from(
 function shadowAlias(name: string) {
   const value = shadowDefaults.get(name);
   assert(value, `Unknown Tailwind shadow: ${name}`);
-  return [name, `var(--nova-${name}, ${value})`];
+  return [name, `var(--nova-${name === "shadow-2xs" ? "shadow-xs" : name}, ${value})`];
 }
 
 // Preserve Base Nova's font stacks and radius scale when the Fluent skin is absent.
@@ -126,9 +126,9 @@ export function palette() {
     const amount = tintByStop[stop];
     assert(key && amount !== undefined, `Unknown Tailwind color ${family}-${level}`);
     const base = `--color-${family}-500`;
-    const end = stop < 500 ? "white" : "black";
+    const end = stop < 500 ? "#fff" : "#000";
     values[`--color-${family}-${level}`] = amount === 0 ? references[key]
-      : `color-mix(in oklab, ${end} ${amount}%, var(${base}))`;
+      : `color-mix(in oklab,${end} ${amount}%,var(${base}))`;
   }
   assert.equal(Object.keys(values).length, Object.keys(anchors).length * Object.keys(tintByStop).length);
   return values;

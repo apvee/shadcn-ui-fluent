@@ -120,7 +120,7 @@ async function install(app, tree) {
   } else {
     const { items } = await manifest(join(tree, "registry.json"));
     const { files } = items.find(item => item.name === (app.route === "src/app/globals.css" ? "theme-src-app" : "theme"));
-    assert.equal(files.length, tree === workspace ? 16 : 13);
+    assert.equal(files.length, tree === workspace ? 17 : 13);
     const upgrade = tree === workspace && app.origin !== "fresh";
     if (upgrade) {
       addRegistry(app, tree);

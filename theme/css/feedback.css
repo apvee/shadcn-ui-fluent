@@ -1,5 +1,5 @@
 .fluent [data-slot="badge"] {
-  &.rounded-4xl { border-radius: var(--radius-md); }
+  &.rounded-4xl { border-radius: var(--borderRadiusCircular); }
   &.font-medium { font-weight: var(--font-weight-semibold); }
 }
 
@@ -13,6 +13,11 @@
 }
 
 .fluent [data-slot="progress"] {
+  & > [data-slot="progress-track"].rounded-full { border-radius: var(--borderRadiusMedium); }
+  @layer components {
+    & [data-slot="progress-indicator"] { border-radius: inherit; }
+  }
+
   & > [data-slot="progress-track"].bg-muted {
     background-color: var(--colorNeutralBackground6);
     @media (forced-colors: active) { background-color: CanvasText; }
@@ -105,9 +110,8 @@
     transparent 100%
   );
   /* Fluent Spinner synchronizes two continuous loops independently of transition timing. */
-  --nova-spinner-period: 1.5s;
-  animation: spin var(--nova-spinner-period) var(--curveLinear) infinite,
-    fluent-spinner-arc var(--nova-spinner-period) var(--default-transition-timing-function) infinite;
+  animation: spin 1.5s var(--curveLinear) infinite,
+    fluent-spinner-arc 1.5s var(--default-transition-timing-function) infinite;
 
   @media (forced-colors: none) {
     :is([data-slot="button"], [data-slot="badge"]).bg-primary > & {
@@ -244,7 +248,7 @@
     overflow-wrap: anywhere;
 
     &[class~="has-data-[slot=alert-action]:pr-18"] {
-      padding-right: calc(2.5 * var(--spacing));
+      padding-right: var(--space-x-md);
     }
 
     &:has(> svg) {
@@ -342,4 +346,37 @@
 
 @utility fluent-foreground-error {
   :where(.fluent) & { color: var(--colorStatusDangerForeground2); }
+}
+
+@utility fluent {
+  &:where(.fluent) :where([data-slot="badge"].px-2) {
+    padding-inline-start: var(--space-x-sm-nudge);
+    padding-inline-end: var(--space-x-sm-nudge);
+  }
+  &:where(.fluent) :where([data-slot="alert"].px-2\.5) {
+    padding-inline-start: var(--space-x-md);
+    padding-inline-end: var(--space-x-md);
+  }
+  &:where(.fluent) :where([data-slot="tooltip-content"].px-3) {
+    padding-inline-start: calc(var(--space-x-md) - var(--stroke-thin));
+    padding-inline-end: calc(var(--space-x-md) - var(--stroke-thin));
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="alert"].py-2) { padding-block-start: var(--space-y-sm); padding-block-end: var(--space-y-sm); }
+  &:where(.fluent) :where([data-slot="tooltip-content"].py-1\.5) {
+    padding-block-start: var(--space-y-xs);
+    padding-block-end: var(--space-y-sm-nudge);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="toast-content"].p-4) { padding-inline: var(--space-x-md); padding-block: var(--space-y-md); }
+  &:where(.fluent) :where(:is([data-slot="popover-content"], [data-slot="hover-card-content"]).p-2\.5) {
+    padding-inline: var(--space-x-lg);
+    padding-block: var(--space-y-lg);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="toast-content"].gap-3) { column-gap: var(--space-x-sm); }
+  &:where(.fluent) :where([data-slot="toast-content"] > .flex-col.gap-1) { row-gap: var(--space-y-sm-nudge); }
 }

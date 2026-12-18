@@ -24,7 +24,7 @@ const scoped: Record<string, string> = {
   ...Object.fromEntries(Object.entries(radius).flatMap(([size, value]) => [
     [`--nova-radius-${size}`, value], [`--radius-${size}`, value],
   ])),
-  ...Object.fromEntries(Object.entries(shadows).map(([size, key]) => [`--nova-shadow-${size}`, references[key]])),
+  ...Object.fromEntries(Object.entries(shadows).filter(([size]) => size !== "2xs").map(([size, key]) => [`--nova-shadow-${size}`, references[key]])),
 };
 
 // Use the original four longhands so application tracking and font features survive.

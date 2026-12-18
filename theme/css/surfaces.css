@@ -1,6 +1,6 @@
 @layer components {
   .fluent [data-slot="card-footer"] {
-    gap: var(--space-x-md);
+    gap: var(--card-spacing, var(--space-y-md)) var(--nova-card-x, var(--space-x-md));
   }
 
   .fluent legend + [data-slot="questionnaire-description"] {
@@ -18,17 +18,17 @@
   }
 }
 
+/* Keep custom spacing and flush images. */
 .fluent [data-slot="card"] {
-  /* Card's single spacing variable also drives its children and image exceptions. */
-  &[data-size="default"][class~="[--card-spacing:--spacing(4)]"] {
-    --card-spacing: var(--space-x-md);
-  }
-
-  &[data-size="sm"] {
-    border-radius: var(--radius-lg);
-
-    &[class~="data-[size=sm]:[--card-spacing:--spacing(3)]"] {
-      --card-spacing: var(--space-x-sm);
+  --nova-card-x: var(--card-spacing);
+  &:not([style*="--card-spacing:"]) {
+    &[data-size="default"][class~="[--card-spacing:--spacing(4)]"] {
+      --card-spacing: var(--space-y-md);
+      --nova-card-x: var(--space-x-md);
+    }
+    &[data-size="sm"][class~="data-[size=sm]:[--card-spacing:--spacing(3)]"] {
+      --card-spacing: var(--space-y-sm);
+      --nova-card-x: var(--space-x-sm);
     }
   }
 
@@ -130,6 +130,96 @@
   }
 }
 
+/* Sort before per-axis and responsive utilities. */
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card"].rounded-xl) {
+    --nova-card-r: var(--radius-sm);
+    &:where([data-size="sm"]) { --nova-card-r: var(--radius-xs); }
+    border-start-start-radius: var(--nova-card-r);
+    border-start-end-radius: var(--nova-card-r);
+    border-end-start-radius: var(--nova-card-r);
+    border-end-end-radius: var(--nova-card-r);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card"] > [class~="px-(--card-spacing)"]) {
+    padding-inline-start: var(--nova-card-x);
+    padding-inline-end: var(--nova-card-x);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card-footer"][class~="p-(--card-spacing)"]) {
+    padding-inline: var(--nova-card-x);
+    padding-block-start: 0;
+  }
+  &:where(.fluent) :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(.p-4) {
+    padding-inline: var(--space-x-2xl);
+    padding-block: var(--space-y-2xl);
+  }
+  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.p-4) {
+    padding-inline: var(--space-x-2xl);
+    padding-block: 0 var(--space-y-2xl);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(.gap-4) {
+    column-gap: var(--space-x-sm);
+    row-gap: var(--space-y-sm);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.-mx-4) {
+    margin-inline: calc(-1 * var(--space-x-2xl));
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]):where(.-mb-4) {
+    margin-bottom: calc(-1 * var(--space-y-2xl));
+  }
+}
+
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card-header"].rounded-t-xl) { border-top-left-radius: inherit; }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card-header"].rounded-t-xl) { border-top-right-radius: inherit; }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card-footer"].rounded-b-xl) { border-bottom-left-radius: inherit; }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot="card-footer"].rounded-b-xl) { border-bottom-right-radius: inherit; }
+}
+
+@layer utilities {
+  .fluent [data-slot="card"] > img:first-child {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+  .fluent [data-slot="card"] > img:last-child {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+  .fluent [data-slot="drawer-popup"] {
+    &[data-swipe-direction="down"][class~="data-[swipe-direction=down]:rounded-t-xl"] {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+    &[data-swipe-direction="up"][class~="data-[swipe-direction=up]:rounded-b-xl"] {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    &[data-swipe-direction="left"][class~="data-[swipe-direction=left]:rounded-r-xl"] {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    &[data-swipe-direction="right"][class~="data-[swipe-direction=right]:rounded-l-xl"] {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+}
+
 .fluent :is([data-slot="card-footer"], [data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
   &.border-t {
     border-top-width: 0;
@@ -151,36 +241,37 @@
   background-color: var(--colorBackgroundOverlay);
   backdrop-filter: none;
 
-  /* Base UI marks the nested viewport or popup, not the adjacent backdrop. */
+  /* Base UI marks the viewport or popup. */
   &:has(+ [data-nested]) {
     background-color: var(--colorTransparentBackground);
   }
 }
 
-.fluent :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
-  &.ring-1 {
-    box-shadow: var(--nova-shadow-2xl);
-  }
+.fluent :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]).ring-1,
+.fluent [data-slot="sheet-content"].shadow-lg {
+  box-shadow: var(--nova-shadow-2xl);
 }
 
-/* Nova positions the close button outside the header. Anchor it to the first
-   title line and reserve its size-7 width plus Fluent's action gap. */
+/* Anchor Dialog close to the title row. Sheet uses its header padding. */
 .fluent :is(
-  [data-slot="dialog-content"].p-4:has(> [data-slot="dialog-header"]:not(.sr-only)),
+  [data-slot="dialog-content"]:has(> [data-slot="dialog-header"]:not(.sr-only)),
   [data-slot="sheet-content"]:has(> [data-slot="sheet-header"].p-4:not(.sr-only))
 ) > :is(
   [data-slot="dialog-close"].absolute.top-2.right-2,
   [data-slot="sheet-close"].absolute.top-3.right-3
 ) {
   top: calc(4 * var(--spacing) + var(--text-lg--line-height) / 2);
+  &[data-slot="dialog-close"] {
+    grid-row-start: 1;
+    top: calc(var(--text-lg--line-height) / 2);
+  }
   translate: 0 -50%;
   right: auto;
   inset-inline-end: var(--space-x-sm);
 }
 
 @layer components {
-  /* Keep the close target outside the header even when its padding is reset. */
-  .fluent [data-slot="dialog-content"].p-4:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only),
+  .fluent [data-slot="dialog-content"]:has(> [data-slot="dialog-close"].absolute) > [data-slot="dialog-header"]:not(.sr-only),
   .fluent [data-slot="sheet-content"]:has(> [data-slot="sheet-close"].absolute) > [data-slot="sheet-header"].p-4:not(.sr-only) {
     margin-inline-end: calc(7 * var(--spacing) + var(--space-x-sm));
   }
@@ -204,7 +295,6 @@
   color: var(--foreground);
 }
 
-/* Keep short actions intrinsic and let translated labels wrap. */
 @layer components {
   .fluent :is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"]) {
     flex-wrap: wrap;
@@ -222,27 +312,27 @@
   }
 }
 
-/* Tailwind orders logical sizes after stock sizes and before variants. */
 @utility fluent {
   &:where(.fluent) :where([data-slot="tooltip-content"].max-w-xs) {
     max-inline-size: min(var(--container-xs), var(--available-width, 100vw));
   }
 
   &:where(.fluent) :where(:is([data-slot="alert-dialog-footer"], [data-slot="dialog-footer"], [data-slot="alert-action"]) > .group\/button) {
-    &:where(.h-6) { block-size: auto; min-block-size: calc(6 * var(--spacing)); }
-    &:where(.h-7) { block-size: auto; min-block-size: calc(7 * var(--spacing)); }
-    &:where(.h-8) { block-size: auto; min-block-size: calc(8 * var(--spacing)); }
-    &:where(.h-9) { block-size: auto; min-block-size: calc(9 * var(--spacing)); }
+    &:where(.h-6, .h-7, .h-8, .h-9) {
+      block-size: auto;
+      min-block-size: calc(6 * var(--spacing));
+      &:where(.h-8) { min-block-size: calc(8 * var(--spacing)); }
+      &:where(.h-9) { min-block-size: calc(10 * var(--spacing)); }
+    }
   }
 }
 
-/* Defaults below utilities keep deliberate application sizing and scrolling intact. */
 @layer components {
   .fluent :is(
     [data-slot="dialog-content"], [data-slot="alert-dialog-content"],
     [data-slot="sheet-content"]
   ) {
-    /* Nova's duration utility otherwise interpolates the viewport limit on resize. */
+    /* Avoid interpolating viewport limits. */
     transition-property: opacity, transform;
     max-height: 100dvh;
     overflow-y: auto;
@@ -279,16 +369,9 @@
   }
 }
 
-/* Leave the auto-measured drawer height to Base UI for snapping and stacking.
-   The content scrolls if a short screen would otherwise clip the footer. */
+/* Base UI measures Drawer height for snapping and stacking. */
 .fluent [data-slot="drawer-content"].overflow-hidden {
   overflow-y: auto;
-}
-
-.fluent [data-slot="sheet-content"] {
-  &.shadow-lg {
-    box-shadow: var(--nova-shadow-2xl);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -373,7 +456,6 @@
 
 }
 
-/* These thin shapes rely on fills that otherwise become the canvas color. */
 @media (forced-colors: active) {
   .fluent :is(
     [data-slot="separator"], [data-slot$="-separator"].bg-border,
@@ -385,7 +467,6 @@
   }
 }
 
-/* Target Nova defaults so replacing a utility also replaces its Fluent style. */
 .fluent :is(
   [data-slot="card-title"], [data-slot="questionnaire-title"], [data-slot="popover-title"],
   [data-slot="empty-title"], [data-slot="item-title"], [data-slot="attachment-title"],

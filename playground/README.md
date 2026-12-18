@@ -26,7 +26,7 @@ The Playground opens in Fluent Design on reload. The first visit uses light mode
 - In **Introduction**, open [Interaction states](https://apvee.github.io/shadcn-ui-fluent/?#interaction-states). Hover over Button, press and hold it, then use Tab to check keyboard focus on Button and Input. Follow the links to Tabs, Sidebar and Dialog to check selection and focus restoration.
 - In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds. Use **Switch direction** inside the dialog to verify RTL while the note stays in place.
 - Expand **Compare two independent roots** to open separate Teams and Teams High Contrast menus. Close the example to unmount both roots. This simulates a host with multiple web parts on React 19. It does not run SharePoint.
-- In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
+- In **Data Table**, enable **Card** next to the density selector. Medium uses a 4 px radius. Small and Extra small use 2 px. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
 
 ### Things to try
 
@@ -150,11 +150,13 @@ The [theme package](../theme/) maps native provider references to semantic roles
 
 Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#component-modifiers) to Fluent Design. Examples manage sorting and selection.
 
-At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. In Fluent mode, controls use the active provider’s radii.
+The catalog [merges `SHADCN_FLUENT_RADIUS_TOKENS` last](src/providerThemes.ts) to match Document and Section. At a 16 px root font size, compare the [corner radii](../README.md#corner-radii) from `xs` through `4xl`. Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 4, 4, 8, 16, 24 and 32 px. The base radius changes from 10 to 4 px. The stock Badge keeps a pill shape.
+
+Compare [Button sizes](../README.md#layout-and-responsive-classes) in Fluent at the same root size. Small, default and large text buttons should measure 24, 32 and 40 px high. Check that Card headers and footers follow the outer corners and Dialog actions line up with the content. Ordinary numeric layout utilities keep the Tailwind scale. Use [axis tokens](../README.md#spacing-and-motion) when a custom example should track the provider’s horizontal and vertical spacing.
 
 ## Edit and verify
 
-The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through `workspace:*`. Edit `theme/css/` directly to preview changes without packing an archive. For token changes, edit the typed sources in `theme/scripts/` and regenerate CSS with `pnpm build:theme`. Run `pnpm build:registry` to refresh the registry items.
+The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through `workspace:*`. Edit component styles in `theme/css/` to preview changes without packing an archive. Edit token mappings in `theme/scripts/` and shared provider radii in [`theme/src/radius-tokens.ts`](../theme/src/radius-tokens.ts). Run `pnpm build:theme` to rebuild CSS and providers, then `pnpm build:registry` to refresh the registry items.
 
 From the workspace root, run these checks for the Playground alone.
 

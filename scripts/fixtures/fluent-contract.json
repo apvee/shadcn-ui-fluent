@@ -75,8 +75,8 @@
   },
   "copies": "e7bfc86daa2ecaa1d3bfa9063c23722c7e20b380ad924001b4ae574c427e1331",
   "hooks": {
-    "count": 214,
-    "digest": "f546ddd144343f8c0d15bc7aef854bee5f13cc1c15e931c097819cf2092f058c"
+    "count": 223,
+    "digest": "7abe47da001262c57765f9e6df2c854a310530b6e22570a33c68fed445a2dbef"
   },
   "sheets": [
     "fluent.generated.css",
@@ -89,7 +89,7 @@
     "focus.css",
     "fields.css"
   ],
-  "tokens": "749d712b9c424a40dbb57360935a6850efea3373af20969bdd28aec259c4e7a5",
+  "tokens": "56d3e1fb3fc580af9253c1a264ce152f69b50457acdb2f91e459c664e1dc9231",
   "inline": {
     "color-accent": "var(--accent)",
     "color-accent-foreground": "var(--accent-foreground)",
@@ -123,7 +123,7 @@
     "color-sidebar-primary": "var(--sidebar-primary)",
     "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
     "color-sidebar-ring": "var(--sidebar-ring)",
-    "shadow-2xs": "var(--nova-shadow-2xs, 0 1px rgb(0 0 0 / 0.05))",
+    "shadow-2xs": "var(--nova-shadow-xs, 0 1px rgb(0 0 0 / 0.05))",
     "shadow-xs": "var(--nova-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05))",
     "shadow-sm": "var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1))",
     "shadow-md": "var(--nova-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))",

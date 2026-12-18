@@ -3,8 +3,9 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Popover } from "@base-ui/react/popover";
 import { FluentProvider, IdPrefixProvider, useFluent, useThemeClassName } from "@fluentui/react-components";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SHADCN_FLUENT_RADIUS_TOKENS } from "./radius-tokens";
 import { type ProviderProps, resolveThemeMode } from "./theme-mode";
 
 export interface FluentSectionProviderProps extends ProviderProps {
@@ -44,10 +45,11 @@ export function FluentSectionProvider({ children, theme, mode, dir, className, i
   const inherited = useFluent();
   const direction = dir ?? inherited.dir;
   const scope = resolveThemeMode(theme, mode) === "dark" ? "fluent dark" : "fluent";
+  const providerTheme = useMemo(() => ({ ...theme, ...SHADCN_FLUENT_RADIUS_TOKENS }), [theme]);
   const provider = (
     <FluentProvider
       ref={setHost}
-      theme={theme}
+      theme={providerTheme}
       dir={direction}
       className={[scope, className].filter(Boolean).join(" ")}
       data-apvee-section=""

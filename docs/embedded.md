@@ -75,7 +75,11 @@ export function mountSales(element: HTMLElement, prefix: string) {
 }
 ```
 
-Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Set `dir="ltr"` or `dir="rtl"` where direction changes. The theme uses logical properties and inherited values for icons and alignment. The section transform also rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check both button groups and calendar navigation inside a section with the opposite direction from the host.
+Section applies the [shared radius overrides](../README.md#themes-and-mode) to the widget and its portal. Native Fluent UI controls inside the section also see those values. Keep host controls that need their original theme outside the section. For a [direct FluentProvider](../README.md#reuse-an-existing-fluentprovider), spread `SHADCN_FLUENT_RADIUS_TOKENS` last to match Section.
+
+Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Numeric spacing utilities still scale with the host’s root font size. Use [axis tokens](../README.md#spacing-and-motion) such as `px-(--space-x-md) py-(--space-y-md)` for padding that follows the widget theme.
+
+Set `dir="ltr"` or `dir="rtl"` where direction changes. The theme uses logical properties and inherited values for icons and alignment. The section transform also rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check both button groups and calendar navigation inside a section with the opposite direction from the host.
 
 Use a CSS-safe prefix unique to each instance, for example `sales-west-`. Within each bundle the provider and copied components need the same Base UI module graph. React's `identifierPrefix` and Fluent's `idPrefix` cover their respective generated identifiers. Choose unique literal DOM IDs separately.
 

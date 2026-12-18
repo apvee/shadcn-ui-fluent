@@ -197,6 +197,9 @@ test("Fluent preserves application sizing, directional spacing and responsive va
       // Stock medium insets and two mobile text lines. The md: replacements win above.
       assert.deepEqual(nova[9], ["input", "10px"]);
       assert.deepEqual(nova[10], ["textarea", "64px"]);
+      expected[5] = ["button", "40px", "24px"];
+      expected[6] = ["button", "40px", "40px"];
+
       expected[9] = ["input", "12px"];
       expected[10] = ["textarea", "60px"];
     }

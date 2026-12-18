@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const registry = JSON.parse(await readFile(join(root, "registry.json"), "utf8"));
 const cli = join(root, "node_modules/shadcn/dist/index.js");
 const mock = new URL("./github-fixture.mjs", import.meta.url).href;
-const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts"];
+const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "theme-mode.ts", "radius-tokens.ts"];
 const dest = "styles/shadcn-ui-fluent";
 
 test("Base Nova manifest matches the package and passes shadcn validation", () => {
@@ -125,7 +125,10 @@ ${customized ? `@theme inline {
       for (const name of providers) {
         const code = await read(join(providerDir, name));
         assert.equal(code, await readFile(join(root, "theme/src", name), "utf8"));
-        if (name.endsWith(".tsx")) assert.match(code, /from "\.\/theme-mode";/);
+        if (name.endsWith(".tsx")) {
+          assert.match(code, /from "\.\/theme-mode";/);
+          assert.match(code, /from "\.\/radius-tokens";/);
+        }
       }
     };
     const assertInstalled = async () => {
@@ -258,6 +261,7 @@ test("both registry layouts deliver providers, runtime dependencies and mount gu
       const code = await readFile(join(root, file.path), "utf8");
       assert.match(code, /^"use client";/);
       assert.match(code, /from "\.\/theme-mode";/, "Next.js must resolve the copied TS module");
+      assert.match(code, /from "\.\/radius-tokens";/, "Next.js must resolve the copied radius tokens");
     }
     assert.deepEqual(sources, providers.map(name => ({
       type: "registry:file", path: "theme/src/" + name, target: "@components/fluent/" + name,
@@ -273,6 +277,7 @@ test("both registry layouts deliver providers, runtime dependencies and mount gu
     assert.match(docs, /@\/components\/fluent\/FluentDocumentProvider/);
     assert.match(docs, /FluentSectionProvider/);
     assert.match(docs, /existing FluentProvider/);
+    assert.match(docs, /SHADCN_FLUENT_RADIUS_TOKENS/);
     assert.match(docs, /theme/);
   }
 });

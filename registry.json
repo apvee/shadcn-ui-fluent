@@ -92,6 +92,11 @@
           "type": "registry:file",
           "path": "theme/src/theme-mode.ts",
           "target": "@components/fluent/theme-mode.ts"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/radius-tokens.ts",
+          "target": "@components/fluent/radius-tokens.ts"
         }
       ],
       "cssVars": {
@@ -128,7 +133,7 @@
           "color-sidebar-primary": "var(--sidebar-primary)",
           "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
           "color-sidebar-ring": "var(--sidebar-ring)",
-          "shadow-2xs": "var(--nova-shadow-2xs, 0 1px rgb(0 0 0 / 0.05))",
+          "shadow-2xs": "var(--nova-shadow-xs, 0 1px rgb(0 0 0 / 0.05))",
           "shadow-xs": "var(--nova-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05))",
           "shadow-sm": "var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1))",
           "shadow-md": "var(--nova-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))",
@@ -154,7 +159,7 @@
       "css": {
         "@import \"../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components. To reuse your existing FluentProvider, import SHADCN_FLUENT_RADIUS_TOKENS from the same fluent folder (radius-tokens.ts) and spread it last into your theme. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     },
     {
       "name": "theme-src-app",
@@ -245,6 +250,11 @@
           "type": "registry:file",
           "path": "theme/src/theme-mode.ts",
           "target": "@components/fluent/theme-mode.ts"
+        },
+        {
+          "type": "registry:file",
+          "path": "theme/src/radius-tokens.ts",
+          "target": "@components/fluent/radius-tokens.ts"
         }
       ],
       "cssVars": {
@@ -281,7 +291,7 @@
           "color-sidebar-primary": "var(--sidebar-primary)",
           "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
           "color-sidebar-ring": "var(--sidebar-ring)",
-          "shadow-2xs": "var(--nova-shadow-2xs, 0 1px rgb(0 0 0 / 0.05))",
+          "shadow-2xs": "var(--nova-shadow-xs, 0 1px rgb(0 0 0 / 0.05))",
           "shadow-xs": "var(--nova-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05))",
           "shadow-sm": "var(--nova-shadow-sm, 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1))",
           "shadow-md": "var(--nova-shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1))",
@@ -307,7 +317,7 @@
       "css": {
         "@import \"../../styles/shadcn-ui-fluent/tailwind.css\"": {}
       },
-      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components, or reuse your existing FluentProvider. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
+      "docs": "Import FluentDocumentProvider or FluentSectionProvider from the fluent folder under your components alias (for example, @/components/fluent/FluentDocumentProvider). When upgrading from a previous layout, update imports and review any provider files left in styles/shadcn-ui-fluent. Mount one around your app with theme={webLightTheme} from @fluentui/react-components. To reuse your existing FluentProvider, import SHADCN_FLUENT_RADIUS_TOKENS from the same fluent folder (radius-tokens.ts) and spread it last into your theme. Keep your own theme manager. Check existing dependencies against Base UI 1.9.x, Fluent UI ^9.75.3 and React 18.3.1 or 19 before use. Check customized aliases and keep one double-quoted theme import when reinstalling."
     }
   ]
 }

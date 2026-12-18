@@ -31,12 +31,13 @@ test("all six gallery presets provide complete Fluent themes with accessible lin
   const { teamsLightTheme, teamsDarkTheme, webLightTheme, webDarkTheme } = await import("@fluentui/react-components");
   assert.equal(galleryAccent(null), "web");
   assert.equal(galleryAccent("unknown"), "web");
-  assert.ok(galleryThemes);
-  assert.deepEqual(galleryThemes.web, { light: webLightTheme, dark: webDarkTheme });
-  assert.deepEqual(galleryThemes.teams, { light: teamsLightTheme, dark: teamsDarkTheme });
+  const { SHADCN_FLUENT_RADIUS_TOKENS: radii } = await import("@apvee/shadcn-ui-fluent");
+  assert.deepEqual(galleryThemes.web, { light: { ...webLightTheme, ...radii }, dark: { ...webDarkTheme, ...radii } });
+  assert.deepEqual(galleryThemes.teams, { light: { ...teamsLightTheme, ...radii }, dark: { ...teamsDarkTheme, ...radii } });
   for (const [accent, { light, dark }] of Object.entries(galleryThemes)) {
     assert.equal(galleryAccent(accent), accent);
     for (const theme of [light, dark]) {
+      for (const [key, value] of Object.entries(radii)) assert.equal(theme[key], value);
       assert.deepEqual(Object.keys(theme).sort(), Object.keys(webLightTheme).sort());
       assert.equal(new Set([theme.colorBrandBackground, theme.colorBrandBackgroundHover,
         theme.colorBrandBackgroundPressed]).size, 3, accent);

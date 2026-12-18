@@ -2,6 +2,8 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { FluentProvider, useFluent, useIsomorphicLayoutEffect, useThemeClassName } from "@fluentui/react-components";
+import { useMemo } from "react";
+import { SHADCN_FLUENT_RADIUS_TOKENS } from "./radius-tokens";
 import { type ProviderProps, resolveThemeMode } from "./theme-mode";
 
 export type FluentDocumentProviderProps = ProviderProps;
@@ -35,9 +37,10 @@ export function FluentDocumentProvider({ children, theme, mode, dir, className }
   const inherited = useFluent();
   const direction = dir ?? inherited.dir;
   const dark = resolveThemeMode(theme, mode) === "dark";
+  const providerTheme = useMemo(() => ({ ...theme, ...SHADCN_FLUENT_RADIUS_TOKENS }), [theme]);
   const scope = ["fluent", dark && "dark", className].filter(Boolean).join(" ");
   return (
-    <FluentProvider theme={theme} dir={direction} className={scope} applyStylesToPortals={false}>
+    <FluentProvider theme={providerTheme} dir={direction} className={scope} applyStylesToPortals={false}>
       <DocumentTheme dark={dark} />
       <DirectionProvider direction={direction}>{children}</DirectionProvider>
     </FluentProvider>

@@ -541,7 +541,7 @@ test("Fluent feedback preserves badge insets and respects reduced motion", async
   assert.deepEqual(await badge.evaluate(el => {
     const css = getComputedStyle(el);
     return [css.height, css.paddingInlineStart, css.fontWeight];
-  }), ["20px", "8px", "600"]);
+  }), ["20px", "6px", "600"]);
   const bar = await example(page, "progress", "[data-slot=progress]:not([data-indeterminate]) [data-slot=progress-indicator]");
   assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0.3s");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -662,7 +662,7 @@ test("Fluent groups preserve standalone Select sizing and normal button padding"
   });
   assert.equal(minimum, "auto");
   const button = page.locator("#example-basic [data-slot=button]").first();
-  assert.equal(await button.evaluate(el => getComputedStyle(el).paddingInlineStart), "10px");
+  assert.equal(await button.evaluate(el => getComputedStyle(el).paddingInlineStart), "12px");
 });
 
 test("Fluent horizontal button groups fit narrow rows without clipping labels", async t => {
@@ -694,7 +694,7 @@ test("Fluent buttons size to content and respect explicit widths", async t => {
   const page = await open(t, "");
   const button = await example(page, "button", "[data-slot=button].h-8");
   const small = page.locator("main [data-slot=example-content] [data-slot=button].h-7").first();
-  assert.equal(await small.evaluate(el => getComputedStyle(el).height), "28px");
+  assert.equal(await small.evaluate(el => getComputedStyle(el).height), "24px");
   const widths = await button.evaluate(source => {
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:8px;width:200px";
@@ -851,7 +851,7 @@ test("Chat Settings aligns horizontal controls and keeps the responsive language
   await page.getByRole("button", { name: "Chat Settings", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Chat Settings" });
   await dialog.waitFor();
-  for (const width of [1573, 520, 480]) {
+  for (const width of [1573, 540, 520, 480]) {
     await page.setViewportSize({ width, height: 900 });
     const rows = await dialog.evaluate(async el => {
       await document.fonts.ready;
@@ -870,7 +870,8 @@ test("Chat Settings aligns horizontal controls and keeps the responsive language
       if (row.stacked) assert.ok(Math.abs(row.start) <= 1);
       else assert.ok(Math.abs(row.start - rows[0].start) <= 1 && row.width >= 125, JSON.stringify(rows));
     }
-    assert.equal(rows[2].stacked, width !== 520);
+    // The @md field group needs 448px inside the dialog’s two 24px insets.
+    assert.equal(rows[2].stacked, width !== 540);
   }
 });
 
@@ -991,7 +992,7 @@ test("Fluent dialog portals fit the viewport and preserve content at 200% text s
     await popup.waitFor();
     await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
     assert.deepEqual(await popup.evaluate(el => [el.closest("html")?.classList.contains("fluent"),
-      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "384px", "16px"]);
+      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "384px", "24px"]);
     await page.setViewportSize({ width: 320, height: 400 });
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     const layout = await popup.evaluate(async el => {
@@ -1355,7 +1356,7 @@ test("Resizable uses the panel border at rest and keeps its interactive colors",
 
 test("Toggle and Toggle Group keep label padding and center their icons", async t => {
   const page = await open(t, "?component=toggle");
-  for (const [size, side, padding] of [["sm", 28, 10], ["default", 32, 10], ["lg", 36, 10]] as const) {
+  for (const [size, side, padding] of [["sm", 24, 8], ["default", 32, 12], ["lg", 40, 16]] as const) {
     const icon = page.getByRole("button", { name: `Toggle ${size} icon`, exact: true });
     const text = page.getByRole("button", { name: `Toggle ${size} icon text`, exact: true });
     assert.deepEqual(await icon.evaluate(el => {
@@ -1370,11 +1371,11 @@ test("Toggle and Toggle Group keep label padding and center their icons", async 
       label.selectNodeContents(el.lastChild!);
       return [css.paddingInlineStart, css.paddingInlineEnd,
         Math.round(label.getBoundingClientRect().left - glyph.right)];
-    }), [padding + "px", padding + "px", 4]);
+    }), [padding + "px", padding + "px", size === "sm" ? 4 : 6]);
   }
   await page.goto(server.resolvedUrls!.local[0] + "?component=toggle-group");
   const star = page.locator('[data-slot=toggle-group-item][aria-label="Toggle star"]').first();
-  assert.equal(await star.evaluate(el => getComputedStyle(el).paddingInline), "10px");
+  assert.equal(await star.evaluate(el => getComputedStyle(el).paddingInline), "8px");
 });
 
 test("Button and Toggle application icons match Nova across sizes", async t => {
@@ -2050,7 +2051,7 @@ test("Table resets its container and nested density", async t => {
     });
     for (const card of [true, false]) {
       await block.getByRole("switch", { name: "Card" }).click();
-      for (const [name, height, radius] of [["Small", 34, 8], ["Extra small", 24, 4], ["Medium", 44, 12]] as const) {
+      for (const [name, height, radius] of [["Small", 34, 2], ["Extra small", 24, 2], ["Medium", 44, 4]] as const) {
         await block.getByRole("tab", { name, exact: true }).click();
         const metrics = await table.evaluate(el => {
           const container = getComputedStyle(el.parentElement!);

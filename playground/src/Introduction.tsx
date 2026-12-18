@@ -31,9 +31,8 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
-          Base Nova keeps the layout and spacing familiar. Fluent Design tokens set colors,
-          typography, corner radii and shadows. Microsoft Copilot inspired the softer shapes of controls
-          and panels. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography. A few targeted CSS rules refine details like hover and pressed states.
+          Fluent tokens set colors, typography, shadows and control spacing. Both providers share a
+          corner radius profile. Numeric Tailwind utilities keep their usual layout scale. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography. A few targeted CSS rules refine details like hover and pressed states.
           The goal is a visual balance between Nova and Fluent, without aiming for a pixel-perfect match.
         </p>
       </section>

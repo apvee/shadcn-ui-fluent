@@ -117,11 +117,11 @@ test("the first paint styles the provider and gives detached section portals onl
   assert.deepEqual(dark, { "color-scheme": "dark" });
 });
 
-test("the Fluent radius scale keeps small, medium and large controls distinct", async () => {
+test("the radius aliases reference all eight Fluent steps", async () => {
   const css = await readFile(new URL("../css/fluent.generated.css", import.meta.url), "utf8");
   const steps = {
     xs: "Small", sm: "Medium", md: "Large", lg: "XLarge",
-    xl: "2XLarge", "2xl": "3XLarge", "3xl": "4XLarge", "4xl": "4XLarge",
+    xl: "2XLarge", "2xl": "3XLarge", "3xl": "4XLarge", "4xl": "5XLarge",
   };
 
   for (const [size, step] of Object.entries(steps)) {
@@ -147,8 +147,8 @@ test("the palette keeps Tailwind order and mixes each shade with its own Fluent 
       continue;
     }
     const anchor = prop.replace(/\d+$/, "500");
-    const end = level < 500 ? "white" : "black";
-    assert.match(value, new RegExp(`^color-mix\\(in oklab, ${end} [1-9]\\d?%, var\\(${anchor}\\)\\)$`), prop);
+    const end = level < 500 ? "#fff" : "#000";
+    assert.match(value, new RegExp(`^color-mix\\(in oklab,${end} [1-9]\\d?%,var\\(${anchor}\\)\\)$`), prop);
   }
 });
 
@@ -325,8 +325,8 @@ test("Table resets its container and nested density", () => {
   const table = styles.get("table.css");
   assert.ok(table.includes('[data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card)'));
   assert.match(table, /\.fluent \[data-slot="table"\] \{\s*--nova-table-height: 44px;\s*--nova-table-stroke: var\(--stroke-thin\)/);
+  assert.ok(table.includes(':has(> [data-slot="table"]:is(.fluent-table-small, .fluent-table-extra-small))'));
   for (const [size, height] of [["small", 34], ["extra-small", 24]]) {
-    assert.ok(table.includes(`:has(> [data-slot="table"].fluent-table-${size})`));
     assert.ok(table.includes(`&.fluent-table-${size} {\n    --nova-table-height: ${height}px;`));
   }
 });
@@ -463,7 +463,7 @@ test("override geometry follows scoped scales and preserves independent axes", (
   const fields = styles.get("fields.css");
   const table = styles.get("table.css");
   for (const [css, names] of [
-    [surfaces, ["radius-lg", "nova-shadow-2xl", "font-weight-semibold"]],
+    [surfaces, ["radius-sm", "nova-shadow-2xl", "font-weight-semibold"]],
     [fields, ["radius-xs", "space-y-sm", "duration-normal", "durationUltraFast", "ease-in", "ease-out"]],
     [table, ["borderRadiusMedium", "nova-shadow-sm", "stroke-thick", "text-sm--line-height"]],
     [overrides, ["borderRadiusCircular", "durationFaster", "curveLinear"]],
@@ -471,10 +471,10 @@ test("override geometry follows scoped scales and preserves independent axes", (
     for (const name of names) assert.ok(css.includes("var(--" + name + ")"), name);
   }
   assert.doesNotMatch(styles.get("feedback.css"), /\[data-slot="alert"\]\s*\{[^}]*border-radius:/);
-  assert.equal(overrides.match(/border-radius: var\(--borderRadiusMedium\)/g)?.length, 3);
+  assert.ok(styles.get("feedback.css").includes("border-radius: var(--borderRadiusCircular)"));
   assert.doesNotMatch(surfaces, /\[data-slot="alert-dialog-content"\][^{]*\{[^}]*border-radius:/);
 
-  assert.match(fields, /width: var\(--space-x-sm\);\s*height: var\(--space-y-sm\)/);
+  assert.match(fields, /width: 8px;\s*height: 8px/);
 });
 
 function contrast(ink, surface) {

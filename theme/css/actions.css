@@ -1,5 +1,4 @@
-/* Keep zero specificity for ordinary actions so cursor utilities on drag
-   handles, resize rails and application controls still win. */
+/* Consumer cursor utilities win on ordinary actions. */
 @layer utilities {
   :where(.fluent) :where(:not(
     [hidden], :disabled, [aria-disabled="true"], [aria-disabled="true"] *, [data-disabled]:not([data-disabled="false"]),
@@ -12,7 +11,7 @@
         [type="checkbox"], [type="radio"], [type="file"], [type="range"]),
       [role="combobox"]:not(input, textarea),
       [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"],
-      [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+      [role="option"], [role^="menuitem"],
       [data-slot="slider"]
     ),
     /* Base UI can keep its hidden input enabled when the visible choice is read-only. */
@@ -30,7 +29,7 @@
       [data-slot="field"]:has(> :is([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly])) label
     )),
     /* Nova marks menu rows as default and input group add-ons as text. */
-    &.cursor-default:is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]),
+    &.cursor-default:is([role="option"], [role^="menuitem"]),
     &.cursor-text[role="button"] {
       cursor: pointer;
     }
@@ -325,7 +324,7 @@
   }
 
   .fluent :where(
-    [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+    [role^="menuitem"],
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
     --nova-action-hover: var(--colorNeutralBackground1Hover);
@@ -368,7 +367,7 @@
     .bg-transparent:is([data-slot="toggle"], [data-slot="toggle-group-item"]):not(.border-input),
     [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"],
     [data-sidebar="menu-action"], [data-sidebar="group-action"],
-    [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+    [role^="menuitem"],
     [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"]
   ):where(:not(:disabled, [aria-disabled="true"], [data-disabled]:not([data-disabled="false"]))) {
     &:hover {
@@ -385,7 +384,7 @@
 
 .fluent :where(
   [data-slot="command-item"], [data-slot="select-item"], [data-slot="combobox-item"],
-  :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"])
+  :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"]
 ) {
   --accent-foreground: currentColor;
 
@@ -422,8 +421,7 @@
   }
 }
 
-/* Composed triggers retain Nova's button classes but replace its slot.
-   Share type across slots and leave geometry with the owning control. */
+/* Composed triggers keep button classes but replace the slot. */
 .fluent :is(.group\/button, .group\/toggle) {
   &.font-medium { font-weight: var(--font-weight-semibold); }
 
@@ -481,8 +479,7 @@
   }
 }
 
-/* Base UI sets the available width on the popup positioner. A consumer's
-   max-width utility can replace this limit without changing the anchor. */
+/* Consumer max-width can replace the positioner limit. */
 .fluent :is(
   [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
   [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
@@ -522,12 +519,10 @@
 }
 
 .fluent :is([data-slot="dropdown-menu-label"], [data-slot="context-menu-label"], [data-slot="menubar-label"])[data-inset] {
-  padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+  padding-inline: calc(var(--spacing) * 7) var(--space-x-sm);
 }
 
-.fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"]):is(
-  [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]
-) {
+.fluent :is([data-slot^="dropdown-menu-"], [data-slot^="context-menu-"], [data-slot^="menubar-"])[role^="menuitem"] {
   @layer components {
     overflow-wrap: anywhere;
     &.py-1 { min-height: 32px; }
@@ -540,9 +535,9 @@
   }
   & > .ml-auto { margin-left: 0; margin-inline-start: auto; }
   &:is([data-inset], .pl-7):not(.pr-8) {
-    padding-inline: calc(var(--spacing) * 7) calc(var(--spacing) * 1.5);
+    padding-inline: calc(var(--spacing) * 7) var(--space-x-sm);
   }
-  & > .absolute.left-1\.5 { left: auto; inset-inline-start: calc(var(--spacing) * 1.5); }
+  & > .absolute.left-1\.5 { left: auto; inset-inline-start: var(--space-x-sm); }
 }
 
 @layer components {
@@ -563,7 +558,7 @@
   [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]
 ).pr-8 {
   /* Mirror pr-8 and right-2 in the same units as the size-4 indicator. */
-  padding-inline: calc(var(--spacing) * 1.5) calc(var(--spacing) * 8);
+  padding-inline: var(--space-x-sm) calc(var(--spacing) * 8);
   &[data-inset] { padding-inline-start: calc(var(--spacing) * 7); }
 
   & > .absolute.right-2 { right: auto; inset-inline-end: calc(var(--spacing) * 2); }
@@ -639,5 +634,62 @@
       background-color: var(--colorSubtleBackground);
       color: var(--colorNeutralForegroundDisabled);
     }
+  }
+}
+
+/* Sort before directional and responsive utilities. */
+@utility fluent {
+  &:where(.fluent) :where(:is(.group\/button, .group\/toggle):not([data-slot$="dialog-footer"] > *, [data-slot="alert-action"] > *)) {
+    &:where(.h-7) { block-size: calc(6 * var(--spacing)); }
+    &:where(.h-9) { block-size: calc(10 * var(--spacing)); }
+  }
+  &:where(.fluent) :where([data-slot="button"].size-7) {
+    inline-size: calc(6 * var(--spacing));
+    block-size: calc(6 * var(--spacing));
+  }
+  &:where(.fluent) :where([data-slot="button"].size-9) {
+    inline-size: calc(10 * var(--spacing));
+    block-size: calc(10 * var(--spacing));
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where(:is(.group\/button, .group\/toggle).px-2\.5) {
+    &:where(.h-7) {
+      padding-inline-start: var(--space-x-sm);
+      padding-inline-end: var(--space-x-sm);
+    }
+    &:where(.h-8) {
+      padding-inline-start: var(--space-x-md);
+      padding-inline-end: var(--space-x-md);
+    }
+    &:where(.h-9) {
+      padding-inline-start: var(--space-x-lg);
+      padding-inline-end: var(--space-x-lg);
+    }
+  }
+  &:where(.fluent) :where([data-slot*="menu"][role="menuitem"].px-1\.5) {
+    padding-inline-start: var(--space-x-sm);
+    padding-inline-end: var(--space-x-sm);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where(.group\/button.gap-1\.5, .group\/toggle.gap-1:not(.h-7)) {
+    column-gap: var(--space-x-sm-nudge);
+  }
+  &:where(.fluent) :where(.group\/button.gap-1, .group\/toggle.h-7.gap-1) {
+    column-gap: var(--space-x-xs);
+  }
+}
+@utility fluent {
+  &:where(.fluent) :where([data-slot*="menu"][role="menu"], [data-slot="select-group"], [data-slot="combobox-list"]):where(.p-1) {
+    padding-inline: var(--space-x-xs);
+    padding-block: var(--space-y-xs);
+  }
+}
+
+@layer components {
+  .fluent [data-slot="button-group"] > .group\/button.h-7 { min-inline-size: 24px; }
+  .fluent :is([role^="menuitem"], [role="option"]) + :is([data-slot*="menu"][role^="menuitem"]:not([data-slot="menubar-trigger"]), [data-slot="select-item"], [data-slot="combobox-item"]) {
+    margin-block-start: var(--space-y-2xs);
   }
 }
