@@ -51,6 +51,7 @@ export async function checkScopes(page, scan) {
       return {
         brand: style("#stock").getPropertyValue("--colorBrandBackground").trim(),
         stock: style("#stock").backgroundColor,
+        cursor: style("#stock").cursor,
         copy: style("#copy button").backgroundColor,
         utility: style("#primary").backgroundColor, direct: style("#literal").backgroundColor,
         underline: style("#mode").textDecorationLine, size: style("#missing").fontSize,
@@ -85,6 +86,7 @@ export async function checkScopes(page, scan) {
   for (const [index, row] of snapshots.entries()) {
     assert.equal(row.brand, ["", "", "#0f6cbd", "#115ea3"][index]);
     assert.equal(row.underline, index % 2 ? "underline" : "none");
+    assert.equal(row.cursor === "pointer", index >= 2, "Only Fluent scopes should opt in to action cursors");
     assert.equal(row.copy, row.stock);
     assert.equal(row.stock, row.utility);
     assert.equal(row.direct, row.utility);

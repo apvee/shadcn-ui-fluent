@@ -52,7 +52,7 @@ async function check(first) {
     <div id="a"></div><div id="b"></div>
     </body></html>`);
   const snapshot = () => page.evaluate(() => {
-    const properties = ["display", "margin", "padding", "background-color", "color", "font-family", "font-size",
+    const properties = ["cursor", "display", "margin", "padding", "background-color", "color", "font-family", "font-size",
       "line-height", "border-radius", "box-sizing", "opacity", "--primary", "--spacing", "--tw-translate-x", "--nova-spinner-start"];
     return ["html", "body", "#native", "#widget", "#other button", "#nova"].map(selector => {
       const style = getComputedStyle(document.querySelector(selector));
@@ -110,6 +110,7 @@ async function check(first) {
   for (const id of [first, other]) {
     const trigger = page.locator("#trigger" + id);
     const popup = page.locator("#popup" + id);
+    assert.equal(await trigger.evaluate(el => getComputedStyle(el).cursor), "pointer");
     // Return to keyboard navigation after a pointer event. Disposing another
     // bundle must leave Fluent's keyboard indicator active in this root.
     await page.locator("#native").click();

@@ -16,6 +16,7 @@
 - Keep unmodified Base Nova components, semantic colors, [13 modifiers, 17 typography roles and 17 custom utilities](README.md#class-reference). Tailwind generates the optional utilities used by the app. Nova remains available outside Fluent scope.
 - Form columns, button widths, responsive overlays and sidebar sizing stay under [application control](README.md#layout-and-responsive-classes).
 - Choose [registry installation](README.md#install-with-the-shadcn-cli) or the [local package archive](README.md#manual-installation-from-the-archive). Review aliases and mount the chosen provider in the application entry.
+- The theme supplies action cursors for enabled controls and portalled content, including Dialog and Sheet close buttons. The Playground no longer overrides Nova cursors.
 - Fluent layout, alignment and directional icons follow nested explicit writing directions. The embedded CSS example preserves qualified section selectors and rejects ambiguous animation names.
 - The package no longer pins the consumer to the workspace Node version. Packing verifies generated CSS, rebuilds providers and includes the root guide. Offline npm and pnpm checks exercise the same archive with separate runtime dependencies.
 

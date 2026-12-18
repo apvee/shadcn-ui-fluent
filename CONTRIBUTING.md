@@ -49,10 +49,10 @@ Run `pnpm --dir theme test` with the pinned Node version. The budget test concat
 
 | CSS measurement | Local V1 candidate | Limit |
 |---|---:|---:|
-| UTF-8 source | 126,235 | 135,000 |
-| Minified | 102,527 | 110,000 |
-| gzip level 9 | 15,857 | 17,000 |
-| Brotli quality 11 | 13,649 | 15,000 |
+| UTF-8 source | 128,596 | 135,000 |
+| Minified | 104,169 | 110,000 |
+| gzip level 9 | 16,257 | 17,000 |
+| Brotli quality 11 | 13,979 | 15,000 |
 
 Keep meaningful private names. Reuse an existing recipe when its properties and interaction states match. A scan with no optional classes must emit the same CSS as a build stripped of those definitions. Evaluate application cost separately.
 
@@ -68,7 +68,7 @@ The original provider benchmark preceded the mixed-direction CSS changes. This l
 
 The initial gzip cost rose by 8,124 bytes for the first app and fell by 6,967 bytes for the second. Record bundle modules and hashes alongside sizes. Check that the document build excludes the Section implementation. Measure startup, theme changes and open-popup updates separately from compressed size. Report the browser version, warm-up, sample count and observed distribution. A byte count alone cannot predict latency.
 
-The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 352,100 minified bytes, 49,814 gzip and 37,830 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing about 6% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
+The installed consumer matrix includes a larger scan of all stock components. Measured maxima were 354,903 minified bytes, 50,278 gzip and 38,207 Brotli. Its exclusive limits are 375,000, 53,000 and 40,000 bytes respectively, allowing roughly 5% for compiler changes. Run `pnpm test:parity` after building to compare 1,304 reviewed rows and run `pnpm test:providers`, including the shared-page fixture.
 
 ## Before opening a pull request
 

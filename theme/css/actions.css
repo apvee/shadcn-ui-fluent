@@ -1,3 +1,47 @@
+/* Keep zero specificity for ordinary actions so cursor utilities on drag
+   handles, resize rails and application controls still win. */
+@layer utilities {
+  :where(.fluent) :where(:not(
+    [hidden], :disabled, [aria-disabled="true"], [aria-disabled="true"] *, [data-disabled]:not([data-disabled="false"]),
+    [readonly], [aria-readonly="true"], [data-readonly]:not([data-readonly="false"]),
+    [inert], [inert] *, [draggable="true"], [contenteditable]:not([contenteditable="false"])
+  )) {
+    &:where(
+      button, a[href], area[href], select, summary,
+      input:is([type="button"], [type="submit"], [type="reset"], [type="image"],
+        [type="checkbox"], [type="radio"], [type="file"], [type="range"]),
+      [role="combobox"]:not(input, textarea),
+      [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"],
+      [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"],
+      [data-slot="slider"]
+    ),
+    /* Base UI can keep its hidden input enabled when the visible choice is read-only. */
+    &:where(
+      label:has(input:is([type="checkbox"], [type="radio"]):enabled),
+      input:is([type="checkbox"], [type="radio"]):enabled + label[for],
+      [data-slot="field"]:has(
+        > input:is([type="checkbox"], [type="radio"], [type="file"]):enabled,
+        > [data-slot="native-select-wrapper"] > select:enabled,
+        > button:is([data-slot="select-trigger"], [data-slot="popover-trigger"]):enabled
+      ) label[for]
+    ):where(:not(
+      label:has([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly]),
+      :is([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly]) + input + label,
+      [data-slot="field"]:has(> :is([data-readonly], [aria-readonly="true"], [aria-disabled="true"], [readonly])) label
+    )),
+    /* Nova marks menu rows as default and input group add-ons as text. */
+    &.cursor-default:is([role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]),
+    &.cursor-text[role="button"] {
+      cursor: pointer;
+    }
+
+    &:where([data-slot="context-menu-trigger"]) { cursor: context-menu; }
+  }
+
+  :where(.fluent :is(a, area)[href][aria-disabled="true"]) { cursor: not-allowed; }
+  :where(.fluent input[type="file"])::file-selector-button { cursor: inherit; }
+}
+
 .fluent .group\/button {
   transition-property: background, border, color;
   transition-duration: var(--nova-duration-faster);

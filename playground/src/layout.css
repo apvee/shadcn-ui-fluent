@@ -8,25 +8,6 @@ html.dark { color-scheme: dark; }
   font-family: var(--fontFamilyBase, "Geist Variable", sans-serif);
 }
 
-/* Keep the action cursor consistent across both skins, including Nova options
-   whose Tailwind utilities explicitly set cursor-default. */
-.playground :where(
-  button,
-  a[href],
-  area[href],
-  select,
-  summary,
-  input:is([type="button"], [type="submit"], [type="reset"], [type="image"], [type="checkbox"], [type="radio"], [type="file"]),
-  [role="combobox"]:not(input, textarea),
-  [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"],
-  [role="tab"], [role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]
-):where(:not(
-  :disabled, [aria-disabled="true"], [aria-disabled="true"] *, [data-disabled]:not([data-disabled="false"]),
-  [inert], [inert] *, [draggable="true"], [contenteditable]:not([contenteditable="false"])
-)) {
-  cursor: pointer;
-}
-
 .playground-catalog-list, .playground-scroll {
   --catalog-thumb: color-mix(in srgb, var(--sidebar-foreground) 28%, transparent);
   scrollbar-gutter: stable;

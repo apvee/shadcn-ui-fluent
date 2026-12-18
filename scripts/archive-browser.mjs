@@ -37,11 +37,13 @@ export async function checkArchiveBrowser(dir) {
     await page.addStyleTag({ content: css.source });
     await page.addScriptTag({ content: js.code });
     const button = name => page.getByRole("button", { name, exact: true });
+    assert.equal(await button("Open").evaluate(el => getComputedStyle(el).cursor), "pointer");
     await button("Open").click();
     const popup = page.locator("[data-apvee-section][data-base-ui-portal] [data-slot=popover-content]");
     const note = popup.getByRole("textbox", { name: "Note" });
     await note.fill("Local edit");
     assert.equal(await popup.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+    assert.equal(await button("Switch").evaluate(el => getComputedStyle(el).cursor), "pointer");
     await button("Switch").click();
     // The stock popup transitions its background after the theme class changes.
     await page.waitForFunction(el => getComputedStyle(el).backgroundColor === "rgb(41, 41, 41)", await popup.elementHandle());

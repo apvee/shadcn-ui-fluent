@@ -62,10 +62,56 @@ const html = `${tables}<section style="--anchor-width:96px">${menus}</section>
   <div dir="rtl" lang="en"><div id="direction" dir="ltr" lang="ar"><div class="fluent">${directionProbe}</div></div></div>`;
 
 const manual = `<div dir="rtl"><div id="manual" class="fluent" dir="ltr">${directionProbe}</div></div>`;
+// Keep these isolated from the Playground and exercise Nova's actual cursor utilities.
+const controls = `
+  <div class="fluent">
+    <section id="actions">
+      <button data-slot="dialog-close">Close</button><a href="#target">Link</a>
+      <select><option>Item</option></select><input type="file">
+      <input type="checkbox" id="agree"><label for="agree">Agree</label>
+      <label><input type="radio">Plan</label>
+      <div data-slot="slider"><span data-slot="slider-thumb"></span></div>
+      <div class="cursor-text" role="button">More</div>
+      ${["button", "checkbox", "switch", "radio", "tab", "link", "combobox"].map(role =>
+        `<span role="${role}"></span>`).join("")}
+      ${["menuitem", "menuitemcheckbox", "menuitemradio", "option"].map(role =>
+        `<div role="${role}" data-disabled="false" class="cursor-default"></div>`).join("")}
+    </section>
+    <div data-slot="field">
+      <div data-slot="field-content"><label for="date">Date</label></div>
+      <button id="date" data-slot="popover-trigger">Choose</button>
+    </div>
+    <section id="other">
+      <button class="cursor-wait">Busy</button><button class="cursor-ew-resize">Resize</button>
+      <button draggable="true" class="cursor-grab">Move</button>
+      <input role="combobox"><textarea></textarea><div data-slot="context-menu-trigger"></div>
+    </section>
+    <section id="inactive">
+      <button disabled>Disabled</button><button aria-disabled="true">Unavailable</button>
+      <fieldset disabled><button>Disabled child</button></fieldset>
+      <div inert><button>Inert</button></div>
+      <div aria-disabled="true"><button>Unavailable child</button></div>
+      <a href="#disabled" aria-disabled="true">Unavailable</a>
+      <label><input type="checkbox" aria-disabled="true">Unavailable choice</label>
+      <label><span role="switch" data-readonly></span><input type="checkbox" hidden>Read only</label>
+      <div data-slot="field">
+        <span role="switch" aria-readonly="true"></span><input type="checkbox" id="locked" hidden>
+        <label for="locked">Locked</label>
+      </div>
+      <div role="option" data-disabled="true" class="cursor-default"></div>
+      <label><input type="radio" disabled>Disabled choice</label>
+      <span data-slot="select-scroll-up-button" class="cursor-default"></span>
+      <div data-slot="card" tabindex="0"></div>
+    </section>
+  </div>
+  <aside><button>Nova</button><input role="combobox"><textarea></textarea></aside>`;
+
+let css: string;
 let browser: Browser;
 let page: Page;
 before(async () => {
-  const setup = await layoutFixture(html + outside);
+  const setup = await layoutFixture(html + outside + controls);
+  css = setup.css;
   browser = setup.browser;
   page = await browser.newPage();
   await page.setContent(`<!doctype html><style>${setup.css}</style>${withProvider(`<main class="fluent">${html}</main>${outside}${manual}`)}`);
@@ -183,5 +229,29 @@ test("stock inline add-ons mirror within nested directions and yield to explicit
       }, dir);
       assert.deepEqual(insets, [width < 768 ? "8px" : "16px", "6px", "10px"], dir);
     }
+  }
+});
+
+test("the distributed theme gives enabled actions a pointer and respects other cursor choices", async () => {
+  const panel = await browser.newPage();
+  try {
+    await panel.setContent(controls);
+    await panel.addStyleTag({ content: css });
+    const unexpected = await panel.evaluate(() => {
+      const wrong = (selector: string, pointer: boolean) => Array.from(document.querySelectorAll(selector))
+        .filter(el => (getComputedStyle(el).cursor === "pointer") !== pointer)
+        .map(el => el.outerHTML);
+      return [
+        ...wrong("#actions > *, [data-slot=slider-thumb], label[for=date]", true),
+        ...wrong("#inactive *, aside button", false),
+      ];
+    });
+    assert.deepEqual(unexpected, []);
+    // WebKit reports auto for native text editing, Chromium reports text.
+    const cursors = (selector: string) => panel.locator(selector).evaluateAll(els => els.map(el => getComputedStyle(el).cursor));
+    const nativeText = await cursors("aside input, aside textarea");
+    assert.deepEqual(await cursors("#other > *"), ["wait", "ew-resize", "grab", ...nativeText, "context-menu"]);
+  } finally {
+    await panel.close();
   }
 });

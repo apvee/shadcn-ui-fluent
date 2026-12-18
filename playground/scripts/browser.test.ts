@@ -976,6 +976,41 @@ test("Fluent selection controls keep intrinsic widths and Nova insets under a pr
   }
 });
 
+for (const name of ["dialog", "sheet", "alert-dialog", "drawer"]) {
+  test(`Fluent shows a pointer over overlay actions in ${name}`, async t => {
+    const page = await open(t, "?component=" + name);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const trigger = name === "drawer"
+      ? page.getByRole("button", { name: "Footer", exact: true })
+      : page.locator(`main [data-slot=example-content] [data-slot=${name}-trigger]`).first();
+    await trigger.click();
+    const footer = page.locator(`[data-slot=${name}-footer]`);
+    await footer.waitFor();
+    if (name === "dialog" || name === "sheet") {
+      const popup = page.locator(`[data-slot=${name}-content]`);
+      const close = popup.locator(`:scope > [data-slot=${name}-close]`);
+      await close.hover();
+      assert.equal(await close.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return getComputedStyle(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)!).cursor;
+      }), "pointer", name + " close icon");
+      assert.equal(await popup.getByRole("textbox").first().evaluate(el => getComputedStyle(el).cursor), "text");
+    }
+    const buttons = footer.getByRole("button");
+    assert.deepEqual(await buttons.evaluateAll(els => els.map(el => getComputedStyle(el).cursor)), ["pointer", "pointer"], name);
+  });
+}
+
+test("Fluent shows a pointer over overlay menu items only when enabled", async t => {
+  const page = await open(t, "?component=dropdown-menu");
+  await page.locator("#example-basic [data-slot=dropdown-menu-trigger]").click();
+  const item = page.getByRole("menuitem", { name: "Profile", exact: true });
+  const disabled = page.getByRole("menuitem", { name: "API", exact: true });
+  await item.hover();
+  assert.notEqual(await disabled.evaluate(el => getComputedStyle(el).cursor), "pointer");
+  assert.equal(await item.evaluate(el => getComputedStyle(el).cursor), "pointer");
+});
+
 for (const name of ["dialog", "sheet"]) {
   test(`Fluent ${name} aligns the close icon with the first title line`, async t => {
     const page = await open(t, "");
