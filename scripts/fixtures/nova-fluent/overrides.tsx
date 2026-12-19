@@ -68,6 +68,9 @@ function AdditionalCases() {
       <Input id="normal" />
       <Input id="sm" className="sm:bg-blue-200" />
       <Input id="darkSm" className="dark:sm:bg-green-800" />
+      <Input id="disabledTransparent" disabled className="disabled:bg-transparent dark:disabled:bg-transparent" />
+      <Input id="darkTransparent" className="dark:bg-transparent" />
+      <Input id="inputColor" className="bg-input" />
       <Input id="bottom" className="border-b-emerald-500" />
       <Input id="noImage" className="bg-none" />
       <InputGroup id="group" className="bg-none transition-none">

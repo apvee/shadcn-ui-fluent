@@ -34,13 +34,13 @@ const calendar = '.fluent [data-slot="calendar"]';
 const today = `${calendar} [data-today="true"]:not([data-outside]) > button:enabled`;
 
 export const css = {
-  // Sort just after the stock background color, before responsive variants.
-  "@utility bg-transparent": {
-    [`&${frame}`]: { "--tw-sort": "background-image", "background-color": "var(--background)" },
+  // Target only Nova's base class. Extending bg-transparent would also change its variants.
+  "@utility fluent": {
+    [`${frame.replace(".fluent", "&")}.bg-transparent`]: { "background-color": "var(--background)" },
   },
   "@utility bg-*": {
     "--tw-sort": "background-image",
-    [`&:where(${field}[class~="dark:bg-input/30"])`]: {
+    [`&:where(${field}[class~="dark:bg-input/30"]:is(.dark *))`]: {
       "--tw-sort": '--value("input") --modifier("30")',
       "background-color": "var(--background)",
     },

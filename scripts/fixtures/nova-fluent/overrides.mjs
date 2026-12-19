@@ -68,6 +68,15 @@ async function additionalCases(page, provider, kind) {
     }
   }
   const bottom = await style(page, "bottom", "border-bottom-color");
+  const explicit = await page.evaluate(() => {
+    const color = id => getComputedStyle(document.getElementById(id)).backgroundColor;
+    const input = document.getElementById("inputColor");
+    const background = color(input.id);
+    input.style.backgroundColor = "var(--input)";
+    const token = color(input.id);
+    input.style.removeProperty("background-color");
+    return { disabled: color("disabledTransparent"), dark: color("darkTransparent"), background, token };
+  });
   const colors = {};
   for (const id of ["normal", "sm", "darkSm", "nested"]) {
     const input = page.locator("#" + id);
@@ -103,7 +112,7 @@ async function additionalCases(page, provider, kind) {
     }
     await page.emulateMedia({ forcedColors: "none" });
   }
-  return { external, bottom, colors };
+  return { external, bottom, colors, explicit };
 }
 
 async function inspect(browser, app, directory, kind, provider, colorScheme, width) {
@@ -140,6 +149,15 @@ export async function compareOverrides(directory) {
           assert.deepEqual(fluent.external, nova.external);
           assert.deepEqual(fluent.bottom, nova.bottom);
           const light = "rgb(255, 255, 255)", dark = "rgb(41, 41, 41)";
+          const expected = {
+            disabled: nova.explicit.disabled,
+            dark: mode === "dark" ? nova.explicit.dark : light,
+            background: mode === "light" ? fluent.explicit.token : dark,
+          };
+          for (const [id, value] of Object.entries(expected)) {
+            const actual = fluent.explicit[id];
+            if (value !== actual) failures.push({ label, id, expected: value, actual });
+          }
           for (const state of ["rest", "focus"]) {
             const surface = mode === "dark" ? dark : light;
             assert.equal(fluent.colors.normal[state], surface, label);
@@ -158,7 +176,7 @@ export async function compareOverrides(directory) {
         }
       }
     }
-    assert.deepEqual(failures, [], "Responsive input backgrounds");
+    assert.deepEqual(failures, [], "Input background overrides");
     return results;
   } finally {
     await browser.close();

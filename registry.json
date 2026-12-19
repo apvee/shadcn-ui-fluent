@@ -50,15 +50,14 @@
         }
       ],
       "css": {
-        "@utility bg-transparent": {
-          "&:where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"]\n      )\n  )": {
-            "--tw-sort": "background-image",
+        "@utility fluent": {
+          ":where(\n    &\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"]\n      )\n  ).bg-transparent": {
             "background-color": "var(--background)"
           }
         },
         "@utility bg-*": {
           "--tw-sort": "background-image",
-          "&:where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"]\n      )[class~=\"dark:bg-input/30\"]\n  )": {
+          "&:where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"]\n      )[class~=\"dark:bg-input/30\"]:is(.dark *)\n  )": {
             "--tw-sort": "--value(\"input\") --modifier(\"30\")",
             "background-color": "var(--background)"
           }
