@@ -309,6 +309,28 @@ test("Fluent keeps structural carousel and pagination arrows at Nova size", asyn
   }
 });
 
+test("Gallery keeps Codespaces in place when switching to Local and back", async t => {
+  const page = await open(t, "?view=gallery", { width: 1438, height: 1489 });
+  const card = page.locator("#example-codespaces-card");
+  const tab = (name: string) => card.getByRole("tab", { name, exact: true });
+  await tab("Local").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const position = () => card.evaluate((el: HTMLElement) => [el.offsetLeft, el.offsetTop]);
+  const start = await position();
+  await tab("Local").click();
+  await card.getByLabel("HTTPS URL").waitFor();
+  assert.deepEqual(await position(), start);
+  await tab("GitHub CLI").click();
+  await card.getByLabel("CLI Command").waitFor();
+  await tab("Codespaces").click();
+  await card.getByText("Your workspaces in the cloud").waitFor();
+  assert.deepEqual(await position(), start);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const gallery = page.locator(".playground-gallery");
+  assert.ok(await gallery.evaluate(el => el.scrollWidth <= el.clientWidth));
+});
+
 test("Fluent keeps Codespaces actions compact in the Gallery", async t => {
   const page = await open(t, "?view=gallery");
   const card = page.locator('[data-slot=card]').filter({ hasText: "Your workspaces in the cloud" }).first();

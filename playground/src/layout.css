@@ -122,7 +122,7 @@ html.dark:not(.fluent) { color-scheme: dark; }
 }
 .playground-introduction p code { padding: .125rem .25rem; border-radius: var(--borderRadiusMedium, .25rem); overflow-wrap: anywhere; }
 .playground-gallery { columns: 19rem; column-gap: 1rem; }
-.playground-gallery-item { display: inline-block; vertical-align: top; width: 100%; margin-bottom: 1rem; break-inside: avoid; }
+.playground-gallery-item { margin-bottom: 1rem; break-inside: avoid; }
 .playground-gallery-item > [data-source-file] { margin-top: .5rem; }
 /* Keep nested gutters from crowding previews when the root font is enlarged. */
 .playground-content [data-slot="example-wrapper"] { min-height: 0; padding: clamp(min(.55rem, 2.5vw), 2vw, 1.5rem); gap: 1rem; }

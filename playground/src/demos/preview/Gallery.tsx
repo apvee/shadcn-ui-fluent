@@ -21,10 +21,27 @@ function GalleryItem({ Card, file, title }: typeof items[number]) {
   );
 }
 
+// Keep the browser's balanced columns until their width changes. Otherwise
+// a shorter tab panel can move the active card to the end of another column.
+function keepColumns(gallery: HTMLDivElement | null) {
+  if (!gallery) return;
+  const cards = Array.from(gallery.querySelectorAll<HTMLElement>(":scope > .playground-gallery-item"));
+  let width = 0;
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width === width) return;
+    width = entry.contentRect.width;
+    for (const card of cards) card.style.breakBefore = "";
+    const starts = cards.filter((card, i) => i > 0 && card.offsetLeft !== cards[i - 1].offsetLeft);
+    for (const card of starts) card.style.breakBefore = "column";
+  });
+  observer.observe(cards[0]);
+  return () => observer.disconnect();
+}
+
 export default function Gallery() {
   return (
     <SourceGroup>
-      <div className="playground-gallery">
+      <div className="playground-gallery" ref={keepColumns}>
         {items.map(item => <GalleryItem key={item.file} {...item} />)}
       </div>
     </SourceGroup>
