@@ -1,6 +1,6 @@
 # Nova Fluent · Piano di implementazione
 
-**Stato** — Pronto per l'incremento 01. Il prototipo è stato provato in un consumer isolato. L'installazione congiunta di tema e provider, la copertura visiva completa e la migrazione restano da verificare prima del rilascio.
+**Stato** — Incrementi 01–04 implementati e verificati localmente il 19 dicembre 2026. Nessuna pubblicazione. Il [rapporto di verifica](nova-fluent/results.md) e il [registro](#registro-delle-iterazioni) documentano i risultati. Il prototipo e le verifiche proposte di seguito conservano il contesto iniziale.
 
 **Obiettivo della milestone** — Portare **tutti i controlli installabili tramite shadcn Base Nova** alla resa grafica di **`main` v0.9.0**, mantenendo i sorgenti originali, i provider attuali e le personalizzazioni tramite `className`. Chiudere con il catalogo verificato e il repository pulito.
 
@@ -130,7 +130,7 @@ I [23 casi](nova-fluent/baseline/personalizzazioni-main.csv) includono 22 casi c
 | `h-10 rounded-full`, colori espliciti in entrambe le modalità, focus personalizzato | Le proprietà richieste prevalgono e la linea Fluent può coesistere con il ring del consumer. |
 | `bg-red-500 hover:bg-red-600`, `shadow-none ring-0`, `sm:max-w-3xl` | Rispettati nei casi provati su Button, Card e DialogContent. |
 | `border-b-emerald-500` su Input | Il conflitto iniziale è stato risolto estendendo `border-input` con `border-block-end-color`. Prova aggiuntiva. |
-| Solo `sm:bg-blue-200` su Input | Conflitto ancora aperto, esterno ai 92 confronti. `sm:bg-blue-200!` funziona nella prova. Il suffisso rimane un ripiego da documentare. |
+| Solo `sm:bg-blue-200` su Input | Conflitto nel prototipo, esterno ai 92 confronti e risolto nell’incremento 03. `sm:bg-blue-200!` funziona nella prova. Il suffisso non serve nella versione finale per questo caso. |
 
 ### Peso del CSS
 
@@ -171,58 +171,58 @@ Misurare il delta come **CSS gzip con Nova Fluent meno CSS gzip con Nova origina
 
 ## Sequenza di consegna
 
-Applicare le regole del repository in `AGENTS.md`. Gli incrementi sono proposti per la prossima fase. Ogni esperimento parte dalla stessa versione verificata, modifica una sola scelta e registra l'esito prima di passare al successivo.
+Applicare le regole del repository in `AGENTS.md`. Ogni esperimento parte dalla stessa versione verificata, modifica una sola scelta e registra l'esito prima di passare al successivo.
 
 ### 01 · Rendere ripetibile il confronto
 
-- [ ] In `scripts/fixtures/nova-fluent/` preparare tre ingressi CSS per Nova, `main` v0.9.0 a `3687075` e il candidato. Usare le stesse UI del [manifesto](../playground/src/demos/registry-install.json), la stessa applicazione e gli stessi provider. Attivare `data-skin="fluent"` solo per il CSS storico. Confrontare indice, file installabili e hash dei sorgenti prima della misura.
-- [ ] In `scripts/nova-fluent.test.mjs` riprodurre le scansioni della tabella con Vite, `source(none)`, `@source` espliciti e compressione Node. Profilo aggiunge InputGroup, Textarea, Card, Tabs e Badge ai sei controlli. Scadenze include la demo, Calendar, Input, Button, Card, DropdownMenu, Alert, Progress, Select, Table, Switch e Checkbox.
-- [ ] Riprodurre Profilo, Scadenze e le tre viste interattive in Chromium con font, date, viewport e animazioni controllati. Verificare prima uno scostamento intenzionale e poi ripristinare il candidato. Registrare versioni e differenze rispetto ai CSV.
+- [x] In `scripts/fixtures/nova-fluent/` preparare tre ingressi CSS per Nova, `main` v0.9.0 a `3687075` e il candidato. Usare le stesse UI del [manifesto](../playground/src/demos/registry-install.json), la stessa applicazione e gli stessi provider. Attivare `data-skin="fluent"` solo per il CSS storico. Confrontare indice, file installabili e hash dei sorgenti prima della misura.
+- [x] In `scripts/nova-fluent.test.mjs` riprodurre le scansioni della tabella con Vite, `source(none)`, `@source` espliciti e compressione Node. Profilo aggiunge InputGroup, Textarea, Card, Tabs e Badge ai sei controlli. Scadenze include la demo, Calendar, Input, Button, Card, DropdownMenu, Alert, Progress, Select, Table, Switch e Checkbox.
+- [x] Riprodurre Profilo, Scadenze e le tre viste interattive in Chromium con font, date, viewport e animazioni controllati. Verificare prima uno scostamento intenzionale e poi ripristinare il candidato. Registrare versioni e differenze rispetto ai CSV.
 
-**Verifica proposta** — `node --test scripts/nova-fluent.test.mjs` deve produrre misure e confronti ripetibili in due esecuzioni. Il file di test è da creare. I risultati storici restano immutati.
+**Verifica proposta** — `node --test scripts/nova-fluent.test.mjs` deve produrre misure e confronti ripetibili in due esecuzioni. I risultati storici restano immutati.
 
 ### 02 · Verificare il contratto della CLI
 
-- [ ] Estendere [install.test.mjs](../scripts/install.test.mjs) con un consumer che contiene già alias personalizzati e una UI modificata. Provare `src/index.css`, `app/globals.css` e `src/app/globals.css`. Confrontare hash, dipendenze e CSS prima e dopo l'installazione.
-- [ ] Riprodurre il problema di reinstallazione. Tre installazioni con Prettier a 80 colonne hanno mantenuto 82 regole. A 120 colonne il conteggio è passato da 82 a 101 e poi a 120, con 82 regole distinte. Provare prima a semplificare i selettori sensibili agli a capo. Controllare anche la reinstallazione senza formatter.
-- [ ] Adattare [generate.mjs](../scripts/generate.mjs) e [check-registry.mjs](../scripts/check-registry.mjs) per provare un item completo. Riutilizzare i riferimenti tipizzati di [tailwind.ts](../theme/scripts/tailwind.ts) e i quattro file di [theme/src](../theme/src/). Conservare le licenze. Generare `registry.json` e i JSON di distribuzione tramite la pipeline esistente.
+- [x] Estendere [install.test.mjs](../scripts/install.test.mjs) con un consumer che contiene già alias personalizzati e una UI modificata. Provare `src/index.css`, `app/globals.css` e `src/app/globals.css`. Confrontare hash, dipendenze e CSS prima e dopo l'installazione.
+- [x] Riprodurre il problema di reinstallazione. Tre installazioni con Prettier a 80 colonne hanno mantenuto 82 regole. A 120 colonne il conteggio è passato da 82 a 101 e poi a 120, con 82 regole distinte. Provare prima a semplificare i selettori sensibili agli a capo. Controllare anche la reinstallazione senza formatter.
+- [x] Adattare [generate.mjs](../scripts/generate.mjs) e [check-registry.mjs](../scripts/check-registry.mjs) per provare un item completo. Riutilizzare i riferimenti tipizzati di [tailwind.ts](../theme/scripts/tailwind.ts) e i quattro file di [theme/src](../theme/src/). Conservare le licenze. Generare `registry.json` e i JSON di distribuzione tramite la pipeline esistente.
 
 **Verifica** — `pnpm build:registry`, `pnpm check:registry` e `pnpm test:registry`. Attesi un tema funzionante nei tre percorsi, nessun controllo scritto, alias preservati e nessuna regola duplicata nelle configurazioni dichiarate compatibili. Tenere aperta la decisione di pubblicazione finché la reinstallazione è instabile.
 
 ### 03 · Migliorare la precedenza e ridurre il costo fisso
 
-- [ ] Aggiungere alla prova del consumer un Input con solo `sm:bg-blue-200` e uno con `dark:sm:bg-green-800`. Controllare il colore sotto e sopra `sm`, sul campo normale e in focus. Confrontare una regola meno specifica e una `@utility` mirata. Scartare soluzioni che richiedono un elenco di breakpoint o l'analisi di `className`.
-- [ ] Ripetere i 23 casi originali nelle otto combinazioni di provider, modalità e viewport. Tenere separati i nuovi casi. Provare anche classi di default rimosse da `cn()`, utility applicate a un elemento esterno e temi annidati.
-- [ ] Misurare un gruppo di regole alla volta con zero UI, Button, sei controlli e catalogo completo. Iniziare da regole ripetute sui campi e dalle variabili prive di consumatori dimostrati. Annotare regole effettivamente eliminate, byte risparmiati e costo in selettori aggiunti.
+- [x] Aggiungere alla prova del consumer un Input con solo `sm:bg-blue-200` e uno con `dark:sm:bg-green-800`. Controllare il colore sotto e sopra `sm`, sul campo normale e in focus. Confrontare una regola meno specifica e una `@utility` mirata. Scartare soluzioni che richiedono un elenco di breakpoint o l'analisi di `className`.
+- [x] Ripetere i 23 casi originali nelle otto combinazioni di provider, modalità e viewport. Tenere separati i nuovi casi. Provare anche classi di default rimosse da `cn()`, utility applicate a un elemento esterno e temi annidati.
+- [x] Misurare un gruppo di regole alla volta con zero UI, Button, sei controlli e catalogo completo. Iniziare da regole ripetute sui campi e dalle variabili prive di consumatori dimostrati. Annotare regole effettivamente eliminate, byte risparmiati e costo in selettori aggiunti.
 
 **Verifica** — Ripetere il confronto dell'incremento 01. Conservare una semplificazione solo se rimangono leggibili gli stati, funzionano gli override già verificati e il miglioramento è misurabile. Documentare le eccezioni residue con un esempio minimo.
 
 ### 04 · Completare il catalogo e verificare la migrazione
 
-- [ ] Con [provider-browser.test.mjs](../scripts/provider-browser.test.mjs) e [token-browser.test.mjs](../scripts/token-browser.test.mjs) verificare Document, Section, Teams, cambio brand, portali, due root, direzione e smontaggio. Controllare separatamente il focus restituito al trigger e quello del campo dentro InputGroup.
-- [ ] Installare con la CLI in un consumer pulito React 19 tutti i nomi espliciti ricavati dal manifesto, incluse le dipendenze. Confrontare i file risultanti con l'installazione Nova di riferimento. Provare sia tema prima delle UI sia tema aggiunto dopo. Segnalare ogni modulo mancante o modificato dal tema.
-- [ ] Usare il playground con il tema installato. Generare dal catalogo una riga di verifica per ogni controllo con nome, percorso, esito di installazione, demo, confronto chiaro e scuro con v0.9.0, stati applicabili, override e differenze motivate. Verificare anche i componenti che ereditano tutto dai token senza CSS dedicato.
-- [ ] Partire dalle differenze maggiori su Dialog e Popover. Procedere per famiglie fino a esaurire il catalogo. Provare riposo, hover, pressione, focus da tastiera, disabled, errore, selezione e apertura quando applicabili. Per i componenti senza superficie propria verificare l'effetto sulla composizione.
-- [ ] Installare un blocco reale di terze parti che usi Base Nova con una UI locale personalizzata e una dipendenza mancante. Controllare file, import, alias, lockfile e CSS aggiunto. Provare con Document e Section, includendo un overlay. Registrare eventuali limiti di stili espliciti e portali autonomi.
-- [ ] Estendere [fluent-baseline.test.mjs](../scripts/fluent-baseline.test.mjs) per segnalare la perdita di slot e classi predefinite usati dal tema. Verificare che un aggiornamento Nova lasci utilizzabili i controlli anche quando una personalizzazione smette di applicarsi.
-- [ ] Provare con [fluent-upgrade.test.mjs](../scripts/fluent-upgrade.test.mjs) la migrazione dai due item attuali, `theme` e `theme-src-app`. Individuare import, alias `--nova-*` e regole residue. Confrontare con un'installazione pulita. Rimuovere solo quanto riconosciuto come precedente e preservare le modifiche locali.
+- [x] Con [provider-browser.test.mjs](../scripts/provider-browser.test.mjs) e [token-browser.test.mjs](../scripts/token-browser.test.mjs) verificare Document, Section, Teams, cambio brand, portali, due root, direzione e smontaggio. Controllare separatamente il focus restituito al trigger e quello del campo dentro InputGroup.
+- [x] Installare con la CLI in un consumer pulito React 19 tutti i nomi espliciti ricavati dal manifesto, incluse le dipendenze. Confrontare i file risultanti con l'installazione Nova di riferimento. Provare sia tema prima delle UI sia tema aggiunto dopo. Segnalare ogni modulo mancante o modificato dal tema.
+- [x] Usare il playground con il tema installato. Generare dal catalogo una riga di verifica per ogni controllo con nome, percorso, esito di installazione, demo, confronto chiaro e scuro con v0.9.0, stati applicabili, override e differenze motivate. Verificare anche i componenti che ereditano tutto dai token senza CSS dedicato.
+- [x] Partire dalle differenze maggiori su Dialog e Popover. Procedere per famiglie fino a esaurire il catalogo. Provare riposo, hover, pressione, focus da tastiera, disabled, errore, selezione e apertura quando applicabili. Per i componenti senza superficie propria verificare l'effetto sulla composizione.
+- [x] Installare un blocco reale di terze parti che usi Base Nova con una UI locale personalizzata e una dipendenza mancante. Controllare file, import, alias, lockfile e CSS aggiunto. Provare con Document e Section, includendo un overlay. Registrare eventuali limiti di stili espliciti e portali autonomi.
+- [x] Estendere [fluent-baseline.test.mjs](../scripts/fluent-baseline.test.mjs) per segnalare la perdita di slot e classi predefinite usati dal tema. Verificare che un aggiornamento Nova lasci utilizzabili i controlli anche quando una personalizzazione smette di applicarsi.
+- [x] Provare con [fluent-upgrade.test.mjs](../scripts/fluent-upgrade.test.mjs) la migrazione dai due item attuali, `theme` e `theme-src-app`. Individuare import, alias `--nova-*` e regole residue. Confrontare con un'installazione pulita. Rimuovere solo quanto riconosciuto come precedente e preservare le modifiche locali.
 
 **Verifica** — Eseguire `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm test:providers`, `pnpm test:fluent-consumer` e `pnpm test:fluent-upgrade` dopo aver adeguato i test al nuovo contratto. Registrare a parte le verifiche di React 18.3.1 e i [limiti dei ref](../README.md#react-1831-and-refs) ereditati dai controlli originali.
 
 ## Verifiche e rilascio
 
-- [ ] Verificare tastiera, focus visibile, contrasto, forced colors, reduced motion, zoom e RTL sulle schermate rappresentative. Una regressione di accessibilità richiede una correzione anche quando la differenza in pixel è minima.
-- [ ] Controllare gli stili fuori da `.fluent`, gli alias di un'app esistente e le utility applicate a markup esterno con slot omonimi. Distinguere il tema locale dall'[isolamento completo del CSS](embedded.md).
-- [ ] Confrontare CSS e JS separatamente su un consumer reale con scansione automatica. Motivare gli scostamenti dal budget e riportare i costi della configurazione vuota.
-- [ ] Prima di ritirare i percorsi precedenti, provare installazione, aggiornamento e ripristino su copie del consumer. Aggiornare README, guida embedded e playground con comandi verificati, versioni supportate e limiti noti.
+- [x] Verificare tastiera, focus visibile, contrasto, forced colors, reduced motion, zoom e RTL sulle schermate rappresentative. Una regressione di accessibilità richiede una correzione anche quando la differenza in pixel è minima.
+- [x] Controllare gli stili fuori da `.fluent`, gli alias di un'app esistente e le utility applicate a markup esterno con slot omonimi. Distinguere il tema locale dall'[isolamento completo del CSS](embedded.md).
+- [x] Confrontare CSS e JS separatamente su un consumer reale con scansione automatica. Motivare gli scostamenti dal budget e riportare i costi della configurazione vuota.
+- [x] Prima di ritirare i percorsi precedenti, provare installazione, aggiornamento e ripristino su copie del consumer. Aggiornare README, guida embedded e playground con comandi verificati, versioni supportate e limiti noti.
 
 ### Chiusura della milestone
 
-- [ ] **Copertura completa.** Il rapporto contiene tutti i moduli installabili della revisione verificata, oggi 64/64, con zero controlli mancanti o da valutare. Form e le tre pagine documentate restano raggiungibili. Ogni differenza visiva da `main` v0.9.0 è corretta o motivata.
-- [ ] **Qualità e peso.** Installazione, reinstallazione, migrazione, accessibilità e personalizzazioni sono verificate. Tutte le eccedenze sul budget flessibile sono misurate, ottimizzate e motivate. Il solo numero di byte non blocca il rilascio.
-- [ ] **Un solo percorso di produzione.** Dopo la verifica di migrazione e ripristino, eliminare codice morto, fogli e generatori superati, dipendenze inutilizzate, configurazioni e istruzioni obsolete. Allineare script, lockfile, CI e documentazione. Conservare licenze, test utili e riferimenti storici necessari, separati dalla build.
-- [ ] **Repository pulito.** Rimuovere residui di prova, duplicati e output accidentali della milestone. Versionare solo sorgenti, manifesti e prove intenzionali. Riconciliare i file preesistenti con chi li ha creati, senza cancellare lavoro altrui né nascondere modifiche con nuove esclusioni.
-- [ ] **Verifica da checkout pulito.** Con Node e pnpm fissati eseguire `pnpm install --frozen-lockfile`, build, controlli dei tipi e suite applicabili della [CI](../.github/workflows/ci.yml), incluse le prove browser. Rigenerare il registry e ripetere i controlli. A modifiche consolidate, `git diff --check HEAD` e `git diff --exit-code HEAD` devono riuscire, e `git status --porcelain --untracked-files=all` deve essere vuoto sia nel checkout verificato sia nel ramo di consegna.
+- [x] **Copertura completa.** Il rapporto contiene tutti i moduli installabili della revisione verificata, oggi 64/64, con zero controlli mancanti o da valutare. Form e le tre pagine documentate restano raggiungibili. Ogni differenza visiva da `main` v0.9.0 è corretta o motivata.
+- [x] **Qualità e peso.** Installazione, reinstallazione, migrazione, accessibilità e personalizzazioni sono verificate. Tutte le eccedenze sul budget flessibile sono misurate, ottimizzate e motivate. Il solo numero di byte non blocca il rilascio.
+- [x] **Un solo percorso di produzione.** Dopo la verifica di migrazione e ripristino, eliminare codice morto, fogli e generatori superati, dipendenze inutilizzate, configurazioni e istruzioni obsolete. Allineare script, lockfile, CI e documentazione. Conservare licenze, test utili e riferimenti storici necessari, separati dalla build.
+- [x] **Repository pulito.** Rimuovere residui di prova, duplicati e output accidentali della milestone. Versionare solo sorgenti, manifesti e prove intenzionali. Riconciliare i file preesistenti con chi li ha creati, senza cancellare lavoro altrui né nascondere modifiche con nuove esclusioni.
+- [x] **Verifica da checkout pulito.** Con Node e pnpm fissati eseguire `pnpm install --frozen-lockfile`, build, controlli dei tipi e suite applicabili della [CI](../.github/workflows/ci.yml), incluse le prove browser. Rigenerare il registry e ripetere i controlli. A modifiche consolidate, `git diff --check HEAD` e `git diff --exit-code HEAD` devono riuscire, e `git status --porcelain --untracked-files=all` deve essere vuoto sia nel checkout verificato sia nel ramo di consegna.
 
 ### Registro delle iterazioni
 
@@ -231,5 +231,25 @@ Usare una riga per decisione. Conservare il riferimento iniziale e aggiungere i 
 | Iterazione | Modifica | Delta gzip su Nova | Evidenza | Decisione |
 |---|---|---:|---|---|
 | 00 | Riduzione progressiva del CSS di `main` v0.9.0 | +2.734 B su sei UI, +2.965 B sul catalogo, +3.042 B senza UI | 92/92 confronti, sette viste, conflitto su `sm:bg-*` e duplicazioni a 120 colonne | Riferimento iniziale. Riesaminare i 42 B di eccedenza senza UI nell'incremento 03. |
+| 01 | Riproduzione con font e rasterizzazione fissi | +2.965 B | Due esecuzioni identiche, 18/18 pesi gzip. La Card alterata cambia 110.350 pixel, il ripristino zero | Conservare i CSV originali. Le differenze di font e puntatore sono nel [rapporto](nova-fluent/results.md#confronti-nel-browser). |
+| 02 | Un item `fluent` con provider e licenze | +2.950 B | A 120 colonne le sole classi con escape lasciano 14 selettori instabili. Un commento mirato stabilizza il confronto letterale della CLI | Generare con Prettier in sviluppo. Preservare gli alias dell’app, incluso `--font-heading`. |
+| 03a | Utility di sfondo con marcatore | +3.324 B | Ridurre la specificità da sola lascia vincere lo sfondo Nova. Le utility ripristinano gli 8 stati responsive attivi | Cercare un equivalente senza variabile emessa. |
+| 03b | Filtro di compilazione su colore e modificatore | +3.302 B | −22 B sul catalogo, invariato senza UI | Usare l’ordinamento di Tailwind fissato e coprirlo con prove browser. |
+| 03c | Unire focus ed espansione, togliere tre variabili dei campi | +3.279 B | −23 B anche senza UI, costo fisso +2.982 B | Conservare la regola condivisa. |
+| 03d | Eliminare durate e taglie di testo non usate nelle sette viste | +3.226 B | −53 B sul catalogo | Ripristinare poi 3xl e 4xl per Typography. |
+| 03e | Rimuovere i selettori per intenti estranei a Nova | +3.162 B | 184/184 verifiche originarie e 32/32 responsive. Rimangono 16 conflitti in 24 nuove prove | Tenere la semplificazione e correggere la precedenza. |
+| 03f | Applicare lo sfondo base tramite la classe di scope e limitare il caso scuro | +2.934 B | 24/24 risolti. Da 1.933 a 1.922 selettori. +10 B senza UI, −228 B sul catalogo | Base per il confronto completo. |
+| 04a | Estendere contrasto, tipografia, geometria e indicatori di focus | +4.489 B | La versione 03f lasciava 19 coppie oltre il 10% e problemi di leggibilità | Dare priorità ad accessibilità e gerarchia di v0.9.0. |
+| 04b | Correggere misure, direzione e stati nei layout composti | +4.828 B | Prove di larghezza, zoom e orientamento. 2.000 selettori a catalogo completo | Usare come riferimento per le cinque rimozioni indipendenti seguenti. |
+| 04b-radius | Togliere sei raggi inutilizzati | +4.790 B | −38 B, alias inline del consumer invariati | Accettare, conservare il raggio del Badge. |
+| 04b-type | Togliere 5xl | +4.817 B | −11 B, nessun uso dimostrato | Accettare. |
+| 04b-nobar | Togliere la regola per input disabilitato | +4.792 B | −36 B, perdita del trattamento dedicato nel gruppo | Scartare per la leggibilità dei campi disabilitati. |
+| 04b-nomedia | Togliere le media query | +4.250 B | −578 B, perdita di focus a colori forzati e movimento ridotto | Scartare. |
+| 04b-noutility | Togliere le utility | +4.276 B | −552 B, perdita di bordo inferiore e precedenza responsive | Scartare. |
+| 04c | Integrare le riduzioni compatibili e le correzioni di layout | +4.958 B | Gerarchia dei titoli, celle e spaziatura a 200%, confronto chiaro e scuro | Conservare la densità verificata e gli inset logici. |
+| 04d | Limitare le correzioni ai valori predefiniti e allo scope attivo | +5.060 B | Prove responsive su campi, tabella e add-on. `md:fluent` esterno non attiva dimensioni parziali | Evitare correzioni globali. |
+| 04e | Correggere focus Menubar, testo invalido, stati disabilitati, link e giorno selezionato | +5.166 B | Il testo invalido ereditava rosso con contrasto 2,40 a 1. Il link scuro passa da 2,18 a 5,18 a 1 | Conservare bordo e messaggio di errore, testo del campo neutro. |
+| 04f | Distinguere le personalizzazioni su un solo asse o lato | +5.400 B | Cinque correzioni su Field, Alert, Alert Dialog e InputGroup. −32 B senza UI | Restano da verificare i ripristini di valore al breakpoint. |
+| 04g | Legare gap e padding al layout base | +5.491 B | `md:gap-2` e `md:p-4` tornano a 8 e 16 px. Spostare tutto lo scope prima degli assi rompeva tre prove di geometria | Conservare la precedenza mirata. +91 B sul catalogo, invariato senza UI. |
 
-**Prossima decisione** — Una volta riprodotto il riferimento, verificare se si possono accorciare i selettori che la CLI duplica senza perdere la compatibilità con `className`. Il beneficio atteso è un tema più semplice da aggiornare. Qualche byte gzip in meno, da solo, non giustifica regole più fragili.
+Dopo la riga 00 il delta della tabella si riferisce ai 64 controlli. Il [registro numerico](nova-fluent/measurements.csv) riporta i byte minificati, gzip e Brotli, il confronto con Nova e con l’iterazione di riferimento, l’eccedenza oltre 3.000 B e, dove contati, i selettori emessi. Le scansioni `none`, `button`, `six`, `form`, `extra` e `all` corrispondono a nessuna UI, Button, sei controlli, Profilo, Scadenze e catalogo. Le rimozioni isolate usano le quattro scansioni minime. Il [rapporto finale](nova-fluent/results.md) separa il costo del CSS installato da quello del JS e documenta gli scostamenti per controllo.

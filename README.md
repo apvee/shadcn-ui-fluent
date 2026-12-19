@@ -262,4 +262,4 @@ Restore the complete checkpoint, including removed sheets, imports, aliases, pro
 
 ## Development and license
 
-See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria. [MIT](LICENSE). Keep the included Fluent UI and shadcn notices when redistributing files.
+See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria. The [verification report](docs/nova-fluent/results.md) records catalog coverage, CSS and JS measurements, and known differences. [MIT](LICENSE). Keep the included Fluent UI and shadcn notices when redistributing files.
