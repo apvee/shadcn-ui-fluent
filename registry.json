@@ -50,6 +50,27 @@
         }
       ],
       "css": {
+        "@utility gap-2": {
+          "&:where(.fluent [data-slot=\"field\"].gap-2)": {
+            "row-gap": "var(--spacingVerticalXXS)"
+          }
+        },
+        "@utility p-4": {
+          "--tw-sort": "padding-inline",
+          "&:where(.fluent [data-slot=\"alert-dialog-content\"].p-4)": {
+            "padding": "var(--spacingHorizontalXXL)"
+          },
+          "&:where(.fluent [data-slot=\"alert-dialog-footer\"].p-4)": {
+            "padding": "0"
+          }
+        },
+        "@utility px-*": {
+          "--tw-sort": "padding-block",
+          "&:where(:where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-start\"]):where(:not(:has(> [data-align=\"inline-end\"]))) > input[class~=\"px-2.5\"], :where(.fluent [data-slot=\"input-group\"]):has(> [data-align=\"inline-end\"]):where(:not(:has(> [data-align=\"inline-start\"]))) > input[class~=\"px-2.5\"])": {
+            "--tw-sort": "--value(\"2.5\")",
+            "padding-inline": "revert-layer"
+          }
+        },
         "@utility fluent": {
           "--tw-sort": "forced-color-adjust",
           ":where(\n    &.fluent\n      [data-slot=\"sidebar\"]:not([data-state=\"collapsed\"])\n      :is(\n        [data-slot=\"sidebar-header\"],\n        [data-slot=\"sidebar-footer\"],\n        [data-slot=\"sidebar-content\"] > [data-slot=\"sidebar-group\"]\n      )\n  ).p-2": {
@@ -81,9 +102,6 @@
             "block-size": "auto",
             "min-block-size": "--spacing(9)"
           },
-          ":where(&.fluent [data-slot=\"field\"]).gap-2": {
-            "row-gap": "var(--spacingVerticalXXS)"
-          },
           ":where(&.fluent :is(/**/[data-slot=\"label\"], [data-slot=\"field-label\"])).font-medium": {
             "font-weight": "var(--font-weight-normal)"
           },
@@ -114,12 +132,6 @@
           },
           ":where(&.fluent [data-slot=\"badge\"]).rounded-4xl": {
             "border-radius": "var(--radius-md)"
-          },
-          ":where(&.fluent [data-slot=\"alert-dialog-content\"]).p-4": {
-            "padding": "var(--spacingHorizontalXXL)"
-          },
-          ":where(&.fluent [data-slot=\"alert-dialog-footer\"]).p-4": {
-            "padding": "0"
           },
           ":where(&.fluent [data-slot=\"alert-dialog-footer\"]).-mx-4": {
             "margin-inline": "0"
@@ -209,6 +221,12 @@
           "--radius-xl": "var(--borderRadius2XLarge)"
         },
         "@layer components": {
+          ":where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-start\"]):where(:not(:has(> [data-align=\"inline-end\"]))) > input[class~=\"px-2.5\"]": {
+            "padding-inline": "--spacing(1.5) --spacing(2.5)"
+          },
+          ":where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-end\"]):where(:not(:has(> [data-align=\"inline-start\"]))) > input[class~=\"px-2.5\"]": {
+            "padding-inline": "--spacing(2.5) --spacing(1.5)"
+          },
           ".fluent[dir=\"rtl\"],\n  .fluent [dir=\"rtl\"]": {
             "--nova-arrow": "-1 1"
           },
@@ -493,10 +511,10 @@
             "background-color": "var(--colorStatusDangerBackground1)"
           },
           ":where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-start\"]):where(:not(:has(> [data-align=\"inline-end\"]))) > input[class~=\"px-2.5\"]": {
-            "padding-inline": "--spacing(1.5) --spacing(2.5)"
+            "padding-left": "revert-layer"
           },
           ":where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-end\"]):where(:not(:has(> [data-align=\"inline-start\"]))) > input[class~=\"px-2.5\"]": {
-            "padding-inline": "--spacing(2.5) --spacing(1.5)"
+            "padding-right": "revert-layer"
           },
           ":where(.fluent [data-slot=\"dialog-close\"].absolute).right-2": {
             "right": "auto",
@@ -508,8 +526,7 @@
           },
           ".fluent [data-slot=\"alert\"].grid:has(> [data-slot=\"alert-action\"].absolute)": {
             "grid-template-columns": "minmax(0, 1fr) fit-content(50%)",
-            "overflow-wrap": "anywhere",
-            "column-gap": "0.5rem"
+            "overflow-wrap": "anywhere"
           },
           ".fluent [data-slot=\"alert\"]/**/.grid:has(> [data-slot=\"alert-action\"].absolute):has(> svg)": {
             "grid-template-columns": "auto minmax(0, 1fr) fit-content(50%)"

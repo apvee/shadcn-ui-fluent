@@ -26,7 +26,7 @@ const key = '<kbd style="font-family:monospace">K</kbd>';
 const groups = group(button, "") + group("", button) + group(key, key) + group("<svg></svg>", "");
 const nativeSelect = `
   <div data-slot="native-select-wrapper" class="relative">
-    <select data-slot="native-select" data-size="default" class="pl-2.5 pr-8"></select>
+    <select data-slot="native-select" data-size="default" class="w-full appearance-none pl-2.5 pr-8"></select>
     <svg data-slot="native-select-icon" class="absolute right-2.5 size-4"></svg>
   </div>`;
 const controls = `
@@ -35,7 +35,7 @@ const controls = `
   </button>
   <textarea data-slot="textarea" class="px-2.5 py-2 min-h-16 md:py-[11px]"></textarea>
   <span data-slot="checkbox" class="flex size-4 rounded-[4px]" aria-checked="mixed">
-    <span data-slot="checkbox-indicator"></span>
+    <span data-slot="checkbox-indicator" class="grid place-content-center [&>svg]:size-3.5"><svg></svg></span>
   </span>
   <span data-slot="questionnaire-choice" data-type="checkbox">
     <span data-slot="questionnaire-choice-indicator" class="rounded-[4px]">
@@ -45,7 +45,7 @@ const controls = `
   <span data-slot="checkbox" class="rounded-[4px] md:rounded-none"></span>
   ${["default", "sm"].map(size => `
     <span data-slot="switch" data-size="${size}" class="inline-flex items-center group/switch border data-[size=default]:w-[32px] data-[size=default]:h-[18.4px] data-[size=sm]:w-[24px] data-[size=sm]:h-[14px]">
-      <span data-slot="switch-thumb" class="group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-checked:translate-x-[calc(100%-2px)]"></span>
+      <span data-slot="switch-thumb" class="group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)]"></span>
     </span>`).join("")}
   <div data-slot="slider">
     <div data-base-ui-slider-control data-orientation="horizontal" class="relative flex items-center">
@@ -89,41 +89,34 @@ beforeEach(async () => {
 });
 after(async () => { await browser?.close(); });
 
-test("inline add-ons and native selects mirror Nova's physical insets only in RTL", async () => {
+test("inline add-ons mirror Nova's physical insets in RTL without crowding the native select icon", async () => {
   const edges = (scope: string, dir: string, lang: string) => page.locator(`${scope} section`).evaluate((root, { dir, lang }) => {
     root.setAttribute("dir", dir);
     root.setAttribute("lang", lang);
     // WebKit exposes used and computed negative margins at different subpixel precision.
     const margin = (value: string) => Number.parseFloat(value).toFixed(1);
-    return Array.from(root.querySelectorAll("[data-align],input,select,svg.size-4"), node => {
+    return Array.from(root.querySelectorAll("[data-align],input,[data-align] svg.size-4"), node => {
       const s = getComputedStyle(node);
       return [s.paddingInlineStart, s.paddingInlineEnd, margin(s.marginInlineStart), margin(s.marginInlineEnd),
         s.insetInlineEnd, parseFloat(s.width)];
     });
   }, { dir, lang });
-  const typed = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)"));
   for (const spacing of ["4px", "5px"]) {
     await page.evaluate(value => document.documentElement.style.setProperty("--spacing", value), spacing);
     for (const dir of ["ltr", "rtl"]) {
       // Oppose language and direction while keeping native font metrics identical.
       const lang = dir === "rtl" ? "en" : "ar";
 
-      if (typed) {
-        // Use an independent physical reference for the asymmetric padding.
-        await page.locator("aside section").evaluate(root => {
-          root.querySelectorAll<HTMLElement>("[data-align]").forEach(el => {
-            el.style.paddingInline = el.dataset.align === "inline-start" ? "11px 0" : "0 11px";
-          });
-          root.querySelectorAll<HTMLElement>("input").forEach(el => {
-            const start = el.parentElement!.querySelector('[data-align="inline-start"]');
-            const end = el.parentElement!.querySelector('[data-align="inline-end"]');
-            el.style.paddingInline = (start ? 7 : 10) + "px " + (end ? 7 : 10) + "px";
-          });
-          root.querySelector("select")!.style.paddingInline = "10px 32px";
-        });
-      }
       const expected = await edges("aside", "ltr", lang);
       const measured = await edges("main", dir, lang);
+      const clearance = await page.locator("main select").evaluate(select => {
+        const box = select.getBoundingClientRect();
+        const icon = select.nextElementSibling!.getBoundingClientRect();
+        const style = getComputedStyle(select);
+        return Math.max(icon.left - box.right + parseFloat(style.paddingRight),
+          box.left + parseFloat(style.paddingLeft) - icon.right);
+      });
+      assert.ok(clearance > 0, `${dir} ${spacing} icon clearance ${clearance}`);
       assert.equal(measured.length, expected.length);
       for (const [i, row] of measured.entries()) {
         // Fractional margins can change the flex allocation by a fraction of a pixel.
@@ -135,29 +128,26 @@ test("inline add-ons and native selects mirror Nova's physical insets only in RT
 });
 
 test("stock dimensions, arbitrary values and responsive replacements survive the Fluent scope", async () => {
-  const metrics = (scope: string) => page.locator(`${scope} article :is([data-slot],svg,[data-base-ui-slider-control]):not([data-slot=checkbox-indicator],[data-slot=switch-thumb])`)
+  const metrics = (scope: string) => page.locator(`${scope} article :is([data-slot],svg,[data-base-ui-slider-control]):not([data-slot=checkbox-indicator],[data-slot=checkbox-indicator] > svg,[data-slot=switch-thumb])`)
     .evaluateAll(nodes => nodes.map(node => {
       const s = getComputedStyle(node);
       return [node.getAttribute("data-slot"), s.padding, s.minHeight, s.borderRadius, s.width, s.height];
     }));
   for (const width of [640, 1024]) {
     await page.setViewportSize({ width, height: 640 });
-    if (await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)"))) {
-      await page.locator("aside article button").evaluate(el => el.style.paddingRight = "11px");
-      await page.locator("aside article textarea").evaluate(el => el.style.paddingBlock = matchMedia("(min-width: 48rem)").matches ? "" : "5px");
-    }
     assert.deepEqual(await metrics("main"), await metrics("aside"));
   }
 });
 
-test("a mixed checkbox stays square when horizontal and vertical spacing differ", async () => {
+test("the mixed checkbox indicator stays visible and fits inside its square", async () => {
   const size = await page.locator("main [data-slot=checkbox-indicator]").evaluate(node =>
     [node.clientWidth, node.clientHeight]);
   assert.deepEqual(size, [8, 8]);
+  assert.equal(await page.locator("main [data-slot=checkbox-indicator] svg").isVisible(), false);
 });
 
 test("an add-on leaves the consumer's opposite edge untouched", async () => {
-  const step = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)")) ? "11px" : "8px";
+  const step = "8px";
   for (const width of [640, 1024]) {
     await page.setViewportSize({ width, height: 640 });
     assert.equal(await page.locator("#responsive").evaluate(el => getComputedStyle(el).paddingLeft),
@@ -186,6 +176,7 @@ test("the thumb stays on the switch track under text zoom in both directions", a
         node.toggleAttribute("data-checked", checked);
         const thumb = node.firstElementChild!;
         thumb.toggleAttribute("data-checked", checked);
+        thumb.toggleAttribute("data-unchecked", !checked);
         const box = node.getBoundingClientRect();
         const dot = thumb.getBoundingClientRect();
         const right = checked !== (dir === "rtl");
@@ -194,7 +185,7 @@ test("the thumb stays on the switch track under text zoom in both directions", a
     }, rem);
     for (const [width, height, track, inset] of sizes) {
       assert.equal(width, height);
-      assert.ok(height > 0 && height <= track - 2);
+      assert.ok(height > 0 && height <= track - 2, JSON.stringify({ width, height, track, rem }));
       assert.equal(inset, 1);
     }
   }

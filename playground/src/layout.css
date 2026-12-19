@@ -136,6 +136,17 @@ html.dark:not(.fluent) { color-scheme: dark; }
   scroll-padding-inline: 30%;
 }
 
+/* The preset card caps its width at 300px while the week grows with rem. */
+.playground-content[data-component="calendar"] #example-with-presets [data-slot="card-content"] {
+  overflow-x: auto;
+}
+
+/* The extra Reset action competes with Previous in the original three-column grid. */
+.playground-content [data-example="questionnaire-resume"] [data-slot="questionnaire-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 /* The horizontal arrows sit 12 spacing units outside the track. Leave room
    for their focus rings inside the scrolling preview, including the RTL grid. */
 .playground-content[data-component="carousel"] [data-slot="example-content"] {

@@ -60,12 +60,12 @@ export function useExampleSource(title?: string, source?: string, existingId?: s
     button: (
       <div className="flex items-center gap-0.5">
         <button type="button" aria-label={`Copy link to ${title}`} title="Copy link" onClick={copyLink}
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
+          className="rounded-md p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary in-[.fluent]:hover:text-(--colorBrandForegroundLink) focus-visible:ring-2 focus-visible:ring-ring">
           <LinkIcon className="size-4" aria-hidden="true" />
         </button>
         <button type="button" ref={trigger} onKeyDown={onKeyDown} aria-expanded={open} aria-controls={open ? id : undefined}
           aria-label={`View source for ${title}`} onClick={() => group.select(open ? null : id)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-primary hover:underline aria-expanded:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-primary in-[.fluent]:text-(--colorBrandForegroundLink) hover:underline aria-expanded:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
           <CodeXmlIcon className="size-4" aria-hidden="true" /> View source
         </button>
       </div>

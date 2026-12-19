@@ -266,7 +266,7 @@ function PositionedToast({ isTop }: { isTop: boolean }) {
   const { toasts } = useToastManager()
 
   return toasts.map((item) => (
-    <Toast key={item.id} toast={item} className={isTop ? "fluent-toast-fade top-0 bottom-auto" : "fluent-toast-fade"}>
+    <Toast key={item.id} toast={item} className={isTop ? "top-0 bottom-auto" : undefined}>
       <ToastContent>
         <div className="min-w-0 flex-1">
           <ToastTitle />

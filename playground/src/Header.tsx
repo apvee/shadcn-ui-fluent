@@ -17,7 +17,7 @@ export function Header({ theme, navigate }: { theme: PlaygroundTheme; navigate: 
   const { skin, setSkin, mode, setMode, activeAccent, setAccent } = theme;
   const { openMobile, setOpenMobile } = useSidebar();
   return (
-    <header className="playground-header @container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:in-[.fluent]:ps-(--space-x-md)">
+    <header className="playground-header @container sticky top-0 z-21 grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-background p-2 md:in-[.fluent]:ps-3">
       <div className="flex items-center gap-2">
         <Button aria-label="Open catalog" aria-haspopup="dialog" aria-expanded={openMobile}
           className="playground-catalog-trigger" size="icon-sm" variant="ghost" onClick={() => setOpenMobile(true)}>

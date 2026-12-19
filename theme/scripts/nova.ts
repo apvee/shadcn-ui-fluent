@@ -43,7 +43,24 @@ const selectionCell = slots("table-head table-cell") + ':has(> [data-slot="check
 const thumb = '.fluent [data-slot="switch-thumb"]';
 const indicator = '.fluent [data-slot="progress-indicator"]';
 
+// Nova reduces the physical inset on the add-on side. Mirror only that
+// inset, leaving the opposite edge available for the consumer.
+const start = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input[class~="px-2.5"]';
+const end = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input[class~="px-2.5"]';
+
 export const css = {
+  "@utility gap-2": {
+    '&:where(.fluent [data-slot="field"].gap-2)': { "row-gap": "var(--spacingVerticalXXS)" },
+  },
+  "@utility p-4": {
+    "--tw-sort": "padding-inline",
+    '&:where(.fluent [data-slot="alert-dialog-content"].p-4)': { padding: "var(--spacingHorizontalXXL)" },
+    '&:where(.fluent [data-slot="alert-dialog-footer"].p-4)': { padding: "0" },
+  },
+  "@utility px-*": {
+    "--tw-sort": "padding-block",
+    [`&:where(${start}, ${end})`]: { "--tw-sort": '--value("2.5")', "padding-inline": "revert-layer" },
+  },
   // Emit after stock base utilities and before every responsive variant.
   "@utility fluent": {
     "--tw-sort": "forced-color-adjust",
@@ -56,7 +73,6 @@ export const css = {
       `:where(${actions.replace(".fluent", "&.fluent")} > :is(button, [data-slot="badge"])).h-${size}`,
       { "block-size": "auto", "min-block-size": `--spacing(${size})` },
     ])),
-    ':where(&.fluent [data-slot="field"]).gap-2': { "row-gap": "var(--spacingVerticalXXS)" },
     [`:where(${labels.replace(".fluent", "&.fluent")}).font-medium`]: { "font-weight": "var(--font-weight-normal)" },
     [`:where(${labels.replace(".fluent", "&.fluent")}):is(.leading-none, .leading-snug)`]: { "line-height": "var(--text-sm--line-height)" },
     [`:where(${captions}).text-sm`]: {
@@ -70,8 +86,6 @@ export const css = {
     ':where(&.fluent [data-slot="table-head"]).text-left': { "text-align": "start" },
     ':where(&.fluent [data-slot="badge"]).font-medium': { "font-weight": "var(--font-weight-semibold)" },
     ':where(&.fluent [data-slot="badge"]).rounded-4xl': { "border-radius": "var(--radius-md)" },
-    ':where(&.fluent [data-slot="alert-dialog-content"]).p-4': { padding: "var(--spacingHorizontalXXL)" },
-    ':where(&.fluent [data-slot="alert-dialog-footer"]).p-4': { padding: "0" },
     ':where(&.fluent [data-slot="alert-dialog-footer"]).-mx-4': { "margin-inline": "0" },
     ':where(&.fluent [data-slot="alert-dialog-footer"]).-mb-4': { "margin-bottom": "0" },
     [`${frame.replace(".fluent", "&.fluent")}.bg-transparent`]: { "background-color": "var(--background)" },
@@ -88,6 +102,8 @@ export const css = {
   },
   ":is(.fluent, .fluent .fui-FluentProvider, .fluent [data-token-boundary])": variables,
   "@layer components": {
+    [start]: { "padding-inline": "--spacing(1.5) --spacing(2.5)" },
+    [end]: { "padding-inline": "--spacing(2.5) --spacing(1.5)" },
     '.fluent[dir="rtl"], .fluent [dir="rtl"]': { "--nova-arrow": "-1 1" },
     '.fluent[dir="ltr"], .fluent [dir="ltr"]': { "--nova-arrow": "none" },
     '.fluent [data-slot="breadcrumb-separator"] > svg': { scale: "var(--nova-arrow, none)" },
@@ -265,11 +281,11 @@ export const css = {
     ':where(.fluent [data-slot="code-block-line"])[class~="bg-destructive/10"]': {
       "background-color": "var(--colorStatusDangerBackground1)",
     },
-    ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input[class~="px-2.5"]': { "padding-inline": "--spacing(1.5) --spacing(2.5)" },
-    ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input[class~="px-2.5"]': { "padding-inline": "--spacing(2.5) --spacing(1.5)" },
+    [start]: { "padding-left": "revert-layer" },
+    [end]: { "padding-right": "revert-layer" },
     ':where(.fluent [data-slot="dialog-close"].absolute).right-2': { right: "auto", "inset-inline-end": "--spacing(2)" },
     ':where(.fluent [data-slot="sheet-close"].absolute).right-3': { right: "auto", "inset-inline-end": "--spacing(3)" },
-    [alert]: { "grid-template-columns": "minmax(0, 1fr) fit-content(50%)", "overflow-wrap": "anywhere", "column-gap": "0.5rem" },
+    [alert]: { "grid-template-columns": "minmax(0, 1fr) fit-content(50%)", "overflow-wrap": "anywhere" },
     [`${alert}:has(> svg)`]: { "grid-template-columns": "auto minmax(0, 1fr) fit-content(50%)" },
     [`${alert}[class~="has-data-[slot=alert-action]:pr-18"]`]: { "padding-right": "0.625rem" },
     [`${alert} > [data-slot="alert-action"].absolute`]: { position: "static", "grid-column": "-2", "grid-row": "1 / span 2", "min-width": "0" },

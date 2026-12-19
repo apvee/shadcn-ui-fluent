@@ -13,10 +13,10 @@ import { Example, ExampleWrapper } from "./example";
 type FieldKind = "input" | "combobox" | "select" | "textarea" | "input-group" | "input-group-textarea" | "native-select";
 
 const appearances = [
-  { title: "Outline", appearance: undefined },
-  { title: "Underline", appearance: "fluent-field-underline" },
-  { title: "Filled lighter", appearance: "fluent-field-filled-lighter" },
-  { title: "Filled darker", appearance: "fluent-field-filled-darker" },
+  { title: "Outline", appearance: undefined, native: undefined },
+  { title: "Underline", appearance: "rounded-none border-x-0 border-t-0", native: "[&>select]:rounded-none [&>select]:border-x-0 [&>select]:border-t-0" },
+  { title: "Filled lighter", appearance: "bg-background dark:bg-background border-transparent", native: "[&>select]:bg-background [&>select]:border-transparent" },
+  { title: "Filled darker", appearance: "bg-muted dark:bg-muted border-transparent", native: "[&>select]:bg-muted [&>select]:border-transparent" },
 ];
 
 const states: { title: string; invalid?: boolean; disabled?: boolean; readOnly?: boolean }[] = [
@@ -117,23 +117,27 @@ export function FieldAppearances({ kind }: { kind: FieldKind }) {
         usage={`<FieldAppearances kind="${kind}" />`}
         title={kind === "input-group-textarea" ? "Fluent appearances with a textarea and an add-on" : "Fluent appearances"}>
         <div className={`grid w-full grid-cols-2 gap-4 ${multiline ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
-          {appearances.map(({ title, appearance }, appearanceIndex) => multiline && appearance === "fluent-field-underline" ? null : (
-            <section aria-label={title} className="grid min-w-0 content-start gap-3" key={title}>
-              <div>
-                <h3 className="text-sm font-semibold">{title}</h3>
-                {appearance && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{appearance}</code>}
-              </div>
-              {examples.map(({ title: stateTitle, invalid, disabled, readOnly }, stateIndex) => {
-                const id = `${kind}-${prefix}-appearance-${appearanceIndex}-${stateIndex}`;
-                return (
-                  <Field key={stateTitle} data-invalid={invalid} data-disabled={disabled}>
-                    <FieldLabel htmlFor={id}>{stateTitle}</FieldLabel>
-                    <AppearanceField kind={kind} id={id} appearance={appearance} invalid={invalid} disabled={disabled} readOnly={readOnly} />
-                  </Field>
-                );
-              })}
-            </section>
-          ))}
+          {appearances.map(({ title, appearance, native }, appearanceIndex) => {
+            if (multiline && title === "Underline") return null;
+            const classes = kind === "native-select" ? native : appearance;
+            return (
+              <section aria-label={title} className="grid min-w-0 content-start gap-3" key={title}>
+                <div>
+                  <h3 className="text-sm font-semibold">{title}</h3>
+                  {classes && <code className="font-sans text-xs wrap-anywhere text-muted-foreground">{classes}</code>}
+                </div>
+                {examples.map(({ title: stateTitle, invalid, disabled, readOnly }, stateIndex) => {
+                  const id = `${kind}-${prefix}-appearance-${appearanceIndex}-${stateIndex}`;
+                  return (
+                    <Field key={stateTitle} data-invalid={invalid} data-disabled={disabled}>
+                      <FieldLabel htmlFor={id}>{stateTitle}</FieldLabel>
+                      <AppearanceField kind={kind} id={id} appearance={classes} invalid={invalid} disabled={disabled} readOnly={readOnly} />
+                    </Field>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
       </Example>
     </ExampleWrapper>

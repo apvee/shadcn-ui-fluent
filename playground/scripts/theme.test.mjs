@@ -4,13 +4,13 @@ import test from "node:test";
 import postcss from "postcss";
 import selectors from "postcss-selector-parser";
 
-test("the Playground resolves the local theme through its public workspace export", async () => {
+test("the Playground uses the workspace providers with a stock Base Nova CSS template", async () => {
   const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(manifest.dependencies["@apvee/shadcn-ui-fluent"], "workspace:*");
-  const entry = new URL(import.meta.resolve("@apvee/shadcn-ui-fluent/tailwind.css"));
-  assert.equal(await realpath(entry), await realpath(new URL("../../theme/css/tailwind.css", import.meta.url)));
+  const entry = new URL(import.meta.resolve("@apvee/shadcn-ui-fluent"));
+  assert.equal(await realpath(entry), await realpath(new URL("../../theme/dist/index.js", import.meta.url)));
   const css = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
-  assert.ok(css.includes('@import "@apvee/shadcn-ui-fluent/tailwind.css"'));
+  assert.doesNotMatch(css, /@apvee\/shadcn-ui-fluent/);
 });
 
 test("every registry control is byte-identical to the files written by shadcn", async () => {
@@ -50,20 +50,6 @@ test("all six gallery presets provide complete Fluent themes with accessible lin
   assert.equal(galleryThemes.office.light.colorBrandBackground, "#d83b01");
   assert.equal(galleryThemes.office.light.colorBrandBackgroundHover, "#c33400");
   assert.equal(galleryThemes.office.dark.colorBrandBackground, "#c33400");
-});
-
-test("semantic spacing composes with the installed cn helper", async () => {
-  const { cn } = await import("cn");
-  for (const prefix of ["", "sm:", "hover:"]) {
-    for (const axis of ["x", "y"]) {
-      const base = prefix + "p" + axis + "-4";
-      const semantic = prefix + "p" + axis + "-(--space-" + axis + "-md)";
-      assert.equal(cn(base, semantic), semantic);
-      assert.equal(cn(semantic, base), base);
-    }
-  }
-  assert.equal(cn("border-(length:--stroke-thin)", "border-primary"),
-    "border-(length:--stroke-thin) border-primary");
 });
 
 test("the provider demo changes the whole primary interaction palette", async () => {
@@ -107,7 +93,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
     const html = renderToStaticMarkup(createElement(SidebarProvider, null,
       createElement(TooltipProvider, null, createElement(Header, { theme }))));
     assert.equal(html.includes("Fluent accent"), skin === "fluent");
-    assert.ok(html.includes("md:in-[.fluent]:ps-(--space-x-md)"));
+    assert.doesNotMatch(html, /--space-[xy]-/);
   }
 
   const { Introduction } = await server.ssrLoadModule("/src/Introduction.tsx");
@@ -115,6 +101,14 @@ test("the introduction and variant demos render the Base Nova controls", async (
   const introduction = renderToStaticMarkup(createElement(Introduction, { repository }));
   for (const href of ["?view=gallery", repository + "/blob/main/README.md#wrap-the-app-in-fluentprovider", repository + "/blob/main/README.md#install-into-an-existing-base-nova-app"]) {
     assert.ok(introduction.includes(`href="${href}"`), href);
+  }
+  const { items } = JSON.parse(await readFile(new URL("../../registry.json", import.meta.url), "utf8"));
+  const [theme] = items;
+  assert.ok(introduction.includes(`pnpm dlx shadcn@4.24.1 add apvee/shadcn-ui-fluent/${theme.name}`));
+  for (const provider of ["FluentDocumentProvider", "FluentSectionProvider"]) {
+    const { target } = theme.files.find(file => file.target.endsWith("/" + provider + ".tsx"));
+    const path = target.replace("@components", "@/components").replace(".tsx", "");
+    assert.ok(introduction.includes(`import { ${provider} } from &quot;${path}&quot;`), path);
   }
   assert.doesNotMatch(introduction, /view=provider/);
   assert.match(introduction, /data-token-boundary/);
@@ -125,6 +119,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
   async function renderSlots(name, slot, props, exportName = "default") {
     const demo = await server.ssrLoadModule(`/src/demos/${name}.tsx`);
     const html = renderToStaticMarkup(createElement(demo[exportName], props));
+    assert.doesNotMatch(html, /class="[^"]*\bfluent-/, name);
     return (html.match(/<[^>]+>/g) ?? []).filter(tag => tag.includes(`data-slot="${slot}"`));
   }
 
@@ -134,15 +129,18 @@ test("the introduction and variant demos render the Base Nova controls", async (
 
   const { tableClassName, paymentClassName } = await server.ssrLoadModule("/src/demos/TableDensity.tsx");
   assert.equal(tableClassName("medium", false), "");
-  assert.deepEqual(tableClassName("extra-small", true).split(" ").sort(), ["fluent-table-card", "fluent-table-extra-small"]);
-  for (const status of ["pending", "processing"]) assert.doesNotMatch(paymentClassName(status), /fluent-status/);
-  assert.match(paymentClassName("success"), /fluent-status-success/);
-  assert.match(paymentClassName("failed"), /fluent-status-error/);
+  assert.match(tableClassName("small", false), /:h-\[34px\]/);
+  assert.match(tableClassName("extra-small", true), /:h-6/);
+  assert.match(tableClassName("medium", true), /bg-card/);
+  for (const status of ["pending", "processing"]) assert.equal(paymentClassName(status), "capitalize");
+  assert.match(paymentClassName("success"), /bg-emerald-/);
+  assert.match(paymentClassName("failed"), /bg-red-/);
 
   const alerts = await renderSlots("AlertIntents", "alert");
   assert.equal(alerts.length, 4);
-  for (const intent of ["info", "success", "warning", "error"]) {
-    assert.ok(alerts.some(tag => tag.includes(`fluent-intent-${intent}`)), intent);
+  assert.equal(alerts.filter(tag => tag.includes('role="status"')).length, 1);
+  for (const treatment of ["bg-emerald-", "bg-amber-", "text-destructive"]) {
+    assert.equal(alerts.filter(tag => tag.includes(treatment)).length, 1, treatment);
   }
 
   const fieldDemo = await server.ssrLoadModule("/src/demos/local/pages/field-example.tsx");
@@ -194,10 +192,10 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
   const cards = await renderSlots("CardAppearances", "card");
   assert.equal(cards.length, 16);
-  assert.equal(cards.filter(tag => !tag.includes("fluent-card-")).length, 4);
-  for (const value of ["filled-alternative", "outline", "subtle"]) {
-    assert.equal(cards.filter(tag => tag.includes(`fluent-card-${value}`)).length, 4, value);
+  for (const treatment of ["bg-muted", "border-border", "bg-transparent"]) {
+    assert.equal(cards.filter(tag => tag.includes(treatment)).length, 4, treatment);
   }
+  assert.equal(cards.filter(tag => tag.includes("has-checked:")).length, 8);
 
   for (const [kind, slot] of Object.entries({
     input: "input", textarea: "textarea", select: "select-trigger", "native-select": "native-select-wrapper",
@@ -208,19 +206,19 @@ test("the introduction and variant demos render the Base Nova controls", async (
     const states = text ? 4 : 3;
     const appearances = kind.endsWith("textarea") ? 3 : 4;
     assert.equal(tags.length, appearances * states, kind);
-    assert.equal(tags.filter(tag => !tag.includes("fluent-field-")).length, states, kind);
+    const prefix = kind === "native-select" ? "[&amp;&gt;select]:" : "";
+    for (const treatment of ["rounded-none", "bg-background", "bg-muted"]) {
+      const count = tags.filter(tag => tag.includes(prefix + treatment)).length;
+      assert.equal(count, treatment === "rounded-none" && kind.endsWith("textarea") ? 0 : states, kind);
+    }
     if (text) assert.equal(tags.filter(tag => /readonly/i.test(tag)).length, appearances);
     if (kind === "combobox" || kind === "native-select") {
       const controls = await renderSlots("FieldAppearances", kind === "combobox" ? "input-group-control" : kind, { kind });
       assert.equal(controls.length, tags.length);
       assert.ok(tags.every(tag => tag.includes("w-full")));
-      assert.ok(controls.every(tag => tag.includes('id="' + kind + '-') && tag.includes("-appearance-") && !tag.includes("fluent-field-")));
+      assert.ok(controls.every(tag => tag.includes('id="' + kind + '-') && tag.includes("-appearance-")));
       assert.equal(controls.filter(tag => tag.includes('aria-invalid="true"')).length, appearances);
       if (kind === "combobox") assert.ok(controls.every(tag => tag.includes('role="combobox"')));
-    }
-    for (const value of ["underline", "filled-lighter", "filled-darker"]) {
-      const count = tags.filter(tag => tag.includes(`fluent-field-${value}`)).length;
-      assert.equal(count, value === "underline" && kind.endsWith("textarea") ? 0 : states, kind);
     }
   }
 });
@@ -228,8 +226,10 @@ test("the introduction and variant demos render the Base Nova controls", async (
 const src = new URL("../src/", import.meta.url);
 
 test("Playground CSS leaves control styling to Nova and the distributed Fluent theme", async () => {
-  // The catalog sizes the carousel preview, API reference, accent picker and source dialog.
+  // Only the listed preview and shell layout adjustments may target controls.
   const layout = new Map([
+    ["card-content", ["#example-with-presets", "overflow-x"]],
+    ["questionnaire-actions", ['[data-example="questionnaire-resume"]', "display", "flex-wrap"]],
     ["carousel", ['[data-component="carousel"]', "width", "margin-inline"]],
     ["accordion-trigger", ['[aria-labelledby="api-reference"]', "overflow-wrap"]],
     ["select-value", ["#gallery-accent", "font-size"]],

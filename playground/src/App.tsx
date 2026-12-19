@@ -19,7 +19,6 @@ import { documentation } from "./reference/sources";
 import "./layout.css";
 
 const ComponentReference = lazy(() => import("./reference/ComponentReference"));
-const TypographyGuide = lazy(() => import("./TypographyGuide"));
 const Gallery = lazy(() => import("./demos/preview/Gallery"));
 const sidebarPreview = new URLSearchParams(location.search).get("sidebar-preview");
 
@@ -98,7 +97,6 @@ export default function App() {
                   {page.view === "component" && (
                     <div key={page.name} className="rounded-2xl bg-muted [&_[data-slot=example-content]]:rounded-xl [&_[data-slot=example-content]]:bg-background">
                       <Suspense fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
-                        {page.name === "typography" && <TypographyGuide skin={skin} mode={mode} activeAccent={activeAccent} />}
                         <ComponentPage name={page.name} />
                         <RestoreFragment />
                       </Suspense>

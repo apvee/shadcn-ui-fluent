@@ -4,13 +4,17 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function tableClassName(size: string, card: boolean): string {
-  const density = size === "small" ? "fluent-table-small" : size === "extra-small" ? "fluent-table-extra-small" : ""
-  return [card && "fluent-table-card", density].filter(Boolean).join(" ")
+  const density = size === "small"
+    ? "[&>tbody>tr>td]:h-[34px] [&>tbody>tr>td]:py-1"
+    : size === "extra-small" ? "[&>tbody>tr>td]:h-6 [&>tbody>tr>td]:py-0" : ""
+  return [card && "border bg-card", density].filter(Boolean).join(" ")
 }
 
 export function paymentClassName(status: string) {
-  const treatment = status === "success" ? "fluent-status-success" : status === "failed" ? "fluent-status-error" : ""
-  return treatment ? `inline-block rounded-sm capitalize in-[.fluent]:px-1 ${treatment}` : "capitalize"
+  const treatment = status === "success"
+    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+    : status === "failed" ? "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" : ""
+  return treatment ? `inline-block rounded-sm capitalize px-1 ${treatment}` : "capitalize"
 }
 
 export function TableDensity({ onChange, card, onCardChange }: {

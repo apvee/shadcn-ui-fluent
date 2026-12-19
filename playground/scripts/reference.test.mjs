@@ -1,8 +1,4 @@
 import { readFileSync } from "node:fs"
-import ts from "typescript"
-import { native, roles, utilityCases } from "../../scripts/consumer-utilities.mjs"
-import { customUtilities } from "../src/reference/fluent-utilities.ts"
-import { extensions, typographyClasses, typographyRoles } from "../src/reference/fluent.ts"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { generate, verify } from "./reference/generate.mjs"
@@ -58,62 +54,6 @@ test("each composition and source has its own contract", () => {
   const key = part("input","Input").group
   const native = shared[key].filter(row => row.name !== "onPasteCapture")
   assert.throws(() => verify({...result, shared:{...shared, [key]:native}}), /missing onPasteCapture/)
-})
-
-const customNames = utilityCases.map(entry => entry.name)
-
-test("every documented treatment has a real example", () => {
-  assert.deepEqual(customUtilities.map(entry => entry.name).sort(), [...customNames].sort())
-  for (const { name, family, target, properties, states, compatible, limitations, example } of customUtilities) {
-    for (const item of [family, target, properties, states, compatible, limitations]) assert.ok(item?.length, name)
-    assert.match(example, new RegExp('className="[^"]*\\b' + name + '(?= |")'), name)
-    const parsed = ts.createSourceFile(name + ".tsx", example, ts.ScriptTarget.Latest)
-    assert.deepEqual(parsed.parseDiagnostics.map(error => error.messageText), [], name)
-  }
-})
-
-test("documentation matches the active class catalog", () => {
-  assert.deepEqual([...typographyRoles].sort(), Object.keys(roles).sort())
-  for (const role of typographyRoles) assert.equal(typographyClasses[role], "fluent-type-" + role)
-  const read = path => readFileSync(new URL("../../" + path, import.meta.url),"utf8")
-  const guide = read("README.md")
-  const css = JSON.parse(read("registry.json")).items[0].files
-    .filter(({ path }) => path.endsWith(".css"))
-    .map(({ path }) => read(path)).join("\n")
-  assert.deepEqual(Object.keys(extensions).sort(), [
-    "alert","card","combobox","data-table","input","input-group","native-select","select","table","textarea","toast","typography",
-  ])
-  const names = new Set(customNames)
-  for (const [name,entries] of Object.entries(extensions)) {
-    const keys = new Set()
-    for (const entry of entries) {
-      const {target, values, example} = entry
-      if (entry.kind === "structural") {
-        assert.equal(entry.attribute, "data-card-selection")
-        assert.ok(example.includes(entry.attribute) && css.includes("[" + entry.attribute))
-        assert.ok(guide.includes(entry.attribute))
-        continue
-      }
-      assert.equal(entry.kind, "class")
-      assert.ok(part(name,target), target)
-      assert.ok(entry.axis && !keys.has(target + entry.axis))
-      keys.add(target + entry.axis)
-      assert.ok(values.some(value => example.includes(value)), example)
-      for (const value of values) names.add(value)
-    }
-  }
-  assert.equal(names.size, 49)
-  assert.deepEqual(names, new Set([...customNames, ...native, ...Object.values(typographyClasses)]))
-  for (const name of names) {
-    assert.ok(guide.includes("`" + name + "`"), name)
-    assert.match(css, new RegExp("(?:\\.|@utility )" + name + "(?![\\w-])"), name)
-  }
-  assert.deepEqual(extensions.textarea[0].values, ["fluent-field-filled-lighter","fluent-field-filled-darker"])
-  assert.match(extensions.combobox[0].description, /group/i)
-  assert.match(extensions["native-select"][0].description, /wrapper/i)
-  assert.deepEqual(extensions.table, extensions["data-table"])
-  assert.deepEqual(extensions.card[0].values, ["fluent-card-filled-alternative","fluent-card-outline","fluent-card-subtle"])
-  assert.deepEqual(extensions.table[1].values, ["fluent-table-card"])
 })
 
 test("public props respect Base Nova rendering and wrapper defaults", () => {

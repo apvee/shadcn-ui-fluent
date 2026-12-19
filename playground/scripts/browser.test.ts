@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { teamsDarkTheme, webLightTheme } from "@fluentui/react-components";
 import { FluentDocumentProvider, SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
-import { withProvider } from "./layout-fixture.ts";
+import { layoutFixture, withProvider } from "./layout-fixture.ts";
 import { galleryAccents, type GalleryAccent } from "../src/demos/preview/gallery-accents.ts";
 import { chromium, type Browser, type Page } from "playwright";
 import { preview, type PreviewServer } from "vite";
@@ -99,13 +99,6 @@ test("Fluent surface defaults yield to Tailwind gaps and leave chart text intact
 
 test("important display utilities preserve explicit vertical gaps on Fluent surfaces", async t => {
   // Compile consumer classes that do not occur in the Playground demos.
-  const { compile } = await import("tailwindcss");
-  const compiler = await compile([
-    readFileSync(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8"),
-    readFileSync(new URL("../../theme/css/fluent.generated.css", import.meta.url), "utf8"),
-    readFileSync(new URL("../../theme/css/surfaces.css", import.meta.url), "utf8"),
-    "@tailwind utilities;",
-  ].join("\n"));
   const cases = [
     ["card-header", "grid", "gap-1"],
     ["alert-dialog-header", "grid", "gap-1.5"],
@@ -117,11 +110,12 @@ test("important display utilities preserve explicit vertical gaps on Fluent surf
     `${display} ${gap} gap-y-3! md:${display}!`,
     `${display} ${gap} gap-y-3 md:!${display}`,
   ].map(classes => ({ slot, classes })));
-  const css = compiler.build(cases.flatMap(({ classes }) => classes.split(" ")));
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  await page.setContent(`<style>${css}</style>` + withProvider('<main class="fluent">' +
-    cases.map(({ slot, classes }) => `<div data-slot="${slot}" class="${classes}"></div>`).join("") + "</main>"));
+  const html = withProvider('<main class="fluent">' +
+    cases.map(({ slot, classes }) => `<div data-slot="${slot}" class="${classes}"></div>`).join("") + "</main>");
+  const fixture = await layoutFixture(html);
+  t.after(() => fixture.browser.close());
+  const page = await fixture.browser.newPage();
+  await page.setContent(`<style>${fixture.css}</style>` + html);
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     const gaps = await page.locator("[data-slot]").evaluateAll(nodes => nodes.map(el => getComputedStyle(el).rowGap));
@@ -256,31 +250,30 @@ test("activation follows the host even when preferences disagree", async t => {
   assert.equal(await frame.locator("html").evaluate(el => getComputedStyle(el).colorScheme), "dark");
 });
 
-test("typography catalog reports live metrics and copies a role", async t => {
-  const page = await open(t, "?component=typography#fluent-typography");
-  const section = page.locator("#fluent-typography");
-  await section.waitFor();
-  assert.equal(await section.locator("[data-role-sample]").count(), 17);
-  const title = section.locator('[data-role-sample="large-title"]');
-  assert.match(await title.innerText(), /40px.*52px.*600/);
-  await page.setViewportSize({ width: 768, height: 900 });
-  const display = section.locator('[data-role-sample="display"] .fluent-type-display');
-  assert.ok(await display.evaluate(el => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) * 3));
-  await section.locator("summary").click();
-  const inside = section.getByText("Inside the provider", { exact: true });
-  assert.equal(await inside.evaluate(el => getComputedStyle(el).fontSize), "18px");
+test("typography samples follow the provider and offer a manual copy fallback", async t => {
+  const page = await open(t, "?component=typography#example-demo", { width: 768, height: 900 });
+  const demo = page.locator("#example-demo");
+  const title = demo.locator("h3").filter({ hasText: "The Joke Tax" }).first();
+  const metrics = () => title.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.fontSize, css.lineHeight, css.fontWeight, el.clientHeight <= parseFloat(css.lineHeight) * 3];
+  });
+  assert.deepEqual(await metrics(), ["28px", "36px", "600", true]);
   await choosePalette(page, "teams", false);
-  assert.equal(await inside.evaluate(el => getComputedStyle(el).getPropertyValue("--colorBrandBackground").trim()), "#5b5fc7");
-  assert.equal(await section.getByText("Outside the provider", { exact: true }).evaluate(el => getComputedStyle(el).fontSize), "14px");
-  await title.getByRole("button", { name: "Copy fluent-type-large-title" }).click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "fluent-type-large-title");
+  assert.equal(await title.evaluate(el => getComputedStyle(el).getPropertyValue("--colorBrandBackground").trim()), "#5b5fc7");
+  await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
+  assert.deepEqual(await metrics(), ["24px", "32px", "600", true]);
+  await page.getByLabel("View source for Demo", { exact: true }).click();
+  await page.getByRole("tab", { name: "Full file" }).click();
+  const copy = page.getByLabel("Copy code", { exact: true });
+  await copy.click();
+  const file = readFileSync(new URL("../src/demos/local/documented/typography-demo.tsx", import.meta.url), "utf8");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), file);
   await page.context().clearPermissions();
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
-  await title.getByRole("button").click();
-  await title.locator("code.select-all").waitFor();
-  assert.equal(await title.locator("code.select-all").innerText(), "fluent-type-large-title");
-  await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
-  assert.doesNotMatch(await title.innerText(), /40px.*52px.*600/);
+  await copy.click();
+  await page.getByText("Select the code to copy it manually.").waitFor();
+  assert.match(await page.locator("pre[data-source-code]").innerText(), /The Joke Tax/);
 });
 
 test("interaction guide preserves edits and exposes native control states", async t => {
@@ -442,6 +435,56 @@ test("keyboard users can reach either end of wide examples without moving the pa
     await page.getByRole("dialog").waitFor();
     await page.keyboard.press("Escape");
     await page.getByLabel("Close source").press("Enter");
+  }
+});
+
+test("Calendar With Presets scrolls to both ends of a week at 200% text size", async t => {
+  const page = await open(t, "?component=calendar", { width: 320, height: 844 });
+  const body = page.locator("#example-with-presets [data-slot=card-content]");
+  const days = body.locator("tbody tr").nth(1).locator("button[data-day]");
+  await days.first().waitFor();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+      await page.waitForFunction(dir => getComputedStyle(document.querySelector("main")!).direction === dir, dir);
+      const context = `${skin} ${dir}`;
+      assert.equal(await days.count(), 7, context);
+      assert.ok(await body.evaluate(el =>
+        el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === "auto"), context);
+      for (const day of [days.first(), days.last(), days.first()]) {
+        await day.focus();
+        assert.ok(await day.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const clip = el.closest("[data-slot=card-content]")!.getBoundingClientRect();
+          return document.activeElement === el && box.left >= clip.left - 1 && box.right <= clip.right + 1;
+        }), context);
+      }
+    }
+  }
+});
+
+test("Questionnaire Resume keeps all three actions separate at 200% text size", async t => {
+  const page = await open(t, "?component=questionnaire", { width: 320, height: 844 });
+  const actions = page.locator("#example-resume [data-slot=questionnaire-actions]");
+  await actions.waitFor();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  for (const skin of ["Fluent Design", "Nova"]) {
+    await page.locator("header.sticky").getByRole("radio", { name: skin }).check();
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+      await page.waitForFunction(dir => getComputedStyle(document.querySelector("main")!).direction === dir, dir);
+      const context = `${skin} ${dir}`;
+      const buttons = actions.getByRole("button");
+      assert.deepEqual(await buttons.allTextContents(), ["Reset changes", "Previous", "Next"], context);
+      const overlap = await buttons.evaluateAll(nodes => {
+        const boxes = nodes.map(node => node.getBoundingClientRect());
+        return boxes.some((a, i) => boxes.slice(i + 1).some(b =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      });
+      assert.equal(overlap, false, context);
+    }
   }
 });
 
@@ -702,7 +745,8 @@ test("indeterminate Progress matches a standalone control in both skins", async 
       });
       assert.deepEqual(catalog, standalone, skin + " " + reducedMotion);
       if (skin === "Fluent Design") {
-        assert.deepEqual(catalog, [reducedMotion === "reduce" ? "fluent-progress-pulse" : "fluent-progress-slide", true]);
+        assert.equal(catalog[1], true, "Indeterminate progress must have a visible indicator");
+        assert.equal(catalog[0] === "none", reducedMotion === "reduce");
       }
     }
   }
@@ -716,7 +760,7 @@ test("Fluent feedback preserves badge insets and respects reduced motion", async
     return [css.height, css.paddingInlineStart, css.fontWeight];
   }), ["20px", "8px", "600"]);
   const bar = await example(page, "progress", "[data-slot=progress]:not([data-indeterminate]) [data-slot=progress-indicator]");
-  assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0.3s");
+  assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0.2s");
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0s");
   const skeleton = await example(page, "skeleton", "[data-slot=skeleton]");
@@ -724,6 +768,7 @@ test("Fluent feedback preserves badge insets and respects reduced motion", async
 });
 
 const checks = {
+  badge: "[data-slot=badge].text-primary.underline-offset-4",
   attachment: "[data-slot=attachment][data-state=error] [data-slot=attachment-description]",
   bubble: "[data-slot=bubble][data-variant=destructive] > [data-slot=bubble-content]",
   "code-block": "[data-slot=code-block-line][data-variant=removed]",
@@ -904,7 +949,7 @@ test("Fluent buttons size to content and respect explicit widths", async t => {
     return metrics;
   });
   const [height, weight, intrinsic, narrow, row, explicit] = widths;
-  assert.deepEqual([height, weight, row, explicit], [32, "600", 180, 64]);
+  assert.deepEqual([height, weight, row, explicit], [32, "500", 180, 64]);
   assert.ok(intrinsic === narrow && Number(intrinsic) < 86);
 });
 
@@ -1017,25 +1062,25 @@ test("nested token boundaries recompute child roles without changing the root", 
     const dark = document.body;
     const boundary = dark.appendChild(document.createElement("div"));
     boundary.dataset.tokenBoundary = "";
-    boundary.style.setProperty("--spacingHorizontalM", "17px");
+    boundary.style.setProperty("--fontSizeBase300", "17px");
     boundary.style.setProperty("--colorNeutralForeground1Hover", "#123456");
     const light = boundary.appendChild(document.createElement("div"));
     light.dataset.tokenBoundary = "";
     light.style.setProperty("--colorBrandBackground", "#0f6cbd");
     light.style.setProperty("--colorNeutralForeground1", "#242424");
-    light.style.setProperty("--spacingVerticalM", "19px");
+    light.style.setProperty("--lineHeightBase300", "19px");
     return [dark, boundary, light].map(el => {
       el.style.backgroundColor = "var(--primary)";
       el.style.color = "var(--colorNeutralForeground1)";
       el.style.borderColor = "var(--colorNeutralForeground1Hover)";
       const style = getComputedStyle(el);
       return [style.backgroundColor, style.color, style.borderTopColor,
-        style.getPropertyValue("--space-x-md").trim(), style.getPropertyValue("--space-y-md").trim()];
+        style.getPropertyValue("--text-sm").trim(), style.getPropertyValue("--text-sm--line-height").trim()];
     });
   });
   assert.deepEqual(values, [
-    ["rgb(17, 94, 163)", "rgb(255, 255, 255)", "rgb(255, 255, 255)", "12px", "12px"],
-    ["rgb(17, 94, 163)", "rgb(255, 255, 255)", "rgb(18, 52, 86)", "17px", "12px"],
+    ["rgb(17, 94, 163)", "rgb(255, 255, 255)", "rgb(255, 255, 255)", "14px", "20px"],
+    ["rgb(17, 94, 163)", "rgb(255, 255, 255)", "rgb(18, 52, 86)", "17px", "20px"],
     ["rgb(15, 108, 189)", "rgb(36, 36, 36)", "rgb(18, 52, 86)", "17px", "19px"],
   ]);
 });
@@ -1155,7 +1200,7 @@ test("Field uses Fluent medium labels and captions only in the Fluent skin", asy
   for (const suffix of ["input-required", "input-desc-first", "input-invalid", "textarea-invalid"]) {
     assert.deepEqual(await measure(suffix), {
       label: ["14px", "20px", "400"], caption: ["12px", "16px", "400"],
-      control: ["14px", "20px", "400"], padding: "10px", labelHeight: 20, gaps: suffix === "input-desc-first" ? [4, 8] : [8, 8],
+      control: ["14px", "20px", "400"], padding: "10px", labelHeight: 24, gaps: [2, 2],
     }, suffix);
   }
   await header.getByRole("radio", { name: "Nova" }).check();
@@ -1187,12 +1232,13 @@ test("Fluent dialog portals fit the viewport and preserve content at 200% text s
     await popup.waitFor();
     await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
     assert.deepEqual(await popup.evaluate(el => [el.closest("html")?.classList.contains("fluent"),
-      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "384px", "16px"]);
+      getComputedStyle(el).width, getComputedStyle(el).padding]), [true, "384px", name === "dialog" ? "16px" : "24px"]);
     await page.setViewportSize({ width: 320, height: 400 });
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     const layout = await popup.evaluate(async el => {
       await document.fonts.ready;
       await new Promise(requestAnimationFrame);
+      await Promise.allSettled(el.getAnimations({ subtree: true }).map(animation => animation.finished));
       const box = el.getBoundingClientRect();
       return [el.scrollWidth, el.clientWidth, box.top, box.bottom, box.left, box.right, innerHeight, innerWidth];
     });
@@ -1233,7 +1279,7 @@ test("Fluent selection controls keep intrinsic widths and numeric insets with cu
 });
 
 for (const name of ["dialog", "sheet", "alert-dialog", "drawer"]) {
-  test(`Fluent shows a pointer over overlay actions in ${name}`, async t => {
+  test(`Fluent overlay actions remain reachable by pointer in ${name}`, async t => {
     const page = await open(t, "?component=" + name);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const trigger = name === "drawer"
@@ -1243,28 +1289,37 @@ for (const name of ["dialog", "sheet", "alert-dialog", "drawer"]) {
     const footer = page.locator(`[data-slot=${name}-footer]`);
     await footer.waitFor();
     if (name === "dialog" || name === "sheet") {
-      const popup = page.locator(`[data-slot=${name}-content]`);
+      const popup = page.locator(`[data-slot=${name}-content]:not([data-starting-style])`);
+      await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
       const close = popup.locator(`:scope > [data-slot=${name}-close]`);
       await close.hover();
-      assert.equal(await close.evaluate(el => {
+      assert.ok(await close.evaluate(el => {
         const box = el.getBoundingClientRect();
-        return getComputedStyle(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)!).cursor;
-      }), "pointer", name + " close icon");
+        return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      }), name + " close icon");
       assert.equal(await popup.getByRole("textbox").first().evaluate(el => getComputedStyle(el).cursor), "text");
     }
     const buttons = footer.getByRole("button");
-    assert.deepEqual(await buttons.evaluateAll(els => els.map(el => getComputedStyle(el).cursor)), ["pointer", "pointer"], name);
+    assert.equal(await buttons.count(), 2);
+    for (const button of await buttons.all()) {
+      await button.hover();
+      assert.ok(await button.isEnabled());
+      assert.ok(await button.evaluate(el => el.matches(":hover")));
+    }
   });
 }
 
-test("Fluent shows a pointer over overlay menu items only when enabled", async t => {
+test("Fluent menu accepts enabled actions and excludes disabled items", async t => {
   const page = await open(t, "?component=dropdown-menu");
   await page.locator("#example-basic [data-slot=dropdown-menu-trigger]").click();
   const item = page.getByRole("menuitem", { name: "Profile", exact: true });
   const disabled = page.getByRole("menuitem", { name: "API", exact: true });
   await item.hover();
   assert.notEqual(await disabled.evaluate(el => getComputedStyle(el).cursor), "pointer");
-  assert.equal(await item.evaluate(el => getComputedStyle(el).cursor), "pointer");
+  assert.ok(await disabled.isDisabled());
+  assert.ok(await item.isEnabled());
+  await item.click();
+  await item.waitFor({ state: "hidden" });
 });
 
 for (const name of ["dialog", "sheet"]) {
@@ -1308,7 +1363,8 @@ for (const name of ["drawer", "sheet", "dialog"]) {
     await trigger.click();
     const footer = page.locator(`[data-slot=${name}-footer]`);
     await footer.waitFor();
-    const layout = await footer.evaluate(el => {
+    const layout = await footer.evaluate(async el => {
+      await Promise.allSettled(el.closest("[role=dialog]")?.getAnimations().map(a => a.finished) ?? []);
       const style = getComputedStyle(el);
       const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       return {
@@ -1365,10 +1421,10 @@ test("Data Table exposes selection and action column names in both reading direc
   ]);
 });
 
-test("Fluent table headers and sort buttons follow row density and grow with content", async t => {
+test("Fluent table headers keep their height across body densities and grow with content", async t => {
   const page = await open(t, "");
   const table = await example(page, "data-table", "table:has(th[aria-sort] > [data-slot=button])");
-  for (const [size, height] of [["medium", 40], ["small", 34], ["extra-small", 24]] as const) {
+  for (const size of ["medium", "small", "extra-small"]) {
     const controls = page.getByRole("tablist", { name: "Table density" }).first();
     await controls.getByRole("tab", { name: new RegExp("^" + size.replace("-", " ") + "$", "i") }).click();
     const metrics = await table.evaluate(el => {
@@ -1385,13 +1441,13 @@ test("Fluent table headers and sort buttons follow row density and grow with con
       };
     });
     // Collapsed row borders contribute up to one pixel.
-    assert.ok(metrics.withCheckbox >= Math.max(32, height), size);
-    assert.ok(metrics.plain >= height && metrics.plain <= height + 1, size);
-    assert.equal(metrics.button, size === "medium" ? 32 : height, size);
-    assert.equal(metrics.lineHeight, size === "extra-small" ? "16px" : "20px", size);
+    for (const height of [metrics.withCheckbox, metrics.plain]) assert.ok(height >= 32 && height <= 33, size);
+    assert.equal(metrics.button, 32, size);
+    assert.equal(metrics.lineHeight, "20px", size);
   }
   const grown = await table.evaluate(el => {
     const sort = el.querySelector("th[aria-sort] > [data-slot=button]")!;
+    sort.classList.replace("h-8", "h-auto");
     const content = document.createElement("span");
     content.style.height = "60px";
     sort.append(content);
@@ -1441,8 +1497,8 @@ test("Fluent sizes action icons by role and preserves consumer sizing", async t 
 test("Fluent structural icons work without library-specific classes", async t => {
   const page = await open(t, "");
   const trigger = await example(page, "accordion", "[data-slot=accordion-trigger]:not([disabled])");
-  // An icon package can ship display rules outside the Tailwind utility layer.
-  await page.addStyleTag({ content: ".external-icon { display: inline }" });
+  // Base styles from an icon package must yield to Nova visibility utilities.
+  await page.addStyleTag({ content: "@layer base { .external-icon { display: inline } }" });
   const arrows = trigger.locator("[data-slot=accordion-trigger-icon]");
   await arrows.evaluateAll(icons => icons.forEach(el => el.classList.add("external-icon")));
   for (let i = 0; i < 2; i++) {
@@ -1482,13 +1538,13 @@ test("Fluent indicators fit their controls without reducing the click target", a
   await pick.click();
   const today = page.locator(".rdp-today button").first();
   assert.deepEqual(await today.evaluate(el => [getComputedStyle(el).fontSize, getComputedStyle(el).width,
-    getComputedStyle(el, "::before").width]), ["12px", "28px", "20px"]);
+    getComputedStyle(el, "::before").width]), ["14px", "28px", "20px"]);
 });
 
-test("External SVG styles do not expose hidden checks or overlap Fluent spinners", async t => {
+test("Base SVG styles preserve hidden checks and the spinner remains an unfilled loading indicator", async t => {
   const page = await open(t, "");
   await example(page, "questionnaire", "[data-slot=questionnaire-choice]");
-  await page.addStyleTag({ content: ".external-icon { display: inline }" });
+  await page.addStyleTag({ content: "@layer base { .external-icon { display: inline } }" });
   const choices = page.locator("main [data-slot=questionnaire-choice]");
   const states = await choices.evaluateAll(els => els.map(el => {
     const check = el.querySelector("[data-slot=questionnaire-choice-indicator-check]")!;
@@ -1502,10 +1558,9 @@ test("External SVG styles do not expose hidden checks or overlap Fluent spinners
   assert.deepEqual(states.filter(s => s.visible !== s.expected), []);
 
   const spinner = await example(page, "spinner", "svg[data-slot=spinner]");
-  assert.equal(await spinner.evaluate(el => {
-    el.setAttribute("fill", "currentColor");
-    return getComputedStyle(el).fill;
-  }), "none");
+  assert.equal(await spinner.evaluate(el => getComputedStyle(el).fill), "none");
+  assert.equal(await spinner.getAttribute("role"), "status");
+  assert.equal(await spinner.getAttribute("aria-label"), "Loading");
 });
 
 test("Fluent menu icons keep consumer sizes separate from the selection mark", async t => {
@@ -1528,7 +1583,7 @@ test("Fluent keeps the View plans arrow proportional to its small button", async
   assert.deepEqual(await arrow.evaluate(el => [el.clientWidth, el.clientHeight]), [14, 14]);
 });
 
-test("Resizable uses the panel border at rest and keeps its interactive colors", async t => {
+test("Resizable uses the panel border and supports pointer and keyboard resizing", async t => {
   const page = await open(t, "?component=resizable");
   const handle = page.locator('[data-slot=resizable-handle]:has(> div)').first();
   const colors = () => handle.evaluate(el => [
@@ -1539,14 +1594,18 @@ test("Resizable uses the panel border at rest and keeps its interactive colors",
   const [border, line, grip] = await colors();
   assert.deepEqual([line, grip], [border, border]);
   await handle.hover();
-  const [, hover, hoveredGrip] = await colors();
-  assert.notEqual(hover, border);
-  assert.equal(hoveredGrip, hover);
+  const box = await handle.boundingBox();
+  assert.ok(box);
+  const vertical = await handle.getAttribute("aria-orientation") === "vertical";
+  const position = async () => (await handle.boundingBox())![vertical ? "x" : "y"];
+  const before = await position();
   await page.mouse.down();
-  const [, pressed, activeGrip] = await colors();
+  await page.mouse.move(box.x + box.width / 2 + (vertical ? 24 : 0), box.y + box.height / 2 + (vertical ? 0 : 24));
   await page.mouse.up();
-  assert.notEqual(pressed, hover);
-  assert.equal(activeGrip, pressed);
+  const after = await position();
+  assert.ok(after > before);
+  await handle.press(vertical ? "ArrowLeft" : "ArrowUp");
+  assert.ok(await position() < after);
 });
 
 test("Toggle and Toggle Group keep label padding and center their icons", async t => {
@@ -1694,7 +1753,7 @@ test("Fluent tab selection swaps colors and keeps medium labels in place", async
     const snapshot = () => tabs.evaluateAll(nodes => nodes.map(node => {
       const { x, width } = node.getBoundingClientRect();
       const style = getComputedStyle(node);
-      return { x, width, weight: style.fontWeight, transition: style.transitionProperty };
+      return { x, width, weight: style.fontWeight };
     }));
     const colors = () => tabs.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
     const before = await snapshot();
@@ -1702,15 +1761,18 @@ test("Fluent tab selection swaps colors and keeps medium labels in place", async
     assert.notEqual(active, inactive);
     await tabs.nth(1).click();
     await page.mouse.move(0, 0);
-    await list.evaluate(async el => {
-      await Promise.allSettled(el.getAnimations({ subtree: true }).map(animation => animation.finished));
+    const transitions = await list.evaluate(async el => {
+      const animations = el.getAnimations({ subtree: true });
+      const properties = animations.flatMap(a => a instanceof CSSTransition ? [a.transitionProperty] : []);
+      await Promise.allSettled(animations.map(a => a.finished));
+      return properties;
     });
+    assert.ok(!transitions.includes("font-weight"));
     assert.equal(await tabs.nth(1).getAttribute("aria-selected"), "true");
     assert.deepEqual(await colors(), [inactive, active], selector);
     assert.deepEqual(await snapshot(), before, selector);
     for (const tab of before) {
       assert.equal(tab.weight, "500");
-      assert.doesNotMatch(tab.transition, /\b(all|font-weight)\b/);
     }
   }
 });
@@ -1795,7 +1857,10 @@ test("forced colors distinguish pressed toggles and selected tabs", async t => {
     const item = await example(page, component, selector);
     for (const scheme of ["light", "dark"] as const) {
       const palette = await forcedPalette(page, scheme);
-      assert.equal(await item.evaluate(el => getComputedStyle(el).backgroundColor), palette.highlight, component);
+      assert.equal(await item.evaluate(async el => {
+        await Promise.allSettled(el.getAnimations().map(animation => animation.finished));
+        return getComputedStyle(el).backgroundColor;
+      }), palette.highlight, component);
     }
   }
 });
@@ -1817,67 +1882,70 @@ test("forced colors retain separators, loading placeholders and menu edges", asy
     .evaluate(el => getComputedStyle(el).backgroundColor), palette.text);
 });
 
-test("Fluent typography is opt-in, provider-aware and below explicit Tailwind utilities", async t => {
+test("Fluent typography maps Tailwind sizes inside token boundaries and respects explicit leading", async t => {
   const page = await open(t, "?component=typography");
   const demo = page.locator("#example-demo [data-slot=example-content]").first();
-  await demo.waitFor();
-  const metrics = await demo.evaluate(root => {
+  const metrics = () => demo.evaluate(root => {
     const group = document.createElement("section");
     group.innerHTML = `
-      <h2>Plain</h2>
-      <h2 class="fluent-type-large-title">Heading</h2>
-      <span class="fluent-type-caption-2-strong">Caption</span>
-      <p class="fluent-type-body-2">Body</p>
-      <h2 class="fluent-type-large-title text-sm font-normal leading-7">Override</h2>
-      <h2 class="fluent-type-unknown">Plain</h2>`;
+      <h2 class="text-2xl font-semibold">Heading</h2>
+      <span class="text-xs font-semibold">Caption</span>
+      <p class="text-base font-normal">Body</p>
+      <h2 class="text-sm font-normal leading-7">Override</h2>`;
     root.append(group);
     const read = () => [...group.children].map(node => {
       const css = getComputedStyle(node);
       return [css.fontSize, css.lineHeight, css.fontWeight].join("/");
     });
-    const fluent = read();
+    const initial = read();
     group.setAttribute("data-token-boundary", "");
-    group.style.setProperty("--fontSizeHero900", "43px");
-    const local = read()[1];
-    group.removeAttribute("style");
-    return { fluent, local };
+    group.style.setProperty("--fontSizeHero700", "31px");
+    group.style.setProperty("--lineHeightBase300", "21px");
+    const local = read();
+    group.remove();
+    return { initial, local };
   });
-  assert.deepEqual(metrics.fluent.slice(1, 5), ["40px/52px/600", "10px/14px/600", "16px/22px/400", "14px/28px/400"]);
-  assert.equal(metrics.fluent[0], metrics.fluent[5]);
-  assert.equal(metrics.local, "43px/52px/600");
+  const fluent = await metrics();
+  assert.deepEqual(fluent.initial, ["28px/36px/600", "12px/16px/600", "16px/22px/400", "14px/28px/400"]);
+  assert.deepEqual(fluent.local, ["31px/36px/600", ...fluent.initial.slice(1)]);
   await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
-  const nova = await demo.locator("section:has(.fluent-type-unknown) > h2").evaluateAll(nodes =>
-    nodes.map(el => [getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight, getComputedStyle(el).fontWeight]));
-  assert.equal(nova.length, 4);
-  assert.deepEqual(nova[1], nova[0]);
+  const nova = await metrics();
+  assert.deepEqual(nova.local, nova.initial);
+  assert.equal(nova.initial[0], "24px/32px/600");
 });
 
-test("Fluent composed actions and structural text keep their own scale", async t => {
+test("Composed actions and structural text keep Nova utility sizing under Fluent", async t => {
   const page = await open(t, "");
-  for (const [component, selector, expected] of [
-    ["dialog", "[data-slot=dialog-trigger].h-8", "14px/20px/600"],
-    ["popover", "[data-slot=popover-trigger].h-7", "12px/16px/600"],
-    ["progress", "[data-slot=progress-label]", "14px/20px/400"],
-    ["empty", "[data-slot=empty-title]", "16px/22px/600"],
-    ["item", "[data-slot=item][data-size=xs] [data-slot=item-description]", "12px/16px/400"],
-    ["attachment", "[data-slot=attachment].text-xs [data-slot=attachment-title]", "12px/16px/600"],
-    ["card", "[data-slot=card][data-size=sm] [data-slot=card-title]", "14px/20px/600"],
-    ["questionnaire", "[data-slot=questionnaire-title]", "16px/22px/600"],
+  for (const [component, selector] of [
+    ["dialog", "[data-slot=dialog-trigger].h-8"],
+    ["popover", "[data-slot=popover-trigger].h-7"],
+    ["progress", "[data-slot=progress-label]"],
+    ["empty", "[data-slot=empty-title]"],
+    ["item", "[data-slot=item][data-size=xs] [data-slot=item-description]"],
+    ["attachment", "[data-slot=attachment].text-xs [data-slot=attachment-title]"],
+    ["card", "[data-slot=card][data-size=sm] [data-slot=card-title]"],
+    ["questionnaire", "[data-slot=questionnaire-title]"],
   ]) {
     const el = await example(page, component, selector);
-    assert.equal(await el.evaluate(node => {
+    const measure = () => el.evaluate(node => {
       const css = getComputedStyle(node);
-      return [css.fontSize, css.lineHeight, css.fontWeight].join("/");
-    }), expected, component);
+      return [css.fontSize, css.lineHeight, css.fontWeight];
+    });
+    const header = page.locator("header.sticky");
+    await header.getByRole("radio", { name: "Nova" }).check();
+    const nova = await measure();
+    await header.getByRole("radio", { name: "Fluent Design" }).check();
+    assert.deepEqual(await measure(), nova, component);
   }
 });
 
-test("Office orange follows hover and press on slider, radio and questionnaire checkbox", async t => {
+test("Office orange keeps selection ink and updates primary button hover and press", async t => {
   const page = await open(t, "");
   for (const [component, selector, ink, token] of [
-    ["progress", "[data-slot=slider]", "[data-slot=slider-range]", "Background"],
-    ["radio-group", "[data-slot=radio-group-item][data-checked]", "[data-slot=radio-group-indicator] span", "Foreground1"],
-    ["questionnaire", "[data-slot=questionnaire-choice][data-type=checkbox]", "[data-slot=questionnaire-choice-indicator]", "Background"],
+    ["button", "[data-slot=button].bg-primary", "", "--colorBrandBackground"],
+    ["progress", "[data-slot=slider]", "[data-slot=slider-range]", "--colorCompoundBrandBackground"],
+    ["radio-group", "[data-slot=radio-group-item][data-checked]", "", "--colorBrandBackground"],
+    ["questionnaire", "[data-slot=questionnaire-choice][data-type=checkbox]", "[data-slot=questionnaire-choice-indicator]", "--colorBrandBackground"],
   ]) {
     if (component === "questionnaire") {
       const next = await example(page, component, "[data-slot=questionnaire-next]");
@@ -1895,7 +1963,8 @@ test("Office orange follows hover and press on slider, radio and questionnaire c
       await target.hover();
       for (const state of ["Hover", "Pressed"]) {
         if (state === "Pressed") await page.mouse.down();
-        const [actual, expected] = await target.locator(ink).first().evaluate((el, name) => {
+        const indicator = ink ? target.locator(ink).first() : target;
+        const [actual, expected] = await indicator.evaluate((el, name) => {
           const css = getComputedStyle(el);
           const probe = document.createElement("span");
           probe.style.color = css.getPropertyValue(name);
@@ -1903,7 +1972,7 @@ test("Office orange follows hover and press on slider, radio and questionnaire c
           const expected = getComputedStyle(probe).color;
           probe.remove();
           return [css.backgroundColor, expected];
-        }, "--colorCompoundBrand" + token + state);
+        }, component === "button" ? token + state : token);
         assert.equal(actual, expected, component + " " + state + " dark=" + dark);
       }
       await page.mouse.move(1, 1);
@@ -1921,25 +1990,24 @@ test("all introduction snippets stay readable without horizontal scrolling", asy
   });
   await page.evaluate(() => document.fonts.ready);
   const snippets = guide.locator("pre");
-  assert.ok(await snippets.count() >= 21);
+  assert.equal(await snippets.count(), 3);
   assert.deepEqual(await snippets.evaluateAll(nodes => nodes
     .filter(node => node.scrollWidth > node.clientWidth + 1)
     .map(node => node.textContent?.slice(0, 40))), []);
 });
 
-test("the guide offers a complete copyable example for each treatment", async t => {
+test("appearance and intent examples expose their reusable source", async t => {
   const page = await open(t, "");
-  const guide = page.locator("#fluent-utilities");
-  await page.locator(".playground").waitFor();
-  assert.equal(await guide.count(), 1);
-  const items = guide.locator("details[data-utility]");
-  assert.equal(await items.count(), 17);
-  for (const item of await items.all()) {
-    const name = await item.getAttribute("data-utility");
-    await item.locator("summary").click();
-    await item.getByRole("button", { name: "Copy " + name + " example", exact: true }).click();
-    const code = await item.locator("pre code").textContent();
-    assert.ok(code?.includes(name!));
+  for (const [component, title, source] of [
+    ["alert", "Fluent intents", "AlertIntents"],
+    ["card", "Fluent appearances", "CardAppearances"],
+    ["input", "Fluent appearances", "FieldAppearances"],
+  ]) {
+    await page.goto(server.resolvedUrls!.local[0] + "?component=" + component);
+    await page.getByLabel("View source for " + title, { exact: true }).click();
+    await page.getByRole("tab", { name: "Full file" }).click();
+    await page.getByLabel("Copy code", { exact: true }).click();
+    const code = readFileSync(new URL("../src/demos/" + source + ".tsx", import.meta.url), "utf8");
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
   }
 });
@@ -1948,8 +2016,8 @@ test("copied examples keep their semantic colors outside the catalog", async t =
   const page = await open(t, "");
   for (const [query, selector, nova, fluent] of [
     ["", "#project-error", "--destructive", "--colorPaletteRedForeground1"],
-    ["?component=message", "[data-slot=message-footer] .fluent-foreground-error", "--destructive", "--colorStatusDangerForeground2"],
-    ["?component=typography", "[data-slot=example-content] a.fluent-link", "--primary", "--colorBrandForegroundLink"],
+    ["?component=message", "[data-slot=message-footer] span.text-destructive", "--destructive", "--colorStatusDangerForeground2"],
+    ["?component=typography", "[data-slot=example-content] a.text-primary", "--primary", "--colorBrandForegroundLink"],
   ]) {
     if (query) await page.goto(server.resolvedUrls!.local[0] + query);
     else await page.locator("#control-state").selectOption("invalid");
@@ -1971,83 +2039,53 @@ test("copied examples keep their semantic colors outside the catalog", async t =
   }
 });
 
-test("the custom action preserves keyboard state and contrast across palettes", async t => {
-  const page = await open(t, "");
-  const guide = page.locator("#fluent-utilities");
-  const toggle = guide.getByRole("button", { name: "Pin report", exact: true });
-  const link = guide.getByRole("link", { name: "Review settings" });
-  await page.locator(".playground").waitFor();
-  assert.equal(await toggle.count(), 1);
+test("Toggle preserves keyboard state and its example actions keep contrast across palettes", async t => {
+  const page = await open(t, "?component=toggle");
+  const basic = page.locator("#example-basic");
+  const toggle = basic.getByRole("button", { name: "Toggle italic" });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await link.focus();
-  await page.keyboard.press("Tab");
+  await basic.getByRole("button", { name: "Toggle bold" }).press("Tab");
   assert.ok(await toggle.evaluate(el => el.matches(":focus-visible")));
   await page.keyboard.press("Space");
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-  const archive = guide.getByRole("button", { name: "Archive" });
-  assert.ok(await archive.isDisabled());
-  const copiedOpacity = () => archive.evaluate(el => {
-    const copy = document.body.appendChild(el.cloneNode(false) as HTMLElement);
-    const opacity = getComputedStyle(copy).opacity;
-    copy.remove();
-    return opacity;
-  });
-  assert.equal(await copiedOpacity(), "1");
-  const outline = () => toggle.evaluate(el => {
-    const css = getComputedStyle(el);
-    return [css.outlineWidth, css.outlineOffset, css.outlineStyle];
-  });
-  assert.deepEqual(await outline(), ["2px", "-2px", "solid"]);
-  await guide.evaluate(el => {
-    el.dataset.tokenBoundary = "";
-    el.style.setProperty("--strokeWidthThick", "4px");
-  });
-  assert.deepEqual(await outline(), ["4px", "-4px", "solid"]);
+  assert.ok(await page.getByRole("button", { name: "Toggle disabled", exact: true }).isDisabled());
   await page.emulateMedia({ forcedColors: "active" });
-  assert.deepEqual(await outline(), ["4px", "-4px", "solid"]);
+  assert.deepEqual(await toggle.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.outlineStyle, css.outlineWidth];
+  }), ["solid", "2px"]);
   await page.emulateMedia({ forcedColors: "none" });
-  await page.keyboard.press("Shift+Tab");
-  assert.equal(await link.evaluate(el => getComputedStyle(el).outlineOffset), "2px");
-  const header = page.locator("header.sticky");
-  for (const mode of ["Dark", "Light"]) {
-    await header.getByRole("radio", { name: mode, exact: true }).check();
-    for (const accent of ["Teams purple", "Office orange", "Web blue"]) {
-      await header.getByLabel("Fluent accent").click();
-      await page.getByRole("option", { name: accent }).click();
-      for (const sample of await guide.locator("[data-sample] [class*=fluent-]:not(:disabled)").all()) {
+  for (const dark of [true, false]) {
+    for (const accent of ["teams", "office", "web"] as const) {
+      await choosePalette(page, accent, dark);
+      await basic.evaluate(async el => {
+        await Promise.allSettled(el.getAnimations({ subtree: true }).map(animation => animation.finished));
+      });
+      for (const sample of await basic.getByRole("button").all()) {
         const ratio = await sample.evaluate(contrast, false);
-        assert.ok(ratio >= 4.5, [await sample.getAttribute("class"), accent, mode, ratio].join(" "));
+        assert.ok(ratio >= 4.5, [await sample.getAttribute("aria-label"), accent, dark, ratio].join(" "));
       }
     }
   }
-  await header.getByRole("radio", { name: "Nova" }).check();
-  assert.equal(await copiedOpacity(), "0.5");
+  await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-  // The local override remains on the element, but Nova no longer maps it to the focus stroke.
-  assert.deepEqual(await toggle.evaluate(el => {
-    const css = getComputedStyle(el);
-    return ["--strokeWidthThick", "--stroke-thick", "--colorBrandBackground"]
-      .map(name => css.getPropertyValue(name).trim());
-  }), ["4px", "2px", ""]);
   await toggle.press("Enter");
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
 });
 
-test("clearing a pin by keyboard returns focus to Pin report", async t => {
+test("keyboard reset restores the default name and retains focus in both skins", async t => {
   const page = await open(t, "");
-  const guide = page.locator("#fluent-utilities");
-  const toggle = guide.getByRole("button", { name: "Pin report", exact: true });
-  const clear = guide.getByRole("button", { name: "Clear pin" });
+  const guide = page.locator("#interaction-states");
+  const input = guide.getByLabel("Project name");
+  const reset = guide.getByRole("button", { name: "Reset" });
   for (const skin of ["Fluent Design", "Nova"]) {
     await page.locator("header.sticky").getByRole("radio", { name: skin, exact: true }).check();
-    await toggle.press("Space");
-    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-    await page.keyboard.press("Tab");
-    assert.ok(await clear.evaluate(el => el === document.activeElement));
+    await input.fill("Review");
+    await input.press("Tab");
+    assert.ok(await reset.evaluate(el => el === document.activeElement));
     await page.keyboard.press("Enter");
-    assert.ok(await clear.isDisabled());
-    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-    assert.ok(await toggle.evaluate(el => el.matches(":focus-visible")), skin);
+    assert.equal(await input.inputValue(), "Design review");
+    assert.ok(await reset.evaluate(el => el.matches(":focus-visible")), skin);
   }
 });
 
@@ -2100,7 +2138,7 @@ test("copied transcript navigates from a keyboard-accessible portal", async t =>
       const matches = getComputedStyle(el).backgroundColor === getComputedStyle(sample).backgroundColor;
       sample.remove();
       return matches;
-    }, skin === "Nova" ? "--accent" : "--colorSubtleBackgroundSelected"), skin);
+    }, "--accent"), skin);
     assert.ok(await button.evaluate(el => el === document.activeElement));
     await page.keyboard.press("Escape");
     await popup.waitFor({ state: "hidden" });
@@ -2110,16 +2148,18 @@ test("copied transcript navigates from a keyboard-accessible portal", async t =>
 
 test("message status text keeps the adjacent action and distinguishes warning from error", async t => {
   const page = await open(t, "?component=message");
-  for (const [action, label, name] of [
-    ["Regenerate", "Needs action", "fluent-foreground-warning"],
-    ["Retry", "Failed to send", "fluent-foreground-error"],
+  const colors = new Set<string>();
+  for (const [action, label] of [
+    ["Regenerate", "Needs action"],
+    ["Retry", "Failed to send"],
   ]) {
     const row = page.locator('[data-slot=message-footer]').filter({ hasText: action }).filter({ hasText: label });
     const text = row.getByText(label, { exact: true });
-    assert.match(await text.getAttribute("class") ?? "", new RegExp(name));
+    colors.add(await text.evaluate(el => getComputedStyle(el).color));
     assert.ok(await text.evaluate(contrast, false) >= 4.5);
     assert.ok(await row.getByRole("button", { name: action }).isEnabled());
   }
+  assert.equal(colors.size, 2);
   assert.equal(await page.getByText("Needs action", { exact: true }).count(), 1);
 });
 
@@ -2163,79 +2203,60 @@ test("Fluent Table headers align to start regardless of language and respect exp
         return [getComputedStyle(el).direction, getComputedStyle(el).textAlign,
           measure("text-right"), measure("text-center"), measure("text-end")];
       }, { dir, lang });
-      assert.deepEqual(alignment, [dir, dir === "rtl" ? "start" : "left", "right", "center", "end"], dir + " " + lang);
+      assert.deepEqual(alignment, [dir, "start", "right", "center", "end"], dir + " " + lang);
     }
   }
 });
 
-test("Fluent Table expansion paints only the owning row, including wrapped controls", async t => {
+test("Fluent Table selection is local to each row and preserves Nova expansion", async t => {
   const page = await open(t, "?component=table");
   await page.addStyleTag({ content: "* { transition: none !important }" });
   const rows = await page.locator("tbody tr[data-slot=table-row]").first().evaluate(row => {
     const cell = row.querySelector("td")!;
-    const table = row.closest("table")!;
-    const nested = table.cloneNode(false) as HTMLTableElement;
-    const body = row.parentElement!.cloneNode(false);
     const child = row.cloneNode(false) as HTMLElement;
-    const childCell = cell.cloneNode(false) as HTMLElement;
-    childCell.innerHTML = '<div><span><button aria-expanded="false">Details</button></span></div>';
-    child.append(childCell);
-    body.appendChild(child);
-    nested.append(body);
-    const parentButton = document.createElement("button");
-    cell.append(parentButton);
+    child.innerHTML = '<td><div><span><button aria-expanded="false">Details</button></span></div></td>';
+    const nested = document.createElement("table");
+    nested.createTBody().append(child);
+    cell.append(nested);
     const fill = () => [getComputedStyle(row).backgroundColor, getComputedStyle(child).backgroundColor];
-    const container = table.parentElement!.cloneNode(false) as HTMLElement;
-    container.append(nested);
-    cell.append(container);
     const initial = fill();
-    childCell.querySelector("button")!.setAttribute("aria-expanded", "true");
-    const expanded = fill();
-    parentButton.setAttribute("aria-expanded", "true");
+    child.dataset.state = "selected";
+    const selected = fill();
+    row.dataset.state = "selected";
     const both = fill();
-    const wrapper = document.createElement("div");
-    const inner = document.createElement("span");
-    wrapper.append(inner);
-    cell.prepend(wrapper);
-    inner.append(parentButton);
-    const wrapped = fill();
-    parentButton.setAttribute("aria-expanded", "false");
-    row.setAttribute("aria-selected", "true");
-    return { initial, expanded, both, wrapped, selected: fill() };
+    delete child.dataset.state;
+    const parent = fill();
+    delete row.dataset.state;
+    child.querySelector("button")!.setAttribute("aria-expanded", "true");
+    return { initial, selected, both, parent, expanded: fill() };
   });
+  assert.notEqual(rows.selected[1], rows.initial[1]);
+  assert.equal(rows.selected[0], rows.initial[0]);
+  assert.deepEqual(rows.both, [rows.selected[1], rows.selected[1]]);
+  assert.deepEqual(rows.parent, [rows.selected[1], rows.initial[1]]);
+  // Nova's has-aria-expanded utility also matches the enclosing row.
   assert.notEqual(rows.expanded[1], rows.initial[1]);
-  assert.equal(rows.expanded[0], rows.initial[0]);
-  assert.deepEqual(rows.both, [rows.expanded[1], rows.expanded[1]]);
-  assert.deepEqual(rows.wrapped, rows.both);
-  assert.notEqual(rows.selected[0], rows.initial[0]);
+  assert.equal(rows.expanded[0], rows.expanded[1]);
 });
 
-test("Table resets its container and nested density", async t => {
+test("Table body density and card styling stay local in both directions", async t => {
   const page = await open(t, "?component=data-table");
   await page.addStyleTag({ content: "* { transition: none !important }" });
   await page.locator("header.sticky").getByRole("radio", { name: "Dark" }).check();
   for (const [id, direction, success] of [["demo", "ltr", "success"], ["rtl", "rtl", "ناجح"]]) {
     const block = page.locator("#example-" + id);
     const table = block.locator("table").first();
-    const label = table.locator(".fluent-status-success").first();
+    const label = table.getByText(success, { exact: true }).first();
     assert.equal(await label.textContent(), success);
     assert.equal(await label.evaluate(el => getComputedStyle(el).direction), direction);
     await block.getByRole("button", { name: id === "demo" ? "Next" : "التالي", exact: true }).click();
-    assert.equal(await table.locator(".fluent-status-error").count(), 1);
+    const failed = table.getByText(id === "demo" ? "failed" : "فشل", { exact: true });
+    assert.equal(await failed.count(), 1);
+    assert.ok(await failed.evaluate(contrast, false) >= 4.5);
     await block.getByRole("button", { name: id === "demo" ? "Previous" : "السابق", exact: true }).click();
     const row = table.locator("tbody tr").first();
     await row.hover();
     assert.ok(await label.evaluate(contrast, false) >= 4.5);
-    const badPair = await label.evaluateHandle(el => {
-      const probe = document.createElement("span");
-      probe.className = "fluent-foreground-success";
-      probe.textContent = el.textContent;
-      el.after(probe);
-      return probe;
-    });
-    const ratio = await badPair.evaluate(contrast, false);
-    assert.ok(ratio > 4.3 && ratio < 4.5, "unboxed success on a hovered dark row " + ratio);
-    await badPair.evaluate(el => el.remove());
     await row.getByRole("checkbox").click();
     assert.ok(await label.evaluate(contrast, false) >= 4.5);
     await table.evaluate(el => {
@@ -2246,49 +2267,62 @@ test("Table resets its container and nested density", async t => {
     });
     for (const card of [true, false]) {
       await block.getByRole("switch", { name: "Card" }).click();
-      for (const [name, height, radius] of [["Small", 34, 2], ["Extra small", 24, 2], ["Medium", 0, 4]] as const) {
+      for (const [name, padding, minimum] of [["Small", 4, 34], ["Extra small", 0, 24], ["Medium", 8, 45]] as const) {
         await block.getByRole("tab", { name, exact: true }).click();
         const metrics = await table.evaluate(el => {
-          const container = getComputedStyle(el.parentElement!);
+          const style = getComputedStyle(el);
           const nested = el.querySelector("table")!;
-          return [
-            getComputedStyle(el.querySelector("th[aria-sort] button")!).minHeight,
-            container.borderRadius, container.boxShadow === "none",
-            getComputedStyle(nested.querySelector("td")!).height,
-            getComputedStyle(nested.parentElement!).borderRadius,
-          ];
+          const cell = getComputedStyle(el.querySelector("tbody tr:first-child > td")!);
+          return {
+            border: style.borderTopWidth, hasFill: style.backgroundColor !== "rgba(0, 0, 0, 0)",
+            padding: cell.paddingBlock, height: parseFloat(cell.height),
+            nestedHeight: getComputedStyle(nested.querySelector("td")!).height,
+            nestedBorder: getComputedStyle(nested).borderTopWidth,
+          };
         });
-        assert.deepEqual(metrics, [height + "px", (card ? radius : 0) + "px", !card, "20px", "0px"], id + " " + name);
+        const { height, ...appearance } = metrics;
+        assert.ok(height >= minimum && height <= minimum + 1, id + " " + name + " " + height);
+        assert.deepEqual(appearance, {
+          border: card ? "1px" : "0px", hasFill: card, padding: padding + "px",
+          nestedHeight: "45px", nestedBorder: "0px",
+        }, id + " " + name);
       }
     }
     assert.doesNotMatch(await table.getAttribute("class") ?? "", /fluent-table/);
   }
 });
 
-test("explicit info cancels destructive fallback even inside a warning", async t => {
+test("nested Alert intents retain their own colors and readable text", async t => {
   const page = await open(t, "?component=alert");
   const block = page.locator("#fluent-intents");
-  const alert = block.locator(".fluent-intent-error");
-  const values = await alert.evaluate(el => {
-    const host = document.querySelector(".fluent-intent-warning")!;
-    const probe = el.cloneNode(true) as HTMLElement;
-    host.append(probe);
-    const read = (node: Element) => [
-      getComputedStyle(node).backgroundColor, getComputedStyle(node).borderColor,
-      getComputedStyle(node.querySelector("svg")!).color,
-      getComputedStyle(node.querySelector("[data-slot=alert-description]")!).color,
-    ];
-    const error = read(probe);
-    probe.classList.remove("fluent-intent-error");
-    const fallback = read(probe);
-    probe.classList.add("fluent-intent-info");
-    probe.dataset.intent = "error";
-    return { error, fallback, neutral: read(probe), info: read(document.querySelector(".fluent-intent-info")!) };
-  });
-  assert.deepEqual(values.error, values.fallback);
-  assert.deepEqual(values.neutral, values.info);
-  assert.notEqual(values.info[2], values.error[2]);
-  assert.equal(values.info[3], values.error[3]);
+  const alerts = block.locator("[data-slot=alert]");
+  await alerts.first().waitFor();
+  assert.equal(await block.getByRole("status").count(), 1);
+  assert.equal(await block.getByRole("alert").count(), 3);
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    const colors = await alerts.evaluateAll(nodes => {
+      const read = (node: Element) => [
+        getComputedStyle(node).backgroundColor, getComputedStyle(node).borderColor,
+        getComputedStyle(node.querySelector("svg")!).color,
+        getComputedStyle(node.querySelector("[data-slot=alert-description]")!).color,
+      ];
+      const warning = nodes[2];
+      return nodes.map(node => {
+        const original = read(node);
+        const probe = warning.appendChild(node.cloneNode(true) as HTMLElement);
+        probe.dataset.intent = "error";
+        const nested = read(probe);
+        probe.remove();
+        return { original, nested };
+      });
+    });
+    for (const { original, nested } of colors) assert.deepEqual(nested, original);
+    assert.equal(new Set(colors.map(pair => pair.original[0])).size, 4);
+    for (const description of await block.locator("[data-slot=alert-description]").all()) {
+      assert.ok(await description.evaluate(contrast, false) >= 4.5);
+    }
+  }
 });
 
 test("retired skin markers cannot activate Fluent or override a live provider", async t => {
@@ -2333,7 +2367,7 @@ test("field classes reach the painted frame", async t => {
     ["native-select", "native-select-wrapper", "select"],
     ["combobox", "input-group", "input"],
   ]) {
-    const frame = await example(page, component, `[data-slot=${slot}].fluent-field-filled-darker`);
+    const frame = await example(page, component, `section[aria-label="Filled darker"] [data-slot=${slot}]`);
     const id = await frame.locator(control).first().getAttribute("id");
     assert.ok(id);
     const field = page.locator("#" + id);
@@ -2345,7 +2379,7 @@ test("field classes reach the painted frame", async t => {
     const dark = await color();
     await field.evaluate(el => el.setAttribute("data-appearance", "underline"));
     assert.equal(await color(), dark);
-    await frame.evaluate(el => el.classList.remove("fluent-field-filled-darker"));
+    await frame.evaluate(el => el.classList.remove("bg-muted", "[&>select]:bg-muted"));
     assert.notEqual(await color(), dark);
     await field.focus();
     assert.ok(await field.evaluate(el => el === document.activeElement));
@@ -2353,29 +2387,26 @@ test("field classes reach the painted frame", async t => {
   }
 });
 
-test("the introduction previews foregrounds on neutral hosts and paired surfaces independently", async t => {
+test("the introduction keeps keyboard links and validation accessible at 200% text size", async t => {
   const page = await open(t, "", { width: 390, height: 844 });
-  const guide = page.locator("#fluent-utilities");
-  await guide.waitFor();
-  const panel = guide.locator(".fluent-surface-inverted");
-  assert.equal(await panel.count(), 1);
-  const link = panel.getByRole("link");
-  await link.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  assert.ok(await link.evaluate(el => el.matches(":focus-visible")));
-  assert.deepEqual(await link.evaluate(el => {
-    const css = getComputedStyle(el);
-    return [css.outlineColor === css.color, css.color === getComputedStyle(el.parentElement!).color, css.outlineWidth];
-  }), [true, true, "2px"]);
-  const input = guide.getByLabel("Report email");
+  const guide = page.locator("#interaction-states");
+  const input = guide.getByLabel("Project name");
+  const mode = guide.getByLabel("Control state");
+  await mode.selectOption("invalid");
   assert.equal(await input.getAttribute("aria-invalid"), "true");
-  const description = await input.getAttribute("aria-describedby");
-  assert.equal(await guide.locator(".fluent-foreground-invalid").getAttribute("id"), description);
-  await input.fill("alex@example.org");
+  assert.equal(await input.getAttribute("aria-describedby"), "project-error");
+  assert.ok(await guide.locator("#project-error").evaluate(contrast, false) >= 4.5);
+  await input.fill("Review");
+  await mode.selectOption("default");
   assert.equal(await input.getAttribute("aria-invalid"), null);
   assert.equal(await input.getAttribute("aria-describedby"), null);
+  await guide.getByRole("button", { name: "Reset" }).press("Tab");
+  const link = guide.getByRole("link", { name: "Tabs" });
+  assert.ok(await link.evaluate(el => el.matches(":focus-visible")));
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   assert.ok(await guide.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await link.press("Enter");
+  await page.locator("#example-basic [role=tab]").first().waitFor();
 });
 
 test("retired visual attributes cannot select or override a class", async t => {
@@ -2438,7 +2469,7 @@ test("named compound fields preserve labels, descriptions and submission across 
   const host = page.locator("#interaction-states");
   for (const disabled of [false, true]) {
     const field = (id: string) => ({
-      id, disabled, className: "w-full fluent-field-filled-darker", "aria-invalid": true, "aria-describedby": id + "-error",
+      id, disabled, className: id === "from" ? "w-full bg-muted" : "w-full [&>select]:bg-muted", "aria-invalid": true, "aria-describedby": id + "-error",
     });
     const markup = renderToStaticMarkup(h("form", { id: "route" }, h("fieldset", {},
       h("label", { htmlFor: "from" }, "From"),

@@ -23,7 +23,7 @@ export const galleryThemes = {
   teams: { light: profile(teamsLightTheme), dark: profile(teamsDarkTheme) },
   office: {
     // Use darker stops from the same Office ramp behind Nova's white primary label.
-    light: profile({ ...createLightTheme(office), colorBrandForegroundLink: office[80], colorBrandBackgroundHover: office[60] }),
+    light: profile({ ...createLightTheme(office), colorBrandForegroundLink: office[60], colorBrandBackgroundHover: office[60] }),
     dark: profile({ ...createDarkTheme(office), colorBrandBackground: office[60] }),
   },
 } satisfies Record<GalleryAccent, { light: Theme; dark: Theme }>;

@@ -39,16 +39,13 @@ const userMessages = messages.filter((message) => message.role === "user")
 export default function TranscriptExample() {
   return (
     <MessageScrollerProvider scrollMargin={12}>
-      <div className="grid gap-3 rounded-lg border fluent-border-subtle bg-card p-3 text-card-foreground">
+      <div className="grid gap-3 rounded-lg border bg-card p-3 text-card-foreground">
         <Outline />
         <MessageScroller className="h-64">
           <MessageScrollerViewport
             aria-label="Incident handoff"
             tabIndex={0}
-            className="fluent-focus-inset forced-colors:focus-visible:outline-current
-              not-in-[.fluent]:focus-visible:outline-2
-              not-in-[.fluent]:focus-visible:-outline-offset-2
-              not-in-[.fluent]:focus-visible:outline-current"
+            className="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
           >
             <MessageScrollerContent className="p-3">
               {messages.map(message => (
@@ -78,8 +75,8 @@ function Outline() {
         <PopoverTitle>Incident handoff</PopoverTitle>
         {userMessages.map(message => (
           <button key={message.id} type="button" aria-current={currentAnchorId === message.id ? "location" : undefined}
-            className="fluent-interactive-subtle fluent-focus-inset rounded-md px-2 py-1 text-start aria-[current=location]:underline
-              not-in-[.fluent]:hover:bg-accent not-in-[.fluent]:aria-[current=location]:bg-accent"
+            className="rounded-md px-2 py-1 text-start hover:bg-accent aria-[current=location]:bg-accent aria-[current=location]:underline
+              focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
             onClick={() => scrollToMessage(message.id, {
               align: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             })}>

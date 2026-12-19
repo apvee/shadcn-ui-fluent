@@ -16,7 +16,7 @@ function card(size: string, extra = "", images = false) {
 
 function dialog(slot: string, extra = "", footer = "") {
   return `<div data-slot="${slot}-content" class="${cn("relative grid gap-4 rounded-xl p-4", extra)}">
-    <div data-slot="${slot}-header"><h2 data-slot="${slot}-title" class="text-base">First<br>Second</h2></div>
+    <div data-slot="${slot}-header"><h2 data-slot="${slot}-title" class="text-base font-medium ${slot === "dialog" ? "leading-none" : ""}">First<br>Second</h2></div>
     <div>Body</div>
     <div data-slot="${slot}-footer" class="${cn("-mx-4 -mb-4 flex gap-2 rounded-b-xl border-t p-4", footer)}"><button>Save</button></div>
     ${slot === "dialog" ? '<button data-slot="dialog-close" class="absolute top-2 right-2 size-7">×</button>' : ""}
@@ -53,8 +53,8 @@ const html = `<main class="fluent">
     <div data-slot="sheet-header" class="p-4">Title</div>
     <button data-slot="sheet-close" class="absolute top-3 right-3 size-7">×</button>
   </div>
-  <div data-slot="marker" data-variant="separator" class="before:mr-1 after:ml-1" style="--spacing:5px"></div>
-  <div data-slot="marker" data-variant="separator" class="before:mr-0 after:ml-0"></div>
+  <div data-slot="marker" data-variant="separator" class="before:me-1 after:ms-1" style="--spacing:5px"></div>
+  <div data-slot="marker" data-variant="separator" class="before:me-0 after:ms-0"></div>
   <fieldset><legend>Title</legend><div data-slot="questionnaire-description">Details</div></fieldset>
 </main>`;
 
@@ -68,7 +68,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-test("Card and dialog padding, gaps and footer borders follow their stock utilities", async () => {
+test("Card and dialog footers keep the v0.9 insets without a dividing line", async () => {
   const geometry = await page.locator("section > div").evaluateAll(roots => roots.map(root => {
     const [header, body, footer] = root.children;
     const rect = root.getBoundingClientRect();
@@ -85,10 +85,22 @@ test("Card and dialog padding, gaps and footer borders follow their stock utilit
       action.left - rect.left - border,
     ];
   }));
-  // Card uses an explicit --spacing() calculation. Dialog uses p-4 and gap-4.
-  const dialogStep = await page.evaluate(() => CSS.supports("scale", "calc(1px/1px)")) ? 16 : 20;
-  const spacing = [16, 12, 16, 16, 20, 15, dialogStep, dialogStep];
-  assert.deepEqual(geometry, spacing.map(px => [px, px, px, 1, px, px, px, px]));
+  // v0.9 uses the same spacing as Nova except for the 24px AlertDialog
+  // surface, whose footer is inset and has no additional padding.
+  const plain = (px: number) => [px, px, px, 0, px, px, px, px];
+  const alert = (gap: number) => [24, gap, gap, 0, 0, 24, 24, 24];
+  assert.deepEqual(geometry, [
+    plain(16), plain(12), plain(16), alert(16),
+    plain(20), plain(15), plain(20), alert(20),
+  ]);
+});
+
+test("AlertDialog titles keep the v0.9 hierarchy above standard Dialog titles", async () => {
+  const titles = await page.locator("section:first-child h2").evaluateAll(nodes => nodes.map(node => {
+    const style = getComputedStyle(node);
+    return [style.fontSize, style.lineHeight, style.fontWeight];
+  }));
+  assert.deepEqual(titles, [["16px", "16px", "500"], ["20px", "28px", "600"]]);
 });
 
 test("Card, image and dialog corners resolve independently through rounded utilities", async () => {
@@ -96,38 +108,45 @@ test("Card, image and dialog corners resolve independently through rounded utili
     roots.map(root => [getComputedStyle(root).borderTopLeftRadius,
       getComputedStyle(root.firstElementChild!).borderTopLeftRadius,
       getComputedStyle(root.children[2]).borderBottomRightRadius]));
+  // Nova's inline radius scale can round the Fluent 12px corner to 11.2px.
+  // All child corners should still follow the same scale.
+  const xl = radii[0][0];
+  assert.ok(Math.abs(parseFloat(xl) - 12) < 1, xl);
   assert.deepEqual(radii, [
-    ["12px", "12px", "12px"], ["12px", "12px", "12px"],
-    ["12px", "0px", "12px"], ["12px", "0px", "12px"],
-    ["12px", "12px", "12px"], ["12px", "12px", "12px"],
-    ["0px", "12px", "12px"],
+    [xl, xl, xl], [xl, xl, xl],
+    [xl, "0px", xl], [xl, "0px", xl],
+    [xl, xl, xl], [xl, xl, xl],
+    ["0px", xl, xl],
   ]);
   assert.deepEqual(await page.locator("aside > div").evaluateAll(cards =>
     cards.map(card => getComputedStyle(card).paddingTop)), ["0px", "0px"]);
 });
 
-test("Dialog footers reach the surface edges and preserve all action sizes", async () => {
+test("Dialog footers reach the edges while AlertDialog keeps its inset and action sizes", async () => {
   const offsets = await page.locator("section [data-slot$=dialog-footer]").evaluateAll(footers => footers.map(footer => {
     const root = footer.parentElement!;
     const rect = root.getBoundingClientRect();
     const box = footer.getBoundingClientRect();
     return [box.left - rect.left - root.clientLeft, rect.bottom - box.bottom - root.clientTop];
   }));
-  assert.deepEqual(offsets, [[0, 0], [0, 0], [0, 0], [0, 0]]);
+  assert.deepEqual(offsets, [[0, 0], [24, 24], [0, 0], [24, 24]]);
   assert.deepEqual(await page.locator("footer button").evaluateAll(buttons =>
     buttons.map(button => button.getBoundingClientRect().height)), [24, 28, 32, 36]);
 });
 
 test("Drawer keeps stock and custom rounding on the free edge", async () => {
-  assert.deepEqual(await page.locator("[data-slot=drawer-popup]").evaluateAll(drawers =>
-    drawers.map(drawer => getComputedStyle(drawer).borderTopLeftRadius)), ["12px", "4px"]);
+  const [stock, custom] = await page.locator("[data-slot=drawer-popup]").evaluateAll(drawers =>
+    drawers.map(drawer => parseFloat(getComputedStyle(drawer).borderTopLeftRadius)));
+  assert.ok(Math.abs(stock - 12) < 1 && Math.abs(custom - 4) < 1);
 });
 
 test("Card and Drawer leave unrelated corners and responsive replacements intact", async () => {
+  const xl = await page.locator("#custom-card").evaluate(el => getComputedStyle(el).borderTopLeftRadius);
   assert.deepEqual(await page.locator("#custom-card > div").evaluateAll(nodes =>
-    nodes.map(el => getComputedStyle(el).borderTopLeftRadius)), ["0px", "12px"]);
-  assert.equal(await page.locator("[data-slot=drawer-popup]").first().evaluate(el =>
-    getComputedStyle(el).borderBottomLeftRadius), "4px");
+    nodes.map(el => getComputedStyle(el).borderTopLeftRadius)), ["0px", xl]);
+  const [stock, custom] = await page.locator("[data-slot=drawer-popup]").evaluateAll(([first, second]) =>
+    [getComputedStyle(first).borderBottomLeftRadius, getComputedStyle(second).borderTopLeftRadius]);
+  assert.equal(stock, custom);
 });
 
 test("Card footer and questionnaire do not introduce implicit spacing", async () => {
@@ -153,7 +172,7 @@ test("consumer spacing and responsive overrides still win", async () => {
   assert.equal(await page.locator("[data-slot=custom-dialog-content]").evaluate(el => getComputedStyle(el).paddingTop), "16px");
 });
 
-test("Marker mirrors stock spacing in RTL without replacing custom margins", async () => {
+test("Marker supports logical margins and zero spacing in RTL", async () => {
   for (const dir of ["ltr", "rtl"]) {
     const margins = await page.locator("[data-slot=marker]").evaluateAll((markers, dir) => markers.map(marker => {
       marker.setAttribute("dir", dir);
@@ -177,12 +196,16 @@ test("Dialog and Sheet close controls keep stock top and trailing offsets in bot
   }
 });
 
-test("Only forced colors add a border to unbordered floating surfaces", async () => {
+test("forced colors give every floating surface a visible edge", async () => {
   const surfaces = page.locator("section:first-child [data-slot$=dialog-content], [data-slot=popover-content], [data-slot=hover-card-content], [data-slot=tooltip-content]");
   const borders = () => surfaces.evaluateAll(roots => roots.map(root => root.clientTop));
-  assert.deepEqual(await borders(), [0, 0, 0, 0, 0]);
+  assert.deepEqual(await borders(), [0, 1, 0, 0, 0]);
   await page.emulateMedia({ forcedColors: "active" });
   if (await page.evaluate(() => matchMedia("(forced-colors: active)").matches)) {
     assert.deepEqual(await borders(), [1, 1, 1, 1, 1]);
+    assert.ok(await surfaces.evaluateAll(roots => roots.every(root => {
+      const style = getComputedStyle(root);
+      return style.borderTopColor !== style.backgroundColor && style.borderTopColor !== "rgba(0, 0, 0, 0)";
+    })));
   }
 });

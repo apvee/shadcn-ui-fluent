@@ -7,25 +7,25 @@ import { FluentProvider, webLightTheme } from "@fluentui/react-components";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// Use the native theme sheet in the isolated Tailwind tests, including empty scans.
 // The fixture controls the .fluent opt-in independently within this existing provider.
 export function withProvider(html: string) {
   return renderToStaticMarkup(createElement(FluentProvider, { theme: { ...webLightTheme, ...SHADCN_FLUENT_RADIUS_TOKENS } },
     createElement("div", { dangerouslySetInnerHTML: { __html: html } })));
 }
 
-// Compile only the consumer markup. The app supplies its scope at runtime.
+// Scan the consumer markup and the provider's runtime opt-in, as in the app.
 export async function layoutFixture(html: string) {
-  const local = (file: string) => readFileSync(new URL("../../theme/css/" + file, import.meta.url), "utf8");
+  const installed = readFileSync(new URL("../.cache/index.css", import.meta.url), "utf8");
   const tailwind = (file: string) => readFileSync(new URL(import.meta.resolve("tailwindcss/" + file)), "utf8");
   const compiler = await compile([
     "@layer theme, base, components, utilities;",
     `@layer theme { ${tailwind("theme.css")} }`,
     `@layer base { ${tailwind("preflight.css")} }`,
     "@layer utilities { @tailwind utilities; }",
-    ...Array.from(local("tailwind.css").matchAll(/@import "\.\/(.+?)";/g), m => local(m[1])),
+    installed.replace(/^@(import|source) .*;$/gm, ""),
   ].join("\n"));
-  const css = compiler.build(Array.from(html.matchAll(/class="([^"]+)"/g), m => m[1].split(" ")).flat());
+  const candidates = Array.from(html.matchAll(/class="([^"]+)"/g), m => m[1].split(" ")).flat();
+  const css = compiler.build(["fluent", ...candidates]);
   const engine = { chromium, firefox, webkit }[process.env.LAYOUT_BROWSER ?? "chromium"];
   assert.ok(engine, "Expected chromium, firefox or webkit");
   const browser = await engine.launch();

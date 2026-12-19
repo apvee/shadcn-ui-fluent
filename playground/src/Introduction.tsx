@@ -1,11 +1,11 @@
 import { lazy, Suspense, useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
-import { FluentUtilitiesGuide } from "./FluentUtilitiesGuide";
 import { InteractionGuide } from "./InteractionGuide";
 import { RestoreFragment } from "./PageNavigation";
 import type { Navigate } from "./navigation";
 import { ProviderSkeleton } from "./LoadingSkeletons";
 
+const TranscriptExample = lazy(() => import("./TranscriptExample"));
 const EmbeddedRoots = lazy(() => import("./demos/local/EmbeddedRoots"));
 const ProviderExample = lazy(() => import("./ProviderExample"));
 
@@ -16,6 +16,7 @@ type IntroductionProps = {
 };
 
 export function Introduction({ repository, navigate, mode }: IntroductionProps) {
+  const [showTranscript, setShowTranscript] = useState(false);
   const [showRoots, setShowRoots] = useState(false);
   const [showExample, setShowExample] = useState(false);
   return (
@@ -31,23 +32,28 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>What changes with Fluent</h2>
         <p>
-          Base Nova chooses the layout classes. In browsers with CSS length division, numeric padding, margins
-          and gaps at the <a href={`${repository}/blob/main/README.md#spacing-and-motion`}>ten mapped steps</a> follow
-          the horizontal and vertical Fluent tokens. Tailwind still sets control and icon sizes.
-          Fluent tokens set colors, typography, shadows and corner radii, including the colors you see when you hover over or press a button.
-          Both providers share the same radius settings. Explore the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>17 optional text roles</a> in Typography.
+          Base Nova controls keep their layout classes. The active Microsoft theme supplies colors,
+          typography, shadows and corner radii. Change the accent above to see how buttons and
+          links respond, or compare the <a href="?component=typography" onClick={event => navigate(event, { view: "component", name: "typography" })}>Typography examples</a> in both skins.
         </p>
       </section>
 
       <section>
         <h2>Use the theme in your app</h2>
         <p>
-          Follow the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a>,
-          then wrap the app in <code>FluentDocumentProvider</code>. It uses Microsoft’s
+          For a local checkout, run <code>pnpm build:registry</code> in the repository. In your Base Nova
+          project, run <code>pnpm dlx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/fluent.json</code>.
+          This installs both providers and updates the stylesheet configured in <code>components.json</code>.
+          Once the item is available on the default branch, you can use the GitHub command below.
+          See the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a> for setup details.
+        </p>
+        <pre><code>pnpm dlx shadcn@4.24.1 add apvee/shadcn-ui-fluent/fluent</code></pre>
+        <p>
+          Wrap the app in <code>FluentDocumentProvider</code>. It uses Microsoft’s
           <code> FluentProvider</code> and shares the active palette with overlays mounted on the document body.
           The catalog and sidebar frames reuse an existing Microsoft provider so switching skins preserves your edits.
         </p>
-        <pre><code>{`import { FluentDocumentProvider } from "@apvee/shadcn-ui-fluent/document"
+        <pre><code>{`import { FluentDocumentProvider } from "@/components/fluent/FluentDocumentProvider"
 import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
 
 <FluentDocumentProvider theme={isDark ? webDarkTheme : webLightTheme}>
@@ -59,9 +65,9 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
           A dark ancestor still activates Tailwind dark variants inside a light section.
         </p>
         <p>
-          Keep your Base Nova <code>components.json</code>. Tailwind utilities such as
-          <code> bg-primary</code> use the current theme. External CSS can read the same color
-          through <code>var(--color-primary)</code>. Keep independent Nova content outside Fluent scope.
+          Tailwind utilities such as <code>bg-primary</code> use the current theme.
+          External CSS can read the same color through <code>var(--primary)</code>.
+          Keep independent Nova content outside Fluent scope.
         </p>
       </section>
 
@@ -70,18 +76,16 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
         <p>
           Open a component and follow <strong>API Reference</strong> to search its parts by prop name.
           Each part lists its own options alongside properties inherited from React or its underlying library.
-          Look for <strong>Fluent extensions</strong> to see which classes change its appearance.
-          For example, <code>{'<Card className="fluent-card-outline">'}</code> adds a stroke in Fluent mode.
+          Use <code>className</code> to customize a control.
+          For example, <code>{'<Card className="border shadow-none ring-0">'}</code> replaces the shadow and ring with a border.
         </p>
       </section>
-
-      <FluentUtilitiesGuide />
 
       <section>
         <h2>Share a palette with FluentProvider</h2>
         <p>
           If your app already uses Fluent UI React, keep that provider. Spread
-          <code> SHADCN_FLUENT_RADIUS_TOKENS</code> last into its theme to match the catalog. Apply the
+          <code> SHADCN_FLUENT_RADIUS_TOKENS</code> from <code>@/components/fluent/radius-tokens</code> last into its theme to match the catalog. Apply the
           <code> fluent</code> class to its root and synchronize <code>dark</code> with the palette.
           For portals outside the root, share the provider’s theme class with the portal destination.
           See the <a href={`${repository}/blob/main/README.md#wrap-the-app-in-fluentprovider`}>React and portal setup</a>.
@@ -95,7 +99,7 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
           Use <code>FluentSectionProvider</code> for a client-side section with its own theme and overlay destination.
           Keep server-rendered page content under the document provider.
         </p>
-        <pre><code>{`import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section"
+        <pre><code>{`import { FluentSectionProvider } from "@/components/fluent/FluentSectionProvider"
 
 <FluentSectionProvider theme={customTheme} dir={rtl ? "rtl" : "ltr"}>
   <ProjectDialog />
@@ -120,6 +124,10 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
             Open each menu to compare its theme with the surrounding page.
           </p>
           {showRoots && <Suspense fallback={<ProviderSkeleton />}><EmbeddedRoots /></Suspense>}
+        </details>
+        <details onToggle={event => setShowTranscript(event.currentTarget.open)}>
+          <summary className="font-medium">Try the transcript outline</summary>
+          {showTranscript && <Suspense fallback={<ProviderSkeleton />}><TranscriptExample /></Suspense>}
         </details>
       </section>
     </article>

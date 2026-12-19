@@ -17,7 +17,7 @@ export function TypographyDemo() {
         The king thought long and hard, and finally came up with{" "}
         <a
           href="#"
-          className="font-medium not-in-[.fluent]:text-primary fluent-link fluent-focus underline underline-offset-4"
+          className="font-medium text-primary in-[.fluent]:text-(--colorBrandForegroundLink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current underline underline-offset-4"
         >
           a brilliant plan
         </a>

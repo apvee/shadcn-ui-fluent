@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { verifyCatalog } from "./fixtures/nova-fluent/catalog.mjs";
 import selectors from "postcss-selector-parser";
 import { generate, verify } from "../playground/scripts/reference/generate.mjs";
 
 const root = new URL("../", import.meta.url);
+const ts = createRequire(new URL("playground/package.json", root))("typescript");
 const read = path => readFileSync(new URL(path, root), "utf8");
 const sha = value => createHash("sha256").update(value).digest("hex");
 const canonical = value => Array.isArray(value) ? value.map(canonical) :
@@ -28,18 +30,97 @@ function filesUnder(dir) {
     .sort();
 }
 
-// Keep failures actionable even after a deliberate update of the pinned hashes.
-// Resolve slots from both JSX and Base UI's useRender state.
-export function checkHooks(replacements = {}) {
-  const sources = new Map();
-  for (const file of filesUnder("playground/src/components/ui")) {
-    const name = file.split("/").at(-1).slice(0, -4);
-    const source = replacements[name] ?? read(file);
-    const classes = new Set(source.split(/[\s"]/));
-    for (const [, slot] of source.matchAll(/(?:data-slot=|\bslot: )"([^"]+)"/g)) {
-      sources.set(slot, classes);
+// Collect literals only from the slot's own className, including the CVA
+// definitions it calls and the rendered Button of a dialog close control.
+function collectSlots(file, source) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest);
+  const slots = new Map();
+  const variants = new Map();
+  function record(slot, props) {
+    const classes = slots.get(slot) ?? new Set();
+    slots.set(slot, classes);
+    function collect(node) {
+      if (ts.isStringLiteral(node)) {
+        for (const token of node.text.split(/\s+/)) classes.add(token);
+      }
+      if (ts.isCallExpression(node) && variants.has(node.expression.text)) {
+        collect(variants.get(node.expression.text));
+      }
+      ts.forEachChild(node, collect);
+    }
+    for (const prop of props) {
+      if (["className", "render"].includes(prop.name?.text) && prop.initializer) collect(prop.initializer);
     }
   }
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.initializer?.expression?.text === "cva") {
+      variants.set(node.name.text, node.initializer);
+    }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const props = node.attributes.properties;
+      const slot = props.find(prop => prop.name?.text === "data-slot")?.initializer?.text;
+      if (slot) record(slot, props);
+    }
+    if (ts.isCallExpression(node) && node.expression.text === "useRender") {
+      const props = node.arguments[0].properties;
+      const state = props.find(prop => prop.name?.text === "state")?.initializer;
+      const slot = state?.properties.find(prop => prop.name?.text === "slot")?.initializer?.text;
+      const merged = props.find(prop => prop.name?.text === "props")?.initializer;
+      if (slot) record(slot, merged?.arguments?.[0]?.properties ?? []);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return slots;
+}
+
+// Most selectors require a class on every listed slot. Some include
+// ancestors, or cover controls with different Nova defaults.
+const textFields = ["input", "textarea", "questionnaire-input"];
+const focusFields = [...textFields, "select-trigger", "native-select"];
+const owners = {
+  "p-2": ["sidebar-header", "sidebar-footer", "sidebar-group", "table-cell"],
+  "px-2": ["table-head"],
+  "h-5": ["badge"],
+  "h-6": ["button"],
+  "h-7": ["button"],
+  "h-8": ["button"],
+  "h-9": ["button"],
+  "whitespace-nowrap": ["button", "badge"],
+  "leading-none": ["label"],
+  "leading-snug": ["field-label"],
+  "leading-normal": ["field-description"],
+  "group/button": ["button"],
+  "dark:hover:bg-muted/50": ["button"],
+  absolute: ["dialog-close", "sheet-close", "alert-action"],
+  grid: ["alert"],
+  "has-data-[slot=alert-action]:pr-18": ["alert"],
+  "hover:bg-muted/50": ["table-row"],
+  "border-b": ["table-row"],
+  "px-2.5": ["input", "alert"],
+  "bg-transparent": [...focusFields, "combobox-chips"],
+  "transition-colors": ["input", "textarea", "input-group", "select-trigger", "native-select", "combobox-chips"],
+  "focus-visible:border-ring": focusFields,
+  "focus-visible:ring-3": [...focusFields, "button"],
+  "focus-visible:ring-ring/50": [...focusFields, "button"],
+  "aria-invalid:ring-3": focusFields,
+  "aria-invalid:ring-destructive/20": focusFields,
+  "dark:aria-invalid:border-destructive/50": focusFields,
+  "disabled:bg-input/50": textFields,
+  "dark:disabled:bg-input/80": textFields,
+  "disabled:opacity-50": [...textFields, "select-trigger", "button"],
+};
+
+// Keep failures actionable even after a deliberate update of the pinned hashes.
+export function checkHooks(replacements = {}) {
+  const modules = new Map();
+  for (const file of filesUnder("playground/src/components/ui")) {
+    const name = file.split("/").at(-1).slice(0, -4);
+    modules.set(name, collectSlots(file, replacements[name] ?? read(file)));
+  }
+  // Resolve the most specific module first, e.g. input-group before input.
+  const names = [...modules.keys()].sort((a, b) => b.length - a.length);
+  const source = slot => modules.get(names.find(name => slot === name || slot.startsWith(name + "-")))?.get(slot);
 
   const { css } = JSON.parse(read("registry.json")).items[0];
   for (const [layer, rules] of Object.entries(css)) {
@@ -54,15 +135,22 @@ export function checkHooks(replacements = {}) {
         if (attr.attribute === "class") classes.add(attr.value);
       });
       selector.walkClasses(node => classes.add(node.value));
+      if (layer === "@utility border-input") classes.add("border-input");
       selector.walkTags(tag => {
-        if (tag.value === "button") slots.add("button");
+        if (tag.value === "button" && !slots.has("input-group-addon")) slots.add("button");
+        if (tag.value === "tr") slots.add("table-row");
+        if (tag.value === "input" && slots.has("input-group") && classes.has("px-2.5")) slots.add("input");
       });
       if (classes.has("group/button")) slots.add("button");
-      for (const slot of slots) assert.ok(sources.has(slot), `Missing slot ${slot} in ${key}`);
+      for (const slot of slots) assert.ok(source(slot), `Missing slot ${slot} in ${key}`);
       for (const name of classes) {
         // Scope markers and optional consumer styles are not stock dependencies.
         if (["fluent", "dark", "bg-none", "sr-only"].includes(name)) continue;
-        assert.ok([...slots].some(slot => sources.get(slot).has(name)), `Missing class ${name} in ${key}`);
+        const targets = owners[name]?.filter(slot => slots.has(slot)) ?? [...slots];
+        assert.ok(targets.length, `No stock slot for ${name} in ${key}`);
+        for (const slot of targets) {
+          assert.ok(source(slot).has(name), `Missing class ${name} on ${slot} in ${key}`);
+        }
       }
     }
   }

@@ -53,6 +53,7 @@ test("catalog files have valid source ranges including cards, frame demos and RT
       const parsed = ts.createSourceFile(file, snippet, ts.ScriptTarget.Latest);
       assert.deepEqual(parsed.parseDiagnostics.map(error => error.messageText), [], file);
       assert.doesNotMatch(snippet, /<Example(?:Wrapper)?\b|<IconPlaceholder\b/, file);
+      assert.doesNotMatch(snippet, /(?:["'`\s:])fluent-/, file);
     }
   }
 });
@@ -99,8 +100,8 @@ test("Example includes its dependencies and Lucide icons without the Playground 
 test("snippets keep shared helpers, data and dynamic generators without sibling examples", () => {
   const alert = indexSource(read("AlertIntents.tsx")).examples["Fluent intents"].snippet;
   assert.match(alert, /const examples =/);
-  assert.match(alert, /fluent-intent-info/);
-  assert.match(indexSource(read("FieldAppearances.tsx")).fallback.snippet, /fluent-field-filled-darker/);
+  assert.match(alert, /bg-emerald-/);
+  assert.match(indexSource(read("FieldAppearances.tsx")).fallback.snippet, /bg-muted/);
   assert.match(alert, /import .*InfoFilled/);
   const cards = indexSource(read("CardAppearances.tsx"));
   assert.match(cards.examples["Clickable cards"].snippet, /const appearances =/);

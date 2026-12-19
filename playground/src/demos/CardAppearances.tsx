@@ -5,9 +5,9 @@ import { Example, ExampleWrapper } from "./example";
 
 const appearances = [
   { id: "card-example-filled", title: "Filled", appearance: undefined },
-  { id: "card-example-filled-alternative", title: "Filled alternative", appearance: "fluent-card-filled-alternative" },
-  { id: "card-example-outline", title: "Outline", appearance: "fluent-card-outline" },
-  { id: "card-example-subtle", title: "Subtle", appearance: "fluent-card-subtle" },
+  { id: "card-example-filled-alternative", title: "Filled alternative", appearance: "bg-muted" },
+  { id: "card-example-outline", title: "Outline", appearance: "border border-border shadow-none ring-0" },
+  { id: "card-example-subtle", title: "Subtle", appearance: "bg-transparent shadow-none ring-0" },
 ];
 
 export default function CardAppearances() {
@@ -31,7 +31,7 @@ export default function CardAppearances() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {appearances.map(({ id, title, appearance }) => (
             <a key={id} href={`#${prefix}-${id}`} aria-label={`Go to the ${title} example`}
-              className="block rounded-xl fluent-focus">
+              className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
               <Card className={appearance}>
                 <CardHeader>
                   <CardTitle>{title}</CardTitle>
@@ -56,12 +56,12 @@ function SelectionCards({ disabled = false }: { disabled?: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {appearances.map(({ id, title, appearance }) => (
-        <Card key={id} className={cn("relative", appearance)}>
+        <Card key={id} className={cn("relative has-checked:ring-2 has-checked:ring-primary has-disabled:opacity-50", appearance)}>
           <CardHeader>
             <CardTitle>
               <label className={cn("flex items-start justify-between gap-1", !disabled && "after:absolute after:inset-0")}>
                 {title}
-                <input type="checkbox" data-card-selection disabled={disabled} className="relative z-10 size-4 accent-primary" />
+                <input type="checkbox" disabled={disabled} className="relative z-10 size-4 accent-primary" />
               </label>
             </CardTitle>
           </CardHeader>

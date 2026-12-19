@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ReferenceSkeleton } from "../LoadingSkeletons";
 import { notes } from "./sources";
-import { extensions } from "./fluent";
 
 type Prop = {
   name: string;
@@ -61,27 +60,6 @@ function Properties({ rows }: { rows: Prop[] }) {
   );
 }
 
-function FluentExtensions({ name }: { name: string }) {
-  const entries = extensions[name];
-  if (!entries) return null;
-  return (
-    <section className="my-6 space-y-4">
-      <h3 className="text-xl font-semibold">Fluent extensions</h3>
-      <p className="text-sm text-muted-foreground">Place <code>fluent</code> on an ancestor. Choose at most one class per option.</p>
-      {entries.map(entry => (
-        <div key={entry.target + (entry.kind === "class" ? entry.axis : entry.attribute)} className="space-y-2 py-2 text-sm [overflow-wrap:anywhere]">
-          <h4 className="font-semibold">{entry.target} · {entry.kind === "class" ? entry.axis + " classes" : <code>{entry.attribute}</code>}</h4>
-          <div className="flex flex-wrap gap-2">
-            {entry.values.map(value => <Badge key={value} variant="secondary" className="max-w-full whitespace-normal">{value}</Badge>)}
-          </div>
-          <p>{entry.description}</p>
-          <pre className="rounded-lg bg-muted p-3 text-xs leading-5 whitespace-pre-wrap"><code>{entry.example}</code></pre>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 function PropertyTrigger({ label, count, className = "" }: { label: string; count: number; className?: string }) {
   return (
     <AccordionTrigger className={`items-center gap-3 hover:no-underline ${className}`}>
@@ -109,7 +87,6 @@ function ReferenceBody({ name, data }: { name: string; data: Awaited<ReturnType<
 
   return (
     <>
-      <FluentExtensions name={name} />
       {notes[name] && <p className="mt-3 max-w-prose text-sm">{notes[name]}</p>}
       <p className="mt-2 text-sm text-muted-foreground">
         Defaults are shown when declared. Conditional props are required for specific variants.

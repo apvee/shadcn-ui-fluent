@@ -32,7 +32,7 @@ export function InteractionGuide({ navigate }: { navigate: Navigate }) {
             aria-invalid={invalid || undefined} aria-describedby={invalid ? "project-error" : undefined} />
         </Field>
         <Button type="reset" disabled={disabled}>Reset</Button>
-        {invalid && <span id="project-error" className="col-span-full text-sm not-in-[.fluent]:text-destructive fluent-foreground-invalid">Example error — this name is already in use.</span>}
+        {invalid && <span id="project-error" className="col-span-full text-sm text-destructive in-[.fluent]:text-(--colorPaletteRedForeground1)">Example error — this name is already in use.</span>}
         <div className="col-span-full grid min-h-10 text-sm text-muted-foreground">
           <span>
             Input · {disabled ? "Disabled" : invalid ? "Invalid" : state === "readonly" ? "Read-only" : "Default"}
