@@ -18,12 +18,12 @@ Valori in byte nel formato **minificato / gzip / Brotli**. I sei scenari di `pnp
 
 | Scansione | Nova | v0.9.0 | Nova Fluent | Δ gzip | Oltre 3.000 |
 |---|---:|---:|---:|---:|---:|
-| Nessuna UI | 9262 / 2408 / 2058 | 194371 / 24250 / 18703 | 40581 / 7435 / 6557 | +5027 | 2027 |
-| Button | 20407 / 4207 / 3677 | 205326 / 26101 / 20062 | 51061 / 8895 / 7784 | +4688 | 1688 |
-| Sei UI | 36504 / 6586 / 5805 | 221542 / 28554 / 22088 | 68661 / 11465 / 9893 | +4879 | 1879 |
-| Profilo | 55596 / 8782 / 7687 | 240787 / 30731 / 23907 | 88662 / 13816 / 11724 | +5034 | 2034 |
-| Scadenze | 50750 / 8979 / 7880 | 235852 / 30826 / 24025 | 83161 / 13904 / 11919 | +4925 | 1925 |
-| Catalogo | 213201 / 30826 / 23916 | 398977 / 52779 / 39912 | 249825 / 36317 / 27855 | +5491 | 2491 |
+| Nessuna UI | 9262 / 2408 / 2058 | 194371 / 24250 / 18703 | 39991 / 7419 / 6533 | +5011 | 2011 |
+| Button | 20407 / 4207 / 3677 | 205326 / 26101 / 20062 | 51686 / 8961 / 7832 | +4754 | 1754 |
+| Sei UI | 36504 / 6586 / 5805 | 221542 / 28554 / 22088 | 68851 / 11514 / 9946 | +4928 | 1928 |
+| Profilo | 55596 / 8782 / 7687 | 240787 / 30731 / 23907 | 90624 / 13916 / 11788 | +5134 | 2134 |
+| Scadenze | 50750 / 8979 / 7880 | 235852 / 30826 / 24025 | 83351 / 13986 / 11959 | +5007 | 2007 |
+| Catalogo | 213201 / 30826 / 23916 | 398977 / 52779 / 39912 | 257449 / 36953 / 28046 | +6127 | 3127 |
 
 Nel consumer reale Vite ha mantenuto le esportazioni delle 64 UI. Tailwind ha scansionato automaticamente `src` con la stessa struttura, i tre supporti e i file dei provider. Il JS iniziale comprende React DOM e l’app minima. Document aggiunge il provider e `webLightTheme`.
 
@@ -31,16 +31,16 @@ Nel consumer reale Vite ha mantenuto le esportazioni delle 64 UI. Tailwind ha sc
 |---|---|---:|---:|
 | Presente | Nova | 213553 / 30932 / 24012 | 1293857 / 392804 / 322759 |
 | Presente | Nova + Document | 213553 / 30932 / 24012 | 1335705 / 406854 / 333555 |
-| Presente | Fluent + Document | 250016 / 36414 / 27873 | 1335705 / 406854 / 333555 |
+| Presente | Fluent + Document | 257640 / 37004 / 28109 | 1335705 / 406854 / 333555 |
 | Assente | Nova | 213476 / 30906 / 23961 | 1293766 / 392784 / 323094 |
 | Assente | Nova + Document | 213476 / 30906 / 23961 | 1335614 / 406826 / 333562 |
-| Assente | Fluent + Document | 249939 / 36395 / 27892 | 1335614 / 406826 / 333562 |
+| Assente | Fluent + Document | 257563 / 36987 / 28143 | 1335614 / 406826 / 333562 |
 
-Con e senza alias il costo aggiuntivo del CSS è rispettivamente 5.482 e 5.489 B gzip, 2.482 e 2.489 oltre obiettivo. Il JS aumenta di 14.050 e 14.042 B gzip per Document. L’installazione del solo CSS non aggiunge JS. Il JSON dell’item con i sorgenti pesa 54.153 B prima della compressione e non è un asset runtime.
+Con e senza alias il costo aggiuntivo del CSS è rispettivamente 6.072 e 6.081 B gzip, 3.072 e 3.081 oltre obiettivo. Il JS aumenta di 14.050 e 14.042 B gzip per Document. L’installazione del solo CSS non aggiunge JS. Il JSON dell’item con i sorgenti pesa 54.359 B prima della compressione e non è un asset runtime.
 
 ### Scelte di costo
 
-Il [registro](../nova-fluent-plan.md#registro-delle-iterazioni) e le [misure per scenario](measurements.csv) documentano le prove intermedie. Rispetto ai 52.779 B gzip di v0.9.0, il catalogo completo risparmia 16.462 B (31,2%). Con sei controlli il risparmio è di 17.089 B (59,8%). La configurazione da +2.934 B sul catalogo lasciava problemi di contrasto, focus, zoom, direzione e gerarchia di Alert Dialog. Fra le 194 coppie iniziali, 19 superavano il 10% di scarto. Input OTP scuro arrivava al 27,90%.
+Il [registro](../nova-fluent-plan.md#registro-delle-iterazioni) e le [misure per scenario](measurements.csv) documentano le prove intermedie. Rispetto ai 52.779 B gzip di v0.9.0, il catalogo completo risparmia 15.826 B (30,0%). Con sei controlli il risparmio è di 17.040 B (59,7%). La configurazione da +2.934 B sul catalogo lasciava problemi di contrasto, focus, zoom, direzione e gerarchia di Alert Dialog. Fra le 194 coppie iniziali, 19 superavano il 10% di scarto. Input OTP scuro arrivava al 27,90%.
 
 Sulla variante intermedia da +4.828 B, togliere le media query riduceva il delta a +4.250 B e cancellava fra l’altro gli indicatori a colori forzati. Togliere invece le utility su richiesta riduceva il delta a +4.276 B e perdeva linea inferiore e precedenza responsive. Senza UI le stesse rimozioni portavano da +4.764 a +4.247 e +4.421 B. I risparmi non sono sommabili. Restano statiche le regole su slot e gli stili per l’accessibilità. Le utility dipendono anche dalle classi dei provider ed estranee ai controlli. Già Button richiama `border-input`.
 
@@ -64,7 +64,13 @@ I [sette confronti](../../scripts/fixtures/nova-fluent/visual.mjs) usano il CSS 
 
 Profilo cambia soprattutto per peso del Badge e contrasto delle schede inattive. Scadenze scuro usa un indicatore di progresso più leggibile. Nei ritagli di Popover e Dialog incide anche il pulsante sotto il puntatore. Il catalogo sotto misura separatamente le superfici aperte.
 
-I 23 casi originali incrociati con Document e Section, chiaro e scuro, 390 e 980 px danno 184/184. Separatamente passano 32 confronti a riposo e in focus per `sm:bg-blue-200` e `dark:sm:bg-green-800`, 24 per `disabled:bg-transparent`, `dark:bg-transparent` e `bg-input`, più otto confronti sull’opacità di Previous disabilitato. Con il solo `sm:bg-blue-200` in scuro prevale lo stile scuro predefinito anche in Nova. L’ordinamento di `@utility` usa `--tw-sort` di Tailwind 4.3.5. Ripetere le prove a ogni aggiornamento. La [prova sugli assi](../../playground/scripts/composition.test.ts) confronta anche gap, padding e inset parziali su Field, Alert, Alert Dialog e InputGroup. Per esempio `gap-y-1 md:gap-2` passa da 4 a 8 px, `py-0 md:p-4` da 0 a 16 px. Le regole di spaziatura di Field e Alert Dialog dipendono dal layout Nova `flex` e `grid`. Il [contratto](../../scripts/fluent-baseline.test.mjs) segnala la perdita di slot e classi per modulo. Il parser TypeScript riconosce le stringhe letterali JSX, CVA e useRender. Raggruppa le varianti dello stesso slot e associa il modulo per prefisso più specifico. Rivedere il controllo se cambia la convenzione upstream. Simulando la perdita dei riferimenti su Input e Button il campo resta editabile e Invio attiva il pulsante.
+I 23 casi originali incrociati con Document e Section, chiaro e scuro, 390 e 980 px danno 184/184. Separatamente passano 32 confronti a riposo e in focus per `sm:bg-blue-200` e `dark:sm:bg-green-800`, 24 per `disabled:bg-transparent`, `dark:bg-transparent` e `bg-input`, più otto confronti sull’opacità di Previous disabilitato. Con il solo `sm:bg-blue-200` in scuro prevale lo stile scuro predefinito anche in Nova. L’ordinamento di `@utility` usa `--tw-sort` di Tailwind 4.3.5. Ripetere le prove a ogni aggiornamento. La [prova sugli assi](../../playground/scripts/composition.test.ts) confronta anche gap, padding e inset parziali su Field, Alert, Alert Dialog e InputGroup. Per esempio `gap-y-1 md:gap-2` passa da 4 a 8 px, `py-0 md:p-4` da 0 a 16 px. Le regole di spaziatura di Field e Alert Dialog dipendono dal layout Nova `flex` e `grid`.
+
+Altri 48 confronti su Button verificano lo sfondo di outline, l’hover e lo spessore dell’anello del primario con `sm:` e `dark:sm:`. Passano anche 24 stati del primario standard e 16 confronti da tastiera dell’Input invalido con `bg-none`. In quest’ultimo caso il focus mostra un anello da 3 px o il contorno a colori forzati, distinti dallo stato a riposo.
+
+I filtri Tailwind `--value` e `--modifier` nel secondo argomento di `var()` limitano la generazione delle singole dichiarazioni di sfondo. Il valore residuo, per esempio `primary 80`, serve alla selezione e non costituisce un colore di riserva. Occorre un tema Microsoft completo che definisca i token di stato e trasparenza.
+
+Il [contratto](../../scripts/fluent-baseline.test.mjs) segnala la perdita di slot e classi per modulo. Il parser TypeScript riconosce le stringhe letterali JSX, CVA e useRender. Raggruppa le varianti dello stesso slot e associa il modulo per prefisso più specifico. Rivedere il controllo se cambia la convenzione upstream. Simulando la perdita dei riferimenti su Input e Button il campo resta editabile e Invio attiva il pulsante.
 
 Le prove coprono SSR e hydration di Document, Section annidate, due root, Teams, cambio brand a popup aperto, direzione, smontaggio e ritorno del focus. Verificati tastiera, focus di InputGroup con e senza gradiente, contrasto di testi e indicatori campionati in sei palette, colori forzati, movimento ridotto e ingrandimento al 200%. La prova client con React 18.3.1 è limitata alle [sezioni isolate](../embedded.md). Restano i [limiti dei ref](../../README.md#react-1831-and-refs). Il perimetro non comprende una certificazione di accessibilità, tutti i browser o un host SharePoint reale.
 
@@ -151,7 +157,7 @@ I percorsi sono relativi al playground. «OK» indica file installato identico a
 
 ## Verifica di integrazione
 
-Checkout separato del codice `a3f26dc`, Node 22.20.0 e pnpm 10.33.4 su macOS. Installazione con lockfile congelato, controllo dei tipi, build con `PLAYGROUND_BASE=/shadcn-ui-fluent/`, Chromium, rigenerazione e verifica del registry. La procedura è in [CONTRIBUTING.md](../../CONTRIBUTING.md). Il confronto storico e la migrazione richiedono la cronologia Git completa.
+Checkout separato del codice `6d156b1`, Node 22.20.0 e pnpm 10.33.4 su macOS. Installazione con lockfile congelato, controllo dei tipi, build con `PLAYGROUND_BASE=/shadcn-ui-fluent/`, Chromium, rigenerazione e verifica del registry. La procedura è in [CONTRIBUTING.md](../../CONTRIBUTING.md). Il confronto storico e la migrazione richiedono la cronologia Git completa.
 
 | Comando | Prove superate |
 |---|---:|
