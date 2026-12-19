@@ -13,6 +13,11 @@ async function built(name) {
     throw new Error(`Cannot read ${path}. Run pnpm build:registry.`, { cause });
   }
 }
+assert.deepEqual(manifest.items.map(item => item.name), ["fluent"]);
+const [theme] = manifest.items;
+assert.equal(theme.type, "registry:theme");
+assert.ok(theme.css["@layer components"] && theme.css["@layer utilities"]);
+assert.ok(!theme.cssVars && !theme.files.some(file => file.path.endsWith(".css")));
 const stale = [];
 const outputs = await readdir(new URL("dist/registry/", root));
 assert.deepEqual(outputs.sort(), ["registry.json", ...manifest.items.map(item => item.name + ".json")].sort(),

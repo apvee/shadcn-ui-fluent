@@ -9,9 +9,9 @@
   "scripts": {
     "dev": "pnpm --dir playground dev",
     "build:theme": "pnpm --dir theme build",
-    "build:registry": "pnpm --dir theme build:css && node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry && pnpm check:registry",
+    "build:registry": "node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry && pnpm check:registry",
     "check:archive": "node scripts/check-archive.mjs",
-    "check:registry": "node theme/scripts/generate-theme.ts --check && node scripts/generate.mjs --check && node scripts/check-registry.mjs",
+    "check:registry": "node scripts/generate.mjs --check && node scripts/check-registry.mjs",
     "build:playground": "pnpm --dir playground build",
     "build": "pnpm build:registry && pnpm build:playground",
     "typecheck": "pnpm --dir theme typecheck && pnpm --dir playground typecheck",
@@ -27,6 +27,7 @@
     "lightningcss": "1.33.0",
     "postcss": "8.5.34",
     "postcss-selector-parser": "7.2.1",
+    "prettier": "3.9.9",
     "shadcn": "4.24.1"
   },
   "license": "MIT"

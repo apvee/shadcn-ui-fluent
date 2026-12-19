@@ -26,7 +26,7 @@ export async function prepare(root) {
   await writeFile(join(root, "package.json"), JSON.stringify({ private: true, dependencies: require("./package.json").dependencies }));
   execFileSync(process.execPath, [
     "--import", resolve("scripts/github-fixture.mjs"), resolve("node_modules/shadcn/dist/index.js"),
-    "add", resolve("docs/nova-fluent/baseline/fluent.json"), "-y",
+    "add", "apvee/shadcn-ui-fluent/fluent#" + "a".repeat(40), "-y",
   ], { cwd: root, env: { ...process.env, npm_config_offline: "true" }, stdio: "pipe" });
 }
 
