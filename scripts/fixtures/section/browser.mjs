@@ -41,6 +41,7 @@ async function measureNova() {
   };
   assert.deepEqual(result.edges, [["rtl", "8px", "0px"], ["ltr", "8px", "0px"]]);
   assert.deepEqual(result.frames, [2]);
+  assert.equal(result.cursor, "default");
   await page.close();
   return result;
 }
@@ -134,7 +135,7 @@ async function check(first, nova) {
   for (const id of [first, other]) {
     const trigger = page.locator("#trigger" + id);
     const popup = page.locator("#popup" + id);
-    assert.equal(await trigger.evaluate(el => getComputedStyle(el).cursor), nova.cursor);
+    assert.equal(await trigger.evaluate(el => getComputedStyle(el).cursor), "pointer");
     // Return to keyboard navigation after a pointer event. Disposing another
     // bundle must leave Fluent's keyboard indicator active in this root.
     await page.locator("#native").click();

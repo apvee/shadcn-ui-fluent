@@ -34,7 +34,9 @@ The [catalog](src/App.tsx) keeps Microsoft's provider mounted while switching sk
 | Introduction → Compare two independent roots | Compare the Teams and Teams High Contrast menus. Close the example to unmount both. The [shared page guide](../docs/embedded.md) covers modal coordination, stable IDs and keyboard tracking. These simulated widgets run on React 19. |
 | `?component=alert`, `?component=card` | Read [Alert intents](src/demos/AlertIntents.tsx) and [Card appearances](src/demos/CardAppearances.tsx) to see which variants and classes the examples supply. Try checkbox selection and disabled cards. |
 | `?component=input`, `?component=input-group` | Compare [field appearances](src/demos/FieldAppearances.tsx), invalid states and keyboard focus. Try the Reset action in the multiline example. |
-| `?component=data-table` | In Fluent, change density and toggle Card while sorting. The [local classes](src/demos/TableDensity.tsx) adjust body cells, border and background. Verify filters, selection and pagination persist. |
+| `?component=data-table` | In Fluent, change [density and Card](src/demos/TableDensity.tsx) while sorting. Check header height, corners and row height. Verify filters, selection and pagination persist. |
+| `?component=toast`, `?component=sonner` | Show an inverted notification in both light and dark modes. Compare it with the default notification. |
+| `?component=typography` | For individual snippets, wrap the copied example in `<article className="fluent-typography">` or choose a [Fluent type role](../README.md#typography). |
 | `?component=button-group`, `?component=drawer` | Switch direction and check icon placement, corners and opening side. Some stock Nova utilities use physical edges. |
 | `?component=dialog`, `?component=popover` | Check popup colors in both modes. Tab through actions, dismiss with Escape and check the active element. |
 

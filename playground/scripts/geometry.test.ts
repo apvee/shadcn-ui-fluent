@@ -62,7 +62,7 @@ test("Numeric spacing scales with rem independently of explicit Fluent spacing t
     ["36px", "10px", "10px", "6px"], ["48px", "24px", "20px", "normal"],
   ]);
   assert.deepEqual(first.icons, [["28px", "28px"], ["36px", "36px"]]);
-  assert.deepEqual(first.corners, ["6px", first.pill, first.pill, "0px", "0px"]);
+  assert.deepEqual(first.corners, ["6px", first.pill, "4px", "0px", first.pill]);
   assert.deepEqual(first.padding, ["16px", "10px", "6px 12px", "8px 10px 8px 12px"]);
   assert.deepEqual(first.gaps, ["12px", "4px", "6px", "0px"]);
   await page.evaluate(() => {

@@ -1,5 +1,7 @@
 # Nova Fluent · Risultati della verifica
 
+La [revisione degli stati interattivi](states.md) aggiorna le misure di peso, gli esempi e i risultati dopo il controllo del playground. Le tabelle sotto descrivono la versione precedente alla revisione.
+
 Le [quattro verifiche per la v1.0.0](hardening.md) estendono queste misure a Firefox, WebKit, Next.js, SPFx, aggiornamenti delle dipendenze e primo utilizzo del playground.
 
 Il 19 dicembre 2026 la CLI ha risolto e installato **64 moduli su 64**. Il [manifesto](../../playground/src/demos/registry-install.json) corrisponde a Base Nova `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`. L’[indice](https://ui.shadcn.com/r/styles/base-nova/registry.json) contiene anche Form senza file. Il playground lo compone con Base UI e aggiunge Data Table, Date Picker e Typography. Nessuna modifica nei controlli, in `cn()` o nei quattro sorgenti dei provider.

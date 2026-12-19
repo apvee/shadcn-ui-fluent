@@ -60,6 +60,7 @@ function collectSlots(file, source) {
       const props = node.attributes.properties;
       const slot = props.find(prop => prop.name?.text === "data-slot")?.initializer?.text;
       if (slot) record(slot, props);
+      if (node.tagName.getText(tree) === "SliderPrimitive.Control") record("slider-control", props);
     }
     if (ts.isCallExpression(node) && node.expression.text === "useRender") {
       const props = node.arguments[0].properties;
@@ -78,7 +79,26 @@ function collectSlots(file, source) {
 // ancestors, or cover controls with different Nova defaults.
 const textFields = ["input", "textarea", "questionnaire-input"];
 const focusFields = [...textFields, "select-trigger", "native-select"];
+const menus = ["dropdown-menu", "context-menu", "menubar"];
+const menuItems = menus.flatMap(menu => [menu + "-item", menu + "-radio-item", menu + "-checkbox-item"]);
 const owners = {
+  "rounded-full": ["carousel-next", "carousel-previous"],
+  "bg-primary": ["button", "badge"],
+  "bg-white": ["slider-thumb"],
+  "border-border": ["button"],
+  "border-transparent": ["tabs-trigger", "button", "switch"],
+  "text-muted-foreground": ["alert-description"],
+  "in-[a,button]:cursor-pointer": ["trace-line"],
+  "cursor-default": [...menuItems.filter(item => item !== "menubar-item"), "dropdown-menu-sub-trigger",
+    "context-menu-sub-trigger", "select-item", "command-item", "combobox-item"],
+  "data-disabled:opacity-50": [...menuItems, "combobox-item", "select-item", "switch", "slider-control"],
+  "data-[disabled=true]:opacity-50": ["command-item"],
+  "data-[variant=destructive]:focus:bg-destructive/10": menus.map(menu => menu + "-item"),
+  "aria-disabled:opacity-50": ["tabs-trigger"],
+  "group-data-horizontal/tabs:after:inset-x-0": ["tabs-trigger"],
+  "group-data-vertical/tabs:after:inset-y-0": ["tabs-trigger"],
+  "hover:bg-muted": ["button", "toggle"],
+
   "p-2": ["sidebar-header", "sidebar-footer", "sidebar-group", "table-cell"],
   "px-2": ["table-head"],
   "h-5": ["badge"],
@@ -98,7 +118,7 @@ const owners = {
   "hover:bg-muted/50": ["table-row"],
   "border-b": ["table-row"],
   "px-2.5": ["input", "alert"],
-  "bg-transparent": [...focusFields, "combobox-chips"],
+  "bg-transparent": [...focusFields, "combobox-chips", "toggle"],
   "transition-colors": ["input", "textarea", "input-group", "select-trigger", "native-select", "combobox-chips"],
   "focus-visible:border-ring": focusFields,
   "focus-visible:ring-3": [...focusFields, "button"],
@@ -108,7 +128,7 @@ const owners = {
   "dark:aria-invalid:border-destructive/50": focusFields,
   "disabled:bg-input/50": textFields,
   "dark:disabled:bg-input/80": textFields,
-  "disabled:opacity-50": [...textFields, "select-trigger", "button"],
+  "disabled:opacity-50": [...textFields, "select-trigger", "button", "toggle", "tabs-trigger"],
 };
 
 // Keep failures actionable even after a deliberate update of the pinned hashes.
@@ -124,28 +144,38 @@ export function checkHooks(replacements = {}) {
 
   const { css } = JSON.parse(read("registry.json")).items[0];
   for (const [layer, rules] of Object.entries(css)) {
-    if (!layer.startsWith("@")) continue;
+    if (!layer.startsWith("@") || layer === "@utility fluent-typography") continue;
     for (const [key, value] of Object.entries(rules)) {
       if (typeof value !== "object") continue;
       const selector = selectors().astSync(key.replaceAll("/**/", ""));
       const slots = new Set();
       const classes = new Set();
       selector.walkAttributes(attr => {
-        if (attr.attribute === "data-slot") slots.add(attr.value);
-        if (attr.attribute === "class") classes.add(attr.value);
+        if (attr.attribute === "data-slot" && attr.operator === "=") slots.add(attr.value);
+        if (attr.attribute === "data-slot" && attr.operator === "^=") {
+          for (const suffix of ["item", "radio-item", "checkbox-item", "sub-trigger"]) slots.add(attr.value + suffix);
+        }
+        if (attr.attribute === "class" && attr.operator === "~=") classes.add(attr.value);
       });
       selector.walkClasses(node => classes.add(node.value));
       if (layer === "@utility border-input") classes.add("border-input");
+      if (layer === "@utility p-2") classes.add("p-2");
       selector.walkTags(tag => {
         if (tag.value === "button" && !slots.has("input-group-addon")) slots.add("button");
         if (tag.value === "tr") slots.add("table-row");
         if (tag.value === "input" && slots.has("input-group") && classes.has("px-2.5")) slots.add("input");
       });
-      if (classes.has("group/button")) slots.add("button");
+      // Carousel arrows render Button and ToggleGroupItem calls toggleVariants.
+      if (classes.has("group/button") || slots.has("carousel-next") && classes.has("border-border")) slots.add("button");
+      if (slots.has("slider") && classes.has("data-disabled:opacity-50")) slots.add("slider-control");
+      if (classes.has("border-input") && slots.has("toggle")) {
+        assert.ok(source("toggle").has("border-input"), "Missing class border-input on toggle");
+        classes.delete("border-input");
+      }
       for (const slot of slots) assert.ok(source(slot), `Missing slot ${slot} in ${key}`);
       for (const name of classes) {
         // Scope markers and optional consumer styles are not stock dependencies.
-        if (["fluent", "dark", "bg-none", "sr-only"].includes(name)) continue;
+        if (name.startsWith("fluent-") || ["fluent", "dark", "bg-none", "sr-only"].includes(name)) continue;
         const targets = owners[name]?.filter(slot => slots.has(slot)) ?? [...slots];
         assert.ok(targets.length, `No stock slot for ${name} in ${key}`);
         for (const slot of targets) {

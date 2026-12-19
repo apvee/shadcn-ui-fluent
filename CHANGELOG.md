@@ -7,9 +7,11 @@
 - [Nova Fluent](README.md#install-into-an-existing-base-nova-app) replaces `theme` and `theme-src-app` with one `registry:theme` item named `fluent`. It writes scoped CSS into the configured Tailwind 4 entry. Keep Base Nova's semantic aliases and dark variant.
 - [Migrate manually](README.md#migrating-from-pre-v1). Back up local edits, recover overwritten aliases and remove only identified legacy imports and sheets. The CLI leaves obsolete files in place. [Rollback](README.md#rollback) restores the whole checkpoint.
 - The item installs four TypeScript sources under the components alias and three license files at the app root under `styles/shadcn-ui-fluent/`. The provider workspace is private. Replace archive imports with the installed sources.
-- A complete Microsoft Fluent UI v9 theme supplies runtime values. Remove v0.9.0's `data-skin`, `PortalBoundary` and generated `--fluent-*` aliases. Use standard Tailwind classes for app-specific appearances, typography and density. Preview modifiers and automatic directional spacing mappings are retired.
+- A complete Microsoft Fluent UI v9 theme supplies runtime values. Remove v0.9.0's `data-skin`, `PortalBoundary` and generated `--fluent-*` aliases. Automatic directional spacing mappings are retired.
 
 ### Behavior and verification
+
+- Actions respond to pointer and keyboard states. [Fluent classes](README.md#fluent-classes) select alert intents, card and field appearances, table density, inverted notifications and typography. Dialog, Drawer and Sheet share a backdrop.
 
 - [Document](README.md#wrap-the-app-in-fluentprovider) owns the page and body portals. [Section](README.md#independent-sections-and-popups) mounts client-side content and a dedicated Base UI portal. Both synchronize direction, infer mode and apply shared radius overrides.
 - The [Playground](playground/README.md) builds with the locally installed CSS. Its 64 stock UI files remain unchanged. The additional pages cover Form, Data Table, Date Picker and Typography.

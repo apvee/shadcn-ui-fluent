@@ -258,7 +258,7 @@ test("typography samples follow the provider and offer a manual copy fallback", 
     const css = getComputedStyle(el);
     return [css.fontSize, css.lineHeight, css.fontWeight, el.clientHeight <= parseFloat(css.lineHeight) * 3];
   });
-  assert.deepEqual(await metrics(), ["28px", "36px", "600", true]);
+  assert.deepEqual(await metrics(), ["24px", "32px", "600", true]);
   await choosePalette(page, "teams", false);
   assert.equal(await title.evaluate(el => getComputedStyle(el).getPropertyValue("--colorBrandBackground").trim()), "#5b5fc7");
   await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
@@ -746,7 +746,7 @@ test("indeterminate Progress matches a standalone control in both skins", async 
       assert.deepEqual(catalog, standalone, skin + " " + reducedMotion);
       if (skin === "Fluent Design") {
         assert.equal(catalog[1], true, "Indeterminate progress must have a visible indicator");
-        assert.equal(catalog[0] === "none", reducedMotion === "reduce");
+        assert.equal(catalog[0], reducedMotion === "reduce" ? "fluent-progress-pulse" : "fluent-progress-slide");
       }
     }
   }
@@ -1422,7 +1422,7 @@ test("Data Table exposes selection and action column names in both reading direc
   ]);
 });
 
-test("Fluent table headers keep their height across body densities and grow with content", async t => {
+test("Fluent table headers follow body densities and grow with content", async t => {
   const page = await open(t, "");
   const table = await example(page, "data-table", "table:has(th[aria-sort] > [data-slot=button])");
   for (const size of ["medium", "small", "extra-small"]) {
@@ -1442,9 +1442,10 @@ test("Fluent table headers keep their height across body densities and grow with
       };
     });
     // Collapsed row borders contribute up to one pixel.
-    for (const height of [metrics.withCheckbox, metrics.plain]) assert.ok(height >= 32 && height <= 33, size);
-    assert.equal(metrics.button, 32, size);
-    assert.equal(metrics.lineHeight, "20px", size);
+    const expected = size === "medium" ? 32 : size === "small" ? 28 : 24;
+    for (const height of [metrics.withCheckbox, metrics.plain]) assert.ok(height >= expected && height <= expected + 1, size);
+    assert.equal(metrics.button, expected, size);
+    assert.equal(metrics.lineHeight, size === "extra-small" ? "16px" : "20px", size);
   }
   const grown = await table.evaluate(el => {
     const sort = el.querySelector("th[aria-sort] > [data-slot=button]")!;
@@ -1491,7 +1492,7 @@ test("Fluent sizes action icons by role and preserves consumer sizing", async t 
       }
       return result;
     }, component);
-    assert.deepEqual(sizes, component === "button" ? ["16px", "24px", "18px", "16px"] : ["16px", "24px", "18px"]);
+    assert.deepEqual(sizes, component === "button" ? ["16px", "24px", "18px", "16px"] : ["20px", "24px", "18px"]);
   }
 });
 
@@ -1831,9 +1832,11 @@ test("forced colors preserve mixed checkboxes in fields and sortable tables", as
   }
 });
 
-test("forced colors keep radio dots and switch thumbs visible", async t => {
+test("forced colors keep selection marks, slider rails and scroll thumbs visible", async t => {
   const page = await open(t, "");
   for (const [component, selector, color] of [
+    ["scroll-area", "[data-slot=scroll-area-thumb]", "text"],
+    ["slider", "[data-slot=slider-track]", "disabled"],
     ["radio-group", "[data-slot=radio-group-item][data-checked]:not([data-disabled]) [data-slot=radio-group-indicator] > span", "highlight"],
     ["questionnaire", "[data-slot=questionnaire-choice][data-checked]:not([data-disabled]) [data-slot=questionnaire-choice-indicator-dot]:visible", "highlight"],
     ["switch", "[data-slot=switch][data-checked]:not([data-disabled]) > [data-slot=switch-thumb]", "surface"],
@@ -1940,7 +1943,7 @@ test("Composed actions and structural text keep Nova utility sizing under Fluent
   }
 });
 
-test("Office orange keeps selection ink and updates primary button hover and press", async t => {
+test("Office orange keeps selection ink and updates button and slider hover and press", async t => {
   const page = await open(t, "");
   for (const [component, selector, ink, token] of [
     ["button", "[data-slot=button].bg-primary", "", "--colorBrandBackground"],
@@ -1973,7 +1976,7 @@ test("Office orange keeps selection ink and updates primary button hover and pre
           const expected = getComputedStyle(probe).color;
           probe.remove();
           return [css.backgroundColor, expected];
-        }, component === "button" ? token + state : token);
+        }, component === "button" || component === "progress" ? token + state : token);
         assert.equal(actual, expected, component + " " + state + " dark=" + dark);
       }
       await page.mouse.move(1, 1);
@@ -2268,29 +2271,57 @@ test("Table body density and card styling stay local in both directions", async 
     });
     for (const card of [true, false]) {
       await block.getByRole("switch", { name: "Card" }).click();
-      for (const [name, padding, minimum] of [["Small", 4, 34], ["Extra small", 0, 24], ["Medium", 8, 45]] as const) {
+      for (const [name, radius, minimum, head] of [["Small", 8, 35, 28], ["Extra small", 4, 24, 24], ["Medium", 12, 45, 32]] as const) {
         await block.getByRole("tab", { name, exact: true }).click();
         const metrics = await table.evaluate(el => {
-          const style = getComputedStyle(el);
+          const container = getComputedStyle(el.parentElement!);
           const nested = el.querySelector("table")!;
           const cell = getComputedStyle(el.querySelector("tbody tr:first-child > td")!);
           return {
-            border: style.borderTopWidth, hasFill: style.backgroundColor !== "rgba(0, 0, 0, 0)",
+            radius: container.borderRadius, hasFill: container.backgroundColor !== "rgba(0, 0, 0, 0)",
+            header: el.querySelector("thead tr")!.getBoundingClientRect().height,
             padding: cell.paddingBlock, height: parseFloat(cell.height),
             nestedHeight: getComputedStyle(nested.querySelector("td")!).height,
-            nestedBorder: getComputedStyle(nested).borderTopWidth,
+            nestedRadius: getComputedStyle(nested.parentElement!).borderRadius,
           };
         });
-        const { height, ...appearance } = metrics;
+        const { header, height, ...appearance } = metrics;
+        assert.ok(header >= head && header <= head + 1, id + " " + name + " header " + header);
         assert.ok(height >= minimum && height <= minimum + 1, id + " " + name + " " + height);
         assert.deepEqual(appearance, {
-          border: card ? "1px" : "0px", hasFill: card, padding: padding + "px",
-          nestedHeight: "45px", nestedBorder: "0px",
+          radius: card ? radius + "px" : "0px", hasFill: card, padding: "0px",
+          nestedHeight: "45px", nestedRadius: "0px",
         }, id + " " + name);
       }
     }
     assert.doesNotMatch(await table.getAttribute("class") ?? "", /fluent-table/);
   }
+});
+
+test("Outline Card links and native selection labels give visible feedback", async t => {
+  const page = await open(t, "?component=card");
+  const cards = page.locator('[data-slot="card"].fluent-card-outline');
+  const link = page.getByRole("link", { name: "Go to the Outline example" }).locator('[data-slot="card"]');
+  const selectable = cards.filter({ has: page.locator("input:enabled") });
+  const disabled = cards.filter({ has: page.locator("input:disabled") });
+  const stroke = (card: typeof cards) => card.evaluate(el => getComputedStyle(el, "::after").borderColor);
+  const rest = await stroke(link);
+  await link.hover();
+  const hover = await stroke(link);
+  assert.notEqual(hover, rest);
+  await page.mouse.down();
+  assert.notEqual(await stroke(link), hover);
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await selectable.click();
+  assert.equal(await selectable.getByRole("checkbox").isChecked(), true);
+  const selected = await stroke(selectable);
+  assert.notEqual(selected, rest);
+  assert.notEqual(selected, hover);
+  const inactive = await stroke(disabled);
+  await disabled.hover();
+  assert.equal(await stroke(disabled), inactive);
+  assert.equal(await stroke(selectable), selected);
 });
 
 test("nested Alert intents retain their own colors and readable text", async t => {
@@ -2380,7 +2411,7 @@ test("field classes reach the painted frame", async t => {
     const dark = await color();
     await field.evaluate(el => el.setAttribute("data-appearance", "underline"));
     assert.equal(await color(), dark);
-    await frame.evaluate(el => el.classList.remove("bg-muted", "[&>select]:bg-muted"));
+    await frame.evaluate(el => el.classList.remove("fluent-field-filled-darker"));
     assert.notEqual(await color(), dark);
     await field.focus();
     assert.ok(await field.evaluate(el => el === document.activeElement));
@@ -2559,5 +2590,79 @@ test("translated actions leave the actual Alert message readable at mobile width
       });
     }, width);
     assert.deepEqual(collisions, [], `Message intersects action at ${width}px`);
+  }
+});
+
+test("Drawer and Sheet use the same provider overlay as Dialog", async t => {
+  const page = await open(t, "");
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    const colors = await page.locator(".playground").evaluate(root => {
+      const probe = root.appendChild(document.createElement("div"));
+      probe.className = "bg-black/10 supports-backdrop-filter:backdrop-blur-xs";
+      const result = ["dialog", "drawer", "sheet"].map(name => {
+        probe.dataset.slot = name + "-overlay";
+        return [getComputedStyle(probe).backgroundColor, getComputedStyle(probe).backdropFilter];
+      });
+      probe.remove();
+      return result;
+    });
+    assert.deepEqual(colors, Array(3).fill([dark ? teamsDarkTheme.colorBackgroundOverlay : webLightTheme.colorBackgroundOverlay, "none"]));
+  }
+});
+
+test("active sidebar indicators sit beyond the logical leading edge", async t => {
+  const page = await open(t, "?component=button");
+  const link = page.locator('[data-slot=sidebar-menu-button][aria-current=page]').first();
+  for (const dir of ["ltr", "rtl"]) {
+    assert.deepEqual(await link.evaluate((node, dir) => {
+      node.setAttribute("dir", dir);
+      const mark = getComputedStyle(node, "::before");
+      return [mark.insetInlineStart, mark.width, getComputedStyle(node).overflow];
+    }, dir), ["-6px", "4px", "visible"]);
+  }
+});
+
+test("invalid underline groups keep their rounded error frame even during focus", async t => {
+  const page = await open(t, "?component=input-group");
+  const group = page.locator('section[aria-label="Underline"] [data-slot=input-group]').filter({ has: page.locator("[aria-invalid=true]") }).first();
+  await page.addStyleTag({ content: "* { transition:none !important }" });
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    for (const focus of [false, true]) {
+      if (focus) await group.locator("input").focus();
+      const state = await group.evaluate(el => {
+        const css = getComputedStyle(el);
+        const probe = el.appendChild(document.createElement("i"));
+        probe.style.color = "var(--colorPaletteRedBorder2)";
+        const expected = getComputedStyle(probe).color;
+        probe.remove();
+        return [parseFloat(css.borderRadius) > 0, css.borderTopWidth, css.borderColor === expected];
+      });
+      assert.deepEqual(state, [true, "1px", true]);
+    }
+  }
+});
+
+test("Toast and Sonner invert the entire notification using the live theme", async t => {
+  for (const component of ["toast", "sonner"]) {
+    const page = await open(t, "?component=" + component);
+    for (const dark of [false, true]) {
+      await choosePalette(page, "web", dark);
+      await page.getByRole("button", { name: component === "toast" ? "Show toast" : "Show inverted", exact: true }).last().click();
+      const notification = page.locator(component === "toast" ? "[data-slot=toast].fluent-toast-inverted" : "[data-sonner-toast].fluent-toast-inverted").last();
+      await notification.waitFor();
+      const colors = await notification.evaluate(el => {
+        const probe = el.appendChild(document.createElement("i"));
+        probe.style.color = "var(--colorNeutralForegroundInverted)";
+        probe.style.background = "var(--colorNeutralBackgroundInverted)";
+        const result = [getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor,
+          ...[el, el.querySelector("[data-description], [data-slot=toast-description]")!].map(node => getComputedStyle(node).color === getComputedStyle(probe).color)];
+        probe.remove();
+        return result;
+      });
+      assert.deepEqual(colors, [true, true, true], component);
+      await page.reload();
+    }
   }
 });

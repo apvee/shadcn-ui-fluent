@@ -246,6 +246,36 @@ The React 19 install comparison found the same 64 UI files as plain Nova in both
 
 A ReUI Command block reused a customized Button and the local Dialog in both provider scopes. Third-party blocks can add dependencies, explicit styles or their own portal destinations. Review the diff, decline overwrites of local UI and verify keyboard behavior and popup colors. Configure independent portals in the intended scope.
 
+## Fluent classes
+
+The registry supplies these classes inside the Fluent provider. Keep complete class names in scanned files. Built-in buttons, menu items, options and toggles use the control's native, ARIA and Base UI states automatically. Use real buttons, links and labelled inputs so the same actions work with a keyboard.
+
+| Target | Classes and behavior |
+|---|---|
+| [Alert](playground/src/demos/AlertIntents.tsx) | `fluent-intent-info` (neutral default), `fluent-intent-success`, `fluent-intent-warning`, `fluent-intent-error`. The destructive variant defaults to error. Include an icon and a descriptive title. |
+| [Card](playground/src/demos/CardAppearances.tsx) | Default filled, `fluent-card-filled-alternative`, `fluent-card-outline`, `fluent-card-subtle`. Wrap a navigable card in a link. For selection, mark a labelled native checkbox with `data-card-selection` in the header or directly in the card. Its checked and disabled states drive the surface. |
+| [Table](playground/src/demos/TableDensity.tsx) | Apply `fluent-table-card` to Table for a rounded scrolling surface. Combine with `fluent-table-small` or `fluent-table-extra-small` to resize rows, headers and corners. Put `aria-sort` on sortable column headers. |
+| [Fields](playground/src/demos/FieldAppearances.tsx) | Default outline, `fluent-field-underline`, `fluent-field-filled-lighter`, `fluent-field-filled-darker`. Apply to the visible frame, e.g. InputGroup or SelectTrigger. Keep `aria-invalid` on the actual input. |
+| [Toast](playground/src/demos/local/extras/toast.tsx) and [Sonner](playground/src/demos/local/extras/sonner.tsx) | Apply `fluent-toast-inverted` to Toast or call `toast("Saved", { className: "fluent-toast-inverted" })` for one Sonner notification. Toast also supports `fluent-toast-fade`. |
+| Custom actions | `fluent-interactive`, `fluent-interactive-subtle`, `fluent-link`, `fluent-focus`, `fluent-focus-inset`. Use `border` with `fluent-border-subtle` or `fluent-border-interactive`. |
+| Custom colors | `fluent-surface-inverted`, `fluent-surface-brand-subtle`, `fluent-status-success`, `fluent-status-warning`, `fluent-status-error`. For text only use `fluent-foreground-brand`, `fluent-foreground-success`, `fluent-foreground-warning`, `fluent-foreground-error` or `fluent-foreground-invalid`. |
+
+### Typography
+
+Wrap the content in `<article className="fluent-typography">` to use [Fluent document styles](playground/src/demos/local/documented/typography-demo.tsx). This keeps the surrounding app's headings and table controls independent.
+
+| Content | Fluent UI style |
+|---|---|
+| H1, H2, H3 | Title 1, Title 2, Title 3 |
+| H4, H5, H6 | Subtitle 1, Subtitle 2, Body 1 Strong |
+| Paragraphs, block quotes, lists, tables and data cells | Body 1 |
+| Strong text, definition terms, table headers | Body 1 Strong |
+| Small text, figure and table captions | Caption 1 |
+| Code, preformatted text, keyboard input | Body 1 with the provider's monospace family |
+| Lead paragraph (`p.text-xl`), large text (`div.text-lg.font-semibold`) | Body 2, Subtitle 2 |
+
+For individual elements use any of the 17 roles from `typographyStyles`. Write the role in lowercase, adding a hyphen before each digit and capital letter, e.g. `fluent-type-title-1`, `fluent-type-body-1-strong`, `fluent-type-large-title` or `fluent-type-display`.
+
 ## Migrating from pre-v1
 
 **Migration is manual.** Installing `fluent` leaves old files and aliases behind. These steps cover `theme` and `theme-src-app` from `14eb354`. Use the exact revision originally installed if it differs.
@@ -253,10 +283,10 @@ A ReUI Command block reused a customized Button and the local Dialog in both pro
 1. Save a complete checkpoint with local edits and the lockfile. Also recover your app stylesheet **from before the old install**. The previous item could overwrite custom aliases such as `--color-primary`. If the original is missing, establish the intended values before removing declarations.
 2. In the source checkout, inspect `git show 14eb354:registry.json` for your item. Compare the ten CSS files under `styles/shadcn-ui-fluent/` with `git show 14eb354:theme/css/NAME`, replacing `NAME` with each filename. Move local changes into app CSS. Stop on unknown differences. Remove only confirmed obsolete sheets. Preserve notices and provider edits.
 3. Remove the old import of `../styles/shadcn-ui-fluent/tailwind.css` for `theme` or `../../styles/shadcn-ui-fluent/tailwind.css` for `theme-src-app`. Check both quote styles. Compare the affected `@theme inline` block with the old `cssVars.theme` by name and value. Restore overwritten aliases and remove only verified additions. Preserve later blocks, local edits and unrelated `--nova-*` variables. Check for duplicate `dark` variants across imports.
-4. [Preview and install](#upgrade-or-reinstall-a-registry-item) the new item. Merge local provider edits under your components alias and update imports. If you used the archive, replace package imports and remove its CSS import and dependency once unused. Replace preview-specific modifiers and typography utilities with app-owned Tailwind classes.
+4. [Preview and install](#upgrade-or-reinstall-a-registry-item) the new item. Merge local provider edits under your components alias and update imports. If you used the archive, replace package imports and remove its CSS import and dependency once unused. Review existing modifiers against the [Fluent classes](#fluent-classes).
 5. Compare against a clean install with the same Nova configuration and customizations. Check UI files, providers, licenses, CSS, dependencies and lockfile. Rebuild any [embedded stylesheet](docs/embedded.md). Verify keyboard focus and popups in both themes.
 
-For v0.9.0, replace `data-skin="fluent"` and the copied `PortalBoundary` with the appropriate provider. Move styling attributes such as `data-intent` and `data-appearance` to app-owned classes. Preserve Nova's own slots, variants and state. Replace generated aliases such as `var(--fluent-colorBrandBackground)` with `var(--colorBrandBackground)`. The [migration tests](scripts/fluent-upgrade.test.mjs) cover the two later registry items.
+For v0.9.0, replace `data-skin="fluent"` and the copied `PortalBoundary` with the appropriate provider. Replace styling attributes such as `data-intent="success"` with `className="fluent-intent-success"` and map `data-appearance` to the corresponding component class. Preserve Nova's own slots, variants and state. Replace generated aliases such as `var(--fluent-colorBrandBackground)` with `var(--colorBrandBackground)`. The [migration tests](scripts/fluent-upgrade.test.mjs) cover the two later registry items.
 
 ### Rollback
 

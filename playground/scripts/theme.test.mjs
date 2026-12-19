@@ -120,7 +120,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
   async function renderSlots(name, slot, props, exportName = "default") {
     const demo = await server.ssrLoadModule(`/src/demos/${name}.tsx`);
     const html = renderToStaticMarkup(createElement(demo[exportName], props));
-    assert.doesNotMatch(html, /class="[^"]*\bfluent-/, name);
+    assert.doesNotMatch(html, /data-(?:intent|appearance)=/, name);
     return (html.match(/<[^>]+>/g) ?? []).filter(tag => tag.includes(`data-slot="${slot}"`));
   }
 
@@ -130,17 +130,17 @@ test("the introduction and variant demos render the Base Nova controls", async (
 
   const { tableClassName, paymentClassName } = await server.ssrLoadModule("/src/demos/TableDensity.tsx");
   assert.equal(tableClassName("medium", false), "");
-  assert.match(tableClassName("small", false), /:h-\[34px\]/);
-  assert.match(tableClassName("extra-small", true), /:h-6/);
-  assert.match(tableClassName("medium", true), /bg-card/);
+  assert.equal(tableClassName("small", false), "fluent-table-small");
+  assert.equal(tableClassName("extra-small", true), "fluent-table-card fluent-table-extra-small");
+  assert.equal(tableClassName("medium", true), "fluent-table-card");
   for (const status of ["pending", "processing"]) assert.equal(paymentClassName(status), "capitalize");
-  assert.match(paymentClassName("success"), /bg-emerald-/);
-  assert.match(paymentClassName("failed"), /bg-red-/);
+  assert.match(paymentClassName("success"), /fluent-status-success/);
+  assert.match(paymentClassName("failed"), /fluent-status-error/);
 
   const alerts = await renderSlots("AlertIntents", "alert");
   assert.equal(alerts.length, 4);
   assert.equal(alerts.filter(tag => tag.includes('role="status"')).length, 1);
-  for (const treatment of ["bg-emerald-", "bg-amber-", "text-destructive"]) {
+  for (const treatment of ["fluent-intent-info", "fluent-intent-success", "fluent-intent-warning", "fluent-intent-error", "text-destructive"]) {
     assert.equal(alerts.filter(tag => tag.includes(treatment)).length, 1, treatment);
   }
 
@@ -193,10 +193,13 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
   const cards = await renderSlots("CardAppearances", "card");
   assert.equal(cards.length, 16);
-  for (const treatment of ["bg-muted", "border-border", "bg-transparent"]) {
+  for (const treatment of ["fluent-card-filled-alternative", "fluent-card-outline", "fluent-card-subtle"]) {
     assert.equal(cards.filter(tag => tag.includes(treatment)).length, 4, treatment);
   }
-  assert.equal(cards.filter(tag => tag.includes("has-checked:")).length, 8);
+  const cardDemo = await server.ssrLoadModule("/src/demos/CardAppearances.tsx");
+  const selections = renderToStaticMarkup(createElement(cardDemo.default)).match(/<input [^>]*data-card-selection[^>]*>/g);
+  assert.equal(selections.length, 8);
+  assert.equal(selections.filter(tag => tag.includes("disabled")).length, 4);
 
   for (const [kind, slot] of Object.entries({
     input: "input", textarea: "textarea", select: "select-trigger", "native-select": "native-select-wrapper",
@@ -207,10 +210,9 @@ test("the introduction and variant demos render the Base Nova controls", async (
     const states = text ? 4 : 3;
     const appearances = kind.endsWith("textarea") ? 3 : 4;
     assert.equal(tags.length, appearances * states, kind);
-    const prefix = kind === "native-select" ? "[&amp;&gt;select]:" : "";
-    for (const treatment of ["rounded-none", "bg-background", "bg-muted"]) {
-      const count = tags.filter(tag => tag.includes(prefix + treatment)).length;
-      assert.equal(count, treatment === "rounded-none" && kind.endsWith("textarea") ? 0 : states, kind);
+    for (const treatment of ["fluent-field-underline", "fluent-field-filled-lighter", "fluent-field-filled-darker"]) {
+      const count = tags.filter(tag => tag.includes(treatment)).length;
+      assert.equal(count, treatment === "fluent-field-underline" && kind.endsWith("textarea") ? 0 : states, kind);
     }
     if (text) assert.equal(tags.filter(tag => /readonly/i.test(tag)).length, appearances);
     if (kind === "combobox" || kind === "native-select") {

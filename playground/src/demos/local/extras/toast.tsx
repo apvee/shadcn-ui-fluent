@@ -42,13 +42,13 @@ function InvertedToasts() {
   const { toasts } = useToastManager()
 
   return toasts.map((toast) => (
-    <Toast key={toast.id} toast={toast} className="bg-foreground text-background">
+    <Toast key={toast.id} toast={toast} className="fluent-toast-inverted">
       <ToastContent>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <ToastTitle />
-          <ToastDescription className="text-inherit" />
+          <ToastDescription />
         </div>
-        <ToastClose className="text-inherit hover:bg-background/15 hover:text-inherit" />
+        <ToastClose />
       </ToastContent>
     </Toast>
   ))

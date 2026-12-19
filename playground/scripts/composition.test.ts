@@ -404,7 +404,7 @@ test("v0.9 headers, sort buttons and cells yield to responsive classes", async (
     const height = width < 768 ? 32 : 48;
     // Collapsed row borders can add a pixel.
     assert.ok(sizes[0] >= height && sizes[0] <= height + 1, JSON.stringify(sizes));
-    assert.deepEqual(sizes.slice(1), width < 768 ? [32, "8px", "8px", 45] : [44, "12px", "12px", 45]);
+    assert.deepEqual(sizes.slice(1), width < 768 ? [32, "0px", "0px", 45] : [44, "12px", "12px", 45]);
   }
 });
 
@@ -446,17 +446,21 @@ test("stock inline add-ons mirror within nested directions and yield to explicit
   }
 });
 
-test("the theme preserves Nova and consumer cursor choices for enabled and inactive controls", async t => {
+test("Fluent gives enabled actions a pointer and respects inactive states and consumer cursor choices", async t => {
   const panel = await browser.newPage();
   t.after(() => panel.close());
   await panel.setContent(controls);
   await panel.addStyleTag({ content: css });
-  const cursors = (scope: string) => panel.evaluate(scope => {
+  const cursors = (selector: string) => panel.locator(selector).evaluateAll(nodes => nodes.map(el => getComputedStyle(el).cursor));
+  const inactive = (scope: string) => panel.evaluate(scope => {
     const root = document.querySelector("body > div")!;
     root.className = scope;
-    return Array.from(root.querySelectorAll("*"), el => getComputedStyle(el).cursor);
+    return Array.from(root.querySelectorAll("#inactive :not(a), #other :is(input[role], textarea, [data-slot=context-menu-trigger])"), el => getComputedStyle(el).cursor);
   }, scope);
-  assert.deepEqual(await cursors("fluent"), await cursors(""));
+  assert.ok((await cursors("#actions > :not(.cursor-text), #actions label input, #actions [data-slot=slider-thumb], #date")).every(cursor => cursor === "pointer"));
+  assert.deepEqual(await cursors("#inactive a"), ["default"]);
+  assert.deepEqual(await cursors(".cursor-text, #other label"), ["text", "wait", "text", "text"]);
+  assert.deepEqual(await inactive("fluent"), await inactive(""));
   assert.deepEqual(await panel.locator("#other button").evaluateAll(buttons =>
     buttons.map(button => getComputedStyle(button).cursor)), ["wait", "ew-resize", "grab", "default"]);
 });

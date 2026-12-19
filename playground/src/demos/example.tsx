@@ -62,6 +62,7 @@ function Example({
           data-slot="example-content"
           className={cn(
             "flex min-w-0 flex-1 flex-col items-start gap-6 rounded-xl bg-card p-12 text-foreground style-lyra:rounded-none style-sera:rounded-none *:[div:not([class*='w-'])]:w-full",
+            source?.startsWith("documented/typography-") && "fluent-typography",
             className
           )}
         >

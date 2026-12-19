@@ -5,15 +5,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export function tableClassName(size: string, card: boolean): string {
   const density = size === "small"
-    ? "[&>tbody>tr>td]:h-[34px] [&>tbody>tr>td]:py-1"
-    : size === "extra-small" ? "[&>tbody>tr>td]:h-6 [&>tbody>tr>td]:py-0" : ""
-  return [card && "border bg-card", density].filter(Boolean).join(" ")
+    ? "fluent-table-small"
+    : size === "extra-small" ? "fluent-table-extra-small" : ""
+  return [card && "fluent-table-card", density].filter(Boolean).join(" ")
 }
 
 export function paymentClassName(status: string) {
   const treatment = status === "success"
-    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-    : status === "failed" ? "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200" : ""
+    ? "fluent-status-success"
+    : status === "failed" ? "fluent-status-error" : ""
   return treatment ? `inline-block rounded-sm capitalize px-1 ${treatment}` : "capitalize"
 }
 

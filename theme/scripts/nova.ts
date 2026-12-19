@@ -1,3 +1,7 @@
+import { controlComponents, controlUtilities, controlForced, controlMotion, controlAnimations } from "./controls.ts";
+import { appearanceUtilities, sonner, customUtilities } from "./appearances.ts";
+import { actionComponents, actionUtilities, actionForcedColors } from "./actions.ts";
+import { surfaceComponents, surfaceUtilities } from "./surfaces.ts";
 import { tokens } from "@fluentui/react-theme";
 import { semanticTokens, tailwindTokens } from "./tailwind.ts";
 
@@ -24,10 +28,8 @@ function slots(names: string, scope = ".fluent") {
 const fields = "input textarea input-group select-trigger native-select combobox-chips questionnaire-input input-otp-slot";
 const field = slots(fields);
 const frame = `:where(${field})`;
-const menu = slots("dropdown-menu-item context-menu-item command-item select-item combobox-item");
 const buttonClass = String.raw`.group\/button`;
 const button = `:where(.fluent) ${buttonClass}`;
-const tabs = '.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"]';
 const calendar = '.fluent [data-slot="calendar"]';
 const today = `${calendar} [data-today="true"]:not([data-outside]) > button:enabled`;
 
@@ -42,7 +44,6 @@ const alert = '.fluent [data-slot="alert"].grid:has(> [data-slot="alert-action"]
 const mixed = '.fluent [data-slot="checkbox"][aria-checked="mixed"] > [data-slot="checkbox-indicator"]';
 const selectionCell = slots("table-head table-cell") + ':has(> [data-slot="checkbox"]:only-child)';
 const thumb = '.fluent [data-slot="switch-thumb"]';
-const indicator = '.fluent [data-slot="progress-indicator"]';
 
 // Nova reduces the physical inset on the add-on side. Mirror only that
 // inset, leaving the opposite edge available for the consumer.
@@ -50,10 +51,16 @@ const start = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inli
 const end = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input[class~="px-2.5"]';
 
 export const css = {
+  ...controlAnimations,
+  ...customUtilities,
   // Anchor the default to the layout, not the spacing candidate. Otherwise
   // md:gap-2 and md:p-4 would repeat the Fluent adjustment at that breakpoint.
   "@utility flex": {
     '&:where(.fluent [data-slot="field"].flex.gap-2)': { "row-gap": "var(--spacingVerticalXXS)" },
+  },
+  "@utility p-2": {
+    "--tw-sort": "padding-inline",
+    '&:where(.fluent [data-slot="table-cell"])': { "padding-block": "0" },
   },
   "@utility px-*": {
     "--tw-sort": "padding-block",
@@ -84,7 +91,8 @@ export const css = {
     },
     [`:where(${captions}).leading-normal`]: { "line-height": "var(--text-xs--line-height)" },
     [`:where(${selectionCell.replace(".fluent", "&.fluent")}):is(.px-2, .p-2)`]: { "padding-inline": "0" },
-    ':where(&.fluent [data-slot="table-head"]).h-10': { height: "32px" },
+    ':where(&.fluent [data-slot="table-head"]).h-10': { height: "var(--nova-table-header-height, 32px)" },
+    ':where(&.fluent [data-slot="table-head"][aria-sort] > [data-slot="button"]).h-8': { height: "var(--nova-table-header-height, 32px)" },
     ':where(&.fluent [data-slot="table-head"]).font-medium': { "font-weight": "var(--fontWeightRegular)" },
     ':where(&.fluent [data-slot="table-head"]).text-left': { "text-align": "start" },
     ':where(&.fluent [data-slot="badge"]).font-medium': { "font-weight": "var(--font-weight-semibold)" },
@@ -118,6 +126,7 @@ export const css = {
     [`&${frame}`]: { "border-block-end-color": "var(--nova-field-stroke-bottom)" },
   },
   ":is(.fluent, .fluent .fui-FluentProvider, .fluent [data-token-boundary])": variables,
+  ...sonner,
   "@layer components": {
     [start]: { "padding-inline": "--spacing(1.5) --spacing(2.5)" },
     [end]: { "padding-inline": "--spacing(2.5) --spacing(1.5)" },
@@ -164,6 +173,7 @@ export const css = {
     },
     [`${field}:is([aria-invalid="true"], :has(> [aria-invalid="true"]))`]: {
       color: "var(--foreground)",
+      "--nova-field-stroke": "var(--colorPaletteRedBorder2)",
       "--nova-field-ring": "var(--colorPaletteRedBorder2)",
       "--destructive": "var(--colorPaletteRedBorder2)",
       "--nova-field-stroke-bottom": "var(--colorPaletteRedBorder2)",
@@ -188,7 +198,7 @@ export const css = {
     },
     [activePage]: { position: "relative", "--sidebar-accent": "var(--colorNeutralBackground2Selected)" },
     [`${activePage}::before`]: {
-      content: '""', position: "absolute", "inset-inline-start": "0", "inset-block": "0", "margin-block": "auto",
+      content: '""', position: "absolute", "inset-inline-start": "-6px", "inset-block": "0", "margin-block": "auto",
       width: "4px", height: "20px", "border-radius": "4px", "background-color": "var(--ring)", "pointer-events": "none",
     },
     [`${button}.bg-secondary`]: { "--secondary": "var(--background)" },
@@ -212,53 +222,14 @@ export const css = {
     '.fluent [data-slot="dialog-header"]:has(~ [data-slot="dialog-close"].absolute):not(.sr-only) > [data-slot="dialog-title"]': { "margin-inline-end": "2.25rem" },
     '.fluent [data-slot="sheet-header"]:has(~ [data-slot="sheet-close"].absolute):not(.sr-only) > [data-slot="sheet-title"]': { "margin-inline-end": "2.5rem" },
     [`${actions} > :is(button, [data-slot="badge"])`]: { "max-width": "100%", "overflow-wrap": "anywhere" },
-    '.fluent [data-slot="switch"]::before': { content: '""', transition: "flex-grow var(--duration-normal) var(--ease-out)" },
-    '.fluent [data-slot="switch"][data-checked]::before': { "flex-grow": "1" },
-    '.fluent [data-slot="scroll-area-thumb"]': { "--border": "var(--input)" },
-    '.fluent [data-slot="slider-range"]': { "--primary": "var(--colorCompoundBrandBackground)" },
     '.fluent [data-slot="trace-title"].truncate:has(> .sr-only)': { position: "relative" },
-    [indicator]: { "--primary": "var(--colorCompoundBrandBackground)" },
-    [`${indicator}[data-indeterminate]`]: { width: "33%", animation: "var(--animate-pulse, pulse 2s infinite)" },
     [mixed]: { width: "8px", height: "8px", "background-color": "currentColor" },
     [`${mixed} > svg`]: { display: "none" },
-    '.fluent [data-slot="alert"]': {
-      "--card": "var(--muted)",
-      "--card-foreground": "var(--foreground)",
-      "padding-inline-start": "var(--spacingHorizontalM)",
-    },
-    '.fluent [data-slot="alert"].text-destructive': {
-      "--card": "var(--colorStatusDangerBackground1)",
-      "--destructive": "var(--foreground)",
-      "border-color": "var(--colorStatusDangerBorder1)",
-    },
-    '.fluent [data-slot="table"]': {
-      "--nova-table-height": "44px",
-      "--nova-table-stroke": "var(--stroke-thin)",
-      color: "var(--foreground)",
-      "font-size": "var(--text-sm)",
-      "line-height": "var(--text-sm--line-height)",
-    },
     [selectionCell]: { width: "--spacing(11)" },
     [`${selectionCell} > [data-slot="checkbox"]`]: { "margin-inline": "auto" },
-    '.fluent [data-slot="table-cell"]': { height: "calc(var(--nova-table-height) + var(--nova-table-stroke))" },
-    '.fluent [data-slot="table-header"] > [data-slot="table-row"]': { "--muted": "transparent" },
-    '.fluent [data-slot="table-row"]': { "border-color": "var(--colorNeutralStroke2)" },
-    '.fluent [data-slot="table-row"][data-state="selected"]': {
-      "--muted": "var(--colorBrandBackground2)",
-      "border-color": "var(--colorTransparentStrokeInteractive)",
-    },
-    [`${tabs}::after`]: { "--foreground": "var(--ring)" },
-    [`${tabs}:hover::after`]: { "--foreground": "var(--colorCompoundBrandStrokeHover)" },
-    [`${tabs}:active::after`]: { "--foreground": "var(--colorCompoundBrandStrokePressed)" },
-    '.fluent [data-slot="menubar-trigger"]:focus-visible': {
-      "background-color": "var(--muted)", "@apply ring-2 ring-ring": {},
-    },
-    [menu]: {
-      "--accent": "var(--colorNeutralBackground1Hover)",
-      "--accent-foreground": "var(--colorNeutralForeground2Hover)",
-    },
-    [`${menu}[data-variant="destructive"]`]: { "--destructive": "var(--colorStatusDangerForeground2)" },
-    [`${menu}[data-highlighted]`]: { "background-color": "var(--accent)" },
+    ...controlComponents,
+    ...surfaceComponents,
+    ...actionComponents,
     [`${calendar} [data-range-middle="true"]`]: {
       "--muted": "var(--colorBrandBackgroundInvertedSelected)",
       "--foreground": "var(--colorNeutralForeground1Static)",
@@ -294,7 +265,6 @@ export const css = {
       ]))),
     ':where(.fluent [data-slot="trace-line"])[class~="data-[status=pending]:opacity-60"][data-status="pending"]': { opacity: "1" },
     ':where(.fluent [data-slot="trace-description"])[class~="text-muted-foreground/70"]': { color: "var(--muted-foreground)" },
-    ':where(.fluent [data-slot="tabs-trigger"])[class~="text-foreground/60"]:where(:not([data-active], :hover))': { color: "var(--muted-foreground)" },
     ':where(.fluent [data-slot="code-block-line"])[class~="bg-destructive/10"]': {
       "background-color": "var(--colorStatusDangerBackground1)",
     },
@@ -308,9 +278,6 @@ export const css = {
     [`${alert} > [data-slot="alert-action"].absolute`]: { position: "static", "grid-column": "-2", "grid-row": "1 / span 2", "min-width": "0" },
     [`:where(${actions} > :is(button, [data-slot="badge"])).whitespace-nowrap`]: { "white-space": "normal" },
     ':where(.fluent [data-slot="field-description"])[class~="nth-last-2:-mt-1"]:nth-last-child(2)': { "margin-block-start": "0" },
-    '.fluent [data-slot="switch"] > [data-slot="switch-thumb"]:is([data-checked], [data-unchecked])': {
-      width: "auto", "max-height": "100%", "aspect-ratio": "1", translate: "none",
-    },
     [`:where(${footers}).border-t`]: { "border-top-width": "0" },
     [`:where(${footers})[class~="bg-muted/50"]`]: { "background-color": "transparent" },
     ':where(.fluent [data-slot="alert-dialog-title"]).text-base': {
@@ -338,7 +305,9 @@ export const css = {
       opacity: "1",
     },
     '.fluent [data-slot="input-group"]:focus-within:has(> [data-slot="input-group-control"]:focus-visible):not(.bg-none)':
-      { "@apply ring-0": {}, "border-color": "var(--nova-field-stroke)" },
+      { "@apply ring-0": {} },
+    '.fluent [data-slot="input-group"]:focus-within:has(> [data-slot="input-group-control"]:focus-visible):not(.bg-none, .fluent-field-underline, .fluent-field-filled-lighter, .fluent-field-filled-darker)':
+      { "border-color": "var(--nova-field-stroke)" },
     [`${button}.transition-all`]: {
       "transition-property": "background, border, color",
       "transition-duration": "var(--durationFaster)",
@@ -361,18 +330,22 @@ export const css = {
       { "@apply shadow-(--shadow8)": {} },
     ':where(.fluent :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]))[class~="ring-foreground/10"]':
       { "@apply ring-transparent": {} },
-    ':where(.fluent :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]))[class~="bg-black/10"]':
+    ':where(.fluent :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="drawer-overlay"], [data-slot="sheet-overlay"]))[class~="bg-black/10"]':
       { "background-color": "var(--colorBackgroundOverlay)", "backdrop-filter": "none" },
     ':where(.fluent [data-slot="alert-title"]).font-medium': { "font-weight": "var(--fontWeightSemibold)" },
     ':where(.fluent [data-slot="alert"])[class~="px-2.5"]': {
       "padding-inline-start": "var(--spacingHorizontalM)",
     },
-    ':where(.fluent [data-slot="table-body"] > [data-slot="table-row"])[class~="hover:bg-muted/50"]:hover': {
-      "background-color": "var(--accent)",
+    [`${activePage}.overflow-hidden`]: {
+      overflow: "visible", "clip-path": "inset(-2px -2px -2px -6px)",
     },
-    '.fluent [data-slot="table-body"] > tr.border-b:last-child': {
-      "border-bottom-width": "var(--nova-table-stroke)",
+    [`${activePage}.overflow-hidden:is([dir="rtl"], [dir="rtl"] *)`]: {
+      "clip-path": "inset(-2px -6px -2px -2px)",
     },
+    ...appearanceUtilities,
+    ...controlUtilities,
+    ...surfaceUtilities,
+    ...actionUtilities,
     [`${frame}[class~="dark:aria-invalid:border-destructive/50"]:is(.dark *)[aria-invalid="true"]`]: {
       "border-color": "var(--colorPaletteRedBorder2)",
     },
@@ -398,10 +371,13 @@ export const css = {
   "@media (prefers-reduced-motion: reduce)": {
     [slots(fields + " switch switch-thumb progress-indicator")]: { transition: "none" },
     '.fluent [data-slot="switch"]::before': { transition: "none" },
-    [slots("skeleton progress-indicator")]: { animation: "none" },
+    ...controlMotion,
+    [slots("skeleton")]: { animation: "none" },
     [button]: { "transition-duration": "0s" },
   },
   "@media (forced-colors: active)": {
+    ...controlForced,
+    ...actionForcedColors,
     [mixed]: { "forced-color-adjust": "none", color: "ButtonText" },
     '.fluent [data-slot="checkbox"][aria-disabled="true"] > [data-slot="checkbox-indicator"]': { color: "GrayText" },
     [thumb]: { "forced-color-adjust": "none", "background-color": "CanvasText" },
@@ -420,7 +396,7 @@ export const css = {
     '.fluent :focus-visible, .fluent [data-slot="slider-thumb"]:focus-within': { outline: "2px solid Highlight" },
     [field]: { "background-image": "none", "border-color": "ButtonText" },
     [`${field}:focus-within`]: { outline: "2px solid Highlight", "outline-offset": "2px" },
-    '.fluent [data-slot="table-row"][data-state="selected"]': {
+    '.fluent [data-slot="table-row"]:is([data-state="selected"], [aria-selected="true"])': {
       outline: "1px solid Highlight",
       "outline-offset": "-1px",
     },

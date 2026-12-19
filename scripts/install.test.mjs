@@ -59,6 +59,19 @@ const layouts = [
 
 function assertCss(css, original) {
   const ast = postcss.parse(css);
+  // shadcn appends top-level keyframes to the consumer's @theme inline.
+  // Check each animation exactly once before comparing all host declarations.
+  for (const name of ["progress-slide", "progress-pulse", "spinner-turn", "spinner-arc"]) {
+    const frames = [];
+    ast.walkAtRules("keyframes", rule => {
+      if (rule.params === "fluent-" + name) frames.push(rule);
+    });
+    assert.equal(frames.length, 1, name);
+    assert.equal(frames[0].parent.name, "theme");
+    // PostCSS infers this flag from the last child, which is now a block.
+    frames[0].parent.raws.semicolon = true;
+    frames[0].remove();
+  }
   const host = ast.nodes.filter(node =>
     ["import", "custom-variant", "theme"].includes(node.name) || [":root", ".dark", ".local"].includes(node.selector));
   assert.deepEqual(host.map(String), postcss.parse(original).nodes.map(String));

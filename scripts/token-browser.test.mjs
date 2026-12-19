@@ -96,3 +96,13 @@ test("installed semantic colors follow nested providers and local boundaries wit
     }
   }
 });
+
+test("every native theme reference resolves in the installed light and dark themes", async () => {
+  const { css } = JSON.parse(await readFile(join(workspace, "registry.json"), "utf8")).items[0];
+  const values = JSON.stringify(css);
+  const names = new Set([...values.matchAll(/var\(--((?:color|spacing|strokeWidth|shadow|borderRadius|curve|duration|font|lineHeight)[A-Z]\w+)/g)].map(match => match[1]));
+  for (const token of names) {
+    for (const theme of [webLightTheme, teamsDarkTheme]) assert.ok(theme[token], token);
+  }
+  assert.doesNotMatch(values, /#[\da-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(/i);
+});

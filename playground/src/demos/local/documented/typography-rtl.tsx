@@ -139,7 +139,7 @@ export function TypographyRtl() {
   const { dir, t } = useTranslation(translations, "ar")
 
   return (
-    <div dir={dir}>
+    <div className="fluent-typography" dir={dir}>
       <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
         {t.title}
       </h1>
