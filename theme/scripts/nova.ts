@@ -25,7 +25,8 @@ const fields = "input textarea input-group select-trigger native-select combobox
 const field = slots(fields);
 const frame = `:where(${field})`;
 const menu = slots("dropdown-menu-item context-menu-item command-item select-item combobox-item");
-const button = String.raw`:where(.fluent) .group\/button`;
+const buttonClass = String.raw`.group\/button`;
+const button = `:where(.fluent) ${buttonClass}`;
 const tabs = '.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"]';
 const calendar = '.fluent [data-slot="calendar"]';
 const today = `${calendar} [data-today="true"]:not([data-outside]) > button:enabled`;
@@ -91,12 +92,26 @@ export const css = {
     ':where(&.fluent [data-slot="alert-dialog-footer"]).-mx-4': { "margin-inline": "0" },
     ':where(&.fluent [data-slot="alert-dialog-footer"]).-mb-4': { "margin-bottom": "0" },
     [`${frame.replace(".fluent", "&.fluent")}.bg-transparent`]: { "background-color": "var(--background)" },
+    [`:where(&.fluent ${buttonClass}.border-border).bg-background`]: { "background-color": "transparent" },
   },
   "@utility bg-*": {
     "--tw-sort": "background-image",
+    // Keep the candidate filters on each declaration. Shared filters would
+    // also emit the Button rules on fields and on unrelated bg-* variants.
     [`&:where(${field}[class~="dark:bg-input/30"]:is(.dark *))`]: {
-      "--tw-sort": '--value("input") --modifier("30")',
-      "background-color": "var(--background)",
+      "background-color": 'var(--background, --value("input") --modifier("30"))',
+    },
+    [`&:where(.fluent ${buttonClass}.border-border[class~="dark:bg-input/30"]:is(.dark *))`]: {
+      "background-color": 'var(--colorTransparentBackground, --value("input") --modifier("30"))',
+    },
+    [`&:where(.fluent ${buttonClass}.bg-primary[class~="hover:bg-primary/80"]:hover)`]: {
+      "background-color": 'var(--colorBrandBackgroundHover, --value("primary") --modifier("80"))',
+    },
+  },
+  "@utility ring-3": {
+    "--tw-sort": "forced-color-adjust",
+    [`&:where(.fluent ${buttonClass}[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible)`]: {
+      "@apply ring-1 ring-ring": {},
     },
   },
   "@utility border-input": {
@@ -313,7 +328,7 @@ export const css = {
     [`${frame}[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible:not(.bg-none)`]: {
       "@apply ring-0": {},
     },
-    [`${frame}[class~="aria-invalid:ring-3"][class~="aria-invalid:ring-destructive/20"][aria-invalid="true"]`]: {
+    [`${frame}[class~="aria-invalid:ring-3"][class~="aria-invalid:ring-destructive/20"][aria-invalid="true"]:where(:not(.bg-none:focus-visible))`]: {
       "@apply ring-0": {},
     },
     [`${frame}[class~="disabled:bg-input/50"]:disabled`]: { "background-color": "transparent" },
@@ -332,24 +347,16 @@ export const css = {
     [`${button}[class~="active:not-aria-[haspopup]:translate-y-px"]:active:not([aria-haspopup])`]: {
       translate: "none",
     },
-    [`${button}.bg-primary[class~="hover:bg-primary/80"]:hover`]: {
-      "background-color": "var(--colorBrandBackgroundHover)",
-    },
     [`${button}.bg-primary[class~="hover:bg-primary/80"]:active`]: {
       "background-color": "var(--colorBrandBackgroundPressed)",
     },
     [`${button}.bg-secondary.border-transparent`]: { "border-color": "var(--border)" },
-    [`${button}.border-border.bg-background`]: { "background-color": "transparent" },
-    [`${button}.border-border[class~="dark:bg-input/30"]:is(.dark *)`]: { "background-color": "transparent" },
     [`${button}.border-border[class~="dark:border-input"]:is(.dark *)`]: { "border-color": "var(--border)" },
     [`${button}.border-border[class~="hover:bg-muted"]:hover`]: {
       "background-color": "var(--colorTransparentBackgroundHover)",
       "border-color": "var(--colorNeutralStroke1Hover)",
     },
     [`${button}:is(.bg-primary, .bg-secondary)[class~="disabled:opacity-50"]:disabled`]: { opacity: "1" },
-    [`${button}[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible`]: {
-      "@apply ring-1 ring-ring": {},
-    },
     ':where(.fluent :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="context-menu-content"])).shadow-md':
       { "@apply shadow-(--shadow8)": {} },
     ':where(.fluent :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]))[class~="ring-foreground/10"]':

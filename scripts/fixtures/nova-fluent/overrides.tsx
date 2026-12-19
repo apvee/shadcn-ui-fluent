@@ -74,9 +74,15 @@ function AdditionalCases() {
       <Input id="inputColor" className="bg-input" />
       <Input id="bottom" className="border-b-emerald-500" />
       <Input id="noImage" className="bg-none" />
+      <Input id="invalidNoImage" aria-invalid="true" className="bg-none" />
       <InputGroup id="group" className="bg-none transition-none">
         <InputGroupInput id="child" />
       </InputGroup>
+      <Button id="primary">Salva</Button>
+      <Button id="outlineSm" variant="outline" className="sm:bg-blue-200">Indietro</Button>
+      <Button id="primarySm" className="sm:hover:bg-red-600 sm:focus-visible:ring-4">Salva</Button>
+      <Button id="outlineDarkSm" variant="outline" className="dark:sm:bg-blue-200">Indietro</Button>
+      <Button id="primaryDarkSm" className="dark:sm:hover:bg-red-600 dark:sm:focus-visible:ring-4">Salva</Button>
       <FluentSectionProvider theme={dark ? webLightTheme : webDarkTheme}>
         <Input id="nested" />
       </FluentSectionProvider>

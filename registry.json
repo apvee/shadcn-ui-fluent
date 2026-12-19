@@ -141,13 +141,27 @@
           },
           ":where(\n    &.fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"],\n        [data-slot=\"questionnaire-input\"],\n        [data-slot=\"input-otp-slot\"]\n      )\n  ).bg-transparent": {
             "background-color": "var(--background)"
+          },
+          ":where(&.fluent .group\\/button.border-border).bg-background": {
+            "background-color": "transparent"
           }
         },
         "@utility bg-*": {
           "--tw-sort": "background-image",
           "&:where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"],\n        [data-slot=\"questionnaire-input\"],\n        [data-slot=\"input-otp-slot\"]\n      )[class~=\"dark:bg-input/30\"]:is(.dark *)\n  )": {
-            "--tw-sort": "--value(\"input\") --modifier(\"30\")",
-            "background-color": "var(--background)"
+            "background-color": "var(--background, --value(\"input\") --modifier(\"30\"))"
+          },
+          "&:where(.fluent .group\\/button/**/.border-border[class~=\"dark:bg-input/30\"]:is(.dark *))": {
+            "background-color": "var(--colorTransparentBackground, --value(\"input\") --modifier(\"30\"))"
+          },
+          "&:where(.fluent .group\\/button/**/.bg-primary[class~=\"hover:bg-primary/80\"]:hover)": {
+            "background-color": "var(--colorBrandBackgroundHover, --value(\"primary\") --modifier(\"80\"))"
+          }
+        },
+        "@utility ring-3": {
+          "--tw-sort": "forced-color-adjust",
+          "&:where(.fluent .group\\/button/**/[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible)": {
+            "@apply ring-1 ring-ring": {}
           }
         },
         "@utility border-input": {
@@ -575,7 +589,7 @@
           ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible:not(.bg-none)": {
             "@apply ring-0": {}
           },
-          ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"aria-invalid:ring-3\"][class~=\"aria-invalid:ring-destructive/20\"][aria-invalid=\"true\"]": {
+          ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"aria-invalid:ring-3\"][class~=\"aria-invalid:ring-destructive/20\"][aria-invalid=\"true\"]:where(\n      :not(.bg-none:focus-visible)\n    )": {
             "@apply ring-0": {}
           },
           ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"disabled:bg-input/50\"]:disabled": {
@@ -602,20 +616,11 @@
           ":where(.fluent) .group\\/button/**/[class~=\"active:not-aria-[haspopup]:translate-y-px\"]:active:not([aria-haspopup])": {
             "translate": "none"
           },
-          ":where(.fluent) .group\\/button/**/.bg-primary[class~=\"hover:bg-primary/80\"]:hover": {
-            "background-color": "var(--colorBrandBackgroundHover)"
-          },
           ":where(.fluent) .group\\/button/**/.bg-primary[class~=\"hover:bg-primary/80\"]:active": {
             "background-color": "var(--colorBrandBackgroundPressed)"
           },
           ":where(.fluent) .group\\/button.bg-secondary.border-transparent": {
             "border-color": "var(--border)"
-          },
-          ":where(.fluent) .group\\/button.border-border.bg-background": {
-            "background-color": "transparent"
-          },
-          ":where(.fluent) .group\\/button/**/.border-border[class~=\"dark:bg-input/30\"]:is(.dark *)": {
-            "background-color": "transparent"
           },
           ":where(.fluent) .group\\/button/**/.border-border[class~=\"dark:border-input\"]:is(.dark *)": {
             "border-color": "var(--border)"
@@ -626,9 +631,6 @@
           },
           ":where(.fluent) .group\\/button/**/:is(.bg-primary, .bg-secondary)[class~=\"disabled:opacity-50\"]:disabled": {
             "opacity": "1"
-          },
-          ":where(.fluent) .group\\/button/**/[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible": {
-            "@apply ring-1 ring-ring": {}
           },
           ":where(\n    .fluent\n      :is(\n        [data-slot=\"popover-content\"],\n        [data-slot=\"dropdown-menu-content\"],\n        [data-slot=\"select-content\"],\n        [data-slot=\"combobox-content\"],\n        [data-slot=\"context-menu-content\"]\n      )\n  ).shadow-md": {
             "@apply shadow-(--shadow8)": {}

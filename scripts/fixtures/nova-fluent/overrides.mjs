@@ -60,6 +60,36 @@ async function originalCases(page, width) {
   return cases;
 }
 
+async function responsiveButtons(page, kind) {
+  const background = async id => (await style(page, id, "background-color"))["background-color"];
+  const buttons = {};
+  if (kind === "fluent") {
+    const dark = await page.locator("#primary").evaluate(node => node.matches(".dark *"));
+    assert.equal(await background("primary"), dark ? "rgb(17, 94, 163)" : "rgb(15, 108, 189)");
+    await page.locator("#primary").hover();
+    assert.equal(await background("primary"), dark ? "rgb(15, 108, 189)" : "rgb(17, 94, 163)");
+    await page.mouse.down();
+    try {
+      assert.equal(await background("primary"), "rgb(12, 59, 94)");
+    } finally {
+      await page.mouse.up();
+    }
+  }
+  for (const suffix of ["Sm", "DarkSm"]) {
+    const outline = "outline" + suffix, primary = "primary" + suffix;
+    const rest = await background(outline);
+    await page.locator("#" + primary).hover();
+    const hover = await background(primary);
+    await page.locator("#" + outline).focus();
+    await page.keyboard.press("Tab");
+    await page.locator("#" + primary + ":focus-visible").waitFor();
+    // The consumer sets ring width only. Color still comes from the theme.
+    const shadow = (await style(page, primary, "box-shadow"))["box-shadow"];
+    buttons[suffix] = { rest, hover, ring: shadow[0].split(" ").at(-1) };
+  }
+  return buttons;
+}
+
 async function additionalCases(page, provider, kind) {
   const external = {};
   if (provider === "Section") {
@@ -86,6 +116,7 @@ async function additionalCases(page, provider, kind) {
     await input.focus();
     colors[id] = { rest, focus: await background() };
   }
+  const buttons = await responsiveButtons(page, kind);
   if (kind === "fluent") {
     // cn removes the default utilities when a consumer replaces them.
     const classes = await page.locator("#custom").evaluate(node => [...node.classList]);
@@ -98,7 +129,8 @@ async function additionalCases(page, provider, kind) {
     for (const forcedColors of ["none", "active"]) {
       await page.emulateMedia({ forcedColors });
       await page.locator("#bottom").focus();
-      for (const [id, control] of [["noImage", "noImage"], ["group", "child"]]) {
+      for (const [id, control] of [["noImage", "noImage"], ["invalidNoImage", "invalidNoImage"], ["group", "child"]]) {
+        const rest = await style(page, id, "box-shadow", "outline-style");
         await page.keyboard.press("Tab");
         await page.locator("#" + control + ":focus-visible").waitFor();
         const focus = await style(page, id, "background-image", "box-shadow", "outline-style", "outline-width");
@@ -106,14 +138,16 @@ async function additionalCases(page, provider, kind) {
         if (forcedColors === "active") {
           assert.equal(focus["outline-style"], "solid");
           assert.ok(parseFloat(focus["outline-width"]) >= 2);
+          assert.notEqual(focus["outline-style"], rest["outline-style"], id);
         } else {
           assert.ok(focus["box-shadow"].some(layer => !layer.startsWith("rgba(0, 0, 0, 0)") && layer.endsWith(" 3px")), id);
+          assert.notDeepEqual(focus["box-shadow"], rest["box-shadow"], id);
         }
       }
     }
     await page.emulateMedia({ forcedColors: "none" });
   }
-  return { external, previous, bottom, colors, explicit };
+  return { external, previous, bottom, colors, explicit, buttons };
 }
 
 async function inspect(browser, app, directory, kind, provider, colorScheme, width) {
@@ -168,6 +202,20 @@ export async function compareOverrides(directory) {
           assert.deepEqual(fluent.bottom, nova.bottom);
           assert.deepEqual(fluent.previous, nova.previous);
           const light = "rgb(255, 255, 255)", dark = "rgb(41, 41, 41)";
+          for (const suffix of ["Sm", "DarkSm"]) {
+            const active = width >= 640 && (suffix === "Sm" || mode === "dark");
+            const reference = nova.buttons[suffix];
+            const expected = {
+              // Nova's dark:bg-input/30 beats sm:bg-blue-200 in dark mode.
+              rest: active && (mode === "light" || suffix === "DarkSm") ? reference.rest : "rgba(0, 0, 0, 0)",
+              hover: active ? reference.hover : mode === "dark" ? "rgb(15, 108, 189)" : "rgb(17, 94, 163)",
+              ring: active ? reference.ring : "1px",
+            };
+            for (const [id, value] of Object.entries(expected)) {
+              const actual = fluent.buttons[suffix][id];
+              if (value !== actual) failures.push({ label, suffix, id, expected: value, actual });
+            }
+          }
           const expected = {
             disabled: nova.explicit.disabled,
             dark: mode === "dark" ? nova.explicit.dark : light,
@@ -195,7 +243,7 @@ export async function compareOverrides(directory) {
         }
       }
     }
-    assert.deepEqual(failures, [], "Input background overrides");
+    assert.deepEqual(failures, [], "Input and Button overrides");
     return results;
   } finally {
     await browser.close();
