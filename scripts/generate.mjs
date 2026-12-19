@@ -15,13 +15,15 @@ const providers = ["FluentDocumentProvider.tsx", "FluentSectionProvider.tsx", "t
 // compound keeps Prettier from reflowing width-sensitive selectors.
 for (const [layer, rules] of Object.entries(css)) {
   if (!layer.startsWith("@")) continue;
-  const selectors = Object.keys(rules);
+  const selectors = Object.keys(rules).filter(key => typeof rules[key] === "object");
   const sample = layer + "{" + selectors.map(selector => selector + "{color:red}").join("\n") + "}";
   const formatted = async printWidth =>
     postcss.parse(await format(sample, { parser: "css", printWidth })).first.nodes.map(rule => rule.selector);
   const normal = await formatted(80);
   const wide = await formatted(120);
-  css[layer] = Object.fromEntries(selectors.map((key, index) => {
+  css[layer] = Object.fromEntries(Object.entries(rules).map(([key, value]) => {
+    const index = selectors.indexOf(key);
+    if (index === -1) return [key, value];
     const selector = normal[index] === wide[index] ? normal[index]
       : key.replace(/([\w)\]])(?=[:.\[])/, "$1/**/");
     return [selector, rules[key]];

@@ -6,7 +6,7 @@ const variables = {
   ...Object.fromEntries(
     Object.entries(tailwindTokens).filter(
       ([key]) =>
-        !/^--(nova-|space-|animate-|text-[6-9]xl|font-weight-(thin|extralight|light|extrabold|black))/.test(key),
+        !/^--(nova-|space-|animate-|duration-(fast|slow)|text-[3-9]xl|font-weight-(thin|extralight|light|extrabold|black))/.test(key),
     ),
   ),
   ...Object.fromEntries(Object.entries(semanticTokens).map(([role, token]) => ["--" + role, tokens[token]])),
@@ -34,6 +34,17 @@ const calendar = '.fluent [data-slot="calendar"]';
 const today = `${calendar} [data-today="true"]:not([data-outside]) > button:enabled`;
 
 export const css = {
+  // Sort just after the stock background color, before responsive variants.
+  "@utility bg-transparent": {
+    [`&${frame}`]: { "--tw-sort": "background-image", "background-color": "var(--background)" },
+  },
+  "@utility bg-*": {
+    "--tw-sort": "background-image",
+    [`&:where(${field}[class~="dark:bg-input/30"])`]: {
+      "--tw-sort": '--value("input") --modifier("30")',
+      "background-color": "var(--background)",
+    },
+  },
   "@utility border-input": {
     [`&${frame}`]: { "border-block-end-color": "var(--nova-field-stroke-bottom)" },
   },
@@ -42,9 +53,6 @@ export const css = {
     [field]: {
       "--nova-field-stroke": "var(--border)",
       "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessible)",
-      "--nova-field-surface": "var(--background)",
-      "--nova-field-ink": "var(--foreground)",
-      "--nova-field-placeholder": "var(--colorNeutralForeground4)",
       "--nova-field-ring": "var(--colorCompoundBrandStroke)",
       "--nova-field-line-width": "0%",
       "--nova-field-line-duration": "var(--durationUltraFast)",
@@ -61,14 +69,7 @@ export const css = {
       "--nova-field-stroke": "var(--colorNeutralStroke1Hover)",
       "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessibleHover)",
     },
-    [`${field}:focus-within`]: {
-      "--nova-field-stroke": "var(--colorNeutralStroke1Pressed)",
-      "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessiblePressed)",
-      "--nova-field-line-width": "100%",
-      "--nova-field-line-duration": "var(--duration-normal)",
-      "--nova-field-line-easing": "var(--ease-out)",
-    },
-    [`${field}[aria-expanded="true"]`]: {
+    [`${field}:is(:focus-within, [aria-expanded="true"])`]: {
       "--nova-field-stroke": "var(--colorNeutralStroke1Pressed)",
       "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessiblePressed)",
       "--nova-field-line-width": "100%",
@@ -106,20 +107,10 @@ export const css = {
       "--card-foreground": "var(--foreground)",
       "padding-inline-start": "var(--spacingHorizontalM)",
     },
-    '.fluent [data-slot="alert"]:is(.text-destructive, [data-intent="error"])': {
+    '.fluent [data-slot="alert"].text-destructive': {
       "--card": "var(--colorStatusDangerBackground1)",
       "--destructive": "var(--foreground)",
       "border-color": "var(--colorStatusDangerBorder1)",
-    },
-    '.fluent [data-slot="alert"][data-intent="warning"]': {
-      "--card": "var(--colorStatusWarningBackground1)",
-      "--destructive": "var(--foreground)",
-      "border-color": "var(--colorStatusWarningBorder1)",
-    },
-    '.fluent [data-slot="alert"][data-intent="success"]': {
-      "--card": "var(--colorStatusSuccessBackground1)",
-      "--destructive": "var(--foreground)",
-      "border-color": "var(--colorStatusSuccessBorder1)",
     },
     '.fluent [data-slot="table"]': {
       "--nova-table-height": "44px",
@@ -171,8 +162,6 @@ export const css = {
       transition:
         "background-size var(--nova-field-line-duration) var(--nova-field-line-easing), background-color var(--duration-normal), border-color var(--duration-normal)",
     },
-    [`${frame}.bg-transparent`]: { "background-color": "var(--background)" },
-    [`${frame}[class~="dark:bg-input/30"]:is(.dark *)`]: { "background-color": "var(--background)" },
     [`${frame}[class~="focus-visible:border-ring"]:focus-visible`]: {
       "border-color": "var(--nova-field-stroke)",
       "border-bottom-color": "transparent",

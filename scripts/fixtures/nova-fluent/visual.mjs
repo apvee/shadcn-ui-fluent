@@ -8,7 +8,7 @@ const require = createRequire(join(playground, "package.json"));
 const { build } = require("vite");
 const { chromium } = require("playwright");
 
-async function bundle() {
+export async function bundle(entry = "profile.tsx") {
   const result = await build({
     root: playground, configFile: false, publicDir: false, logLevel: "error",
     resolve: {
@@ -17,14 +17,14 @@ async function bundle() {
     },
     build: {
       write: false,
-      rolldownOptions: { input: join(import.meta.dirname, "profile.tsx"), output: { format: "iife" } },
+      rolldownOptions: { input: join(import.meta.dirname, entry), output: { format: "iife" } },
     },
   });
   return result.output.find(chunk => chunk.isEntry).code;
 }
 
 // Decode PNGs in Chromium to compare actual RGB values without a second image library.
-async function difference(page, left, right) {
+export async function difference(page, left, right) {
   return page.evaluate(async urls => {
     const [a, b] = await Promise.all(urls.map(async url => {
       const image = new Image();

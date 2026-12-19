@@ -73,6 +73,10 @@ export async function measure(directory, all) {
       row.sincePrototype = row.fluent.gzip - baseline.shift();
       console.log(scan, row, row.delta > 3000 ? "Over 3000 B" : "");
     }
+    const cases = ["theme/src", "playground/src/components/ui", join(fixture, "overrides.tsx")];
+    for (const kind of ["nova", "fluent"]) {
+      await writeFile(join(directory, kind + "-cases.css"), await compile(root, kind, cases));
+    }
     return data;
   } finally {
     await rm(root, { recursive: true, force: true });

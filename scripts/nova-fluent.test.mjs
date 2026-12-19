@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { verifyCatalog } from "./fixtures/nova-fluent/catalog.mjs";
 import { measure } from "./fixtures/nova-fluent/measure.mjs";
+import { compareOverrides } from "./fixtures/nova-fluent/overrides.mjs";
 import { compareViews } from "./fixtures/nova-fluent/visual.mjs";
 
 test("compare the installed theme with Base Nova and main 3687075", async () => {
@@ -19,7 +20,8 @@ test("compare the installed theme with Base Nova and main 3687075", async () => 
     assert.ok(nova.gzip < fluent.gzip && fluent.gzip < main.gzip, name);
   }
   const visual = await compareViews(directory);
+  const overrides = await compareOverrides(directory);
   await writeFile(resolve(directory, "comparison.json"), JSON.stringify({
-    versions, scans, ...visual,
+    versions, scans, overrides, ...visual,
   }, null, 2) + "\n");
 });
