@@ -150,7 +150,10 @@ In Introduction, open the nested provider dialog and type a note. Change the acc
 
 At a 32 px root size, scroll the calendar inside **With Presets** to reach both ends of a week. In **Questionnaire → Resume**, verify that Reset changes, Previous and Next remain separate. Wide examples can still scroll inside their preview.
 
-Two behaviors in the pinned originals need separate checks on upgrade. Calendar Single can update the focused-day marker without moving DOM focus when pressing an arrow. Selecting a day can rebuild the grid and return focus to the document. Dismissing a Toast with Escape from its close button can also leave focus on the document. Verify the actual active element as well as the visible highlight.
+Repeat these checks in Nova and Fluent when upgrading the reference controls. Inspect `document.activeElement` alongside the visual highlight.
+
+- **Calendar → Single**. Focus a selected day in the middle of a month. Press Right Arrow, then Enter. In the pinned version the focused-day marker advances but the original button keeps focus. Enter can deselect the original day and leave focus on the document.
+- **Toast**. Focus the trigger, press Enter, then F6. Tab through the toast to its close button and press Escape. Focus returns to the trigger. Repeat with programmatic focus directly on the close button, skipping F6. Escape then leaves focus on the document.
 
 ## GitHub Pages
 

@@ -1,5 +1,7 @@
 # Nova Fluent · Risultati della verifica
 
+Le [verifiche per v1.0.0-rc.1](rc1.md) coprono l’installazione indipendente, il focus da tastiera e il contratto pubblico del registry.
+
 La [revisione degli stati interattivi](states.md) aggiorna le misure di peso, gli esempi e i risultati dopo il controllo del playground. Le tabelle sotto descrivono la versione precedente alla revisione.
 
 Le [quattro verifiche per la v1.0.0](hardening.md) estendono queste misure a Firefox, WebKit, Next.js, SPFx, aggiornamenti delle dipendenze e primo utilizzo del playground.

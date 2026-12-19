@@ -246,6 +246,23 @@ The React 19 install comparison found the same 64 UI files as plain Nova in both
 
 A ReUI Command block reused a customized Button and the local Dialog in both provider scopes. Third-party blocks can add dependencies, explicit styles or their own portal destinations. Review the diff, decline overwrites of local UI and verify keyboard behavior and popup colors. Configure independent portals in the intended scope.
 
+## Public API for v1
+
+The `fluent` registry item installs the theme and the following public API under your components alias.
+
+| Module | Public exports | Contract |
+|---|---|---|
+| `fluent/FluentDocumentProvider` | `FluentDocumentProvider`, `FluentDocumentProviderProps` | Required `theme` (complete Fluent UI `Theme`) and `children`. Optional `mode` (light or dark), `dir` (ltr or rtl) and `className`. |
+| `fluent/FluentSectionProvider` | `FluentSectionProvider`, `FluentSectionProviderProps` | Same props plus optional `idPrefix` for Fluent IDs. |
+| `fluent/radius-tokens` | `SHADCN_FLUENT_RADIUS_TOKENS` | Large, XLarge and 2XLarge radii of 6, 8 and 12 px respectively. |
+
+The styling contract includes the `fluent` scope, `data-token-boundary`, `data-card-selection` and the [51 classes below](#fluent-classes). Treat the theme mode helpers, generated selectors and keyframe names as implementation details.
+
+### Keyboard limitations in the reference controls
+
+- **Calendar Single** can highlight a new day after an arrow key while DOM focus stays on the previous day. Enter can then deselect the previous date and move focus to the document. Verify keyboard selection in your app before relying on this control.
+- **Toast** restores focus to the trigger after F6, Tab to the close button and Escape. Moving focus directly to the close button in code skips that return path. Check [the keyboard steps](playground/README.md#keyboard-and-narrow-screen-checks) when upgrading.
+
 ## Fluent classes
 
 The registry supplies these classes inside the Fluent provider. Keep complete class names in scanned files. Built-in buttons, menu items, options and toggles use the control's native, ARIA and Base UI states automatically. Use real buttons, links and labelled inputs so the same actions work with a keyboard.
@@ -275,7 +292,15 @@ Wrap the content in `<article className="fluent-typography">` to use [Fluent doc
 | Code, preformatted text, keyboard input | Body 1 with the provider's monospace family |
 | Lead paragraph (`p.text-xl`), large text (`div.text-lg.font-semibold`) | Body 2, Subtitle 2 |
 
-For individual elements use any of the 17 roles from `typographyStyles`. Write the role in lowercase, adding a hyphen before each digit and capital letter, e.g. `fluent-type-title-1`, `fluent-type-body-1-strong`, `fluent-type-large-title` or `fluent-type-display`.
+For individual elements, choose one of the 17 roles from `typographyStyles`.
+
+| Role | Classes |
+|---|---|
+| Display and large title | `fluent-type-display`, `fluent-type-large-title` |
+| Title | `fluent-type-title-1`, `fluent-type-title-2`, `fluent-type-title-3` |
+| Subtitle | `fluent-type-subtitle-1`, `fluent-type-subtitle-2`, `fluent-type-subtitle-2-stronger` |
+| Body | `fluent-type-body-1`, `fluent-type-body-1-strong`, `fluent-type-body-1-stronger`, `fluent-type-body-2` |
+| Caption | `fluent-type-caption-1`, `fluent-type-caption-1-strong`, `fluent-type-caption-1-stronger`, `fluent-type-caption-2`, `fluent-type-caption-2-strong` |
 
 ## Migrating from pre-v1
 

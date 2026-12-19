@@ -7,6 +7,15 @@ const baseline = readBaseline();
 const current = await inspectContracts();
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
+test("the v1 class reference covers exactly the 51 Fluent classes in the registry", () => {
+  const { css } = JSON.parse(read("registry.json")).items[0];
+  const classes = new Set(Array.from(JSON.stringify(css).matchAll(/(?:\.|@utility )(fluent-[\w-]+)/g), match => match[1]));
+  const reference = read("README.md").split("## Fluent classes\n")[1].split("\n## ")[0];
+  const documented = new Set(reference.match(/\bfluent-[\w-]+/g));
+  assert.equal(classes.size, 51);
+  assert.deepEqual(documented, classes);
+});
+
 test("pinned UI source and manifest agree with the reference", () => {
   checkContracts(current);
   const updated = structuredClone(current);
