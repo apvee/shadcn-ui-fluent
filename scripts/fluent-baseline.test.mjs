@@ -72,7 +72,7 @@ test("current guidance uses providers and excludes retired styling hooks outside
   const retired = /PortalBoundary|--fluent-|data-(?:skin|intent|typography|appearance|demo-appearance)\b/;
   assert.doesNotMatch(guide, retired, "README.md");
   assert.doesNotMatch(changes, retired, "CHANGELOG.md");
-  for (const name of ["CONTRIBUTING.md", "playground/README.md", "registry.json"]) {
+  for (const name of ["CONTRIBUTING.md", "theme/README.md", "playground/README.md", "registry.json"]) {
     assert.doesNotMatch(read(name), retired, name);
   }
 });

@@ -10,10 +10,12 @@ pnpm dev
 
 ## Where to make changes
 
+Follow the [theme source guide](theme/README.md) to trace a rule from its token or slot to the installed CSS.
+
 | Change | Source | Check |
 |---|---|---|
 | Semantic colors, type and motion | [Token mappings](theme/scripts/tailwind.ts) | [Browser probes](scripts/token-browser.test.mjs) for nested providers, local brands and Nova outside the scope |
-| Component defaults, radii and state rules | [Theme CSS](theme/scripts/nova.ts) | [Consumer tests](scripts/nova-fluent.test.mjs) and [Playground comparisons](playground/README.md#things-to-try) |
+| Component defaults and state rules | [CSS assembly](theme/scripts/nova.ts), [actions](theme/scripts/actions.ts), [controls](theme/scripts/controls.ts), [surfaces](theme/scripts/surfaces.ts) and [appearances](theme/scripts/appearances.ts) | [Consumer tests](scripts/nova-fluent.test.mjs) and [Playground comparisons](playground/README.md#things-to-try) |
 | Document lifecycle, Section portals, mode or radius overrides | [Provider sources](theme/src/) | `pnpm --dir theme test`, `pnpm test:providers` and the [embedded fixture](docs/embedded.md#run-the-repository-example) |
 | Registry files, dependencies or selector formatting | [Generator](scripts/generate.mjs) | `pnpm build:registry`, `pnpm test:registry` and `pnpm test:fluent-upgrade` |
 | Catalog layout, examples or accent presets | [Playground](playground/README.md) | `pnpm --dir playground test` and the production browser suite |

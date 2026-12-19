@@ -18,6 +18,3 @@ coverage/
 .vscode/
 *.iml
 .DS_Store
-
-# Generated from the project guide during pack.
-/theme/README.md

@@ -11,7 +11,7 @@ const tailwind = require("@tailwindcss/vite").default;
 export const out = resolve(playground, "../dist/section");
 
 // Compile the fixture as a Playground entry without writing to Playground sources.
-export async function compile() {
+async function compile() {
   const source = join(playground, "src");
   // Use only the consumer aliases. Global palette and font rules belong to the host.
   const entry = await readFile(join(import.meta.dirname, "section.css"), "utf8");

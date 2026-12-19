@@ -9,21 +9,24 @@ Use Node 22.20.0 and pnpm 10.33.4. Run these commands from the workspace root.
 ```sh
 corepack enable
 pnpm install --frozen-lockfile
-pnpm build:registry
 pnpm dev
 ```
 
-Development and production builds run [the installer](../scripts/consumer-install.mjs) in a temporary Base Nova app. The local shadcn CLI merges the `fluent` item from [registry.json](../registry.json) into a copy of [src/index.css](src/index.css). [The app](src/main.tsx) loads the result from `.cache/index.css`. Edit the template or the [theme source](../theme/scripts/nova.ts), rebuild the registry and restart Vite. Leave the cache and UI files alone.
-
-The Playground imports compiled providers from the private workspace. When copying examples into a consumer, use [the installed source paths](../README.md#wrap-the-app-in-fluentprovider), for example `@/components/fluent/FluentSectionProvider`.
-
 For a Vite `504 Outdated Optimize Dep`, stop the server, run `pnpm --dir playground dev --force` on the same port and reload.
+
+## How the Playground applies the theme
+
+Development and production builds run [the installer](../scripts/consumer-install.mjs) in a temporary Base Nova app. The shadcn CLI reads [registry.json](../registry.json) and its source files through a [local fixture](../scripts/github-fixture.mjs). It merges `fluent` into a copy of [src/index.css](src/index.css). [The app](src/main.tsx) loads the result from `.cache/index.css`. For theme changes, edit the [theme sources](../theme/README.md), rebuild the registry and restart Vite. Leave the generated cache and stock UI files alone.
+
+The [catalog](src/App.tsx) keeps Microsoft's `FluentProvider` mounted so edits survive a skin switch. [providerThemes.ts](src/providerThemes.ts) combines each brand and mode with the shared radius tokens. [CatalogDocument](src/usePlaygroundTheme.ts) adds `fluent` and the generated theme class to `html` for body portals in Fluent mode. Nova removes both while preserving the selected light or dark mode. Embedded sidebar previews follow their own catalog.
+
+The [Section example](src/ProviderExample.tsx) and [independent roots](src/demos/local/EmbeddedRoots.tsx) use the compiled providers from the private workspace. When copying examples into an application, use [the installed source paths](../README.md#wrap-the-app-in-fluentprovider), for example `@/components/fluent/FluentSectionProvider`.
 
 ## Compare themes
 
 The catalog opens in Fluent Design. Use Tab and the arrow keys to change the theme and appearance. It remembers the mode and accent. Select **Fluent accent** to compare Web, Teams and Office. See the [provider themes](src/providerThemes.ts) and [Fluent UI license](LICENSE.fluentui.txt).
 
-The [catalog](src/App.tsx) keeps Microsoft's provider mounted while switching skins. In Fluent mode [CatalogDocument](src/usePlaygroundTheme.ts) shares the theme class and `fluent` with `html` for body portals. Nova removes both. The sidebar previews follow the catalog. See [Introduction](src/Introduction.tsx) for provider imports and [local installation](../README.md#try-the-registry-locally) for an unreleased checkout.
+See [Introduction](src/Introduction.tsx) for provider imports and [local installation](../README.md#try-the-registry-locally) for an unreleased checkout.
 
 ### Things to try
 
@@ -42,6 +45,8 @@ The [catalog](src/App.tsx) keeps Microsoft's provider mounted while switching sk
 | `?component=dialog`, `?component=popover` | Check popup colors in both modes. Tab through actions, dismiss with Escape and check the active element. |
 
 ## Navigation and example source
+
+[Catalog navigation](src/useCatalogNavigation.ts) manages URL changes, example links and scroll restoration. [ComponentPage](src/demos/ComponentPage.tsx) loads demos on demand. [AsyncSection](src/AsyncSection.tsx) isolates loading and errors so a failed section leaves the rest of the catalog usable.
 
 Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are optional. Use the arrow keys to move through results, Enter to open one and Escape to clear the filter.
 

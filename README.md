@@ -1,6 +1,6 @@
 # Fluent Design for shadcn/ui
 
-[Install](#install-into-an-existing-base-nova-app) · [Providers](#wrap-the-app-in-fluentprovider) · [Next.js](#server-rendering-with-nextjs-app-router) · [Embedded widgets](docs/embedded.md) · [Migration](#migrating-from-pre-v1) · [Playground](playground/README.md)
+[Install](#install-into-an-existing-base-nova-app) · [Architecture](#theme-architecture) · [Providers](#wrap-the-app-in-fluentprovider) · [Next.js](#server-rendering-with-nextjs-app-router) · [Embedded widgets](docs/embedded.md) · [Migration](#migrating-from-pre-v1) · [Playground](playground/README.md)
 
 **Nova Fluent** applies a Microsoft Fluent UI v9 theme to the Base Nova components you install with shadcn. Keep the original TSX, props, `cn()` and `className` overrides. Your app chooses the theme and controls when it changes.
 
@@ -236,9 +236,21 @@ export function ProjectCombobox({ disabled = false }: { disabled?: boolean }) {
 
 For multiple selection, get `const anchor = useComboboxAnchor()`, use `<ComboboxChips render={<div ref={anchor} />}>` and pass `anchor={anchor}` to ComboboxContent. For explicit removal, set `showRemove={false}` on the chip and put a labelled `Base.ChipRemove` inside. Verify selection, clearing, reopen, disabled input, anchoring and every ARIA relationship in your own composition. Keep the upstream files unchanged.
 
+## Theme architecture
+
+The `fluent` registry item connects three parts of your application.
+
+1. **Installation.** The shadcn CLI merges the theme rules into the CSS file configured in `components.json` and copies the two providers and their two helpers under your components alias. Your Base Nova controls and `cn()` stay in place.
+2. **Compilation.** Tailwind builds utilities from the classes in your source files. Keep Nova’s `@theme inline` aliases and dark variant. Scoped rules use the controls’ existing slots and state attributes for hover, press, selection and focus.
+3. **Runtime.** Microsoft’s `FluentProvider` exposes the active theme as CSS variables. The [Document](#wrap-the-app-in-fluentprovider) or [Section](#independent-sections-and-popups) wrapper places `.fluent`, the provider’s theme class and the appropriate mode on the controls and their portal destination. Changing the brand or mode updates the rendered controls without a CSS rebuild.
+
+See the [theme source guide](theme/README.md) for the generator, CSS layers and provider lifecycle. The [Playground](playground/README.md#how-the-playground-applies-the-theme) shows how to switch skins while preserving component state.
+
 ## Tokens and Tailwind
 
-Inside `.fluent`, `--primary` reads `--colorBrandBackground` and `--ring` reads `--colorCompoundBrandStroke`. With Nova's inline aliases, `bg-primary` follows the active brand. External CSS can read `var(--primary)`. A nested Microsoft provider recomputes these values. If you override native variables on a descendant, add `data-token-boundary` there and update the portal owner separately.
+For example, a Nova Button uses `bg-primary`. Its inline alias `--color-primary: var(--primary)` makes Tailwind emit `background-color: var(--primary)`. Inside `.fluent`, `--primary` reads the provider’s `--colorBrandBackground`. The focus ring follows `--colorCompoundBrandStroke` through `--ring`. External CSS can use the same [semantic variables](theme/scripts/tailwind.ts).
+
+A nested Microsoft provider recomputes these values. If you override native variables on a descendant, add `data-token-boundary` there and update the portal owner separately.
 
 Keep `className` literals in scanned files. For example, `<Card className="border shadow-none ring-0">` replaces the shadow and ring with a border. Test responsive and state variants in both modes. A stock dark variant can still win over a light-only override. See the [field examples](playground/src/demos/FieldAppearances.tsx) for explicit colors in both modes.
 
@@ -320,4 +332,6 @@ Restore the complete checkpoint, including removed sheets, imports, aliases, pro
 
 ## Development and license
 
-See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria. The [verification report](docs/nova-fluent/results.md) records catalog coverage, CSS and JS measurements, and known differences. [MIT](LICENSE). Keep the included Fluent UI and shadcn notices when redistributing files.
+See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria. The [initial comparison](docs/nova-fluent/results.md), [interaction checks](docs/nova-fluent/states.md) and [release candidate report](docs/nova-fluent/rc1.md) record coverage, measurements and known differences at each stage.
+
+[MIT](LICENSE). Keep the included Fluent UI and shadcn notices when redistributing files.

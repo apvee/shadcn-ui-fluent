@@ -8,7 +8,7 @@
 
 **Riferimento grafico vincolante** — Usare la resa di [`main` a `3687075`](https://github.com/apvee/shadcn-ui-fluent/tree/36870754c8da05238bc986f94c9cc7a704b85cce), versione **0.9.0**. Il [tag `v0.9.0`](https://github.com/apvee/shadcn-ui-fluent/tree/v0.9.0) punta a `8deb062`. I due commit condividono lo stesso albero `theme/css` e gli stessi sorgenti UI. Per riprodurre le viste fissare il commit di `main`, anche se il branch avanza. Usare Nova originale per confrontare gli override espliciti del consumer.
 
-**Riferimenti tecnici** — Provider e playground di `14eb354`, [revisione shadcn](../registry/upstream.json). Il precedente piano `docs/base-fluent-plan.md` descrive una strada alternativa. Le collezioni e la generazione dei controlli restano fuori da questa milestone.
+**Riferimenti tecnici** — Provider e playground di `14eb354`, [revisione shadcn](../registry/upstream.json) e [architettura del tema implementato](../theme/README.md). La proposta precedente di generare i controlli resta nella cronologia Git al commit `ecacf0c`.
 
 **Ambiente di riferimento** — React 19.2.3, Base UI 1.9.0, Fluent UI React 9.75.3, shadcn CLI 4.24.1, Tailwind CSS 4.3.5 e Vite 8.4.2. Per Node e pnpm seguire [CONTRIBUTING.md](../CONTRIBUTING.md).
 

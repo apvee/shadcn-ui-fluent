@@ -4,7 +4,6 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { before, test } from "node:test";
 import { componentNames } from "../playground/src/demos/catalog.ts";
-import { light } from "./consumer-themes.mjs";
 import { verifyCatalog } from "./fixtures/nova-fluent/catalog.mjs";
 import { compile, prepare } from "./fixtures/nova-fluent/measure.mjs";
 import { difference } from "./fixtures/nova-fluent/visual.mjs";
@@ -35,6 +34,12 @@ before(async () => {
 });
 
 test("isolated documents and shadow roots require local CSS and a local scope", async t => {
+  // Use only the server-rendered theme sheet so the probe has no provider DOM.
+  const { createElement } = require("react");
+  const { renderToString } = require("react-dom/server");
+  const { FluentProvider, webLightTheme } = require("@fluentui/react-components");
+  const html = renderToString(createElement(FluentProvider, { theme: webLightTheme }), { identifierPrefix: "light-" });
+  const [, themeClass, themeCss] = html.match(/<style id="([^"]+)"[^>]*>([^<]+)<\/style>/);
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -62,7 +67,7 @@ test("isolated documents and shadow roots require local CSS and a local scope", 
       scope.className = "fluent " + name;
       return { bare, inactive, active: measure(scope.firstChild), reference: measure(reference.firstChild) };
     });
-  }, { css: light.css + css.fluent, name: light.name });
+  }, { css: themeCss + css.fluent, name: themeClass });
   for (const { bare, inactive, active, reference } of results) {
     assert.equal(bare[0], "rgba(0, 0, 0, 0)");
     assert.notEqual(inactive[0], active[0]);
