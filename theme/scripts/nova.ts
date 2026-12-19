@@ -49,17 +49,19 @@ const start = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inli
 const end = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input[class~="px-2.5"]';
 
 export const css = {
-  "@utility gap-2": {
-    '&:where(.fluent [data-slot="field"].gap-2)': { "row-gap": "var(--spacingVerticalXXS)" },
-  },
-  "@utility p-4": {
-    "--tw-sort": "padding-inline",
-    '&:where(.fluent [data-slot="alert-dialog-content"].p-4)': { padding: "var(--spacingHorizontalXXL)" },
-    '&:where(.fluent [data-slot="alert-dialog-footer"].p-4)': { padding: "0" },
+  // Anchor the default to the layout, not the spacing candidate. Otherwise
+  // md:gap-2 and md:p-4 would repeat the Fluent adjustment at that breakpoint.
+  "@utility flex": {
+    '&:where(.fluent [data-slot="field"].flex.gap-2)': { "row-gap": "var(--spacingVerticalXXS)" },
   },
   "@utility px-*": {
     "--tw-sort": "padding-block",
     [`&:where(${start}, ${end})`]: { "--tw-sort": '--value("2.5")', "padding-inline": "revert-layer" },
+  },
+  "@utility grid": {
+    "--tw-sort": "padding-inline",
+    '&:where(.fluent [data-slot="alert-dialog-content"].grid.p-4)': { padding: "var(--spacingHorizontalXXL)" },
+    ':where(.fluent &.grid[data-slot="alert-dialog-content"] [data-slot="alert-dialog-footer"]).p-4': { padding: "0" },
   },
   // Emit after stock base utilities and before every responsive variant.
   "@utility fluent": {

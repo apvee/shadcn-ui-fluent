@@ -166,16 +166,18 @@ const fields = `
   <div data-slot="questionnaire-error" class="mt-2 text-sm">Required</div>`;
 
 const partial = `
-  <div data-slot="field" class="${cn("flex gap-2", "gap-y-1")}"></div>
-  <div data-slot="alert-dialog-content" class="${cn("grid p-4", "py-0")}"></div>
+  <div data-slot="field" class="${cn("flex gap-2", "gap-y-1 md:gap-2")}"></div>
+  <div data-slot="alert-dialog-content" class="${cn("grid p-4", "py-0 md:p-4")}">
+    <div data-slot="alert-dialog-footer" class="${cn("flex p-4", "px-1 md:p-4")}"></div>
+  </div>
   <div data-slot="alert" class="${cn("grid gap-0.5", "gap-x-4")}">
     <div data-slot="alert-action" class="absolute">Action</div>
   </div>
   <div data-slot="input-group" class="has-[>[data-align=inline-start]]:[&>input]:pl-1.5">
-    <span data-align="inline-start">@</span><input class="${cn("px-2.5", "pr-8")}">
+    <span data-align="inline-start">@</span><input class="${cn("px-2.5", "pr-8 md:px-2.5")}">
   </div>
   <div data-slot="input-group" class="has-[>[data-align=inline-end]]:[&>input]:pr-1.5">
-    <input class="${cn("px-2.5", "pl-8")}"><span data-align="inline-end">kg</span>
+    <input class="${cn("px-2.5", "pl-8 md:px-2.5")}"><span data-align="inline-end">kg</span>
   </div>`;
 
 let css: string;
@@ -248,9 +250,17 @@ test("overriding one axis or one edge keeps the other defaults", async t => {
     return [style("[data-slot=field]").rowGap, dialog.paddingTop, style("[data-slot=alert]").columnGap,
       style("span + input").paddingRight, style("input:first-child").paddingLeft, dialog.paddingLeft];
   });
+  await panel.setViewportSize({ width: 390, height: 600 });
   const nova = await metrics("aside");
   assert.deepEqual(nova, ["4px", "0px", "16px", "32px", "32px", "16px"]);
   assert.deepEqual(await metrics("main"), [...nova.slice(0, -1), "24px"]);
+  const footer = panel.locator("main [data-slot=alert-dialog-footer]");
+  assert.equal(await footer.evaluate(el => getComputedStyle(el).padding), "0px 4px");
+  await panel.setViewportSize({ width: 980, height: 600 });
+  const restored = await metrics("aside");
+  assert.deepEqual(restored, ["8px", "16px", "16px", "10px", "10px", "16px"]);
+  assert.deepEqual(await metrics("main"), restored);
+  assert.equal(await footer.evaluate(el => getComputedStyle(el).padding), "16px");
 });
 
 test("standalone field metrics retain horizontal gaps, responsive overrides and Nova siblings", async t => {

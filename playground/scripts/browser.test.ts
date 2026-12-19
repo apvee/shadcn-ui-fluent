@@ -1332,6 +1332,7 @@ for (const name of ["dialog", "sheet"]) {
     const popup = page.locator(`[data-slot=${name}-content]:visible`).first();
     const close = popup.locator(`:scope > [data-slot=${name}-close]`);
     await close.waitFor();
+    await popup.evaluate(async el => { await Promise.allSettled(el.getAnimations().map(a => a.finished)); });
     for (const dir of ["ltr", "rtl"]) {
       const result = await popup.evaluate((el, dir) => {
         el.setAttribute("dir", dir);

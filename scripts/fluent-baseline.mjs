@@ -93,7 +93,7 @@ const owners = {
   "group/button": ["button"],
   "dark:hover:bg-muted/50": ["button"],
   absolute: ["dialog-close", "sheet-close", "alert-action"],
-  grid: ["alert"],
+  grid: ["alert", "alert-dialog-content"],
   "has-data-[slot=alert-action]:pr-18": ["alert"],
   "hover:bg-muted/50": ["table-row"],
   "border-b": ["table-row"],

@@ -50,18 +50,9 @@
         }
       ],
       "css": {
-        "@utility gap-2": {
-          "&:where(.fluent [data-slot=\"field\"].gap-2)": {
+        "@utility flex": {
+          "&:where(.fluent [data-slot=\"field\"].flex.gap-2)": {
             "row-gap": "var(--spacingVerticalXXS)"
-          }
-        },
-        "@utility p-4": {
-          "--tw-sort": "padding-inline",
-          "&:where(.fluent [data-slot=\"alert-dialog-content\"].p-4)": {
-            "padding": "var(--spacingHorizontalXXL)"
-          },
-          "&:where(.fluent [data-slot=\"alert-dialog-footer\"].p-4)": {
-            "padding": "0"
           }
         },
         "@utility px-*": {
@@ -69,6 +60,15 @@
           "&:where(:where(.fluent [data-slot=\"input-group\"])/**/:has(> [data-align=\"inline-start\"]):where(:not(:has(> [data-align=\"inline-end\"]))) > input[class~=\"px-2.5\"], :where(.fluent [data-slot=\"input-group\"]):has(> [data-align=\"inline-end\"]):where(:not(:has(> [data-align=\"inline-start\"]))) > input[class~=\"px-2.5\"])": {
             "--tw-sort": "--value(\"2.5\")",
             "padding-inline": "revert-layer"
+          }
+        },
+        "@utility grid": {
+          "--tw-sort": "padding-inline",
+          "&:where(.fluent [data-slot=\"alert-dialog-content\"].grid.p-4)": {
+            "padding": "var(--spacingHorizontalXXL)"
+          },
+          ":where(.fluent &.grid/**/[data-slot=\"alert-dialog-content\"] [data-slot=\"alert-dialog-footer\"]).p-4": {
+            "padding": "0"
           }
         },
         "@utility fluent": {
