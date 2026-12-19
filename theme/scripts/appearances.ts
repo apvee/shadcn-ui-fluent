@@ -83,6 +83,15 @@ const valid = ':not([aria-invalid="true"], :has(> [aria-invalid="true"]))';
 const inverted = '.fluent [data-slot="toast"].fluent-toast-inverted';
 
 export const appearanceUtilities = {
+  ':where(.fluent [data-slot="toast"]).rounded-2xl': { "border-radius": "var(--radius)" },
+  // Nova draws the arrow with the same foreground variable as the popup.
+  '.fluent [data-slot="tooltip-content"]': {
+    "--foreground": tokens.colorNeutralBackground1, "--background": tokens.colorNeutralForeground1,
+    filter: "drop-shadow(0 0 2px var(--colorNeutralShadowAmbient)) drop-shadow(0 4px 8px var(--colorNeutralShadowKey))",
+  },
+  '.fluent [data-slot="tooltip-content"].fluent-tooltip-inverted': {
+    "--foreground": tokens.colorNeutralBackgroundInverted, "--background": tokens.colorNeutralForegroundInverted,
+  },
   [`${underline}${valid}:not([data-slot="native-select-wrapper"])`]: {
     "border-radius": "0", "border-inline-color": "transparent", "border-top-color": "transparent",
     "background-color": "var(--colorTransparentBackground)",
@@ -112,6 +121,7 @@ export const appearanceUtilities = {
 
 // Sonner ships unlayered CSS. Bind the custom properties to each notification, never to the global toaster.
 export const sonner = {
+  ".fluent [data-sonner-toast]": { "--border-radius": "var(--radius)" },
   ".fluent [data-sonner-toast].fluent-toast-inverted": {
     "--normal-bg": tokens.colorNeutralBackgroundInverted, "--normal-text": tokens.colorNeutralForegroundInverted,
     "--normal-border": tokens.colorTransparentStroke,

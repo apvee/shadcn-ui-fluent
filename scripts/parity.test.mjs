@@ -271,7 +271,18 @@ async function inspect(page, name, mode, demo) {
     const popup = page.locator(name === "sonner" ? "[data-sonner-toast]" : `[data-slot=${contents[name] || name + "-content"}]:visible`).first();
     await popup.waitFor();
     states.open = await sample(popup);
-    images.push(await compare(page, popup, id + "-open"));
+    if (name === "tooltip") {
+      // v0.9 used an inverted tooltip. Check the new default's exact colors,
+      // then compare the same appearance on both versions for visual parity.
+      assert.equal(states.open.fluent.backgroundColor, states.open.main.color);
+      assert.equal(states.open.fluent.color, states.open.main.backgroundColor);
+      result.defaultAppearance = await compare(page, popup, id + "-open");
+      await popup.evaluate(el => el.classList.add("fluent-tooltip-inverted"));
+      states.inverted = await sample(popup);
+      images.push(await compare(page, popup, id + "-inverted"));
+    } else {
+      images.push(await compare(page, popup, id + "-open"));
+    }
   }
   if (name === "select" || name === "combobox") {
     const item = page.locator(`[data-slot=${name}-item]:visible`).nth(1);

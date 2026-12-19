@@ -622,6 +622,9 @@
           "--radius-md": "var(--borderRadiusLarge)",
           "--radius-xl": "var(--borderRadius2XLarge)"
         },
+        ".fluent [data-sonner-toast]": {
+          "--border-radius": "var(--radius)"
+        },
         ".fluent [data-sonner-toast].fluent-toast-inverted": {
           "--normal-bg": "var(--colorNeutralBackgroundInverted)",
           "--normal-text": "var(--colorNeutralForegroundInverted)",
@@ -1219,10 +1222,6 @@
           ":where(.fluent) .group\\/button/**/.border-border[class~=\"dark:border-input\"]:is(.dark *)": {
             "border-color": "var(--border)"
           },
-          ":where(.fluent) .group\\/button.border-border[class~=\"hover:bg-muted\"]:hover": {
-            "background-color": "var(--colorTransparentBackgroundHover)",
-            "border-color": "var(--colorNeutralStroke1Hover)"
-          },
           ":where(.fluent) .group\\/button/**/:is(.bg-primary, .bg-secondary)[class~=\"disabled:opacity-50\"]:disabled": {
             "opacity": "1"
           },
@@ -1248,6 +1247,18 @@
           },
           ".fluent :is(/**/[data-slot=\"sidebar-menu-button\"], [data-slot=\"sidebar-menu-sub-button\"]):is([data-active]:not([data-active=\"false\"]), [aria-current=\"page\"]).overflow-hidden:is([dir=\"rtl\"], [dir=\"rtl\"] *)": {
             "clip-path": "inset(-2px -6px -2px -2px)"
+          },
+          ":where(.fluent [data-slot=\"toast\"]).rounded-2xl": {
+            "border-radius": "var(--radius)"
+          },
+          ".fluent [data-slot=\"tooltip-content\"]": {
+            "--foreground": "var(--colorNeutralBackground1)",
+            "--background": "var(--colorNeutralForeground1)",
+            "filter": "drop-shadow(0 0 2px var(--colorNeutralShadowAmbient)) drop-shadow(0 4px 8px var(--colorNeutralShadowKey))"
+          },
+          ".fluent [data-slot=\"tooltip-content\"].fluent-tooltip-inverted": {
+            "--foreground": "var(--colorNeutralBackgroundInverted)",
+            "--background": "var(--colorNeutralForegroundInverted)"
           },
           ".fluent :is(/**/.fluent-field-underline, .fluent-field-underline[data-slot=\"native-select-wrapper\"] > select):not([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"])):not([data-slot=\"native-select-wrapper\"])": {
             "border-radius": "0",
@@ -1449,6 +1460,53 @@
             "font-size": "var(--text-xs)",
             "line-height": "var(--text-xs--line-height)"
           },
+          ".fluent .group\\/button/**/[data-slot=\"message-scroller-button\"][data-variant=\"secondary\"].bg-background": {
+            "background-color": "var(--colorNeutralBackground1)"
+          },
+          ".fluent :is(/**/[data-slot=\"menubar-trigger\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"navigation-menu-link\"], [data-slot=\"pagination-link\"], :where(.group\\/button[class~=\"aria-expanded:bg-muted\"]:not(.border-border, [data-day])))[class~=\"hover:bg-muted\"]:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):is(:hover, :focus-visible)": {
+            "background-color": "var(--colorSubtleBackgroundHover)",
+            "color": "var(--colorNeutralForeground2Hover)"
+          },
+          ".fluent :is(/**/[data-slot=\"menubar-trigger\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"navigation-menu-link\"], [data-slot=\"pagination-link\"], :where(.group\\/button[class~=\"aria-expanded:bg-muted\"]:not(.border-border, [data-day])))[class~=\"hover:bg-muted\"]:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):is([aria-current=\"page\"], [aria-expanded=\"true\"], [aria-pressed=\"true\"], [data-active]:where(:not([data-active=\"false\"])), [data-popup-open], [data-open])": {
+            "background-color": "var(--colorSubtleBackgroundSelected)",
+            "color": "var(--colorNeutralForeground2Selected)"
+          },
+          ".fluent :is(/**/[data-slot=\"menubar-trigger\"], [data-slot=\"navigation-menu-trigger\"], [data-slot=\"navigation-menu-link\"], [data-slot=\"pagination-link\"], :where(.group\\/button[class~=\"aria-expanded:bg-muted\"]:not(.border-border, [data-day])))[class~=\"hover:bg-muted\"]:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active, .fluent [data-slot=\"menubar\"]:active > [data-slot=\"menubar-trigger\"][aria-expanded=\"true\"]:hover": {
+            "background-color": "var(--colorSubtleBackgroundPressed)",
+            "color": "var(--colorNeutralForeground2Pressed)"
+          },
+          ".fluent .group\\/button/**/:is(.bg-secondary[class*=\"hover:bg-[color-mix(\"], [data-slot=\"message-scroller-button\"][data-variant=\"secondary\"][class~=\"hover:bg-muted\"]):where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):hover": {
+            "background-color": "var(--colorNeutralBackground1Hover)",
+            "color": "var(--colorNeutralForeground1Hover)",
+            "border-color": "var(--colorNeutralStroke1Hover)"
+          },
+          ".fluent .group\\/button/**/:is(.bg-secondary[class*=\"hover:bg-[color-mix(\"], [data-slot=\"message-scroller-button\"][data-variant=\"secondary\"][class~=\"hover:bg-muted\"]):where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active": {
+            "background-color": "var(--colorNeutralBackground1Pressed)",
+            "color": "var(--colorNeutralForeground1Pressed)",
+            "border-color": "var(--colorNeutralStroke1Pressed)"
+          },
+          ".fluent .group\\/button/**/.border-border[class~=\"hover:bg-muted\"]:where(:not([data-slot=\"message-scroller-button\"][data-variant=\"secondary\"], [data-slot=\"pagination-link\"], :is([data-slot=\"carousel-previous\"], [data-slot=\"carousel-next\"]).border-border)):where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):hover": {
+            "background-color": "var(--colorTransparentBackgroundHover)",
+            "color": "var(--colorNeutralForeground1Hover)",
+            "border-color": "var(--colorNeutralStroke1Hover)"
+          },
+          ".fluent .group\\/button/**/.border-border[class~=\"hover:bg-muted\"]:where(:not([data-slot=\"message-scroller-button\"][data-variant=\"secondary\"], [data-slot=\"pagination-link\"], :is([data-slot=\"carousel-previous\"], [data-slot=\"carousel-next\"]).border-border)):where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active": {
+            "background-color": "var(--colorTransparentBackgroundPressed)",
+            "color": "var(--colorNeutralForeground1Pressed)",
+            "border-color": "var(--colorNeutralStroke1Pressed)"
+          },
+          ".fluent .group\\/button/**/.text-primary.underline-offset-4:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):hover": {
+            "color": "var(--colorBrandForegroundLinkHover)"
+          },
+          ".fluent .group\\/button/**/.text-primary.underline-offset-4:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active": {
+            "color": "var(--colorBrandForegroundLinkPressed)"
+          },
+          ".fluent .group\\/button/**/.text-destructive[class~=\"hover:bg-destructive/20\"]:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):hover": {
+            "background-color": "var(--colorStatusDangerBackground1)"
+          },
+          ".fluent .group\\/button/**/.text-destructive[class~=\"hover:bg-destructive/20\"]:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active": {
+            "background-color": "var(--colorStatusDangerBackground2)"
+          },
           ".fluent\n    [data-slot=\"trace-collapsible-trigger\"].cursor-pointer:is(\n      :disabled,\n      [aria-disabled=\"true\"],\n      [data-disabled]:not([data-disabled=\"false\"])\n    )": {
             "cursor": "default"
           },
@@ -1493,6 +1551,13 @@
           },
           ".fluent [data-slot=\"tabs-list\"]/**/[data-variant=\"default\"] > [data-slot=\"tabs-trigger\"].border-transparent[data-active]:not(:focus-visible)": {
             "border-color": "var(--border)"
+          },
+          ".fluent\n    [data-slot=\"tabs-list\"][data-variant=\"line\"][class~=\"group-data-horizontal/tabs:h-8\"]:has(\n      > [data-orientation=\"horizontal\"]\n    )": {
+            "height": "calc(var(--lineHeightBase300) + 2 * var(--spacingVerticalM))",
+            "padding-block": "0"
+          },
+          ".fluent\n    [data-slot=\"tabs-list\"][data-variant=\"line\"]\n    > [data-slot=\"tabs-trigger\"][data-orientation=\"vertical\"].px-1\\.5": {
+            "padding-inline-start": "var(--spacingHorizontalM)"
           },
           ".fluent\n    [data-slot=\"tabs-list\"][data-variant=\"line\"]\n    > [data-slot=\"tabs-trigger\"][class~=\"group-data-horizontal/tabs:after:inset-x-0\"][data-orientation=\"horizontal\"]::after": {
             "inset-inline": "var(--spacingHorizontalM)",

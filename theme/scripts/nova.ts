@@ -321,10 +321,6 @@ export const css = {
     },
     [`${button}.bg-secondary.border-transparent`]: { "border-color": "var(--border)" },
     [`${button}.border-border[class~="dark:border-input"]:is(.dark *)`]: { "border-color": "var(--border)" },
-    [`${button}.border-border[class~="hover:bg-muted"]:hover`]: {
-      "background-color": "var(--colorTransparentBackgroundHover)",
-      "border-color": "var(--colorNeutralStroke1Hover)",
-    },
     [`${button}:is(.bg-primary, .bg-secondary)[class~="disabled:opacity-50"]:disabled`]: { opacity: "1" },
     ':where(.fluent :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="context-menu-content"])).shadow-md':
       { "@apply shadow-(--shadow8)": {} },

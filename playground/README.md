@@ -36,6 +36,7 @@ The [catalog](src/App.tsx) keeps Microsoft's provider mounted while switching sk
 | `?component=input`, `?component=input-group` | Compare [field appearances](src/demos/FieldAppearances.tsx), invalid states and keyboard focus. Try the Reset action in the multiline example. |
 | `?component=data-table` | In Fluent, change [density and Card](src/demos/TableDensity.tsx) while sorting. Check header height, corners and row height. Verify filters, selection and pagination persist. |
 | `?component=toast`, `?component=sonner` | Show an inverted notification in both light and dark modes. Compare it with the default notification. |
+| `?component=tooltip` | Compare Basic with [Inverted appearance](src/demos/local/extras/tooltip.tsx). Hover or focus the button and check that the arrow matches the popup. |
 | `?component=typography` | For individual snippets, wrap the copied example in `<article className="fluent-typography">` or choose a [Fluent type role](../README.md#typography). |
 | `?component=button-group`, `?component=drawer` | Switch direction and check icon placement, corners and opening side. Some stock Nova utilities use physical edges. |
 | `?component=dialog`, `?component=popover` | Check popup colors in both modes. Tab through actions, dismiss with Escape and check the active element. |

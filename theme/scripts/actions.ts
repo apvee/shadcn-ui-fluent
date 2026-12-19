@@ -14,6 +14,27 @@ const toggle = '[data-slot="toggle"], [data-slot="toggle-group-item"]';
 const arrow = ':is([data-slot="carousel-previous"], [data-slot="carousel-next"]).border-border';
 const action = `.fluent :is(${toggle}, ${arrow})`;
 const line = '.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"]';
+const button = String.raw`.fluent .group\/button`;
+const enabled = `:where(:not(${disabled}))`;
+const navigation = '[data-slot="menubar-trigger"], [data-slot="navigation-menu-trigger"], [data-slot="navigation-menu-link"], [data-slot="pagination-link"]';
+// Calendar arrows use buttonVariants directly. Day buttons have their own range and selection states.
+const ghost = String.raw`.group\/button[class~="aria-expanded:bg-muted"]:not(.border-border, [data-day])`;
+const subtle = `.fluent :is(${navigation}, :where(${ghost}))[class~="hover:bg-muted"]`;
+const current = ':is([aria-current="page"], [aria-expanded="true"], [aria-pressed="true"], [data-active]:where(:not([data-active="false"])), [data-popup-open], [data-open])';
+const scroller = '[data-slot="message-scroller-button"][data-variant="secondary"]';
+const secondary = `${button}:is(.bg-secondary[class*="hover:bg-[color-mix("], ${scroller}[class~="hover:bg-muted"])`;
+const outline = `${button}.border-border[class~="hover:bg-muted"]:where(:not(${scroller}, [data-slot="pagination-link"], ${arrow}))`;
+const link = `${button}.text-primary.underline-offset-4`;
+const destructive = `${button}.text-destructive[class~="hover:bg-destructive/20"]`;
+
+function buttonState(state: "Hover" | "Pressed" | "Selected", kind: "Subtle" | "Secondary" | "Outline") {
+  const fill = kind === "Subtle" ? "SubtleBackground" : kind === "Outline" ? "TransparentBackground" : "NeutralBackground1";
+  return {
+    "background-color": `var(--color${fill}${state})`,
+    color: `var(--colorNeutralForeground${kind === "Subtle" ? 2 : 1}${state})`,
+    ...(kind === "Subtle" ? {} : { "border-color": `var(--colorNeutralStroke1${state})` }),
+  };
+}
 
 export const actionComponents = {
   // Native input cursors override inheritance. Keep editable comboboxes and drag targets alone.
@@ -110,6 +131,19 @@ export const actionComponents = {
 };
 
 export const actionUtilities = {
+  [`${button}${scroller}.bg-background`]: { "background-color": "var(--colorNeutralBackground1)" },
+  [`${subtle}${enabled}:is(:hover, :focus-visible)`]: buttonState("Hover", "Subtle"),
+  [`${subtle}${enabled}${current}`]: buttonState("Selected", "Subtle"),
+  // Opening a menu on pointer down can leave :active on the bar instead of the trigger.
+  [`${subtle}${enabled}:active, .fluent [data-slot="menubar"]:active > [data-slot="menubar-trigger"][aria-expanded="true"]:hover`]: buttonState("Pressed", "Subtle"),
+  [`${secondary}${enabled}:hover`]: buttonState("Hover", "Secondary"),
+  [`${secondary}${enabled}:active`]: buttonState("Pressed", "Secondary"),
+  [`${outline}${enabled}:hover`]: buttonState("Hover", "Outline"),
+  [`${outline}${enabled}:active`]: buttonState("Pressed", "Outline"),
+  [`${link}${enabled}:hover`]: { color: "var(--colorBrandForegroundLinkHover)" },
+  [`${link}${enabled}:active`]: { color: "var(--colorBrandForegroundLinkPressed)" },
+  [`${destructive}${enabled}:hover`]: { "background-color": "var(--colorStatusDangerBackground1)" },
+  [`${destructive}${enabled}:active`]: { "background-color": "var(--colorStatusDangerBackground2)" },
   [`.fluent [data-slot="trace-collapsible-trigger"].cursor-pointer:is(${disabled})`]: { cursor: "default" },
   [`.fluent :is(button, a):is(${disabled}) [data-slot="trace-line"][class~="in-[a,button]:cursor-pointer"]`]: { cursor: "inherit" },
   [`:where(.fluent :is(${roles}, ${items})${clickable}).cursor-default`]: { cursor: "pointer" },
@@ -129,6 +163,10 @@ export const actionUtilities = {
   '.fluent [data-slot="tabs-list"][data-variant="default"] > [data-slot="tabs-trigger"].border-transparent[data-active]:not(:focus-visible)': {
     "border-color": "var(--border)",
   },
+  '.fluent [data-slot="tabs-list"][data-variant="line"][class~="group-data-horizontal/tabs:h-8"]:has(> [data-orientation="horizontal"])': {
+    height: "calc(var(--lineHeightBase300) + 2 * var(--spacingVerticalM))", "padding-block": "0",
+  },
+  [`${line}[data-orientation="vertical"].px-1\\.5`]: { "padding-inline-start": "var(--spacingHorizontalM)" },
   [`${line}[class~="group-data-horizontal/tabs:after:inset-x-0"][data-orientation="horizontal"]::after`]: {
     "inset-inline": "var(--spacingHorizontalM)", bottom: "0", height: "var(--strokeWidthThicker)",
   },

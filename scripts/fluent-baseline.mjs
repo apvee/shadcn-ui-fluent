@@ -97,7 +97,10 @@ const owners = {
   "aria-disabled:opacity-50": ["tabs-trigger"],
   "group-data-horizontal/tabs:after:inset-x-0": ["tabs-trigger"],
   "group-data-vertical/tabs:after:inset-y-0": ["tabs-trigger"],
-  "hover:bg-muted": ["button", "toggle"],
+  "hover:bg-muted": ["button", "toggle", "message-scroller-button", "menubar-trigger", "navigation-menu-trigger", "navigation-menu-link"],
+  "aria-expanded:bg-muted": ["button", "menubar-trigger"],
+  "bg-secondary": ["button"],
+  "px-1.5": ["tabs-trigger"],
 
   "p-2": ["sidebar-header", "sidebar-footer", "sidebar-group", "table-cell"],
   "px-2": ["table-head"],

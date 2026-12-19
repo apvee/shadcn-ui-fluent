@@ -8,7 +8,7 @@ import { teamsDarkTheme, webLightTheme } from "@fluentui/react-components";
 import { FluentDocumentProvider, SHADCN_FLUENT_RADIUS_TOKENS } from "@apvee/shadcn-ui-fluent";
 import { layoutFixture, withProvider } from "./layout-fixture.ts";
 import { galleryAccents, type GalleryAccent } from "../src/demos/preview/gallery-accents.ts";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { preview, type PreviewServer } from "vite";
 
 let server: PreviewServer;
@@ -2652,6 +2652,7 @@ test("Toast and Sonner invert the entire notification using the live theme", asy
       await page.getByRole("button", { name: component === "toast" ? "Show toast" : "Show inverted", exact: true }).last().click();
       const notification = page.locator(component === "toast" ? "[data-slot=toast].fluent-toast-inverted" : "[data-sonner-toast].fluent-toast-inverted").last();
       await notification.waitFor();
+      assert.equal(await notification.evaluate(el => getComputedStyle(el).borderRadius), SHADCN_FLUENT_RADIUS_TOKENS.borderRadiusXLarge);
       const colors = await notification.evaluate(el => {
         const probe = el.appendChild(document.createElement("i"));
         probe.style.color = "var(--colorNeutralForegroundInverted)";
@@ -2663,6 +2664,103 @@ test("Toast and Sonner invert the entire notification using the live theme", asy
       });
       assert.deepEqual(colors, [true, true, true], component);
       await page.reload();
+    }
+  }
+});
+
+test("Line tabs leave clear space between the text and the indicator", async t => {
+  const page = await open(t, "?component=tabs");
+  const tab = page.locator("#example-line [role=tab][data-active]");
+  const gap = await tab.evaluate(el => {
+    const line = getComputedStyle(el, "::after");
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    return el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).borderBottomWidth)
+      - parseFloat(line.bottom) - parseFloat(line.height) - text.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap >= 6, "Space below the label in px " + gap);
+  assert.equal(await page.locator("#example-basic [role=tablist]").evaluate(el => el.getBoundingClientRect().height), 32);
+});
+
+async function expectToken(target: Locator, property: "backgroundColor" | "borderTopColor" | "color", name: string) {
+  const [actual, expected] = await target.evaluate((el, { property, name }) => {
+    const probe = el.appendChild(document.createElement("span"));
+    probe.style.color = "var(--color" + name + ")";
+    const pair = [getComputedStyle(el)[property], getComputedStyle(probe).color];
+    probe.remove();
+    return pair;
+  }, { property, name });
+  assert.equal(actual, expected, target.toString() + " " + name);
+}
+
+for (const [component, actions] of Object.entries({
+  button: [
+    ["Default", "backgroundColor", "BrandBackgroundHover", "BrandBackgroundPressed"],
+    ["Secondary", "backgroundColor", "NeutralBackground1Hover", "NeutralBackground1Pressed"],
+    ["Outline", "borderTopColor", "NeutralStroke1Hover", "NeutralStroke1Pressed"],
+    ["Ghost", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"],
+    ["Destructive", "backgroundColor", "StatusDangerBackground1", "StatusDangerBackground2"],
+    ["Link", "color", "BrandForegroundLinkHover", "BrandForegroundLinkPressed"],
+  ],
+  calendar: [[".rdp-root nav button:not([aria-disabled=true])", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
+  "message-scroller": [["#example-previous-context [data-slot=message-scroller-button][data-active=true]", "backgroundColor", "NeutralBackground1Hover", "NeutralBackground1Pressed"]],
+  pagination: [["#example-simple a:not([aria-current])", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
+  "navigation-menu": [["#example-basic [data-slot=navigation-menu-link]", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
+  menubar: [["#example-basic [data-slot=menubar-trigger]", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
+} as const)) {
+  test("Fluent action states in " + component, async t => {
+    const page = await open(t, "?component=" + component);
+    await page.addStyleTag({ content: "* { transition: none !important }" });
+    for (const dark of [false, true]) {
+      await choosePalette(page, "web", dark);
+      if (component === "message-scroller") {
+        const viewport = page.locator("#example-previous-context [data-slot=message-scroller-viewport]");
+        await viewport.scrollIntoViewIfNeeded();
+        await viewport.evaluate(el => { el.scrollTop = 0; });
+      }
+      for (const [selector, property, hover, pressed] of actions) {
+        const target = (component === "button" ? page.getByRole("button", { name: selector, exact: true }) : page.locator(selector)).first();
+        await target.hover();
+        await expectToken(target, property, hover);
+        await page.mouse.down();
+        await expectToken(target, property, pressed);
+        if (component !== "menubar") await page.mouse.move(0, 0);
+        await page.mouse.up();
+        if (component === "menubar") {
+          await page.locator("#example-basic [data-slot=menubar-trigger][aria-expanded=true]").waitFor();
+          await expectToken(target, "backgroundColor", "SubtleBackgroundSelected");
+          await page.keyboard.press("Escape");
+        }
+      }
+      if (component === "navigation-menu" || component === "pagination") {
+        const current = page.locator(component === "pagination" ? "#example-simple [aria-current=page]" : "[data-slot=navigation-menu-link][aria-current=page]").first();
+        await expectToken(current, "backgroundColor", "SubtleBackgroundSelected");
+      }
+      if (component === "navigation-menu") {
+        const trigger = page.locator("#example-basic [data-slot=navigation-menu-trigger]").first();
+        await trigger.press("Enter");
+        await page.locator("#example-basic [data-slot=navigation-menu-trigger][aria-expanded=true]").waitFor();
+        await expectToken(trigger, "backgroundColor", "SubtleBackgroundSelected");
+        await page.keyboard.press("Escape");
+      }
+    }
+  });
+}
+
+test("Tooltip content and arrow use the provider surface or its explicit inverse", async t => {
+  const page = await open(t, "?component=tooltip");
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    for (const inverted of [false, true]) {
+      await page.getByRole("button", { name: inverted ? "Show inverted tooltip" : "Show Tooltip", exact: true }).first().hover();
+      const tip = page.locator("[data-slot=tooltip-content][data-open]");
+      await tip.waitFor();
+      const bg = inverted ? "NeutralBackgroundInverted" : "NeutralBackground1";
+      await expectToken(tip, "backgroundColor", bg);
+      await expectToken(tip, "color", inverted ? "NeutralForegroundInverted" : "NeutralForeground1");
+      await expectToken(tip.locator(":scope > .rotate-45"), "backgroundColor", bg);
+      await page.keyboard.press("Escape");
+      await tip.waitFor({ state: "hidden" });
     }
   }
 });
