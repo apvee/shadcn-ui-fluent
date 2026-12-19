@@ -1,7 +1,4 @@
-import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
-import { tokens as references, webLightTheme, type Theme } from "@fluentui/react-theme";
-import { spaceDefaults, spaces } from "./spacing.ts";
+import { tokens as references, type Theme } from "@fluentui/react-theme";
 
 type Token = keyof Theme;
 
@@ -42,134 +39,18 @@ export const semanticTokens = {
   "sidebar-ring": "colorCompoundBrandStroke",
 } as const satisfies Record<string, ColorToken>;
 
-// Keep the Fluent token references distinct even when a profile shares values.
-export const radius = {
-  xs: references.borderRadiusSmall,
-  sm: references.borderRadiusMedium,
-  md: references.borderRadiusLarge,
-  lg: references.borderRadiusXLarge,
-  xl: references.borderRadius2XLarge,
-  "2xl": references.borderRadius3XLarge,
-  "3xl": references.borderRadius4XLarge,
-  "4xl": references.borderRadius5XLarge,
-};
-
-export const shadows = {
-  "2xs": "shadow2", xs: "shadow2", sm: "shadow4", md: "shadow8",
-  lg: "shadow16", xl: "shadow28", "2xl": "shadow64",
-} as const satisfies Record<string, Extract<Token, `shadow${string}`>>;
-
-// Use the registry's hue anchors, independent of the current brand accent.
-const hueAnchors = {
-  red: "colorPaletteRedBackground3", orange: "colorPaletteDarkOrangeBackground3",
-  amber: "colorPaletteMarigoldBackground3", yellow: "colorPaletteYellowBackground3",
-  lime: "colorPaletteLightGreenBackground3", green: "colorPaletteGreenBackground3",
-  emerald: "colorPaletteForestBorderActive", teal: "colorPaletteTealBorderActive",
-  cyan: "colorPaletteLightTealBorderActive", sky: "colorPaletteCornflowerBorderActive",
-  blue: "colorPaletteBlueBorderActive", indigo: "colorPaletteRoyalBlueBorderActive",
-  violet: "colorPaletteGrapeBorderActive", purple: "colorPalettePurpleBorderActive",
-  fuchsia: "colorPaletteMagentaBorderActive", pink: "colorPalettePinkBorderActive",
-  rose: "colorPaletteCranberryBorderActive", slate: "colorPaletteSteelBorderActive",
-  gray: "colorPalettePlatinumBorderActive", zinc: "colorPaletteAnchorBorderActive",
-  neutral: "colorNeutralBackgroundStatic", stone: "colorPaletteMinkBorderActive",
-  mauve: "colorPaletteLavenderBorderActive", olive: "colorPaletteDarkGreenBorderActive",
-  mist: "colorPaletteSeafoamBorderActive", taupe: "colorPaletteBeigeBorderActive",
-} as const satisfies Record<string, ColorToken>;
-const tintByStop: Record<number, number> = {
-  50: 95, 100: 90, 200: 76, 300: 55, 400: 28, 500: 0,
-  600: 13, 700: 28, 800: 45, 900: 62, 950: 78,
-};
-
-const tailwind = readFileSync(new URL(import.meta.resolve("tailwindcss/theme.css")), "utf8");
-const inventory = [...tailwind.matchAll(/--color-([a-z]+)-(\d+):/g)];
-const anchors: Record<string, ColorToken> = hueAnchors;
-
-// Use the pinned Tailwind defaults for Nova shadows, including the full layer list.
-const shadowDefaults = new Map(Array.from(
-  tailwind.matchAll(/^  --((?:inset-)?shadow-[\w-]+): (.+);$/gm),
-  ([, name, value]) => [name, value],
-));
-
-function shadowAlias(name: string) {
-  const value = shadowDefaults.get(name);
-  assert(value, `Unknown Tailwind shadow: ${name}`);
-  return [name, `var(--nova-${name === "shadow-2xs" ? "shadow-xs" : name}, ${value})`];
-}
-
-// Preserve Base Nova's font stacks and radius scale when the Fluent skin is absent.
-const novaRadius = {
-  xs: "0.125rem", sm: "calc(var(--radius) * 0.6)", md: "calc(var(--radius) * 0.8)",
-  lg: "var(--radius)", xl: "calc(var(--radius) * 1.4)", "2xl": "calc(var(--radius) * 1.8)",
-  "3xl": "calc(var(--radius) * 2.2)", "4xl": "calc(var(--radius) * 2.6)",
-} satisfies Record<keyof typeof radius, string>;
-const sans = "var(--nova-font-sans, 'Geist Variable', sans-serif)";
-
-// Dashless registry keys. The CSS generator adds the custom property prefix.
-export const themeAliases: Record<string, string> = {
-  ...Object.fromEntries(Object.keys(semanticTokens).map(name => [
-    `color-${name}`, name === "destructive-foreground"
-      ? "var(--destructive-foreground, var(--primary-foreground))" : `var(--${name})`,
-  ])),
-  ...Object.fromEntries(Object.keys(shadows).map(size => shadowAlias(`shadow-${size}`))),
-  "font-heading": sans,
-  "font-sans": sans,
-  "font-mono": "var(--nova-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)",
-  ...Object.fromEntries(["2xs", "xs", "sm"].map(size => shadowAlias(`inset-shadow-${size}`))),
-  ...Object.fromEntries(Object.entries(novaRadius).map(([size, value]) =>
-    [`radius-${size}`, `var(--nova-radius-${size}, ${value})`])),
-};
-
-export function palette() {
-  const values: Record<string, string> = {};
-  for (const [, family, level] of inventory) {
-    const key = anchors[family];
-    const stop = Number(level);
-    const amount = tintByStop[stop];
-    assert(key && amount !== undefined, `Unknown Tailwind color ${family}-${level}`);
-    const base = `--color-${family}-500`;
-    const end = stop < 500 ? "#fff" : "#000";
-    values[`--color-${family}-${level}`] = amount === 0 ? references[key]
-      : `color-mix(in oklab,${end} ${amount}%,var(${base}))`;
-  }
-  assert.equal(Object.keys(values).length, Object.keys(anchors).length * Object.keys(tintByStop).length);
-  return values;
-}
-
-// Outside a provider, preserve Nova's existing standalone utility metrics.
-export const defaults: Record<string, string> = {
-  "--duration-fast": webLightTheme.durationFast,
-  "--duration-normal": webLightTheme.durationNormal,
-  "--duration-slow": webLightTheme.durationSlow,
-  "--stroke-thin": webLightTheme.strokeWidthThin,
-  "--stroke-thick": webLightTheme.strokeWidthThick,
-  ...spaceDefaults,
-};
-
 const levels = {
   xs: "Base200", sm: "Base300", base: "Base400", lg: "Base500", xl: "Base600",
-  "2xl": "Hero700", "3xl": "Hero800", "4xl": "Hero900", "5xl": "Hero1000",
+  "2xl": "Hero700", "3xl": "Hero800", "4xl": "Hero900",
 } as const;
 const typography: Record<string, string> = {};
 for (const [size, level] of Object.entries(levels)) {
   typography[`--text-${size}`] = references[`fontSize${level}`];
   typography[`--text-${size}--line-height`] = references[`lineHeight${level}`];
 }
-for (const [size, factor] of Object.entries({ "6xl": 1.25, "7xl": 1.5, "8xl": 2, "9xl": 2.5 })) {
-  typography[`--text-${size}`] = `calc(${references.fontSizeHero1000} * ${factor})`;
-  typography[`--text-${size}--line-height`] = `calc(${references.lineHeightHero1000} * ${factor})`;
-}
 
-const stroke = references.strokeWidthThin;
-// Fluent has no inset elevation scale. Keep the existing 0/2/4 blur steps in thin strokes.
-const inset = (steps: number) =>
-  `inset 0 ${stroke} calc(${stroke} * ${steps}) ${references.colorNeutralShadowKey}`;
 export const tailwindTokens: Record<string, string> = {
-  ...spaces, ...typography,
-  "--font-weight-thin": `max(1, calc(${references.fontWeightRegular} - 300))`,
-  "--font-weight-extralight": `max(1, calc(${references.fontWeightRegular} - 200))`,
-  "--font-weight-light": `max(1, calc(${references.fontWeightRegular} - 100))`,
-  "--font-weight-extrabold": `min(1000, calc(${references.fontWeightBold} + 100))`,
-  "--font-weight-black": `min(1000, calc(${references.fontWeightBold} + 200))`,
+  ...typography,
   "--font-weight-normal": references.fontWeightRegular,
   "--font-weight-medium": references.fontWeightMedium,
   "--font-weight-semibold": references.fontWeightSemibold,
@@ -179,16 +60,7 @@ export const tailwindTokens: Record<string, string> = {
   "--ease-in-out": references.curveEasyEase,
   "--default-transition-duration": references.durationNormal,
   "--default-transition-timing-function": references.curveEasyEase,
-  "--animate-spin": `spin calc(2 * ${references.durationUltraSlow}) ${references.curveLinear} infinite`,
-  "--animate-ping": `ping calc(2 * ${references.durationUltraSlow}) ${references.curveDecelerateMid} infinite`,
-  "--animate-pulse": `pulse calc(4 * ${references.durationUltraSlow}) ${references.curveEasyEase} infinite`,
-  "--animate-bounce": `bounce calc(2 * ${references.durationUltraSlow}) infinite`,
-  "--duration-fast": references.durationFast,
   "--duration-normal": references.durationNormal,
-  "--duration-slow": references.durationSlow,
-  "--stroke-thin": stroke,
+  "--stroke-thin": references.strokeWidthThin,
   "--stroke-thick": references.strokeWidthThick,
-  "--nova-inset-shadow-2xs": inset(0),
-  "--nova-inset-shadow-xs": inset(2),
-  "--nova-inset-shadow-sm": inset(4),
 };

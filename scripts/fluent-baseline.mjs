@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import postcss from "postcss";
+import { verifyCatalog } from "./fixtures/nova-fluent/catalog.mjs";
 import selectors from "postcss-selector-parser";
 import { generate, verify } from "../playground/scripts/reference/generate.mjs";
 
@@ -29,34 +28,52 @@ function filesUnder(dir) {
     .sort();
 }
 
-function stockContract(sheets) {
-  const manifest = JSON.parse(read("playground/src/demos/registry-install.json"));
-  const files = filesUnder("playground/src/components/ui");
-  const hashes = {};
-  const slots = [];
-  for (const file of files) {
-    const source = read(file);
-    hashes[file.slice("playground/".length)] = sha(source);
-    const names = source.matchAll(/(?:data-slot=|\bslot: )"([^"]+)"/g);
-    for (const name of new Set(Array.from(names, match => match[1]))) slots.push([file, name]);
-  }
-  assert.deepEqual(hashes, manifest.hashes, "UI files differ from pinned manifest");
-  const hooks = [];
-  for (const sheet of sheets) {
-    const targets = new Set();
-    postcss.parse(read("theme/css/" + sheet)).walkRules(rule => {
-      if (!rule.selector.includes("data-slot")) return;
-      selectors().astSync(rule.selector).walkAttributes(attr => {
-        if (attr.attribute === "data-slot" && attr.operator === "=") targets.add(attr.value);
-      });
-    });
-    for (const [file, name] of slots) {
-      if (targets.has(name)) hooks.push([file, name, sheet]);
+// Keep failures actionable even after a deliberate update of the pinned hashes.
+// Resolve slots from both JSX and Base UI's useRender state.
+export function checkHooks(replacements = {}) {
+  const sources = new Map();
+  for (const file of filesUnder("playground/src/components/ui")) {
+    const name = file.split("/").at(-1).slice(0, -4);
+    const source = replacements[name] ?? read(file);
+    const classes = new Set(source.split(/[\s"]/));
+    for (const [, slot] of source.matchAll(/(?:data-slot=|\bslot: )"([^"]+)"/g)) {
+      sources.set(slot, classes);
     }
   }
+
+  const { css } = JSON.parse(read("registry.json")).items[0];
+  for (const [layer, rules] of Object.entries(css)) {
+    if (!layer.startsWith("@")) continue;
+    for (const [key, value] of Object.entries(rules)) {
+      if (typeof value !== "object") continue;
+      const selector = selectors().astSync(key.replaceAll("/**/", ""));
+      const slots = new Set();
+      const classes = new Set();
+      selector.walkAttributes(attr => {
+        if (attr.attribute === "data-slot") slots.add(attr.value);
+        if (attr.attribute === "class") classes.add(attr.value);
+      });
+      selector.walkClasses(node => classes.add(node.value));
+      selector.walkTags(tag => {
+        if (tag.value === "button") slots.add("button");
+      });
+      if (classes.has("group/button")) slots.add("button");
+      for (const slot of slots) assert.ok(sources.has(slot), `Missing slot ${slot} in ${key}`);
+      for (const name of classes) {
+        // Scope markers and optional consumer styles are not stock dependencies.
+        if (["fluent", "dark", "bg-none", "sr-only"].includes(name)) continue;
+        assert.ok([...slots].some(slot => sources.get(slot).has(name)), `Missing class ${name} in ${key}`);
+      }
+    }
+  }
+}
+
+function stockContract() {
+  verifyCatalog();
+  const manifest = JSON.parse(read("playground/src/demos/registry-install.json"));
   const copies = ["upstream", "audit-upstream"].flatMap(dir =>
     filesUnder("playground/src/demos/" + dir).map(file => [file, sha(read(file))]));
-  return { manifest, copies: digest(copies), hooks: { count: hooks.length, digest: digest(hooks) } };
+  return { manifest, copies: digest(copies) };
 }
 
 function pageContract() {
@@ -73,31 +90,9 @@ function pageContract() {
   }));
 }
 
-// Source text, selectors and generated CSS come from independent inputs.
-// Never refresh the reviewed snapshot as a side effect of a build.
+// Preserve the reviewed UI, upstream examples and reference page contracts.
 export function inspectContracts() {
-  const sheets = Array.from(read("theme/css/tailwind.css").matchAll(/@import "\.\/(.+?)";/g), m => m[1]);
-  const generated = postcss.parse(read("theme/css/fluent.generated.css"));
-  const inline = {};
-  const typography = {};
-  generated.walkAtRules("theme", rule => {
-    if (rule.params === "inline") rule.walkDecls(d => { inline[d.prop.slice(2)] = d.value; });
-  });
-  generated.walkAtRules("utility", rule => {
-    if (!rule.params.startsWith("fluent-type-")) return;
-    const values = typography[rule.params] = {};
-    rule.walkDecls(d => { values[d.prop] = d.value; });
-  });
-  const report = JSON.parse(execFileSync(process.execPath, ["theme/scripts/generate-theme.ts", "--report"],
-    { cwd: root, encoding: "utf8" }));
-  // The internal identifiers can change independently of the provider contract.
-  const { references, semanticTokens, defaults, palette, shadows, radius, tailwindTokens } = report;
-  const tokens = digest({ references, semanticTokens, defaults, palette, shadows, radius, tailwindTokens });
-  const revisions = {
-    audited: "b3b291deb5d53e12d614257ecabc35f7521f83f3",
-    previous: "8deb0624e325cb787ccf9b05b53bba8df7c74557",
-  };
-  return { revisions, ...stockContract(sheets), sheets, tokens, inline, typography, pages: pageContract() };
+  return { ...stockContract(), pages: pageContract() };
 }
 
 export function checkContracts(actual, expected = readBaseline()) {

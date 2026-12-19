@@ -25,7 +25,7 @@ for (const [layer, rules] of Object.entries(css)) {
     const index = selectors.indexOf(key);
     if (index === -1) return [key, value];
     const selector = normal[index] === wide[index] ? normal[index]
-      : key.replace(/([\w)\]])(?=[:.\[])/, "$1/**/");
+      : key.replace(/:is\(|[\w)\]](?=[:.\[])/, "$&/**/");
     return [selector, rules[key]];
   }));
 }

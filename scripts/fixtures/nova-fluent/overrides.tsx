@@ -65,6 +65,7 @@ function OriginalCases() {
 function AdditionalCases() {
   return (
     <>
+      <Button id="previous" variant="outline" disabled>Indietro</Button>
       <Input id="normal" />
       <Input id="sm" className="sm:bg-blue-200" />
       <Input id="darkSm" className="dark:sm:bg-green-800" />

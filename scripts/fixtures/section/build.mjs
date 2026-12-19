@@ -1,6 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
+import postcss from "postcss";
+import { installedCss } from "../../consumer-install.mjs";
 
 const playground = resolve(import.meta.dirname, "../../../playground");
 const require = createRequire(join(playground, "package.json"));
@@ -11,9 +13,13 @@ export const out = resolve(playground, "../dist/section");
 // Compile the fixture as a Playground entry without writing to Playground sources.
 export async function compile() {
   const source = join(playground, "src");
+  // Use only the consumer aliases. Global palette and font rules belong to the host.
+  const entry = await readFile(join(import.meta.dirname, "section.css"), "utf8");
+  const base = postcss.parse(await readFile(join(source, "index.css"), "utf8"));
+  const aliases = base.nodes.find(node => node.name === "theme" && node.params === "inline");
   const files = new Map([
-    [join(source, "section.tsx"), "main.tsx"],
-    [join(source, "section.css"), "section.css"],
+    [join(source, "section.tsx"), await readFile(join(import.meta.dirname, "main.tsx"), "utf8")],
+    [join(source, "section.css"), await installedCss(entry + aliases.toString())],
   ]);
   const alias = { "@": source };
   if (process.env.SECTION_REACT_ROOT) {
@@ -31,7 +37,7 @@ export async function compile() {
         if (id === "./section.css" && files.has(importer)) return join(source, "section.css");
       },
       load(id) {
-        if (files.has(id)) return readFile(join(import.meta.dirname, files.get(id)), "utf8");
+        return files.get(id);
       },
     }, tailwind()],
     build: {

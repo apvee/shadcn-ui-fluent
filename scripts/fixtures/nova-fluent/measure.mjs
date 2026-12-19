@@ -1,3 +1,4 @@
+import { installTheme } from "../../consumer-install.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -19,15 +20,7 @@ export async function prepare(root) {
   for (const name of ["nova", "base", "main", "fluent"]) {
     await copyFile(join(fixture, name + ".css"), join(root, name + ".css"));
   }
-  const config = structuredClone(require("./components.json"));
-  config.tailwind.css = "fluent.css";
-  await writeFile(join(root, "components.json"), JSON.stringify(config));
-  await writeFile(join(root, "tsconfig.json"), JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }));
-  await writeFile(join(root, "package.json"), JSON.stringify({ private: true, dependencies: require("./package.json").dependencies }));
-  execFileSync(process.execPath, [
-    "--import", resolve("scripts/github-fixture.mjs"), resolve("node_modules/shadcn/dist/index.js"),
-    "add", "apvee/shadcn-ui-fluent/fluent#" + "a".repeat(40), "-y",
-  ], { cwd: root, env: { ...process.env, npm_config_offline: "true" }, stdio: "pipe" });
+  await installTheme(root, "fluent.css");
 }
 
 export async function compile(root, kind, sources) {

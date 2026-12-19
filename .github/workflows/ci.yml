@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p dist/validation
           git rev-parse HEAD > dist/validation/revision.txt
-          node -p 'JSON.stringify(require("./scripts/fixtures/fluent-contract.json").revisions)' >> dist/validation/revision.txt
+          node -p 'require("./registry/upstream.json").commit' >> dist/validation/revision.txt
           corepack enable
           pnpm install --frozen-lockfile 2>&1 | tee dist/validation/install.log
       - name: Test theme, registry installs and Playground
@@ -42,22 +42,20 @@ jobs:
           pnpm --dir playground build:app 2>&1 | tee -a dist/validation/build.log
       - name: Install Chromium for Playwright
         run: pnpm --dir playground exec playwright install --with-deps chromium 2>&1 | tee dist/validation/chromium.log
-      - name: Pack once and verify offline installs with npm and pnpm
-        run: pnpm check:archive 2>&1 | tee dist/validation/archive.log
       - name: Test the Pages build in Chromium
         env:
           PLAYGROUND_BASE: /shadcn-ui-fluent/
         run: pnpm --dir playground test:browser 2>&1 | tee dist/validation/browser.log
-      - name: Compare stock styles and typography
+      - name: Compare the catalog with v0.9 and verify providers
         run: pnpm test:parity 2>&1 | tee dist/validation/parity.log
-      - name: Verify installed registry items and package
+      - name: Verify registry migration and rollback
         run: pnpm test:fluent-upgrade 2>&1 | tee dist/validation/upgrade.log
       - name: Compile and render isolated consumers
         run: pnpm test:fluent-consumer 2>&1 | tee dist/validation/consumer.log
       - name: Check for generated drift
         run: |
-          test "$(cat dist/validation/release/revision.txt)" = "$GITHUB_SHA"
-          (cd dist && sha256sum --check --strict validation/release/SHA256SUMS)
+          pnpm check:registry
+          git diff --check HEAD
           git diff --exit-code HEAD
           changes="$(git status --porcelain --untracked-files=all)"
           if [ -n "$changes" ]; then
@@ -70,7 +68,6 @@ jobs:
         with:
           name: fluent-checks-${{ github.sha }}
           path: |
-            dist/consumer/
             dist/registry/
             dist/validation/
           retention-days: 7

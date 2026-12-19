@@ -20,6 +20,10 @@ const anchor = selectors(tree => {
   // Tailwind and Vite may emit an ancestor fallback (and a language
   // fallback) for :dir(). Neither respects a nested opposite direction.
   tree.walkPseudos(node => {
+    // The installed theme includes explicit dark overrides outside Tailwind's variant.
+    if (node.value === ":is" && node.nodes.length === 1 && node.first.toString().trim() === ".dark *") {
+      node.first.prepend(selectors.pseudo({ value: ":scope" }));
+    }
     if (node.value !== ":is" && node.value !== ":where") return;
     if (node.nodes.length !== 2 && node.nodes.length !== 3) return;
     const [descendant, self, fallback] = node.nodes.map(part =>
@@ -39,47 +43,12 @@ const anchor = selectors(tree => {
     }
   });
   tree.walkAttributes(node => {
-    if (node.attribute !== "data-apvee-section") return;
+    if (node.attribute !== "data-apvee-section" || node.prev()?.value === ":scope") return;
     const scope = selectors.pseudo({ value: ":scope" });
     if (node.operator) node.parent.insertBefore(node, scope);
     else node.replaceWith(scope);
   });
 });
-
-// Tailwind expands & in the scope prelude to a variant or @apply selector.
-// The inner :scope must keep referring to that spacing container.
-const spacingGuard = /^:where\(\.fluent,\s*\.fluent \*\)$/;
-const spacingChild = /^:where\(:where\(:scope\)\s*>\s*:not\(:last-child\)\)$/;
-const spacingProperties = new Set([
-  "--nova-space-x", "--nova-space-y", "--nova-space-x-reverse", "--nova-space-y-reverse",
-  "margin-inline-start", "margin-inline-end", "margin-block-start", "margin-block-end",
-]);
-
-function containsNesting(node) {
-  return node.type === "nesting" || node.nodes?.some(containsNesting);
-}
-
-function anchorSpacingScope(rule) {
-  const unsupported = () => rule.error("Unsupported nested @scope");
-  if (rule.parent.name !== "supports" || !rule.params.startsWith("(") || !rule.params.endsWith(")")) {
-    throw unsupported();
-  }
-  const selector = rule.params.slice(1, -1);
-  let tree;
-  try {
-    tree = selectors().astSync(selector);
-  } catch {
-    throw unsupported();
-  }
-  if (tree.nodes.length !== 1 || tree.first.nodes.length < 2 || containsNesting(tree) ||
-    tree.first.last.type !== "pseudo" || !spacingGuard.test(tree.first.last.toString())) throw unsupported();
-
-  const child = rule.first;
-  if (rule.nodes?.length !== 1 || child.type !== "rule" || !spacingChild.test(child.selector) ||
-    !child.nodes.every(node => node.type === "decl" && spacingProperties.has(node.prop)) ||
-    !child.nodes.some(node => node.prop.endsWith("-reverse"))) throw unsupported();
-  rule.params = "(" + anchor.processSync(selector) + ")";
-}
 
 // Parsed animations expose CustomIdent. Shorthands with var() and Tailwind
 // --animate-* values expose tokens. Keep unrelated names (e.g. grid areas).
@@ -113,7 +82,6 @@ export function scopeSection(source, namespace) {
   const properties = new Map();
   input.walkAtRules(rule => {
     if (["media", "container", "supports"].includes(rule.name)) return;
-    if (rule.name === "scope") return anchorSpacingScope(rule);
     if (rule.name === "layer") {
       const layers = postcss.list.comma(rule.params);
       if (!layers.length || !layers.every(name => identifier.test(name))) throw rule.error("Unsupported layer name");

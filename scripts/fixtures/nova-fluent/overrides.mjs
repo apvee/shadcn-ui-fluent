@@ -67,6 +67,7 @@ async function additionalCases(page, provider, kind) {
       external[id] = await style(page, id, "border-color", "background-color", "background-image", "transition-property");
     }
   }
+  const previous = await style(page, "previous", "opacity");
   const bottom = await style(page, "bottom", "border-bottom-color");
   const explicit = await page.evaluate(() => {
     const color = id => getComputedStyle(document.getElementById(id)).backgroundColor;
@@ -112,7 +113,7 @@ async function additionalCases(page, provider, kind) {
     }
     await page.emulateMedia({ forcedColors: "none" });
   }
-  return { external, bottom, colors, explicit };
+  return { external, previous, bottom, colors, explicit };
 }
 
 async function inspect(browser, app, directory, kind, provider, colorScheme, width) {
@@ -125,6 +126,23 @@ async function inspect(browser, app, directory, kind, provider, colorScheme, wid
     await page.addScriptTag({ content: app });
     await page.locator("#nested").waitFor();
     const extra = await additionalCases(page, provider, kind);
+    // A changed upstream hook can lose its styling without breaking interaction.
+    if (kind === "fluent" && provider === "Document" && width === 980) {
+      const field = page.locator("#normal");
+      await field.evaluate(node => node.setAttribute("data-slot", "editor"));
+      assert.equal((await style(page, "normal", "background-image"))["background-image"], "none");
+      await field.fill("Nova");
+      assert.equal(await field.inputValue(), "Nova");
+      const button = page.locator("#button");
+      await button.evaluate(node => {
+        node.classList.remove("group/button");
+        node.addEventListener("click", () => { node.dataset.clicked = "true"; }, { once: true });
+      });
+      await button.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await button.getAttribute("data-clicked"), "true");
+      await button.evaluate(node => node.classList.add("group/button"));
+    }
     const original = await originalCases(page, width);
     return { original, ...extra };
   } finally {
@@ -148,6 +166,7 @@ export async function compareOverrides(directory) {
           assert.deepEqual(fluent.original, nova.original);
           assert.deepEqual(fluent.external, nova.external);
           assert.deepEqual(fluent.bottom, nova.bottom);
+          assert.deepEqual(fluent.previous, nova.previous);
           const light = "rgb(255, 255, 255)", dark = "rgb(41, 41, 41)";
           const expected = {
             disabled: nova.explicit.disabled,

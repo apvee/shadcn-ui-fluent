@@ -29,12 +29,12 @@ test("one fluent theme installs scoped CSS without imports or global aliases", (
   assert.ok(Object.keys(item.css["@layer utilities"]).length > 0);
 });
 
-test("Base Nova manifest matches the package and passes shadcn validation", () => {
+test("Nova Fluent manifest matches the generator and passes shadcn validation", () => {
   execFileSync(process.execPath, [fileURLToPath(new URL("./generate.mjs", import.meta.url)), "--check"]);
   execFileSync(process.execPath, [cli, "registry", "validate"], { cwd: root });
 });
 
-test("the registry and the optional package distribute the same MIT notice", async () => {
+test("the registry and the provider workspace distribute the same MIT notice", async () => {
   const license = await readFile(join(root, "LICENSE"), "utf8");
   assert.equal(await readFile(join(root, "theme/LICENSE"), "utf8"), license);
   for (const item of registry.items) {
@@ -127,7 +127,7 @@ for (const { file, paths, inherited, components, componentDir } of layouts) {
     const install = (...args) => execFileSync(process.execPath, [
       "--import", mock, cli, "add", `apvee/shadcn-ui-fluent/fluent#${"a".repeat(40)}`, "-y", ...args,
     ], {
-      cwd: dir, stdio: "pipe", encoding: "utf8",
+      cwd: dir, stdio: "pipe", encoding: "utf8", input: "n\n",
       env: {
         ...process.env, REGISTRY_URL: "https://ui.shadcn.com/r", npm_config_offline: "true",
         npm_config_update_notifier: "false", npm_config_cache: join(dir, "cache"), npm_config_ignore_scripts: "true",
@@ -260,25 +260,6 @@ for (const { file, paths, inherited, components, componentDir } of layouts) {
     }
   });
 }
-
-test("the optional package keeps its typed aliases", async () => {
-  const { themeAliases } = await import("../theme/scripts/tailwind.ts");
-  const aliases = {};
-  for (const file of await readdir(join(root, "theme/css"))) {
-    if (!file.endsWith(".css")) continue;
-    const ast = postcss.parse(await readFile(join(root, "theme/css", file), "utf8"));
-    ast.walkAtRules("theme", rule => {
-      if (rule.params !== "inline") return;
-      rule.walkDecls(/^--/, ({ prop, value }) => {
-        const name = prop.slice(2);
-        assert.ok(!Object.hasOwn(aliases, name), prop);
-        aliases[name] = value;
-      });
-    });
-  }
-  assert.equal(Object.keys(aliases).length, 53);
-  assert.deepEqual(aliases, themeAliases);
-});
 
 test("fluent delivers providers, licenses, runtime dependencies and mount guidance", async () => {
   const [{ files, dependencies, docs }] = registry.items;

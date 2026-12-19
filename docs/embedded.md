@@ -22,25 +22,26 @@ Use `FluentSectionProvider` for client-rendered widgets when the host owns the p
 
 ## Build the stylesheet
 
-The theme sets `color-scheme` on the section and its portal so native controls can follow a different mode from the host. Leave the host document’s scheme to the host.
+Outside forced colors mode, the theme sets `color-scheme` on the section and its portal so native controls can follow a different mode from the host. Leave the host document’s scheme to the host.
 
-Start with a dedicated Tailwind 4 entry. The example assumes a CSS file next to the application's `src` directory. Scan every folder containing widget markup, including the copied Base Nova components. Keep the scope-aware dark variant so light sections and their popups remain light under a dark host.
+Point `tailwind.css` in `components.json` to a dedicated Tailwind 4 entry next to the application's `src` directory. Scan every folder containing widget markup, including the Base Nova components and installed providers. Keep the scope-aware dark variant so light sections and their popups remain light under a dark host.
 
 ```css
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@apvee/shadcn-ui-fluent/tailwind.css";
 
 @source "./src";
 @custom-variant dark (&:is(:scope.dark *));
+
+/* Keep the Base Nova @theme inline aliases here. */
 
 @layer base {
   * { @apply border-border outline-ring/50; }
 }
 ```
 
-This example uses the package. For a [registry install](../README.md#install-with-the-shadcn-cli), replace the package import with `@import "./styles/shadcn-ui-fluent/tailwind.css";` at this folder depth and include the CLI’s `@theme inline` mappings in the widget entry.
+Keep your Base Nova `@theme inline` block in this entry, including the color and radius mappings. The [Playground entry](../playground/src/index.css) shows the aliases. Leave global palettes, font imports and page rules in the host. Install the `fluent` item with the [shadcn CLI](../README.md). It adds the provider files under your components alias and writes the theme rules into the configured CSS entry.
 
 Compile this entry with Tailwind and run [the build script](../scripts/scope-section.mjs) on its emitted CSS before hashing or publishing assets. For a separate project, copy the script and install its build dependencies `postcss@8.5.34`, `postcss-selector-parser@7.2.1` and `lightningcss@1.33.0`. The script is a repository example. It runs on Node 22.20.0 and adds no browser dependency.
 
@@ -52,18 +53,18 @@ Serve only `dist/section.css`. Keep the output beside its input for relative ass
 
 The transform scopes selectors to each ownership root and stops at nested sections. It preserves the generated portal typography, converts root and Fluent selectors to explicit local anchors, and prefixes named layers, keyframes and registered properties. Global definitions remain registered while the stylesheet is present.
 
-The script accepts the theme’s generated `space-x-*` and `space-y-*` scopes inside CSS feature queries. It anchors the spacing container to the section while keeping the inner `:scope` bound to that container. Only the expected direct-child margin and reverse declarations are allowed. A nested section starts its own scope. If the build reports `Unsupported nested @scope`, use the matching script and stylesheet versions and inspect the compiled selector. Keep unrelated nested scopes out of this build. Removing the scope limit can leak styles across widgets.
+The script anchors the theme's explicit `:is(.dark *)` selectors to the section as well. It rejects nested `@scope` rules. Keep the scope limit intact to prevent styles from leaking across widgets.
 
 Use simple keyframe identifiers such as `sales-spin`. The script rejects animation keywords such as `linear` and `infinite` as names because a shorthand may also use them for timing or repetition. Keep references in `animation`, `animation-name` or Tailwind `--animate-*` declarations. Inline styles, JavaScript references, quoted animation names, additional variable indirection and source maps are outside this example. Move imports, font registrations and other unsupported global rules to a host-managed asset. Inspect custom CSS and rerun the browser checks after changing compiler versions.
 
 ## Mount each widget
 
-For registry installs, replace the package’s `/section` import below with `@/components/fluent/FluentSectionProvider` or the [equivalent path under your components alias](../README.md#wrap-the-app-in-fluentprovider).
+Adjust the provider import to match `aliases.components` in your `components.json`.
 
 ```tsx
 import { createRoot } from "react-dom/client";
 import { webLightTheme } from "@fluentui/react-components";
-import { FluentSectionProvider } from "@apvee/shadcn-ui-fluent/section";
+import { FluentSectionProvider } from "@/components/fluent/FluentSectionProvider";
 import { Sales } from "./Sales";
 
 export function mountSales(element: HTMLElement, prefix: string) {
@@ -77,24 +78,26 @@ export function mountSales(element: HTMLElement, prefix: string) {
 }
 ```
 
-Section applies the [shared radius overrides](../README.md#themes-and-mode) to the widget and its portal. Native Fluent UI controls inside the section also see those values. Keep host controls that need their original theme outside the section. For a [direct FluentProvider](../README.md#reuse-an-existing-fluentprovider), spread `SHADCN_FLUENT_RADIUS_TOKENS` last to match Section.
+Section applies shared radius overrides to the widget and its portal. Native Fluent UI controls inside the section also see those values. Keep host controls that need their original theme outside the section.
 
-Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Tailwind still sets `h-8` and `size-4`. For [mapped spacing steps](../README.md#spacing-and-motion) use pixel lengths for all ten Fluent tokens on each axis. With `spacingHorizontalM: "15px"` and `spacingVerticalM: "9px"`, `gap-3` produces a 15 px column gap and a 9 px row gap at a 16 px root in both the section and its portal. The host’s root font scales these numeric values. Browsers without CSS length division retain Tailwind’s spacing. For exact provider lengths use `px-(--space-x-md) py-(--space-y-md)`.
+Put layout utilities on a child inside each provider. Scope selectors target descendants by default. Numeric spacing utilities retain their Tailwind values, so the host’s root font size affects dimensions expressed in rem.
 
-Set `dir="ltr"` or `dir="rtl"` where direction changes. The theme uses logical properties and inherited values for icons and alignment. The section transform also rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check both button groups and calendar navigation inside a section with the opposite direction from the host.
+Set `dir="ltr"` or `dir="rtl"` where direction changes. The section transform rewrites Tailwind’s `ltr:` and `rtl:` selector fallbacks to `:dir()` so they follow the nearest direction. Check components that use physical left and right properties. For example, the first button in a horizontal Base Nova ButtonGroup keeps its left corners rounded in RTL, even when it appears on the right.
 
 Use a CSS-safe prefix unique to each instance, for example `sales-west-`. Within each bundle the provider and copied components need the same Base UI module graph. React's `identifierPrefix` and Fluent's `idPrefix` cover their respective generated identifiers. Choose unique literal DOM IDs separately.
 
 ## Run the repository example
 
-From a workspace with installed dependencies and a matching Playwright Chromium binary, run the following commands. The [fixture](../scripts/fixtures/section/main.tsx) compiles against the Playground and loads the same production entry twice as independent modules.
+From a workspace with installed dependencies and a matching Playwright Chromium binary, run the following commands. The [fixture](../scripts/fixtures/section/main.tsx) installs the local registry theme with the CLI, compiles against the Playground and loads the same production entry twice as independent modules.
 
 ```sh
-pnpm --dir theme build
+pnpm --dir theme build:providers
 node --test scripts/scope-section.test.mjs
 node scripts/fixtures/section/build.mjs
 node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.css sales
 node scripts/fixtures/section/browser.mjs
 ```
 
-Pass `webkit` or `firefox` to the last command to select another installed browser. To test a different compatible React version, set `SECTION_REACT_ROOT` to the directory containing the matching `react` and `react-dom` packages before rebuilding the fixture. The browser check measures host styles, nested light and dark utilities, stock Button and Spinner styles, asymmetric spacing and its browser fallback, popup placement in the dedicated destination, live theme changes, keyboard focus and cleanup in both disposal orders.
+Pass `webkit` or `firefox` to the last command to select another installed browser. To test a different compatible React version, set `SECTION_REACT_ROOT` to the directory containing the matching `react` and `react-dom` packages before rebuilding the fixture. The browser check measures host styles, nested light and dark utilities, Button, ButtonGroup, Spinner and FieldError styles, popup placement in the dedicated destination, live theme changes, keyboard focus and cleanup in both disposal orders.
+
+The React 18.3.1 run covers these client interactions with the stock Popover trigger. It does not exercise refs passed through Button or Input, server rendering or the complete catalog. See [React 18.3.1 and refs](../README.md#react-1831-and-refs) before choosing compositions that depend on those refs.

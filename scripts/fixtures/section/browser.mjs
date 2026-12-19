@@ -13,27 +13,39 @@ const js = await readFile(join(out, "part.js"), "utf8");
 const browser = await driver[engine].launch({ headless: true });
 const hostRules = "button {font-family:Courier;color:maroon;background:gold;border-radius:20px} .flex {display:inline-block}";
 
-// Exercise the actual Vite output before the embedded transform can repair it.
-async function checkOrdinaryDirections() {
-  const page = await browser.newPage();
-  await page.setContent(`<!doctype html><main class="fluent" dir="rtl" lang="en" style="--radius-lg:8px">
-    <div dir="ltr" lang="ar"><div data-slot="button-group">
-      <button data-slot="button" class="rounded-lg"></button><button data-slot="button"></button>
-    </div></div></main>`);
-  await page.addStyleTag({ content: await readFile(join(out, "compiled.css"), "utf8") });
-  const edges = await page.locator("button").first().evaluate(button => {
-    const wrapper = button.parentElement.parentElement;
-    return ["ltr", "rtl", "ltr"].map(dir => {
-      wrapper.dir = dir;
-      wrapper.lang = dir === "rtl" ? "en" : "ar";
-      return getComputedStyle(button).borderTopLeftRadius;
-    });
-  });
-  assert.deepEqual(edges, ["8px", "0px", "8px"]);
-  await page.close();
+function groupEdges(page) {
+  return page.locator("#a [data-slot=button-group] > :first-child").evaluateAll(nodes =>
+    nodes.map(node => {
+      const style = getComputedStyle(node);
+      return [style.direction, style.borderTopLeftRadius, style.borderTopRightRadius];
+    }));
 }
 
-async function check(first) {
+function spinnerFrames(page) {
+  return page.locator("#a [data-slot=spinner]").evaluate(el =>
+    el.getAnimations().map(anim => anim.effect.getKeyframes().length));
+}
+
+// Measure stock Nova outside .fluent with the same radius and compiled utilities.
+async function measureNova() {
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><main dir="rtl" lang="en" style="--radius:8px"><div id="a" data-mount></div></main>`);
+  await page.addStyleTag({ content: await readFile(join(out, "compiled.css"), "utf8") });
+  await page.addScriptTag({ content: js, type: "module" });
+  await page.locator("#triggera").waitFor();
+  await page.evaluate(() => document.querySelectorAll(".fluent").forEach(el => el.classList.remove("fluent")));
+  const result = {
+    edges: await groupEdges(page),
+    frames: await spinnerFrames(page),
+    cursor: await page.locator("#triggera").evaluate(el => getComputedStyle(el).cursor),
+  };
+  assert.deepEqual(result.edges, [["rtl", "8px", "0px"], ["ltr", "8px", "0px"]]);
+  assert.deepEqual(result.frames, [2]);
+  await page.close();
+  return result;
+}
+
+async function check(first, nova) {
   const page = await browser.newPage({ viewport: { width: 1573, height: 1489 } });
   page.setDefaultTimeout(5000);
   const errors = [];
@@ -41,22 +53,21 @@ async function check(first) {
   await page.route("**/*", route => route.abort());
   const hostMode = first === "a" ? "dark" : "light";
   await page.setContent(`<!doctype html><html class="${hostMode}"><head><style>
-    :root {color-scheme:${hostMode};--primary:magenta;--spacing:8px;--tw-translate-x:43px;--nova-spinner-start:77deg}
+    :root {color-scheme:${hostMode};--primary:magenta;--spacing:8px;--tw-translate-x:43px;--animate-spin:none}
     body {background:linen;margin:17px;font:18px Georgia}
-    #other {--space-x-md:37px;--space-y-md:41px}
     #widget {animation:spin 4s -2s linear paused both}
     @keyframes spin {from{opacity:0.1}to{opacity:0.5}}
     @layer host {${hostRules}}
     </style></head><body>
     <button id="native" class="flex p-4">Native</button>
     <div id="widget">External</div>
-    <div class="fluent space-x-3 space-y-3" id="other"><button data-slot="button" class="bg-primary">Unrelated</button><span></span></div>
+    <div class="fluent *:m-4" id="other"><button data-slot="button" class="bg-primary">Unrelated</button><span></span></div>
     <div id="nova" class="bg-primary p-4">Nova</div>
     <div id="a"></div><div id="b"></div>
     </body></html>`);
   const snapshot = () => page.evaluate(() => {
     const properties = ["cursor", "display", "margin", "padding", "background-color", "color", "color-scheme", "font-family", "font-size",
-      "line-height", "border-radius", "box-sizing", "opacity", "--primary", "--spacing", "--tw-translate-x", "--nova-spinner-start"];
+      "line-height", "border-radius", "box-sizing", "opacity", "--primary", "--spacing", "--tw-translate-x", "--animate-spin"];
     return ["html", "body", "#native", "#widget", "#other button", "#nova"].map(selector => {
       const style = getComputedStyle(document.querySelector(selector));
       return properties.map(name => style.getPropertyValue(name));
@@ -75,8 +86,7 @@ async function check(first) {
     await target.evaluate(el => el.removeAttribute("data-mount"));
   }
   assert.deepEqual(await snapshot(), initial);
-  const typed = await page.evaluate(() => CSS.supports("width", "calc(1px / 1px * 1rem)"));
-  const verify = async (selector, dark, external, spacing) => {
+  const verify = async (selector, dark, external) => {
     const probe = page.locator(selector);
     await page.waitForFunction(([selector, mode]) =>
       getComputedStyle(document.querySelector(selector)).getPropertyValue("--probe-mode").trim() === mode,
@@ -93,62 +103,47 @@ async function check(first) {
       ];
     });
     assert.deepEqual(state, [true, dark ? "rtl" : "ltr", "yes", "", "flex", "128px", "48px", "16px", "14px", true, external]);
-    const margins = await probe.evaluate(el => Array.from(el.firstElementChild.children, child => {
-      const style = getComputedStyle(child);
-      return [style.marginInlineStart, style.marginInlineEnd, style.marginBlockStart, style.marginBlockEnd].map(parseFloat);
-    }));
-    const [x, y] = typed ? spacing : [12, 12];
-    assert.deepEqual(margins, [dark ? [x, 0, y, 0] : [0, x, 0, y], [0, 0, 0, 0]], selector);
     const [token, actual, expected] = await probe.evaluate(el => {
-      const error = document.createElement("span");
-      error.dataset.slot = "field-error";
+      const error = el.querySelector('[role="alert"][data-slot="field-error"]');
       const reference = document.createElement("span");
       reference.style.color = "var(--colorPaletteRedForeground1)";
-      el.append(error, reference);
+      el.append(reference);
       const colors = [getComputedStyle(el).getPropertyValue("--colorPaletteRedForeground1").trim(),
         getComputedStyle(error).color, getComputedStyle(reference).color];
-      error.remove();
       reference.remove();
       return colors;
     });
     assert.equal(token, (dark ? webDarkTheme : webLightTheme).colorPaletteRedForeground1, selector);
     assert.equal(actual, expected, selector);
   };
-  const spacing = { a: [15, 9], b: [9, 15] };
-  await verify("#a > .fluent > .probe", true, false, spacing.a);
-  await verify("#nested .probe", false, false, [12, 12]);
-  // The outer space utilities must stop at a nested section, even as a direct child.
+  await verify("#a > .fluent > .probe", true, false);
+  await verify("#nested .probe", false, false);
+  // The outer margin utility must stop at a nested section, even as a direct child.
   const nested = page.locator("#nested > [data-apvee-section]:first-child");
   assert.equal(await nested.evaluate(el => getComputedStyle(el).margin), "0px");
-  await verify("#b .probe", false, false, spacing.b);
-  const edges = await page.locator("#a [data-slot=button-group] > :first-child").evaluateAll(nodes =>
-    nodes.map(node => {
-      const style = getComputedStyle(node);
-      return [style.direction, style.borderTopLeftRadius, style.borderTopRightRadius];
-    }));
-  assert.deepEqual(edges, [["rtl", "0px", "8px"], ["ltr", "8px", "0px"]]);
+  assert.equal(await page.locator("#nested > span").evaluate(el => getComputedStyle(el).margin), "16px");
+  await verify("#b .probe", false, false);
+  assert.deepEqual(await groupEdges(page), nova.edges);
   const button = await page.locator("#b .fui-FluentProvider > [data-slot=button]").evaluate(el => {
     const style = getComputedStyle(el);
     return [style.backgroundColor, style.height, style.borderRadius, style.fontFamily.includes("Segoe"), el.id.includes("part-b-")];
   });
   assert.deepEqual(button, ["rgb(69, 103, 137)", "32px", "8px", true, true]);
-  const frames = await page.locator("#b [data-slot=spinner]").evaluate(el =>
-    el.getAnimations().map(anim => anim.effect.getKeyframes().length));
-  assert.deepEqual(frames, [2, 3]);
+  assert.deepEqual(await spinnerFrames(page), nova.frames);
   const other = first === "b" ? "a" : "b";
   for (const id of [first, other]) {
     const trigger = page.locator("#trigger" + id);
     const popup = page.locator("#popup" + id);
-    assert.equal(await trigger.evaluate(el => getComputedStyle(el).cursor), "pointer");
+    assert.equal(await trigger.evaluate(el => getComputedStyle(el).cursor), nova.cursor);
     // Return to keyboard navigation after a pointer event. Disposing another
     // bundle must leave Fluent's keyboard indicator active in this root.
     await page.locator("#native").click();
     await page.keyboard.press("Tab");
     await trigger.focus();
-    assert.ok(await trigger.evaluate(el => el.hasAttribute("data-fui-focus-visible")), id);
+    assert.ok(await trigger.evaluate(el => el.hasAttribute("data-fui-focus-visible") && el.matches(":focus-visible")), id);
     await page.keyboard.press("Enter");
     await popup.waitFor();
-    await verify("#popup" + id + " .probe", id === "a", true, spacing[id]);
+    await verify("#popup" + id + " .probe", id === "a", true);
     const style = await popup.evaluate(el => {
       window.original = el;
       const style = getComputedStyle(el);
@@ -158,8 +153,8 @@ async function check(first) {
     const ids = await page.locator("[id]").evaluateAll(els => els.map(el => el.id));
     assert.equal(new Set(ids).size, ids.length, JSON.stringify(ids));
     await page.evaluate(id => window["flip" + id](), id);
-    await verify("#" + id + " > .fluent > .probe", id !== "a", false, spacing[id]);
-    await verify("#popup" + id + " .probe", id !== "a", true, spacing[id]);
+    await verify("#" + id + " > .fluent > .probe", id !== "a", false);
+    await verify("#popup" + id + " .probe", id !== "a", true);
     assert(await popup.evaluate(el => window.original === el));
     if (id === other) {
       await page.keyboard.press("Escape");
@@ -177,9 +172,9 @@ async function check(first) {
 }
 
 try {
-  await checkOrdinaryDirections();
-  await check("a");
-  await check("b");
+  const nova = await measureNova();
+  await check("a", nova);
+  await check("b", nova);
 } finally {
   await browser.close();
 }

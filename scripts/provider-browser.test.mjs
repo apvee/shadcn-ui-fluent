@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { build, playwright } from "./consumer-build.mjs";
+import { createRequire } from "node:module";
 import { workspace } from "./consumer-install.mjs";
 
 const playground = join(workspace, "playground");
+const require = createRequire(join(playground, "package.json"));
+const { build } = require("vite");
+const playwright = require("playwright");
 const assets = join(playground, "dist/assets");
 let browser, css;
 

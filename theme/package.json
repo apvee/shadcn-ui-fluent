@@ -1,8 +1,8 @@
 {
   "name": "@apvee/shadcn-ui-fluent",
-  "version": "1.0.0",
-  "description": "Fluent Design theme for shadcn/ui Base Nova and Tailwind CSS 4",
+  "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -15,23 +15,12 @@
     "./section": {
       "types": "./dist/FluentSectionProvider.d.ts",
       "import": "./dist/FluentSectionProvider.js"
-    },
-    "./tailwind.css": "./css/tailwind.css"
+    }
   },
-  "files": [
-    "css/",
-    "dist/",
-    "LICENSE.fluentui.txt",
-    "LICENSE.shadcn.md"
-  ],
   "scripts": {
-    "build": "pnpm build:css && pnpm build:providers",
-    "build:css": "node scripts/generate-theme.ts",
     "build:providers": "tsc -p tsconfig.build.json && node scripts/esm-imports.mjs",
     "test": "pnpm build:providers && node --test scripts/*.test.mjs",
-    "typecheck": "tsc --noEmit",
-    "report": "node scripts/generate-theme.ts --report",
-    "prepack": "node scripts/generate-theme.ts --check && node scripts/prepack.mjs && pnpm build:providers"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
@@ -40,34 +29,9 @@
     "@types/node": "22.20.0",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
-    "lightningcss": "1.33.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },
-  "license": "MIT",
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "peerDependencies": {
-    "@base-ui/react": "~1.9.0",
-    "@fluentui/react-components": "^9.75.3",
-    "react": "^18.3.1 || ^19.0.0",
-    "react-dom": "^18.3.1 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@base-ui/react": {
-      "optional": true
-    },
-    "@fluentui/react-components": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "react-dom": {
-      "optional": true
-    }
-  }
+  "license": "MIT"
 }
