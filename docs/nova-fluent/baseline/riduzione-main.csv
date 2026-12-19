@@ -1,0 +1,55 @@
+﻿Scansione Tailwind;Variante;Minificato (byte);Gzip (byte);Brotli (byte);Delta gzip su Nova (byte)
+Zero controlli;Nova;9262;2408;2058;0
+Zero controlli;main 3687075;194371;24250;18703;21842
+Zero controlli;Token diretti;71889;10496;9198;8088
+Zero controlli;Alias ridotti;65304;9339;8181;6931
+Zero controlli;Regole ridotte;27789;5360;4719;2952
+Zero controlli;Regole corrette;28639;5455;4818;3047
+Zero controlli;Bordo con @utility;28410;5440;4812;3032
+Zero controlli;Tema finale;28441;5450;4814;3042
+Zero controlli;Prototipo precedente;19542;4123;3592;1715
+Button;Nova;20407;4207;3677;0
+Button;main 3687075;205326;26101;20062;21894
+Button;Token diretti;82844;12192;10534;7985
+Button;Alias ridotti;76235;10969;9536;6762
+Button;Regole ridotte;37329;6724;5937;2517
+Button;Regole corrette;38179;6820;6016;2613
+Button;Bordo con @utility;38200;6829;6020;2622
+Button;Tema finale;38231;6837;6029;2630
+Button;Prototipo precedente;29296;5701;5008;1494
+Sei controlli;Nova;36504;6586;5805;0
+Sei controlli;main 3687075;221542;28554;22088;21968
+Sei controlli;Token diretti;99060;14616;12608;8030
+Sei controlli;Alias ridotti;92332;13412;11568;6826
+Sei controlli;Regole ridotte;53426;9144;7997;2558
+Sei controlli;Regole corrette;54276;9254;8072;2668
+Sei controlli;Bordo con @utility;54959;9293;8098;2707
+Sei controlli;Tema finale;54990;9320;8116;2734
+Sei controlli;Prototipo precedente;45393;8091;7063;1505
+Profilo;Nova;55596;8782;7687;0
+Profilo;main 3687075;240787;30731;23907;21949
+Profilo;Token diretti;118305;16874;14406;8092
+Profilo;Alias ridotti;111424;15625;13399;6843
+Profilo;Regole ridotte;72518;11518;9846;2736
+Profilo;Regole corrette;73368;11630;9924;2848
+Profilo;Bordo con @utility;74437;11599;9976;2817
+Profilo;Tema finale;74468;11622;9967;2840
+Profilo;Prototipo precedente;64485;10396;8946;1614
+Scadenze;Nova;50750;8979;7880;0
+Scadenze;main 3687075;235852;30826;24025;21847
+Scadenze;Token diretti;113411;16988;14556;8009
+Scadenze;Alias ridotti;106553;15790;13512;6811
+Scadenze;Regole ridotte;67672;11655;10054;2676
+Scadenze;Regole corrette;68522;11765;10142;2786
+Scadenze;Bordo con @utility;69205;11749;10165;2770
+Scadenze;Tema finale;69236;11762;10163;2783
+Scadenze;Prototipo precedente;59639;10556;9165;1577
+64 controlli;Nova;213201;30826;23916;0
+64 controlli;main 3687075;398977;52779;39912;21953
+64 controlli;Token diretti;276495;38915;30367;8089
+64 controlli;Alias ridotti;268959;37554;29296;6728
+64 controlli;Regole ridotte;230123;33603;26084;2777
+64 controlli;Regole corrette;230973;33726;26128;2900
+64 controlli;Bordo con @utility;232042;33773;26148;2947
+64 controlli;Tema finale;232073;33791;26150;2965
+64 controlli;Prototipo precedente;222090;32506;25133;1680
