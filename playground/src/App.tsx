@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
+import { lazy, useEffect } from "react";
+import { AsyncSection } from "./AsyncSection";
 import { FluentProvider } from "@fluentui/react-components";
 import { galleryThemes } from "./providerThemes";
 import { ArrowUpRightIcon } from "lucide-react";
@@ -11,7 +12,8 @@ import { ComponentPage, SidebarExamples } from "./demos/ComponentPage";
 import { CatalogSidebar } from "./CatalogSidebar";
 import { ApiReferenceHeading, BackToTop, OnThisPage, RestoreFragment } from "./PageNavigation";
 import { Header, playgroundTitle, repository } from "./Header";
-import { currentPage, getHref, label, views, type Page } from "./navigation";
+import { label, views } from "./navigation";
+import { useCatalogNavigation } from "./useCatalogNavigation";
 import { CatalogDocument, usePlaygroundTheme } from "./usePlaygroundTheme";
 import { Introduction } from "./Introduction";
 import { ExamplesSkeleton, GallerySkeleton, ReferenceSkeleton, SidebarSkeleton } from "./LoadingSkeletons";
@@ -27,39 +29,19 @@ export default function App() {
   const { skin, mode, activeAccent, direction } = theme;
   const palette = activeAccent && galleryThemes[activeAccent][mode];
   const scope = `${skin === "fluent" ? "fluent" : ""} ${mode === "dark" ? "dark" : ""}`;
-  const [page, setPage] = useState(() => currentPage(location.search));
+  const { page, navigate, content: contentRef } = useCatalogNavigation();
   const title = page.view === "component" ? label(page.name) : views[page.view];
-
-  useEffect(() => {
-    const onPopState = () => {
-      const next = currentPage(location.search);
-      if (getHref(next) === getHref(page)) return;
-      setPage(next);
-      document.getElementById("playground-content")?.focus({ preventScroll: true });
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, [page]);
 
   useEffect(() => {
     const section = sidebarPreview ? "Sidebar · " + sidebarPreview : page.view === "introduction" ? "" : title;
     document.title = section ? `${section} · ${playgroundTitle}` : playgroundTitle;
   }, [page.view, title]);
 
-  function navigate(event: MouseEvent<HTMLAnchorElement>, destination: Page) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    window.history.pushState(null, "", getHref(destination));
-    setPage(destination);
-    document.querySelector(".playground-scroll")?.scrollTo(0, 0);
-    document.getElementById("playground-content")?.focus({ preventScroll: true });
-  }
-
   const content = sidebarPreview ? (
     <div className={`playground min-h-svh bg-background text-foreground ${scope}`}
       data-gallery-accent={activeAccent}>
       <TooltipProvider>
-        <Suspense fallback={<SidebarSkeleton />}><SidebarExamples preview={sidebarPreview} /></Suspense>
+        <AsyncSection fallback={<SidebarSkeleton />}><SidebarExamples preview={sidebarPreview} /></AsyncSection>
       </TooltipProvider>
     </div>
   ) : (
@@ -91,15 +73,15 @@ export default function App() {
                 )}
               </div>
               <div className="playground-scroll">
-                <div id="playground-content" tabIndex={-1} className="playground-page">
+                <div ref={contentRef} id="playground-content" tabIndex={-1} className="playground-page">
                   {page.view === "introduction" && <Introduction mode={mode} repository={repository} navigate={navigate} />}
-                  {page.view === "gallery" && <Suspense fallback={<GallerySkeleton />}><Gallery /><RestoreFragment /></Suspense>}
+                  {page.view === "gallery" && <AsyncSection fallback={<GallerySkeleton />}><Gallery /><RestoreFragment /></AsyncSection>}
                   {page.view === "component" && (
                     <div key={page.name} className="rounded-2xl bg-muted [&_[data-slot=example-content]]:rounded-xl [&_[data-slot=example-content]]:bg-background">
-                      <Suspense fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
+                      <AsyncSection fallback={page.name === "sidebar" ? <div className="p-3 sm:p-6"><SidebarSkeleton /></div> : <ExamplesSkeleton name={page.name} />}>
                         <ComponentPage name={page.name} />
                         <RestoreFragment />
-                      </Suspense>
+                      </AsyncSection>
                     </div>
                   )}
                   {page.view === "component" && (
@@ -108,9 +90,12 @@ export default function App() {
                         <ApiReferenceHeading key={page.name} />
                         <a className={buttonVariants({ variant: "link", size: "sm" })} href="#playground-content">Back to examples</a>
                       </div>
-                      <Suspense fallback={<ReferenceSkeleton />}>
-                        <ComponentReference key={page.name} name={page.name} />
-                      </Suspense>
+                      {/* Preserve the skeleton's space during replacement so WebKit doesn't clamp scroll. */}
+                      <div className="flow-root min-h-[17rem]">
+                        <AsyncSection key={page.name} fallback={<ReferenceSkeleton />}>
+                          <ComponentReference name={page.name} />
+                        </AsyncSection>
+                      </div>
                     </section>
                   )}
                 </div>

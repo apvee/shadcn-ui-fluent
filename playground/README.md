@@ -123,6 +123,12 @@ pnpm --dir playground test:browser
 
 Use the same `PLAYGROUND_BASE` for build and browser tests. After building, `pnpm test:parity` compares representative examples in light and dark against v0.9.0 and runs the provider checks. Inspect `dist/validation/catalog/index.html` and `catalog.json` together. See [Contributing](../CONTRIBUTING.md) for all CI checks.
 
+The [browser entry point](scripts/browser.test.ts) runs the [catalog suites](scripts/browser/) with one preview server and one Chromium instance. For a focused run after building, use `pnpm --dir playground exec node --test scripts/browser/navigation.test.ts` or replace the filename with `loading.test.ts`.
+
+The [navigation tests](scripts/browser/navigation.test.ts) cover repeated visits, scroll restoration, fragments and keyboard focus. The [loading tests](scripts/browser/loading.test.ts) check that an unavailable module leaves the catalog usable and that Button loads fewer than 30 JavaScript files. The [Vite configuration](vite.config.ts) groups the shared demo icons separately from the shell. Keep the shell group first so Introduction can load without the demo icons.
+
+If a section fails to load, other sections and the catalog navigation remain available. Once the files are available again, reload the page. WebKit can retain the failed import across reloads. In that case, open the URL in a new tab.
+
 The [unused declarations test](scripts/unused.test.mjs) currently allows only TS6133 for the React import in [Scroll Area](src/components/ui/scroll-area.tsx). Remove the exception when the upstream source changes.
 
 ### Screen reader checks

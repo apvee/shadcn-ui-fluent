@@ -17,6 +17,8 @@ export default defineConfig({
             { name: "markdown-parser", test: /\/node_modules\/(parse5|remark-parse|remark-gfm)\// },
             // Keep the shell's static imports together and leave the demos lazy.
             { name: "playground", test: /\/src\/main\.tsx$/ },
+            // Group the remaining demo icons after the shell has claimed its own.
+            { name: "demo-icons", test: /\/src\/demos\/icon-placeholder\.tsx$/ },
           ],
         },
       },

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, useState } from "react";
+import { AsyncSection } from "./AsyncSection";
 import { ArrowUpRightIcon } from "lucide-react";
 import { InteractionGuide } from "./InteractionGuide";
 import { RestoreFragment } from "./PageNavigation";
@@ -114,9 +115,9 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
             while the section updates independently of the header.
           </p>
           {showExample && (
-            <Suspense fallback={<ProviderSkeleton />}>
+            <AsyncSection fallback={<ProviderSkeleton />}>
               <ProviderExample mode={mode} />
-            </Suspense>
+            </AsyncSection>
           )}
         </details>
         <details onToggle={event => setShowRoots(event.currentTarget.open)}>
@@ -126,11 +127,11 @@ import { webDarkTheme, webLightTheme } from "@fluentui/react-components"
             Teams uses automatic mode. Teams High Contrast sets dark mode explicitly.
             Open each menu to compare its theme with the surrounding page.
           </p>
-          {showRoots && <Suspense fallback={<ProviderSkeleton />}><EmbeddedRoots /></Suspense>}
+          {showRoots && <AsyncSection fallback={<ProviderSkeleton />}><EmbeddedRoots /></AsyncSection>}
         </details>
         <details onToggle={event => setShowTranscript(event.currentTarget.open)}>
           <summary className="font-medium">Try the transcript outline</summary>
-          {showTranscript && <Suspense fallback={<ProviderSkeleton />}><TranscriptExample /></Suspense>}
+          {showTranscript && <AsyncSection fallback={<ProviderSkeleton />}><TranscriptExample /></AsyncSection>}
         </details>
       </section>
     </article>
