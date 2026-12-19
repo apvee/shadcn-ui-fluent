@@ -49,6 +49,8 @@ test("catalog search ignores spaces, hyphens and case, retaining partial matches
     assert.deepEqual(searchComponents(query), ["input-otp"]);
   }
   assert.deepEqual(searchComponents("input"), ["input", "input-group", "input-otp"]);
+  assert.deepEqual(searchComponents("Dialog"), ["dialog", "alert-dialog"]);
+  assert.deepEqual(searchComponents(" SELECT "), ["select", "native-select"]);
   assert.equal(searchComponents("  "), componentNames);
   assert.deepEqual(searchComponents("no-result-here"), []);
 });

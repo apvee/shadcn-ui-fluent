@@ -104,6 +104,7 @@ test("the introduction and variant demos render the Base Nova controls", async (
   }
   const { items } = JSON.parse(await readFile(new URL("../../registry.json", import.meta.url), "utf8"));
   const [theme] = items;
+  assert.ok(introduction.includes(`<pre><code>pnpm dlx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/${theme.name}.json</code></pre>`));
   assert.ok(introduction.includes(`pnpm dlx shadcn@4.24.1 add apvee/shadcn-ui-fluent/${theme.name}`));
   for (const provider of ["FluentDocumentProvider", "FluentSectionProvider"]) {
     const { target } = theme.files.find(file => file.target.endsWith("/" + provider + ".tsx"));

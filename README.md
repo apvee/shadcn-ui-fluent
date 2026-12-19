@@ -183,7 +183,9 @@ Render `<ProjectDialog />` on the page. The [server test](playground/scripts/por
 
 Use one CSS-safe prefix per widget for React's `identifierPrefix` and Section's `idPrefix`. Generate unique literal and third-party IDs separately. Share Keyborg across bundles and coordinate one open modal at a time. Wait for removal and focus restoration before opening another. Follow the [mount and cleanup example](docs/embedded.md#mount-each-widget).
 
-The shared-page fixture simulates two widgets in Chromium. A live SharePoint host was outside this check. Verify the actual host's React version, theme conversion, keyboard tracking and overlay behavior before deployment. React 17 is unsupported.
+For SPFx 1.24.2 with React 18.3.1, set `compilerOptions.jsx` to `"react-jsx"` in the solution's `tsconfig.json`. Classic JSX produced TS2686 in the generated providers and the stock Nova Button. Make sure `react/jsx-runtime` resolves to the same React version as the host, especially with linked dependencies. React 17 is unsupported. Check [Microsoft's SPFx compatibility table](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility) for your version.
+
+The local check built a production `.sppkg` and ran two instances of its web part in Chromium with a simulated SharePoint host and a separately loaded [scoped stylesheet](docs/embedded.md). Verify theme conversion, keyboard tracking and overlay behavior in your actual tenant before deployment.
 
 ### React 18.3.1 and refs
 

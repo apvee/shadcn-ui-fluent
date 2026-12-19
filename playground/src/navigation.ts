@@ -21,7 +21,13 @@ const searchLabels = componentNames.map(name => normalize(label(name)));
 
 export function searchComponents(search: string) {
   const query = normalize(search);
-  return query ? componentNames.filter((_, index) => searchLabels[index].includes(query)) : componentNames;
+  if (!query) return componentNames;
+  const matches: ComponentName[] = [];
+  componentNames.forEach((name, index) => {
+    if (searchLabels[index] === query) matches.unshift(name);
+    else if (searchLabels[index].includes(query)) matches.push(name);
+  });
+  return matches;
 }
 
 // Keep Sidebar's public fragments. A bare title such as "simple" may already name an input.

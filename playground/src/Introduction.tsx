@@ -41,13 +41,16 @@ export function Introduction({ repository, navigate, mode }: IntroductionProps) 
       <section>
         <h2>Use the theme in your app</h2>
         <p>
-          For a local checkout, run <code>pnpm build:registry</code> in the repository. In your Base Nova
-          project, run <code>pnpm dlx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/fluent.json</code>.
+          In the repository root, run <code>pnpm install --frozen-lockfile</code> and then <code>pnpm build:registry</code>.
+          In your Base Nova app, run this command from the folder containing <code>components.json</code>.
+          Replace the example path with the absolute path to the file you built.
+        </p>
+        <pre><code>pnpm dlx shadcn@4.24.1 add /absolute/path/to/checkout/dist/registry/fluent.json</code></pre>
+        <p>
           This installs both providers and updates the stylesheet configured in <code>components.json</code>.
-          Once the item is available on the default branch, you can use the GitHub command below.
+          Once this version is on the default branch, you can use <code>pnpm dlx shadcn@4.24.1 add apvee/shadcn-ui-fluent/fluent</code>.
           See the <a href={`${repository}/blob/main/README.md#install-into-an-existing-base-nova-app`}>installation guide<ArrowUpRightIcon aria-hidden="true" className="inline size-4" /></a> for setup details.
         </p>
-        <pre><code>pnpm dlx shadcn@4.24.1 add apvee/shadcn-ui-fluent/fluent</code></pre>
         <p>
           Wrap the app in <code>FluentDocumentProvider</code>. It uses Microsoft’s
           <code> FluentProvider</code> and shares the active palette with overlays mounted on the document body.
