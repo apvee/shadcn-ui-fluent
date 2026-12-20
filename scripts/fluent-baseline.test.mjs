@@ -62,7 +62,7 @@ test("a second module using the input slot cannot hide a missing Input class", (
 });
 
 test("the guide uses the tested React 18 recipe", () => {
-  assert.ok(read("README.md").includes(read("playground/src/ProjectCombobox.tsx")));
+  assert.ok(read("README.md").includes(read("playground/src/introduction/ProjectCombobox.tsx")));
 });
 
 test("current guidance uses providers and excludes retired styling hooks outside migration notes", () => {

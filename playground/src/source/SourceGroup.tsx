@@ -1,7 +1,7 @@
 import { lazy, Suspense, useContext, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CodeXmlIcon, LinkIcon } from "lucide-react";
 import { toast } from "sonner";
-import { exampleAnchor } from "@/navigation";
+import { exampleAnchor } from "@/catalog/navigation";
 import { Group, SourceFile } from "./context";
 
 function SourceUnavailable({ close }: { close: () => void }) {

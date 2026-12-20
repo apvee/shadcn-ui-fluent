@@ -1,5 +1,6 @@
-import type { indexSource } from "../../scripts/example-sources";
+import type { indexSource } from "../../scripts/source/example-sources";
 
+// Match the paths emitted by ComponentPage. Each snippet resolves declarations in its own file.
 const sources = import.meta.glob<ReturnType<typeof indexSource>>([
   "../demos/{upstream,audit-upstream,documented}/*.tsx",
   "../demos/local/{pages,extras,previews,documented,sidebar,cards}/*.tsx",

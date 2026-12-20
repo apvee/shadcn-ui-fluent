@@ -1,7 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/example.tsx). MIT, see LICENSE.shadcn.md.
 import { SourceGroup, useExampleSource } from "@/source/SourceGroup"
 import { cn } from "cn"
-import { ExampleTitle } from "@/PageNavigation"
+import { ExampleTitle } from "@/catalog/PageNavigation"
 
 function ExampleWrapper({ className, ...props }: React.ComponentProps<"div">) {
   return (

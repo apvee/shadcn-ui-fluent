@@ -48,6 +48,7 @@ function loadPage(name: ComponentName) {
   return Promise.all([page, examples && Promise.all(examples), extras.get(name)?.()]);
 }
 
+// Suspense retries must read the same promise, even before the page first mounts.
 const pendingPages = new Map<ComponentName, ReturnType<typeof loadPage>>();
 
 export function ComponentPage({ name }: { name: ComponentName }) {

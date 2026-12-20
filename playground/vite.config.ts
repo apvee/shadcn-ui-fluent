@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { exampleSources } from "./scripts/example-sources.ts"
+import { exampleSources } from "./scripts/source/example-sources.ts"
 import { defineConfig } from "vite"
 
 // https://vite.dev/config/

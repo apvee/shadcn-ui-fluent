@@ -27,7 +27,7 @@ before(async () => {
     await rm(root, { recursive: true, force: true });
   }
   const font = await readFile("playground/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2", "base64");
-  css.layout = await readFile("playground/src/layout.css", "utf8") + `
+  css.layout = await readFile("playground/src/catalog/layout.css", "utf8") + `
     @font-face { font-family: "Geist Variable"; font-weight: 100 900; src: url(data:font/woff2;base64,${font}); }
     *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }
   `;

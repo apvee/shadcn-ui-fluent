@@ -3,7 +3,7 @@ import { SearchIcon } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { ReferenceSkeleton } from "../LoadingSkeletons";
+import { ReferenceSkeleton } from "../components/LoadingSkeletons";
 import { notes } from "./sources";
 
 type Prop = {

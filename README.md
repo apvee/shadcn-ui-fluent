@@ -177,7 +177,7 @@ export function ProjectDialog() {
 }
 ```
 
-Render `<ProjectDialog />` on the page. The [server test](playground/scripts/portal-ssr.test.mjs) checks this trigger in the initial HTML. After hydration, open the dialog and press Escape to verify focus returns. Test streaming styles and navigation in your own app.
+Render `<ProjectDialog />` on the page. The [server test](playground/tests/unit/portal-ssr.test.mjs) checks this trigger in the initial HTML. After hydration, open the dialog and press Escape to verify focus returns. Test streaming styles and navigation in your own app.
 
 ### Multiple roots and SharePoint Framework
 

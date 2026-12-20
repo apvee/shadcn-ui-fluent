@@ -18,15 +18,15 @@ For a Vite `504 Outdated Optimize Dep`, stop the server, run `pnpm --dir playgro
 
 Development and production builds run [the installer](../scripts/consumer-install.mjs) in a temporary Base Nova app. The shadcn CLI reads [registry.json](../registry.json) and its source files through a [local fixture](../scripts/github-fixture.mjs). It merges `fluent` into a copy of [src/index.css](src/index.css). [The app](src/main.tsx) loads the result from `.cache/index.css`. For theme changes, edit the [theme sources](../theme/README.md), rebuild the registry and restart Vite. Leave the generated cache and stock UI files alone.
 
-The [catalog](src/App.tsx) keeps Microsoft's `FluentProvider` mounted so edits survive a skin switch. [providerThemes.ts](src/providerThemes.ts) combines each brand and mode with the shared radius tokens. [CatalogDocument](src/usePlaygroundTheme.ts) adds `fluent` and the generated theme class to `html` for body portals in Fluent mode. Nova removes both while preserving the selected light or dark mode. Embedded sidebar previews follow their own catalog.
+The [catalog](src/App.tsx) keeps Microsoft's `FluentProvider` mounted so edits survive a skin switch. [providerThemes.ts](src/theme/providerThemes.ts) combines each brand and mode with the shared radius tokens. [CatalogDocument](src/theme/CatalogDocument.tsx) adds `fluent` and the generated theme class to `html` for body portals in Fluent mode. Nova removes both while preserving the selected light or dark mode. Embedded sidebar previews follow their own catalog.
 
-The [Section example](src/ProviderExample.tsx) and [independent roots](src/demos/local/EmbeddedRoots.tsx) use the compiled providers from the private workspace. When copying examples into an application, use [the installed source paths](../README.md#wrap-the-app-in-fluentprovider), for example `@/components/fluent/FluentSectionProvider`.
+The [Section example](src/introduction/ProviderExample.tsx) and [independent roots](src/demos/local/EmbeddedRoots.tsx) use the compiled providers from the private workspace. When copying examples into an application, use [the installed source paths](../README.md#wrap-the-app-in-fluentprovider), for example `@/components/fluent/FluentSectionProvider`.
 
 ## Compare themes
 
-The catalog opens in Fluent Design. Use Tab and the arrow keys to change the theme and appearance. It remembers the mode and accent. Select **Fluent accent** to compare Web, Teams and Office. See the [provider themes](src/providerThemes.ts) and [Fluent UI license](LICENSE.fluentui.txt).
+The catalog opens in Fluent Design. Use Tab and the arrow keys to change the theme and appearance. It remembers the mode and accent. Select **Fluent accent** to compare Web, Teams and Office. See the [provider themes](src/theme/providerThemes.ts) and [Fluent UI license](LICENSE.fluentui.txt).
 
-See [Introduction](src/Introduction.tsx) for provider imports and [local installation](../README.md#try-the-registry-locally) for an unreleased checkout.
+See [Introduction](src/introduction/Introduction.tsx) for provider imports and [local installation](../README.md#try-the-registry-locally) for an unreleased checkout.
 
 ### Things to try
 
@@ -46,7 +46,7 @@ See [Introduction](src/Introduction.tsx) for provider imports and [local install
 
 ## Navigation and example source
 
-[Catalog navigation](src/useCatalogNavigation.ts) manages URL changes, example links and scroll restoration. [ComponentPage](src/demos/ComponentPage.tsx) loads demos on demand. [AsyncSection](src/AsyncSection.tsx) isolates loading and errors so a failed section leaves the rest of the catalog usable.
+[Catalog navigation](src/catalog/useCatalogNavigation.ts) manages URL changes, example links and scroll restoration. [ComponentPage](src/demos/ComponentPage.tsx) loads demos on demand. [AsyncSection](src/components/AsyncSection.tsx) isolates loading and errors so a failed section leaves the rest of the catalog usable.
 
 Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are optional. Use the arrow keys to move through results, Enter to open one and Escape to clear the filter.
 
@@ -54,7 +54,7 @@ Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are opti
 
 **Example** includes the selected component, imports and local declarations, without the Playground layout. Shared templates include the selected field type or sidebar layout. **Uses Playground helpers** identifies snippets with additional project imports or local styles. **Full file** shows the original TSX and highlights the selected lines. **Copy** copies the current view without line numbers. Expand the code to read it in a dialog. Escape restores the inline viewer, then returns to the example trigger.
 
-[The Vite plugin](scripts/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
+[The Vite plugin](scripts/source/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
 
 ## Component API Reference
 
@@ -65,11 +65,11 @@ The reference is generated locally before development and production builds. No 
 - [The generator](scripts/reference/generate.mjs) inspects the exported JSX signatures, overloads and unions with TypeScript. It uses installed declarations, JSDoc, Base UI Markdown and the [pinned shadcn prop tables](scripts/reference/shadcn.json). The reference shows declared defaults, including wrapper overrides. A conditional requirement depends on the selected variant. Shared attributes come from the applicable React element type.
 - Data Table and Date Picker list the controls used in their compositions. Typography lists native elements. Form uses Base UI directly. The reference covers component props. Package hooks and imperative methods are outside its scope.
 - For a shadcn update, check out the exact revision in [registry-install.json](src/demos/registry-install.json) in a separate clone of [shadcn/ui](https://github.com/shadcn-ui/ui). From the workspace root, run `node playground/scripts/reference/import-docs.mjs /path/to/ui`. Review the metadata diff and [wrapper notes](src/reference/sources.ts), then run the tests and build. The importer reads tables without evaluating MDX.
-- The in-page notices include licenses for documentation extracted from installed packages. The [header](src/Header.tsx) credits shadcn/ui for the GitHub symbol under the [MIT license](LICENSE.shadcn.md).
+- The in-page notices include licenses for documentation extracted from installed packages. The [header](src/catalog/Header.tsx) credits shadcn/ui for the GitHub symbol under the [MIT license](LICENSE.shadcn.md).
 
 ## Copying examples
 
-Keep full class names in scanned files. Check copied examples outside the Playground layout and test body portals separately. The [dialog example](src/ProviderExample.tsx) uses Section for a local portal. A dark ancestor can still activate `dark:` in a light section. Use [scoped CSS](../docs/embedded.md#build-the-stylesheet) for shared hosts.
+Keep full class names in scanned files. Check copied examples outside the Playground layout and test body portals separately. The [dialog example](src/introduction/ProviderExample.tsx) uses Section for a local portal. A dark ancestor can still activate `dark:` in a light section. Use [scoped CSS](../docs/embedded.md#build-the-stylesheet) for shared hosts.
 
 [EmbeddedRoots](src/demos/local/EmbeddedRoots.tsx) gives each root distinct React and Fluent ID prefixes. Open one modal at a time across roots. Verify keyboard focus after disposing each root. For older hosts, check [React 18.3.1 and refs](../README.md#react-1831-and-refs) before choosing controls.
 
@@ -128,13 +128,13 @@ pnpm --dir playground test:browser
 
 Use the same `PLAYGROUND_BASE` for build and browser tests. After building, `pnpm test:parity` compares representative examples in light and dark against v0.9.0 and runs the provider checks. Inspect `dist/validation/catalog/index.html` and `catalog.json` together. See [Contributing](../CONTRIBUTING.md) for all CI checks.
 
-The [browser entry point](scripts/browser.test.ts) runs the [catalog suites](scripts/browser/) with one preview server and one Chromium instance. For a focused run after building, use `pnpm --dir playground exec node --test scripts/browser/navigation.test.ts` or replace the filename with `loading.test.ts`.
+The [browser entry point](tests/browser.test.ts) runs the [catalog suites](tests/browser/) with one preview server and one Chromium instance. For a focused run after building, use `pnpm --dir playground exec node --test tests/browser/navigation.test.ts` or replace the filename with `loading.test.ts`.
 
-The [navigation tests](scripts/browser/navigation.test.ts) cover repeated visits, scroll restoration, fragments and keyboard focus. The [loading tests](scripts/browser/loading.test.ts) check that an unavailable module leaves the catalog usable and that Button loads fewer than 30 JavaScript files. The [Vite configuration](vite.config.ts) groups the shared demo icons separately from the shell. Keep the shell group first so Introduction can load without the demo icons.
+The [navigation tests](tests/browser/navigation.test.ts) cover repeated visits, scroll restoration, fragments and keyboard focus. The [loading tests](tests/browser/loading.test.ts) check that an unavailable module leaves the catalog usable and that Button loads fewer than 30 JavaScript files. The [Vite configuration](vite.config.ts) groups the shared demo icons separately from the shell. Keep the shell group first so Introduction can load without the demo icons.
 
 If a section fails to load, other sections and the catalog navigation remain available. Once the files are available again, reload the page. WebKit can retain the failed import across reloads. In that case, open the URL in a new tab.
 
-The [unused declarations test](scripts/unused.test.mjs) currently allows only TS6133 for the React import in [Scroll Area](src/components/ui/scroll-area.tsx). Remove the exception when the upstream source changes.
+The [unused declarations test](tests/unit/unused.test.mjs) currently allows only TS6133 for the React import in [Scroll Area](src/components/ui/scroll-area.tsx). Remove the exception when the upstream source changes.
 
 ### Screen reader checks
 
