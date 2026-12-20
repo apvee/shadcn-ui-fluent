@@ -4,7 +4,7 @@
 
 ## Verifica conclusiva
 
-Il commit `4291d22` identifica i sorgenti del tema e i test della candidata. Abbiamo verificato un clone locale pulito su macOS con Node 22.20.0, pnpm 10.33.4, installazione offline con lockfile bloccato e Chromium 148. Il [flusso CI](../../.github/workflows/ci.yml) su Ubuntu resta da eseguire.
+Il commit `4291d22` identifica i sorgenti del tema installabile. La verifica conclusiva comprende anche il test di migrazione della licenza. Abbiamo verificato un clone locale pulito su macOS con Node 22.20.0, pnpm 10.33.4, installazione offline con lockfile bloccato e Chromium 148. Il [flusso CI](../../.github/workflows/ci.yml) su Ubuntu resta da eseguire.
 
 | Suite | Superati |
 |---|---:|
@@ -21,6 +21,7 @@ Nessun test fallito o saltato. Verifiche TypeScript, build di produzione e `pnpm
 
 - **Tabelle.** I test di [composizione](../../playground/scripts/composition.test.ts) e [densità](../../playground/scripts/surface-states.test.ts) verificano l’altezza condivisa di intestazioni e righe, rispettivamente 45, 35 e 24 px in Medium, Small ed Extra small. Il pulsante di ordinamento occupa 44, 34 e 24 px al netto del divisore. La prova responsive verifica anche un’altezza personalizzata.
 - **Licenza.** Il [testo MIT del progetto](../../LICENSE), la [copia del tema](../../theme/LICENSE) e la copia installabile riportano solo Apvee Solutions. Rispetto a `5dafd21` cambia solo questa intestazione nel file installabile. Gli avvisi di terze parti sono invariati.
+- **Migrazione.** Nei tre percorsi CSS supportati la [prova di aggiornamento](../../scripts/fluent-upgrade.test.mjs) confronta la licenza installata con quella di `14eb354` prima di sostituirla. In presenza di modifiche locali non esaminate la prova interrompe la pulizia prima di scrivere. Verifica inoltre la corrispondenza con un’installazione pulita e il ripristino del backup originale.
 - **Peso del CSS.** A parità di scansione del catalogo, il CSS compresso con gzip occupa 41.401 byte contro 30.826 di Nova e 52.779 di v0.9.0. I 10.575 byte aggiuntivi rispetto a Nova superano l’obiettivo indicativo di 3.000 byte.
 
 Prima della versione stabile resta da riesaminare soprattutto la selezione da tastiera in Calendar. Le prove precedenti su Calendar e Toast sono riportate sotto.

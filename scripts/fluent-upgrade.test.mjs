@@ -10,6 +10,7 @@ const root = join(import.meta.dirname, "..");
 const previous = "14eb354e1bd228d35b2be37172222e96822428aa";
 const current = "a".repeat(40);
 const styles = "styles/shadcn-ui-fluent";
+const projectNotice = join(styles, "LICENSE");
 const fixture = join(import.meta.dirname, "fixtures/nova-fluent");
 const read = path => readFile(path, "utf8");
 const nova = (await read(join(fixture, "nova.css"))).replace("--color-primary: var(--primary)", "--color-primary: #abcdef");
@@ -87,6 +88,10 @@ async function removeLegacy(app, entry, old, name) {
     additions += actual.slice(previousCss.length);
     paths.push(installed);
   }
+  // The new item replaces the project notice. Keep the backup and both third-party notices.
+  const notice = join(app, projectNotice);
+  assert.equal(await read(notice), await read(join(old, "LICENSE")), `Review local edits in ${projectNotice}`);
+  paths.push(notice);
   await put(app, entry, css.toString() + additions);
   for (const path of paths) await rm(path);
 }
@@ -145,12 +150,15 @@ for (const [name, entry, prefix, components] of layouts) {
     const before = await snapshot(app);
     await cp(app, backup, { recursive: true });
 
-    await t.test("unreviewed changes in a legacy sheet stop cleanup before any writes", async () => {
-      await put(app, fields, ".unreviewed { color: red; }\n" + before[fields]);
-      const edited = await snapshot(app);
-      await assert.rejects(removeLegacy(app, entry, old, name), /Review local edits.*fields\.css/);
-      assert.deepEqual(await snapshot(app), edited);
-      await put(app, fields, before[fields]);
+    await t.test("unreviewed changes to legacy CSS or the project notice stop cleanup before any writes", async () => {
+      for (const [path, edit] of [[fields, ".unreviewed { color: red; }\n"], [projectNotice, "Local notice\n"]]) {
+        await put(app, path, edit + before[path]);
+        const edited = await snapshot(app);
+        await assert.rejects(removeLegacy(app, entry, old, name),
+          error => error.message.includes("Review local edits") && error.message.includes(path));
+        assert.deepEqual(await snapshot(app), edited);
+        await put(app, path, before[path]);
+      }
     });
 
     await put(clean, entry, customize(nova) + localRule);
@@ -160,6 +168,7 @@ for (const [name, entry, prefix, components] of layouts) {
     await removeLegacy(app, entry, old, name);
     install(app, next);
     const upgraded = await snapshot(app);
+    assert.equal(upgraded[projectNotice], await read(join(next, "LICENSE")));
     assert.doesNotMatch(upgraded[entry], /shadcn-ui-fluent\/tailwind\.css/);
     const inline = postcss.parse(upgraded[entry]).nodes.find(node => node.name === "theme" && node.params === "inline");
     assert.doesNotMatch(inline.toString(), /--nova-/);
