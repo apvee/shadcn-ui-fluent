@@ -1,7 +1,7 @@
 import { controlComponents, controlUtilities, controlForced, controlMotion, controlAnimations } from "./controls.ts";
 import { appearanceUtilities, sonner, customUtilities } from "./appearances.ts";
 import { actionComponents, actionUtilities, actionForcedColors } from "./actions.ts";
-import { surfaceComponents, surfaceUtilities } from "./surfaces.ts";
+import { surfaceComponents, surfaceUtilities, tableCellHeight } from "./surfaces.ts";
 import { tokens } from "@fluentui/react-theme";
 import { semanticTokens, tailwindTokens } from "./tailwind.ts";
 
@@ -91,8 +91,8 @@ export const css = {
     },
     [`:where(${captions}).leading-normal`]: { "line-height": "var(--text-xs--line-height)" },
     [`:where(${selectionCell.replace(".fluent", "&.fluent")}):is(.px-2, .p-2)`]: { "padding-inline": "0" },
-    ':where(&.fluent [data-slot="table-head"]).h-10': { height: "var(--nova-table-header-height, 32px)" },
-    ':where(&.fluent [data-slot="table-head"][aria-sort] > [data-slot="button"]).h-8': { height: "var(--nova-table-header-height, 32px)" },
+    ':where(&.fluent [data-slot="table-head"]).h-10': { height: tableCellHeight },
+    ':where(&.fluent [data-slot="table-head"][aria-sort] > [data-slot="button"]).h-8': { height: "var(--nova-table-height)" },
     ':where(&.fluent [data-slot="table-head"]).font-medium': { "font-weight": "var(--fontWeightRegular)" },
     ':where(&.fluent [data-slot="table-head"]).text-left': { "text-align": "start" },
     ':where(&.fluent [data-slot="badge"]).font-medium': { "font-weight": "var(--font-weight-semibold)" },

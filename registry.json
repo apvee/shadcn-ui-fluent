@@ -504,10 +504,10 @@
             "padding-inline": "0"
           },
           ":where(&.fluent [data-slot=\"table-head\"]).h-10": {
-            "height": "var(--nova-table-header-height, 32px)"
+            "height": "calc(var(--nova-table-height) + var(--nova-table-stroke))"
           },
           ":where(&.fluent [data-slot=\"table-head\"]/**/[aria-sort] > [data-slot=\"button\"]).h-8": {
-            "height": "var(--nova-table-header-height, 32px)"
+            "height": "var(--nova-table-height)"
           },
           ":where(&.fluent [data-slot=\"table-head\"]).font-medium": {
             "font-weight": "var(--fontWeightRegular)"
@@ -926,7 +926,6 @@
             "border-radius": "var(--borderRadiusMedium)"
           },
           ".fluent [data-slot=\"table\"]": {
-            "--nova-table-header-height": "32px",
             "--nova-table-height": "44px",
             "--nova-table-stroke": "var(--stroke-thin)",
             "color": "var(--foreground)",
@@ -934,11 +933,9 @@
             "line-height": "var(--text-sm--line-height)"
           },
           ".fluent [data-slot=\"table\"].fluent-table-small": {
-            "--nova-table-header-height": "28px",
             "--nova-table-height": "34px"
           },
           ".fluent [data-slot=\"table\"].fluent-table-extra-small": {
-            "--nova-table-header-height": "24px",
             "--nova-table-height": "24px",
             "--nova-table-stroke": "0px"
           },

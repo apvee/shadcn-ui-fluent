@@ -10,6 +10,7 @@ const interactive = `${card}:where(${action}, :is(${action}) > *, ${selection(":
 const selected = card + selection(":enabled:checked");
 const disabled = card + selection(":disabled");
 const table = '.fluent [data-slot="table"]';
+export const tableCellHeight = "calc(var(--nova-table-height) + var(--nova-table-stroke))";
 const tableCard = (size = "") => `.fluent [data-slot="table-container"]:has(> [data-slot="table"].fluent-table-card${size})`;
 const row = '.fluent :is(tbody, [data-slot="table-body"]) > [data-slot="table-row"]';
 const sort = '.fluent [data-slot="table-head"][aria-sort]';
@@ -56,12 +57,12 @@ export const surfaceComponents = {
   [tableCard(".fluent-table-small")]: { "border-radius": "var(--borderRadiusXLarge)" },
   [tableCard(".fluent-table-extra-small")]: { "border-radius": "var(--borderRadiusMedium)" },
   [table]: {
-    "--nova-table-header-height": "32px", "--nova-table-height": "44px", "--nova-table-stroke": "var(--stroke-thin)",
+    "--nova-table-height": "44px", "--nova-table-stroke": "var(--stroke-thin)",
     color: "var(--foreground)", "font-size": "var(--text-sm)", "line-height": "var(--text-sm--line-height)",
   },
-  [`${table}.fluent-table-small`]: { "--nova-table-header-height": "28px", "--nova-table-height": "34px" },
-  [`${table}.fluent-table-extra-small`]: { "--nova-table-header-height": "24px", "--nova-table-height": "24px", "--nova-table-stroke": "0px" },
-  '.fluent [data-slot="table-cell"]': { height: "calc(var(--nova-table-height) + var(--nova-table-stroke))" },
+  [`${table}.fluent-table-small`]: { "--nova-table-height": "34px" },
+  [`${table}.fluent-table-extra-small`]: { "--nova-table-height": "24px", "--nova-table-stroke": "0px" },
+  '.fluent [data-slot="table-cell"]': { height: tableCellHeight },
   '.fluent [data-slot="table-row"]': { "border-color": "var(--colorNeutralStroke2)" },
 };
 

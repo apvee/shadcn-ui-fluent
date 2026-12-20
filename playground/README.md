@@ -37,7 +37,7 @@ See [Introduction](src/Introduction.tsx) for provider imports and [local install
 | Introduction → Compare two independent roots | Compare the Teams and Teams High Contrast menus. Close the example to unmount both. The [shared page guide](../docs/embedded.md) covers modal coordination, stable IDs and keyboard tracking. These simulated widgets run on React 19. |
 | `?component=alert`, `?component=card` | Read [Alert intents](src/demos/AlertIntents.tsx) and [Card appearances](src/demos/CardAppearances.tsx) to see which variants and classes the examples supply. Try checkbox selection and disabled cards. |
 | `?component=input`, `?component=input-group` | Compare [field appearances](src/demos/FieldAppearances.tsx), invalid states and keyboard focus. Try the Reset action in the multiline example. |
-| `?component=data-table` | In Fluent, change [density and Card](src/demos/TableDensity.tsx) while sorting. Check header height, corners and row height. Verify filters, selection and pagination persist. |
+| `?component=data-table` | In Fluent, change [density and Card](src/demos/TableDensity.tsx) while sorting. Check that the header matches the row height at each density in both directions. Verify corners, filters, selection and pagination. |
 | `?component=toast`, `?component=sonner` | Show an inverted notification in both light and dark modes. Compare it with the default notification. |
 | `?component=tooltip` | Compare Basic with [Inverted appearance](src/demos/local/extras/tooltip.tsx). Hover or focus the button and check that the arrow matches the popup. |
 | `?component=typography` | For individual snippets, wrap the copied example in `<article className="fluent-typography">` or choose a [Fluent type role](../README.md#typography). |

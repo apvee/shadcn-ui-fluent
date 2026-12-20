@@ -99,13 +99,14 @@ test("Fluent table headers follow body densities and grow with content", async t
       checkbox.style.removeProperty("display");
       return {
         withCheckbox, plain, button: sort.getBoundingClientRect().height,
+        row: el.querySelector("tbody tr")!.getBoundingClientRect().height,
         lineHeight: getComputedStyle(sort).lineHeight,
       };
     });
-    // Collapsed row borders contribute up to one pixel.
-    const expected = size === "medium" ? 32 : size === "small" ? 28 : 24;
-    for (const height of [metrics.withCheckbox, metrics.plain]) assert.ok(height >= expected && height <= expected + 1, size);
-    assert.equal(metrics.button, expected, size);
+    assert.equal(metrics.withCheckbox, metrics.row, size);
+    assert.equal(metrics.plain, metrics.row, size);
+    // The sort button fills the row inside the divider.
+    assert.equal(metrics.button, metrics.row - (size === "extra-small" ? 0 : 1), size);
     assert.equal(metrics.lineHeight, size === "extra-small" ? "16px" : "20px", size);
   }
   const grown = await table.evaluate(el => {
@@ -203,7 +204,7 @@ test("Table body density and card styling stay local in both directions", async 
     });
     for (const card of [true, false]) {
       await block.getByRole("switch", { name: "Card" }).click();
-      for (const [name, radius, minimum, head] of [["Small", 8, 35, 28], ["Extra small", 4, 24, 24], ["Medium", 12, 45, 32]] as const) {
+      for (const [name, radius, minimum] of [["Small", 8, 35], ["Extra small", 4, 24], ["Medium", 12, 45]] as const) {
         await block.getByRole("tab", { name, exact: true }).click();
         const metrics = await table.evaluate(el => {
           const container = getComputedStyle(el.parentElement!);
@@ -218,7 +219,7 @@ test("Table body density and card styling stay local in both directions", async 
           };
         });
         const { header, height, ...appearance } = metrics;
-        assert.ok(header >= head && header <= head + 1, id + " " + name + " header " + header);
+        assert.equal(header, height, id + " " + name + " header");
         assert.ok(height >= minimum && height <= minimum + 1, id + " " + name + " " + height);
         assert.deepEqual(appearance, {
           radius: card ? radius + "px" : "0px", hasFill: card, padding: "0px",
