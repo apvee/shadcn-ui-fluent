@@ -14,8 +14,8 @@ Follow the [theme source guide](theme/README.md) to trace a rule from its token 
 
 | Change | Source | Check |
 |---|---|---|
-| Semantic colors, type and motion | [Token mappings](theme/scripts/tailwind.ts) | [Browser probes](scripts/token-browser.test.mjs) for nested providers, local brands and Nova outside the scope |
-| Component defaults and state rules | [CSS assembly](theme/scripts/nova.ts), [actions](theme/scripts/actions.ts), [controls](theme/scripts/controls.ts), [surfaces](theme/scripts/surfaces.ts) and [appearances](theme/scripts/appearances.ts) | [Consumer tests](scripts/nova-fluent.test.mjs) and [Playground comparisons](playground/README.md#things-to-try) |
+| Semantic colors, type and motion | [Token mappings](theme/scripts/theme/tailwind.ts) | [Browser probes](scripts/token-browser.test.mjs) for nested providers, local brands and Nova outside the scope |
+| Component defaults and state rules | [CSS assembly](theme/scripts/theme/nova.ts), [actions](theme/scripts/theme/actions.ts), [controls](theme/scripts/theme/controls.ts), [surfaces](theme/scripts/theme/surfaces.ts) and [appearances](theme/scripts/theme/appearances.ts) | [Consumer tests](scripts/nova-fluent.test.mjs) and [Playground comparisons](playground/README.md#things-to-try) |
 | Document lifecycle, Section portals, mode or radius overrides | [Provider sources](theme/src/) | `pnpm --dir theme test`, `pnpm test:providers` and the [embedded fixture](docs/embedded.md#run-the-repository-example) |
 | Registry files, dependencies or selector formatting | [Generator](scripts/generate.mjs) | `pnpm build:registry`, `pnpm test:registry` and `pnpm test:fluent-upgrade` |
 | Catalog layout, examples or accent presets | [Playground](playground/README.md) | `pnpm --dir playground test` and the production browser suite |

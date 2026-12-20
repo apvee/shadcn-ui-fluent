@@ -50,6 +50,45 @@ test("the complete Fluent type scale and semantic content follow the nearest pro
   assert.notEqual(result.outside, result.expected.title1[0]);
 });
 
+test("selection fields keep their Fluent bottom stroke and background on hover", async t => {
+  const frame = "border border-input rounded-lg";
+  const select = `${frame} bg-transparent dark:bg-input/30 dark:hover:bg-input/50`;
+  const html = `<main class="fluent dark">
+    ${["", "fluent-field-underline"].map(appearance => `
+      <div data-slot="input-group" class="${frame} ${appearance}"><input role="combobox"></div>
+      <div data-slot="combobox-chips" class="${frame} ${appearance}"><input></div>
+      <button data-slot="select-trigger" class="${select} ${appearance}">Select</button>
+      <div data-slot="native-select-wrapper" class="${appearance}"><select data-slot="native-select" class="${select}"><option>Native</option></select></div>
+    `).join("")}
+    <div data-slot="input-group" class="${frame} fluent-field-underline"><input></div>
+  </main>`;
+  const { browser, css } = await layoutFixture(html);
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>${css}</style>${withProvider(html)}`);
+  const rest = "rgb(97, 97, 97)", hover = "rgb(87, 87, 87)";
+  const expected = {
+    "native-select": [rest, rest],
+    "input-group": [hover, rest, hover], // Combobox outline, Combobox underline, plain group underline.
+    "combobox-chips": [hover, rest],
+    "select-trigger": [hover, rest],
+  };
+  for (const [slot, colors] of Object.entries(expected)) {
+    const fields = await page.locator(`[data-slot="${slot}"]`).all();
+    assert.equal(fields.length, colors.length);
+    for (const [index, field] of fields.entries()) {
+      const read = () => field.evaluate(el => {
+        const style = getComputedStyle(el);
+        return [style.borderBottomColor, style.backgroundColor, style.borderRadius];
+      });
+      const [bottom, ...surface] = await read();
+      assert.equal(bottom, rest);
+      await field.hover();
+      assert.deepEqual(await read(), [colors[index], ...surface], `${slot} ${index}`);
+    }
+  }
+});
+
 test("focusing an appearance preserves its frame and nested selections stay local", async t => {
   const html = `<main class="fluent">
     <div data-slot="input-group" class="fluent-field-underline border border-input rounded-lg"><input data-slot="input-group-control"></div>

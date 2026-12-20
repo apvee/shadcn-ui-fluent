@@ -1,3 +1,6 @@
+import { layoutDefaults, layoutComponents, addonMargins, addonInsets } from "./layout.ts";
+import { slots } from "./slots.ts";
+import { fields, field, frame, labels, fieldComponents, fieldUtilities } from "./fields.ts";
 import { controlComponents, controlUtilities, controlForced, controlMotion, controlAnimations } from "./controls.ts";
 import { appearanceUtilities, sonner, customUtilities } from "./appearances.ts";
 import { actionComponents, actionUtilities, actionForcedColors } from "./actions.ts";
@@ -14,20 +17,6 @@ const variables = {
   "--radius-xl": tokens.borderRadius2XLarge,
 };
 
-function slots(names: string, scope = ".fluent") {
-  return (
-    scope + " :is(" +
-    names
-      .split(" ")
-      .map((name) => `[data-slot="${name}"]`)
-      .join(", ") +
-    ")"
-  );
-}
-
-const fields = "input textarea input-group select-trigger native-select combobox-chips questionnaire-input input-otp-slot";
-const field = slots(fields);
-const frame = `:where(${field})`;
 const buttonClass = String.raw`.group\/button`;
 const button = `:where(.fluent) ${buttonClass}`;
 const calendar = '.fluent [data-slot="calendar"]';
@@ -35,7 +24,6 @@ const today = `${calendar} [data-today="true"]:not([data-outside]) > button:enab
 
 const dialogs = slots("dialog-content alert-dialog-content");
 const footers = slots("card-footer dialog-footer alert-dialog-footer");
-const labels = slots("label field-label");
 const captions = slots("field-description field-error", "&.fluent");
 const activePage = slots("sidebar-menu-button sidebar-menu-sub-button") + ':is([data-active]:not([data-active="false"]), [aria-current="page"])';
 
@@ -45,32 +33,11 @@ const mixed = '.fluent [data-slot="checkbox"][aria-checked="mixed"] > [data-slot
 const selectionCell = slots("table-head table-cell") + ':has(> [data-slot="checkbox"]:only-child)';
 const thumb = '.fluent [data-slot="switch-thumb"]';
 
-// Nova reduces the physical inset on the add-on side. Mirror only that
-// inset, leaving the opposite edge available for the consumer.
-const start = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-start"]):where(:not(:has(> [data-align="inline-end"]))) > input[class~="px-2.5"]';
-const end = ':where(.fluent [data-slot="input-group"]):has(> [data-align="inline-end"]):where(:not(:has(> [data-align="inline-start"]))) > input[class~="px-2.5"]';
-
+// Preserve insertion order within each layer. Later rules can override equally specific defaults.
 export const css = {
   ...controlAnimations,
   ...customUtilities,
-  // Anchor the default to the layout, not the spacing candidate. Otherwise
-  // md:gap-2 and md:p-4 would repeat the Fluent adjustment at that breakpoint.
-  "@utility flex": {
-    '&:where(.fluent [data-slot="field"].flex.gap-2)': { "row-gap": "var(--spacingVerticalXXS)" },
-  },
-  "@utility p-2": {
-    "--tw-sort": "padding-inline",
-    '&:where(.fluent [data-slot="table-cell"])': { "padding-block": "0" },
-  },
-  "@utility px-*": {
-    "--tw-sort": "padding-block",
-    [`&:where(${start}, ${end})`]: { "--tw-sort": '--value("2.5")', "padding-inline": "revert-layer" },
-  },
-  "@utility grid": {
-    "--tw-sort": "padding-inline",
-    '&:where(.fluent [data-slot="alert-dialog-content"].grid.p-4)': { padding: "var(--spacingHorizontalXXL)" },
-    ':where(.fluent &.grid[data-slot="alert-dialog-content"] [data-slot="alert-dialog-footer"]).p-4': { padding: "0" },
-  },
+  ...layoutDefaults,
   // Emit after stock base utilities and before every responsive variant.
   "@utility fluent": {
     "--tw-sort": "forced-color-adjust",
@@ -109,6 +76,9 @@ export const css = {
     [`&:where(${field}[class~="dark:bg-input/30"]:is(.dark *))`]: {
       "background-color": 'var(--background, --value("input") --modifier("30"))',
     },
+    [`&:where(${slots("select-trigger native-select")}[class~="dark:hover:bg-input/50"]:is(.dark *):hover)`]: {
+      "background-color": 'var(--background, --value("input") --modifier("50"))',
+    },
     [`&:where(.fluent ${buttonClass}.border-border[class~="dark:bg-input/30"]:is(.dark *))`]: {
       "background-color": 'var(--colorTransparentBackground, --value("input") --modifier("30"))',
     },
@@ -128,67 +98,14 @@ export const css = {
   ":is(.fluent, .fluent .fui-FluentProvider, .fluent [data-token-boundary])": variables,
   ...sonner,
   "@layer components": {
-    [start]: { "padding-inline": "--spacing(1.5) --spacing(2.5)" },
-    [end]: { "padding-inline": "--spacing(2.5) --spacing(1.5)" },
-    '.fluent[dir="rtl"], .fluent [dir="rtl"]': { "--nova-arrow": "-1 1" },
-    '.fluent[dir="ltr"], .fluent [dir="ltr"]': { "--nova-arrow": "none" },
-    '.fluent [data-slot="breadcrumb-separator"] > svg': { scale: "var(--nova-arrow, none)" },
-    '.fluent [data-slot="input-group-addon"][data-align="inline-start"].pl-2': {
-      "padding-inline-start": "--spacing(2)", "margin-inline-start": "var(--nova-addon-offset, 0)",
-    },
-    '.fluent [data-slot="input-group-addon"][data-align="inline-end"].pr-2': {
-      "padding-inline-end": "--spacing(2)", "margin-inline-end": "var(--nova-addon-offset, 0)",
-    },
+    ...layoutComponents,
     '.fluent[data-apvee-section][data-base-ui-portal]': {
       color: "var(--foreground)",
       "font-family": "var(--fontFamilyBase)",
       "font-size": "var(--text-sm)",
       "line-height": "var(--text-sm--line-height)",
     },
-    [field]: {
-      "--nova-field-stroke": "var(--border)",
-      "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessible)",
-      "--nova-field-ring": "var(--colorCompoundBrandStroke)",
-      "--nova-field-line-width": "0%",
-      "--nova-field-line-duration": "var(--durationUltraFast)",
-      "--nova-field-line-easing": "var(--ease-in)",
-      "--input": "var(--nova-field-stroke)",
-      "--muted-foreground": "var(--colorNeutralForeground4)",
-      "background-image": "linear-gradient(var(--nova-field-ring), var(--nova-field-ring))",
-      "background-size": "var(--nova-field-line-width) var(--stroke-thick)",
-      "background-repeat": "no-repeat",
-      "background-position": "center bottom",
-      "background-origin": "border-box",
-    },
-    [`${field}:hover`]: {
-      "--nova-field-stroke": "var(--colorNeutralStroke1Hover)",
-      "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessibleHover)",
-    },
-    [`${field}:is(:focus-within, [aria-expanded="true"], [data-active="true"])`]: {
-      "--nova-field-stroke": "var(--colorNeutralStroke1Pressed)",
-      "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessiblePressed)",
-      "--nova-field-line-width": "100%",
-      "--nova-field-line-duration": "var(--duration-normal)",
-      "--nova-field-line-easing": "var(--ease-out)",
-    },
-    [`${field}:is([aria-invalid="true"], :has(> [aria-invalid="true"]))`]: {
-      color: "var(--foreground)",
-      "--nova-field-stroke": "var(--colorPaletteRedBorder2)",
-      "--nova-field-ring": "var(--colorPaletteRedBorder2)",
-      "--destructive": "var(--colorPaletteRedBorder2)",
-      "--nova-field-stroke-bottom": "var(--colorPaletteRedBorder2)",
-    },
-    [`${field}:is(:disabled, [data-disabled], :has(> input:disabled, > textarea:disabled))`]: {
-      "--nova-field-stroke": "var(--colorNeutralStrokeDisabled)",
-      "--muted-foreground": "var(--colorNeutralForegroundDisabled)",
-      "--nova-field-stroke-bottom": "var(--colorNeutralStrokeDisabled)",
-      color: "var(--colorNeutralForegroundDisabled)",
-    },
-    '.fluent [data-slot="field-error"]': { "--destructive": "var(--colorPaletteRedForeground1)" },
-    [labels]: { color: "var(--foreground)" },
-    [`.fluent [data-slot="field"][data-orientation="vertical"] > :is([data-slot="field-label"], [data-slot="label"]):not(.sr-only, :has(> [data-slot="field"]))`]: {
-      "padding-block": "var(--spacingVerticalXXS)",
-    },
+    ...fieldComponents,
     [slots("attachment-description bubble-content questionnaire-error trace-line code-block-line")]: {
       "--destructive": "var(--colorStatusDangerForeground2)",
     },
@@ -258,18 +175,13 @@ export const css = {
     [`${calendar} button[data-selected-single="true"][class~="dark:hover:bg-muted/50"]:is(.dark *):hover`]: {
       "background-color": "var(--primary)",
     },
-    ...Object.fromEntries(["left", "right"].flatMap((side, index) =>
-      [["button", "0.3"], ["kbd", "0.15"]].map(([tag, offset]) => [
-        `:where(.fluent [data-slot="input-group-addon"][data-align="inline-${index ? "end" : "start"}"]).p${side[0]}-2[class~="has-[>${tag}]:m${side[0]}-[-${offset}rem]"]:has(> ${tag})`,
-        { [`margin-${side}`]: "revert-layer", "--nova-addon-offset": `-${offset}rem` },
-      ]))),
+    ...addonMargins,
     ':where(.fluent [data-slot="trace-line"])[class~="data-[status=pending]:opacity-60"][data-status="pending"]': { opacity: "1" },
     ':where(.fluent [data-slot="trace-description"])[class~="text-muted-foreground/70"]': { color: "var(--muted-foreground)" },
     ':where(.fluent [data-slot="code-block-line"])[class~="bg-destructive/10"]': {
       "background-color": "var(--colorStatusDangerBackground1)",
     },
-    [start]: { "padding-left": "revert-layer" },
-    [end]: { "padding-right": "revert-layer" },
+    ...addonInsets,
     ':where(.fluent [data-slot="dialog-close"].absolute).right-2': { right: "auto", "inset-inline-end": "--spacing(2)" },
     ':where(.fluent [data-slot="sheet-close"].absolute).right-3': { right: "auto", "inset-inline-end": "--spacing(3)" },
     [alert]: { "grid-template-columns": "minmax(0, 1fr) fit-content(50%)", "overflow-wrap": "anywhere" },
@@ -284,30 +196,7 @@ export const css = {
       "font-size": "var(--text-lg)", "line-height": "var(--text-lg--line-height)",
     },
     ':where(.fluent [data-slot="alert-dialog-title"]).font-medium': { "font-weight": "var(--font-weight-semibold)" },
-    [`${frame}.transition-colors`]: {
-      transition:
-        "background-size var(--nova-field-line-duration) var(--nova-field-line-easing), background-color var(--duration-normal), border-color var(--duration-normal)",
-    },
-    [`${frame}[class~="focus-visible:border-ring"]:focus-visible`]: {
-      "border-color": "var(--nova-field-stroke)",
-      "border-bottom-color": "transparent",
-    },
-    [`${frame}[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible:not(.bg-none)`]: {
-      "@apply ring-0": {},
-    },
-    [`${frame}[class~="aria-invalid:ring-3"][class~="aria-invalid:ring-destructive/20"][aria-invalid="true"]:where(:not(.bg-none:focus-visible))`]: {
-      "@apply ring-0": {},
-    },
-    [`${frame}[class~="disabled:bg-input/50"]:disabled`]: { "background-color": "transparent" },
-    [`${frame}[class~="dark:disabled:bg-input/80"]:is(.dark *):disabled`]: { "background-color": "transparent" },
-    [`:where(${slots(fields + " input-group-control")})[class~="disabled:opacity-50"]:disabled`]: { opacity: "1" },
-    '.fluent [data-slot="input-group"][class~="has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"]:has(> :disabled)': {
-      opacity: "1",
-    },
-    '.fluent [data-slot="input-group"]:focus-within:has(> [data-slot="input-group-control"]:focus-visible):not(.bg-none)':
-      { "@apply ring-0": {} },
-    '.fluent [data-slot="input-group"]:focus-within:has(> [data-slot="input-group-control"]:focus-visible):not(.bg-none, .fluent-field-underline, .fluent-field-filled-lighter, .fluent-field-filled-darker)':
-      { "border-color": "var(--nova-field-stroke)" },
+    ...fieldUtilities,
     [`${button}.transition-all`]: {
       "transition-property": "background, border, color",
       "transition-duration": "var(--durationFaster)",

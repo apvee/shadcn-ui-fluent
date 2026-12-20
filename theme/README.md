@@ -4,7 +4,7 @@ This private workspace contains the CSS rules and React providers for the single
 
 ## From source to application
 
-1. [nova.ts](scripts/nova.ts) assembles the scoped CSS object. The rules reference Microsoft Fluent UI variables so one installation supports different brands and modes.
+1. [nova.ts](scripts/theme/nova.ts) assembles the scoped CSS object. The rules reference Microsoft Fluent UI variables so one installation supports different brands and modes.
 2. [generate.mjs](../scripts/generate.mjs) writes [registry.json](../registry.json). It includes the CSS, dependencies on `@fluentui/react-components` and `@base-ui/react`, four provider source files and three license notices. The generator stabilizes selector text across Prettier print widths because the shadcn CLI matches selectors by their text on reinstall.
 3. `pnpm build:registry` runs the generator, validates the manifest and builds the local item in `dist/registry/fluent.json` with the source contents embedded. Only the manifest is tracked.
 4. In the application, `shadcn add` merges the rules into the configured Tailwind stylesheet, resolves `@components/fluent/` through the application's alias and places the notices in `styles/shadcn-ui-fluent/` under the project root. The application compiles its CSS and imports the installed providers directly.
@@ -15,12 +15,14 @@ The [private package](package.json) serves local tests and the Playground. `pnpm
 
 | Source | Responsibility |
 |---|---|
-| [tailwind.ts](scripts/tailwind.ts) | Maps Nova semantic roles, type, strokes and motion to Fluent tokens. |
-| [nova.ts](scripts/nova.ts) | Binds variables at theme boundaries and combines layer rules, including fields, dialogs, calendar and sidebar. |
-| [actions.ts](scripts/actions.ts) | Sets cursors and interactive states for buttons, toggles, menus, navigation and other actions. |
-| [controls.ts](scripts/controls.ts) | Styles controls including sliders, scrollbars, switches, progress and spinners. Handles animation, reduced motion and forced colors. |
-| [surfaces.ts](scripts/surfaces.ts) | Defines card, table and alert surfaces and card selection states. |
-| [appearances.ts](scripts/appearances.ts) | Defines opt-in utilities, typography, field appearances and notification styles. |
+| [tailwind.ts](scripts/theme/tailwind.ts) | Maps Nova semantic roles, type, strokes and motion to Fluent tokens. |
+| [nova.ts](scripts/theme/nova.ts) | Binds variables at theme boundaries and combines layer rules, including fields, dialogs, calendar and sidebar. |
+| [fields.ts](scripts/theme/fields.ts) | Defines field borders, focus, validation and disabled states. |
+| [layout.ts](scripts/theme/layout.ts) | Maps Nova spacing and physical insets to direction-aware defaults. |
+| [actions.ts](scripts/theme/actions.ts) | Sets cursors and interactive states for buttons, toggles, menus, navigation and other actions. |
+| [controls.ts](scripts/theme/controls.ts) | Styles controls including sliders, scrollbars, switches, progress and spinners. Handles animation, reduced motion and forced colors. |
+| [surfaces.ts](scripts/theme/surfaces.ts) | Defines card, table and alert surfaces and card selection states. |
+| [appearances.ts](scripts/theme/appearances.ts) | Defines opt-in utilities, typography, field appearances and notification styles. |
 
 Trace a color from the component to the provider. For a primary Button, Nova's `bg-primary` resolves to `var(--primary)` through its inline Tailwind alias. The theme binds `--primary` to `var(--colorBrandBackground)`. The generated Microsoft theme class supplies the actual value. Check the computed value on the control and on any open popup after changing the brand.
 

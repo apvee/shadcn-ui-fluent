@@ -539,6 +539,9 @@
           "&:where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"],\n        [data-slot=\"questionnaire-input\"],\n        [data-slot=\"input-otp-slot\"]\n      )[class~=\"dark:bg-input/30\"]:is(.dark *)\n  )": {
             "background-color": "var(--background, --value(\"input\") --modifier(\"30\"))"
           },
+          "&:where(.fluent :is(/**/[data-slot=\"select-trigger\"], [data-slot=\"native-select\"])[class~=\"dark:hover:bg-input/50\"]:is(.dark *):hover)": {
+            "background-color": "var(--background, --value(\"input\") --modifier(\"50\"))"
+          },
           "&:where(.fluent .group\\/button/**/.border-border[class~=\"dark:bg-input/30\"]:is(.dark *))": {
             "background-color": "var(--colorTransparentBackground, --value(\"input\") --modifier(\"30\"))"
           },
@@ -681,7 +684,9 @@
             "background-origin": "border-box"
           },
           ".fluent\n    :is(\n      [data-slot=\"input\"],\n      [data-slot=\"textarea\"],\n      [data-slot=\"input-group\"],\n      [data-slot=\"select-trigger\"],\n      [data-slot=\"native-select\"],\n      [data-slot=\"combobox-chips\"],\n      [data-slot=\"questionnaire-input\"],\n      [data-slot=\"input-otp-slot\"]\n    ):hover": {
-            "--nova-field-stroke": "var(--colorNeutralStroke1Hover)",
+            "--nova-field-stroke": "var(--colorNeutralStroke1Hover)"
+          },
+          ".fluent\n    :is(\n      [data-slot=\"input\"],\n      [data-slot=\"textarea\"],\n      [data-slot=\"input-group\"],\n      [data-slot=\"select-trigger\"],\n      [data-slot=\"native-select\"],\n      [data-slot=\"combobox-chips\"],\n      [data-slot=\"questionnaire-input\"],\n      [data-slot=\"input-otp-slot\"]\n    ):hover:not(\n      :where(\n        [data-slot=\"native-select\"],\n        .fluent-field-underline:is(\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"input-group\"]:has(> input[role=\"combobox\"])\n        )\n      )\n    )": {
             "--nova-field-stroke-bottom": "var(--colorNeutralStrokeAccessibleHover)"
           },
           ".fluent\n    :is(\n      [data-slot=\"input\"],\n      [data-slot=\"textarea\"],\n      [data-slot=\"input-group\"],\n      [data-slot=\"select-trigger\"],\n      [data-slot=\"native-select\"],\n      [data-slot=\"combobox-chips\"],\n      [data-slot=\"questionnaire-input\"],\n      [data-slot=\"input-otp-slot\"]\n    ):is(:focus-within, [aria-expanded=\"true\"], [data-active=\"true\"])": {

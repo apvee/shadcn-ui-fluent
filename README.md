@@ -248,7 +248,7 @@ See the [theme source guide](theme/README.md) for the generator, CSS layers and 
 
 ## Tokens and Tailwind
 
-For example, a Nova Button uses `bg-primary`. Its inline alias `--color-primary: var(--primary)` makes Tailwind emit `background-color: var(--primary)`. Inside `.fluent`, `--primary` reads the provider’s `--colorBrandBackground`. The focus ring follows `--colorCompoundBrandStroke` through `--ring`. External CSS can use the same [semantic variables](theme/scripts/tailwind.ts).
+For example, a Nova Button uses `bg-primary`. Its inline alias `--color-primary: var(--primary)` makes Tailwind emit `background-color: var(--primary)`. Inside `.fluent`, `--primary` reads the provider’s `--colorBrandBackground`. The focus ring follows `--colorCompoundBrandStroke` through `--ring`. External CSS can use the same [semantic variables](theme/scripts/theme/tailwind.ts).
 
 A nested Microsoft provider recomputes these values. If you override native variables on a descendant, add `data-token-boundary` there and update the portal owner separately.
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import postcss from "postcss";
 import { format } from "prettier";
-import { css } from "../theme/scripts/nova.ts";
+import { css } from "../theme/scripts/theme/nova.ts";
 
 const licenses = ["theme/LICENSE.fluentui.txt", "theme/LICENSE.shadcn.md", "LICENSE"].map(path => ({
   type: "registry:file", path, target: `~/styles/shadcn-ui-fluent/${path.split("/").at(-1)}`,

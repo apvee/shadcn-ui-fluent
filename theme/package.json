@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build:providers": "tsc -p tsconfig.build.json && node scripts/esm-imports.mjs",
-    "test": "pnpm build:providers && node --test scripts/*.test.mjs",
+    "test": "pnpm build:providers && node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
