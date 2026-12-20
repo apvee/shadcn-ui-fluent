@@ -109,12 +109,12 @@ test("Table density sets scroll surface corners, separators, sort button height 
     const rows = table.querySelectorAll("tr");
     const row = getComputedStyle(rows[1]);
     return [container.borderRadius, container.boxShadow !== "none", style.fontSize, style.lineHeight,
-      row.borderBottomWidth, table.querySelector("button")!.offsetHeight, rows[1].offsetHeight];
+      row.borderBottomWidth, table.querySelector("button")!.offsetHeight, rows[0].offsetHeight, rows[1].offsetHeight];
   }));
   assert.deepEqual(sizes, [
-    ["12px", true, "14px", "20px", "1px", 32, 45],
-    ["8px", true, "14px", "20px", "1px", 28, 35],
-    ["4px", true, "12px", "16px", "0px", 24, 24],
+    ["12px", true, "14px", "20px", "1px", 44, 45, 45],
+    ["8px", true, "14px", "20px", "1px", 34, 35, 35],
+    ["4px", true, "12px", "16px", "0px", 24, 24, 24],
   ]);
 });
 

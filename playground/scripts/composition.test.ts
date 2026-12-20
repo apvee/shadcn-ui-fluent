@@ -15,7 +15,7 @@ function table(padding: string, size?: string) {
     <thead data-slot="table-header"><tr data-slot="table-row">
       <th data-slot="table-head" class="${cn(head, column, padding)}">${checkbox}</th>
       <th data-slot="table-head" aria-sort="none" class="${cn(head, "md:h-12")}">
-        <button data-slot="button" class="group/button inline-flex h-8 md:h-11">Name</button>
+        <button data-slot="button" class="group/button inline-flex h-8 md:h-10">Name</button>
       </th>
     </tr></thead>
     <tbody data-slot="table-body"><tr data-slot="table-row">
@@ -393,7 +393,7 @@ test("stock and customized selection columns contain enlarged checkbox targets a
   }
 });
 
-test("v0.9 headers, sort buttons and cells yield to responsive classes", async () => {
+test("Fluent table headers, sort buttons and cells yield to responsive classes", async () => {
   for (const width of [390, 900]) {
     await page.setViewportSize({ width, height: 900 });
     const sizes = await page.locator("table").last().evaluate(table => {
@@ -401,10 +401,13 @@ test("v0.9 headers, sort buttons and cells yield to responsive classes", async (
       const padding = getComputedStyle(table.querySelector("td:last-child")!);
       return [height("th:last-child"), height("button"), padding.paddingTop, padding.paddingBottom, height("td:last-child")] as const;
     });
-    const height = width < 768 ? 32 : 48;
-    // Collapsed row borders can add a pixel.
-    assert.ok(sizes[0] >= height && sizes[0] <= height + 1, JSON.stringify(sizes));
-    assert.deepEqual(sizes.slice(1), width < 768 ? [32, "0px", "0px", 45] : [44, "12px", "12px", 45]);
+    if (width < 768) {
+      assert.deepEqual(sizes, [45, 44, "0px", "0px", 45]);
+    } else {
+      // Collapsed row borders can add a pixel to the explicit header height.
+      assert.ok(sizes[0] >= 48 && sizes[0] <= 49, JSON.stringify(sizes));
+      assert.deepEqual(sizes.slice(1), [40, "12px", "12px", 45]);
+    }
   }
 });
 
