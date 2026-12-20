@@ -18,7 +18,7 @@ html.dark:not(.fluent) { color-scheme: dark; }
 @container shell (width >= calc(15rem + 38rem)) {
   .playground-catalog { --sidebar-width: 15rem; width: var(--sidebar-width); }
   .playground-catalog-trigger { display: none; }
-  .playground-content { margin: 0 .5rem .5rem; margin-inline-start: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+  .playground-content { margin: 2px .5rem .5rem; margin-inline-start: 0; border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
   .playground-header {
     grid-template-columns: 1fr auto auto auto;
     min-height: 3.5rem;
