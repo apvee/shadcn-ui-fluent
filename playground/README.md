@@ -117,6 +117,8 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 
 ## Edit and verify
 
+For the browser matrix and the limits of screenshot comparisons, see [Testing and validation](../docs/validation.md#browser-validation).
+
 For the Playground alone, start with a current registry and run these checks from the workspace root. The build regenerates the API reference, checks TypeScript and writes `playground/dist/`.
 
 ```sh

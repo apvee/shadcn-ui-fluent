@@ -10,7 +10,7 @@ pnpm dev
 
 ## Where to make changes
 
-Follow the [theme source guide](theme/README.md) to trace a rule from its token or slot to the installed CSS.
+Use the [architecture guide](docs/architecture.md) to choose where a change belongs and the [validation guide](docs/validation.md) to interpret test results. Follow the [theme source guide](theme/README.md) to trace a rule from its token or slot to the installed CSS.
 
 | Change | Source | Check |
 |---|---|---|

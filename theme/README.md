@@ -13,6 +13,8 @@ The [private package](package.json) serves local tests and the Playground. `pnpm
 
 ## Where a style comes from
 
+See [Choosing where to style a component](../docs/architecture.md#choosing-where-to-style-a-component) for the order of precedence and a worked example.
+
 | Source | Responsibility |
 |---|---|
 | [tailwind.ts](scripts/theme/tailwind.ts) | Maps Nova semantic roles, type, strokes and motion to Fluent tokens. |

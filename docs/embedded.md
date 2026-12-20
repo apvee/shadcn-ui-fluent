@@ -2,6 +2,8 @@
 
 Use `FluentSectionProvider` for client-rendered widgets when the host owns the page. A separate CSS build keeps Tailwind Preflight, utilities and Fluent styles inside the section and its dedicated portal. This example requires browser support for CSS `@scope` with scope limits and a host that can coordinate stylesheet precedence.
 
+For a single application that owns the document, use the [document provider](../README.md#wrap-the-app-in-fluentprovider). For a comparison of portal destinations, see [Runtime ownership](architecture.md#runtime-ownership).
+
 ## Coordinate with the host
 
 - Use one shared section stylesheet covering the utilities used by all participating widgets. Every `[data-apvee-section]` root matches this stylesheet, including portal destinations under the document body. Different prefixes for animations cannot distinguish different CSS builds targeting the same roots.

@@ -332,6 +332,6 @@ Restore the complete checkpoint, including removed sheets, imports, aliases, pro
 
 ## Development and license
 
-See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria. The [initial comparison](docs/nova-fluent/results.md), [interaction checks](docs/nova-fluent/states.md) and [release candidate report](docs/nova-fluent/rc1.md) record coverage, measurements and known differences at each stage.
+Use the [documentation index](docs/README.md) to find the architecture guide, integration examples and [release verification results](docs/validation.md#release-candidate-verification). See [Contributing](CONTRIBUTING.md) for registry generation, browser checks and review criteria.
 
 [MIT](LICENSE). Keep the included Fluent UI and shadcn notices when redistributing files.

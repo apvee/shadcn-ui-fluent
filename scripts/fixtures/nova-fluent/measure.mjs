@@ -41,8 +41,8 @@ export async function measure(directory, all) {
     extra: ["calendar", "input", "button", "card", "dropdown-menu", "alert", "progress", "select", "table", "switch", "checkbox"],
     all,
   };
-  const csv = await readFile("docs/nova-fluent/baseline/riduzione-main.csv", "utf8");
-  const baseline = csv.split("\n").filter(line => line.includes(";Tema finale;")).map(line => Number(line.split(";")[3]));
+  const csv = await readFile(join(fixture, "baseline", "css-size.csv"), "utf8");
+  const baseline = csv.split("\n").filter(line => line.includes(";Final theme;")).map(line => Number(line.split(";")[3]));
   assert.equal(baseline.length, Object.keys(scans).length);
   const root = await mkdtemp(resolve("playground/.nova-"));
   const data = {};

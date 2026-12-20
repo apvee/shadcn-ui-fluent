@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.1 (unreleased)
 
-This candidate covers the installable `fluent` theme for Base Nova. See the [local verification report](docs/nova-fluent/rc1.md) for the tested versions, artifact checksum and remaining limitations.
+This candidate covers the installable `fluent` theme for Base Nova. See the [local verification report](docs/validation.md#release-candidate-verification) for the tested versions, artifact checksum and remaining limitations.
 
 ### Breaking changes
 

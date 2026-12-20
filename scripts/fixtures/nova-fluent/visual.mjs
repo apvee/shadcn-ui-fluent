@@ -75,16 +75,20 @@ async function render(page, view, kind, app, directory, font) {
 export async function compareViews(directory) {
   const app = await bundle();
   const font = await readFile(join(playground, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"), "base64");
-  const csv = await readFile("docs/nova-fluent/baseline/confronto-main.csv", "utf8");
-  const baseline = csv.split("\n").filter(line => line.includes(";Tema finale;")).map(line => line.split(";"));
+  const csv = await readFile(join(import.meta.dirname, "baseline", "visual-comparison.csv"), "utf8");
+  const baseline = csv.split("\n").filter(line => line.includes(";Final theme;")).map(line => line.split(";"));
   assert.equal(baseline.length, 7);
   // Repaint the full frame. Partial rasterization can change RGB rounding at field corners.
   const browser = await chromium.launch({ args: ["--disable-partial-raster"] });
   const views = [], errors = [];
   let mutation;
   try {
-    for (const [view, theme, , pixels, , previous] of baseline) {
-      const mode = theme === "Scuro" ? "dark" : "light";
+    // Keep the original fixture IDs in DOM attributes, screenshots and comparison.json.
+    const viewsByName = { Profile: "profilo", Deadlines: "scadenze", "Input group": "gruppo", Popover: "popover", Dialog: "dialog" };
+    for (const [name, theme, , pixels, , previous] of baseline) {
+      const view = viewsByName[name];
+      assert.ok(view && (theme === "Light" || theme === "Dark"), name + " " + theme);
+      const mode = theme.toLowerCase();
       const viewport = { width: 380, height: view === "scadenze" ? 726 : 470 };
       const page = await browser.newPage({ viewport, colorScheme: mode, locale: "it-IT", timezoneId: "UTC", reducedMotion: "reduce" });
       page.on("pageerror", error => errors.push(error.message));
