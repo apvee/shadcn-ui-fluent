@@ -199,7 +199,7 @@ function MessageScrollerDemo() {
           </MessageScrollerProvider>
         </CardContent>
         <CardFooter>
-          <form onSubmit={handleFormSubmit} className="w-full" id="chat-form">
+          <form onSubmit={handleFormSubmit} className="w-full">
             <InputGroup>
               <InputGroupTextarea
                 placeholder="Ask me anything..."

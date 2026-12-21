@@ -32,6 +32,7 @@ function formatDate(date: Date | undefined) {
 }
 
 export function DatePickerNaturalLanguage() {
+  const id = React.useId()
   const [open, setOpen] = React.useState(false)
   const [value, setValue] = React.useState("In 2 days")
   const [date, setDate] = React.useState<Date | undefined>(
@@ -40,10 +41,10 @@ export function DatePickerNaturalLanguage() {
 
   return (
     <Field className="mx-auto max-w-xs">
-      <FieldLabel htmlFor="date-optional">Schedule Date</FieldLabel>
+      <FieldLabel htmlFor={id}>Schedule Date</FieldLabel>
       <InputGroup>
         <InputGroupInput
-          id="date-optional"
+          id={id}
           value={value}
           placeholder="Tomorrow or next week"
           onChange={(e) => {

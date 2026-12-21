@@ -1,29 +1,36 @@
 {
   "name": "@apvee/shadcn-ui-fluent",
-  "version": "0.9.0",
-  "description": "Fluent Design theme for shadcn/ui Base Nova and Tailwind CSS 4",
+  "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    "./tailwind.css": "./css/tailwind.css"
-  },
-  "files": [
-    "css/",
-    "LICENSE.fluentui.txt",
-    "LICENSE.shadcn.md"
-  ],
-  "engines": {
-    "node": "22.20.0"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./document": {
+      "types": "./dist/FluentDocumentProvider.d.ts",
+      "import": "./dist/FluentDocumentProvider.js"
+    },
+    "./section": {
+      "types": "./dist/FluentSectionProvider.d.ts",
+      "import": "./dist/FluentSectionProvider.js"
+    }
   },
   "scripts": {
-    "build": "node scripts/generate-theme.ts",
-    "test": "node --test scripts/theme.test.mjs",
-    "typecheck": "tsc --noEmit",
-    "report": "node scripts/generate-theme.ts --report"
+    "build:providers": "tsc -p tsconfig.build.json && node scripts/esm-imports.mjs",
+    "test": "pnpm build:providers && node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fluentui/react-components": "9.75.3",
     "@fluentui/react-theme": "9.2.3",
     "@types/node": "22.20.0",
-    "tailwindcss": "4.3.5",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
     "typescript": "5.9.3"
   },
   "license": "MIT"

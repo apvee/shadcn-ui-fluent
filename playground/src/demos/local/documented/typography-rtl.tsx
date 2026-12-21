@@ -139,7 +139,7 @@ export function TypographyRtl() {
   const { dir, t } = useTranslation(translations, "ar")
 
   return (
-    <div dir={dir}>
+    <div className="fluent-typography" dir={dir}>
       <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
         {t.title}
       </h1>
@@ -153,7 +153,7 @@ export function TypographyRtl() {
         {t.kingThought}{" "}
         <a
           href="#"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium text-primary in-[.fluent]:text-(--colorBrandForegroundLink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current underline underline-offset-4"
         >
           {t.brilliantPlan}
         </a>

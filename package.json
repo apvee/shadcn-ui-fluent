@@ -8,16 +8,25 @@
   },
   "scripts": {
     "dev": "pnpm --dir playground dev",
-    "build:theme": "pnpm --dir theme build",
-    "build:registry": "pnpm build:theme && node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry",
+    "build:theme": "pnpm --dir theme build:providers",
+    "build:registry": "node scripts/generate.mjs && shadcn registry validate && shadcn build -o dist/registry && pnpm check:registry",
+    "check:registry": "node scripts/generate.mjs --check && node scripts/check-registry.mjs",
     "build:playground": "pnpm --dir playground build",
     "build": "pnpm build:registry && pnpm build:playground",
     "typecheck": "pnpm --dir theme typecheck && pnpm --dir playground typecheck",
     "test:registry": "node --test scripts/install.test.mjs",
-    "test": "pnpm --dir theme test && pnpm test:registry && pnpm --dir playground test"
+    "test": "pnpm --dir theme test && pnpm test:registry && pnpm --dir playground test:unit && pnpm test:contract",
+    "test:contract": "node --test scripts/fluent-baseline.test.mjs scripts/scope-section.test.mjs",
+    "test:parity": "node --test scripts/parity.test.mjs && pnpm test:providers",
+    "test:fluent-upgrade": "node --test scripts/fluent-upgrade.test.mjs",
+    "test:fluent-consumer": "node --test scripts/fluent-consumer.test.mjs scripts/nova-fluent.test.mjs",
+    "test:providers": "node --test scripts/provider-browser.test.mjs scripts/token-browser.test.mjs && node scripts/fixtures/section/build.mjs && node scripts/scope-section.mjs dist/section/compiled.css dist/section/section.css sales && node scripts/fixtures/section/browser.mjs"
   },
   "devDependencies": {
+    "lightningcss": "1.33.0",
     "postcss": "8.5.34",
+    "postcss-selector-parser": "7.2.1",
+    "prettier": "3.9.9",
     "shadcn": "4.24.1"
   },
   "license": "MIT"

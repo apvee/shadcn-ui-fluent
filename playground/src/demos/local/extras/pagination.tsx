@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react"
+import { useId, useState, type MouseEvent } from "react"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import {
@@ -15,6 +15,7 @@ const rowCount = 23
 const rows = Array.from({ length: rowCount }, (_, index) => index + 1)
 
 export default function PaginatedResultsExample() {
+  const id = `${useId()}-demo-pagination-size`
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
   const pageCount = Math.ceil(rowCount / pageSize)
@@ -30,9 +31,9 @@ export default function PaginatedResultsExample() {
     <ExampleWrapper>
       <Example title="Results with icon-only navigation" className="p-6 sm:p-8">
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="demo-pagination-size">Rows per page</FieldLabel>
+          <FieldLabel htmlFor={id}>Rows per page</FieldLabel>
           <NativeSelect
-            id="demo-pagination-size"
+            id={id}
             value={pageSize}
             onChange={(event) => {
               setPageSize(Number(event.currentTarget.value))
@@ -64,7 +65,6 @@ export default function PaginatedResultsExample() {
                 onClick={(event) => changePage(event, page - 1)}
                 size="icon"
                 text=""
-                className="p-0! aria-disabled:opacity-50"
               />
             </PaginationItem>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
@@ -87,7 +87,6 @@ export default function PaginatedResultsExample() {
                 onClick={(event) => changePage(event, page + 1)}
                 size="icon"
                 text=""
-                className="p-0! aria-disabled:opacity-50"
               />
             </PaginationItem>
           </PaginationContent>

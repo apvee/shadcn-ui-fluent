@@ -8,9 +8,18 @@ importers:
 
   .:
     devDependencies:
+      lightningcss:
+        specifier: 1.33.0
+        version: 1.33.0
       postcss:
         specifier: 8.5.34
         version: 8.5.34
+      postcss-selector-parser:
+        specifier: 7.2.1
+        version: 7.2.1
+      prettier:
+        specifier: 3.9.9
+        version: 3.9.9
       shadcn:
         specifier: 4.24.1
         version: 4.24.1
@@ -153,15 +162,30 @@ importers:
 
   theme:
     devDependencies:
+      '@base-ui/react':
+        specifier: 1.9.0
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.2)(date-fns@4.4.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@fluentui/react-components':
+        specifier: 9.75.3
+        version: 9.75.3(@types/react@19.2.2)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(scheduler@0.27.0)
       '@fluentui/react-theme':
         specifier: 9.2.3
         version: 9.2.3
       '@types/node':
         specifier: 22.20.0
         version: 22.20.0
-      tailwindcss:
-        specifier: 4.3.5
-        version: 4.3.5
+      '@types/react':
+        specifier: 19.2.2
+        version: 19.2.2
+      '@types/react-dom':
+        specifier: 19.2.2
+        version: 19.2.2(@types/react@19.2.2)
+      react:
+        specifier: 19.2.3
+        version: 19.2.3
+      react-dom:
+        specifier: 19.2.3
+        version: 19.2.3(react@19.2.3)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -2724,6 +2748,11 @@ packages:
   powershell-utils@0.2.1:
     resolution: {integrity: sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==}
     engines: {node: '>=20'}
+
+  prettier@3.9.9:
+    resolution: {integrity: sha512-Z/CJHIkdujO/OtN7nXUii0Rf3VT5SRuhjBA82Xvu2XhBUgX3nhP67T0LHceBdQLex7OOFGTox+Q5Yg8Jk2Qivg==}
+    engines: {node: '>=14'}
+    hasBin: true
 
   pretty-ms@9.3.1:
     resolution: {integrity: sha512-HzMy3Geq23nVALD/M2LliU+F+M+gVNsvkQWWqeBZ8HDiCgzo6YPJ/Omrmtq24EFrIsk0a3EkQGEd7bDOo+IhGA==}
@@ -6385,6 +6414,8 @@ snapshots:
       source-map-js: 1.3.0
 
   powershell-utils@0.2.1: {}
+
+  prettier@3.9.9: {}
 
   pretty-ms@9.3.1:
     dependencies:

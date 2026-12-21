@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Example, ExampleWrapper } from "@/demos/example"
-import { TableDensity } from "@/demos/TableDensity"
+import { TableDensity, tableClassName } from "@/demos/TableDensity"
 
 const reports = ["Monthly summary", "Open invoices", "Budget forecast"]
 
@@ -19,11 +19,11 @@ export default function TableSelection() {
 
   return (
     <ExampleWrapper className="min-h-0">
-      <div className="col-span-full in-[[data-skin=nova]]:hidden">
+      <div className="col-span-full not-in-[.fluent]:hidden">
         <TableDensity onChange={setSize} card={card} onCardChange={setCard} />
       </div>
       <Example title="Selected rows">
-        <Table data-size={size} data-appearance={card ? "card" : undefined}>
+        <Table className={tableClassName(size, card)}>
           <TableHeader>
             <TableRow>
               <TableHead><span className="sr-only">Selection</span></TableHead>
@@ -33,8 +33,8 @@ export default function TableSelection() {
           <SelectedRows />
         </Table>
       </Example>
-      <Example fluent title="Text only" containerClassName="in-[[data-skin=nova]]:hidden">
-        <Table data-size={size} data-appearance={card ? "card" : undefined}>
+      <Example fluent title="Text only" containerClassName="not-in-[.fluent]:hidden">
+        <Table className={tableClassName(size, card)}>
           <TableHeader>
             <TableRow><TableHead>Report</TableHead></TableRow>
           </TableHeader>

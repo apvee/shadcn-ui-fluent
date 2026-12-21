@@ -1,488 +1,54 @@
-# Fluent Design for shadcn/ui
+# Nova Fluent theme architecture
 
-**[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)** · [Releases](https://github.com/apvee/shadcn-ui-fluent/releases)
+This private workspace contains the CSS rules and React providers for the single `fluent` shadcn registry item. For installation, provider examples and the public API, start with the [application guide](../README.md). For a live comparison with the same Base Nova components, use the [Playground](../playground/README.md).
 
-Apply Fluent Design colors, typography, radii, shadows and interaction states to an existing **shadcn/ui Base Nova** app with Tailwind CSS 4. Keep your components and switch the theme with `data-skin="fluent"`. A [FluentProvider](#wrap-the-app-in-fluentprovider) can supply your own Fluent tokens. [Standalone mode](#use-the-css-in-standalone-mode) uses the official web light and dark defaults.
+## From source to application
 
-[Installation](#install-into-an-existing-base-nova-app) · [Standalone](#use-the-css-in-standalone-mode) · [FluentProvider](#wrap-the-app-in-fluentprovider) · [Portals](#keep-overlays-in-the-provider) · [Attribute reference](#theme-attribute-reference) · [Migration](#migrating-from-050)
+1. [nova.ts](scripts/theme/nova.ts) assembles the scoped CSS object. The rules reference Microsoft Fluent UI variables so one installation supports different brands and modes.
+2. [generate.mjs](../scripts/generate.mjs) writes [registry.json](../registry.json). It includes the CSS, dependencies on `@fluentui/react-components` and `@base-ui/react`, four provider source files and three license notices. The generator stabilizes selector text across Prettier print widths because the shadcn CLI matches selectors by their text on reinstall.
+3. `pnpm build:registry` runs the generator, validates the manifest and builds the local item in `dist/registry/fluent.json` with the source contents embedded. Only the manifest is tracked.
+4. In the application, `shadcn add` merges the rules into the configured Tailwind stylesheet, resolves `@components/fluent/` through the application's alias and places the notices in `styles/shadcn-ui-fluent/` under the project root. The application compiles its CSS and imports the installed providers directly.
 
-## Install into an existing Base Nova app
+The [private package](package.json) serves local tests and the Playground. `pnpm build:theme` compiles the providers and declarations into `theme/dist/` and [fixes local ESM imports](scripts/esm-imports.mjs). Registry generation reads the TypeScript sources directly.
 
-Start with an existing app and its Base Nova components. Check [components.json](#keep-the-base-nova-componentsjson) first. Use `base-nova`, Tailwind 4 with CSS variables, and a class-based dark variant. Choose **one** installation method. The shadcn CLI copies the theme source into your app. The [archive](#manual-installation-from-the-archive) is an alternative if you prefer a package import or need to merge custom aliases by hand.
+## Where a style comes from
 
-### Install with the shadcn CLI
+See [Choosing where to style a component](../docs/architecture.md#choosing-where-to-style-a-component) for the order of precedence and a worked example.
 
-Check the `tailwind.css` path in `components.json`. For `src/index.css` or `app/globals.css`, run the following command from your app directory.
-
-```sh
-npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme
-```
-
-For `src/app/globals.css`, use this command instead. It adjusts the relative import for the extra directory level (`../../styles/shadcn-ui-fluent/tailwind.css` instead of `../styles/shadcn-ui-fluent/tailwind.css`).
-
-```sh
-npx shadcn@4.24.1 add apvee/shadcn-ui-fluent/theme-src-app
-```
-
-These commands use the default branch of the [GitHub registry](https://ui.shadcn.com/docs/registry/github). For reproducible installs, append `#REF` to the item name and replace `REF` with a release tag or full commit SHA. Use `npx shadcn@4.24.1 add "apvee/shadcn-ui-fluent/theme#REF"` with the ref that matches the documentation you are reading. Add `--dry-run` to preview changes. You can also install the release archive below.
-
-**Start with a clean working tree.** Review the actual Git diff after installation. CLI 4.24.1 can show a `.theme` rule in its preview even though the install updates the first `@theme inline` block. The registry manifest uses `cssVars.theme` to add or replace 53 aliases in total. Matching color, radius, shadow and font declarations, including a custom `--font-sans`, can be overwritten. These mappings also determine the fallbacks outside Fluent. Keep unrelated aliases and your Nova values in `:root` and `.dark`. Check for duplicate declarations in later blocks that might override the mappings.
-
-The CLI copies ten stylesheets, the MIT license and two third-party notices into `styles/shadcn-ui-fluent/` and adds one relative import. Check that the import resolves from your main stylesheet. For another directory depth, adjust the relative path or use the archive. Keep the aliases the CLI installed. No extra preset, theme npm package, Playground code or component replacement is required.
-
-Activate the theme on the app root, for example `<html data-skin="fluent">` or `<html data-skin="fluent" class="dark">`. With a provider, follow the [React setup and portal instructions](#wrap-the-app-in-fluentprovider). Remove the attribute to return to Nova.
-
-For an update, repeat the command, changing the ref if you pinned one. Review any conflicts in copied files before accepting replacements. Keep your own overrides in a separate stylesheet and recheck the alias diff on every update. Avoid blanket `--overwrite`.
-
-### Updating the split stylesheets
-
-The v0.8.0 release uses the earlier five-file layout. Follow these steps when upgrading a registry installation to the ten-file layout in this checkout. Archive users can replace the package and keep the same CSS import.
-
-Keep a single import of `tailwind.css`. The registry CLI can keep the previous entry file when it encounters a conflict. After updating, check that the installed entry imports `fluent.generated.css`, `feedback.css`, `surfaces.css`, `navigation.css`, `calendar.css`, `actions.css`, `focus.css`, `fields.css` and `table.css` in that order.
-
-If the old entry remains, merge the new import list into it. Move any local changes from `alerts.css` and `refinements.css` into an application stylesheet loaded after the theme. Remove direct imports of those two files, then delete the unused copies after checking your diff. The new package and registry omit both files.
-
-### Upgrading from v0.7.0
-
-If you installed via the CLI, back up any changes in `styles/base-nova-fluent/`. Run the new command and keep only the import from `styles/shadcn-ui-fluent/`. Review the alias changes, move any local overrides into a separate stylesheet and remove the old folder once you have checked the result.
-
-For an archive installation, replace the previous package with the archive for your target release and change your import to `@apvee/shadcn-ui-fluent/tailwind.css`.
-
-### Keep the Base Nova `components.json`
-
-Keep your current Base Nova configuration. A JSON preset is only relevant to a separate project initialization workflow using `shadcn init --preset`.
-
-This example is for a Vite app. In your app, keep your existing stylesheet path and aliases.
-
-```json
-{
-  "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-nova",
-  "rsc": false,
-  "tsx": true,
-  "tailwind": {
-    "config": "",
-    "css": "src/index.css",
-    "baseColor": "neutral",
-    "cssVariables": true,
-    "prefix": ""
-  },
-  "iconLibrary": "lucide",
-  "rtl": false,
-  "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
-  },
-  "menuColor": "default",
-  "menuAccent": "subtle",
-  "registries": {}
-}
-```
-
-## Manual installation from the archive
-
-Skip this section if you used the CLI. Install the matching tarball from [Releases](https://github.com/apvee/shadcn-ui-fluent/releases) or a local build. Run the command from your application directory and replace `VERSION` with the version in the filename. If you already extracted the package, use `pnpm add /absolute/path/to/package` instead. The directory must contain `package.json` and `css/`. Keep that folder available for local links. Use the same method to install an updated package and review your aliases again.
-
-```sh
-pnpm add /absolute/path/to/apvee-shadcn-ui-fluent-VERSION.tgz
-```
-
-### Override the shadcn theme
-
-In the app’s main Tailwind stylesheet, add the theme import after the existing Tailwind, animation and shadcn imports. Keep any existing font imports, app-specific utilities and base rules.
-
-```css
-/* src/index.css or app/globals.css */
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@apvee/shadcn-ui-fluent/tailwind.css";
-
-@custom-variant dark (&:is(.dark *));
-
-/* Keep the project's existing Nova :root and .dark token blocks here. */
-/* Keep the project's existing @layer base rules here. */
-```
-
-The package supplies its own `@theme inline` mappings. In the app’s existing `@theme inline` block, remove the declarations that the package already supplies. Keep any additional aliases that belong to your app. If the remaining block is empty, remove it.
-
-| Existing Tailwind aliases to replace | Examples supplied by the package |
+| Source | Responsibility |
 |---|---|
-| shadcn semantic colors | `--color-background`, `--color-primary`, `--color-card`, `--color-input`, `--color-ring`, chart and sidebar colors |
-| Radius scale | `--radius-xs` through `--radius-4xl` |
-| Font aliases | `--font-sans`, `--font-heading`, `--font-mono` |
-| Shadow scale | `--shadow-2xs` through `--shadow-2xl` and the inset shadow scale |
+| [tailwind.ts](scripts/theme/tailwind.ts) | Maps Nova semantic roles, type, strokes and motion to Fluent tokens. |
+| [nova.ts](scripts/theme/nova.ts) | Binds variables at theme boundaries and combines layer rules, including fields, dialogs, calendar and sidebar. |
+| [fields.ts](scripts/theme/fields.ts) | Defines field borders, focus, validation and disabled states. |
+| [layout.ts](scripts/theme/layout.ts) | Maps Nova spacing and physical insets to direction-aware defaults. |
+| [actions.ts](scripts/theme/actions.ts) | Sets cursors and interactive states for buttons, toggles, menus, navigation and other actions. |
+| [controls.ts](scripts/theme/controls.ts) | Styles controls including sliders, scrollbars, switches, progress and spinners. Handles animation, reduced motion and forced colors. |
+| [surfaces.ts](scripts/theme/surfaces.ts) | Defines card, table and alert surfaces and card selection states. |
+| [appearances.ts](scripts/theme/appearances.ts) | Defines opt-in utilities, typography, field appearances and notification styles. |
 
-The generated [fluent.generated.css](css/fluent.generated.css) contains all 53 inline aliases shared with the registry. Leave ordinary `@theme` defaults in the imported files. The declarations in `:root` and `.dark` serve a different purpose. They hold the app’s Nova values and remain available when Nova is selected.
+Trace a color from the component to the provider. For a primary Button, Nova's `bg-primary` resolves to `var(--primary)` through its inline Tailwind alias. The theme binds `--primary` to `var(--colorBrandBackground)`. The generated Microsoft theme class supplies the actual value. Check the computed value on the control and on any open popup after changing the brand.
 
-Replace the original radius alias `--radius-lg: var(--radius)` in `@theme inline` with the package mapping by removing that local declaration. Keep the Nova `--radius` value in `:root`. The package then controls `rounded-lg` inside the Fluent scope and uses the Nova radius elsewhere.
+The bindings apply at `.fluent`, nested `.fui-FluentProvider` elements and descendants marked with `data-token-boundary`. A boundary recomputes aliases where native variables change. A portal outside that subtree needs its own matching scope and variables.
 
-For example, Tailwind’s `bg-primary` reads the shadcn variable `--primary`. In a Fluent scope, the package overrides `--primary` with Fluent’s `colorBrandBackground`, using the official light or dark fallback when no provider supplies a value. The same mapping applies to shared surfaces, text, borders, focus, charts and sidebar colors. The package also provides scoped CSS for component states such as field focus and button hover. The [generated token stylesheet](css/fluent.generated.css) contains the mappings and all 467 `--fluent-*` token aliases.
+Component defaults live in `@layer components`. Rules that depend on stock slots, classes or state attributes also use targeted corrections in `@layer utilities`. Sonner uses unlayered CSS, so the theme sets its properties on individual notifications. Tailwind generates the [opt-in utilities](../README.md#fluent-classes) from complete class names in scanned files. Check explicit consumer overrides in each mode when changing a selector.
 
-## Use the CSS in standalone mode
+## Runtime ownership
 
-For CSS-only integration, apply the theme scope to `<html>` or a section wrapper. The package uses the official Fluent web light and dark fallbacks in this mode.
+Both wrappers take a complete Fluent UI `Theme`, spread the [6, 8 and 12 px radius overrides](src/radius-tokens.ts) last and share direction with Base UI. They disable Microsoft's automatic portal styling and manage scope explicitly. The `.fluent` class activates the theme and `.dark` activates dark variants independently.
 
-| Appearance | Whole-app scope |
+| Owner | Scope and lifecycle |
 |---|---|
-| Fluent light | `<html data-skin="fluent">` |
-| Fluent dark | `<html data-skin="fluent" class="dark">` |
-| Nova light | `<html>` |
-| Nova dark | `<html class="dark">` |
+| [FluentDocumentProvider](src/FluentDocumentProvider.tsx) | One owner per document. The wrapper renders the scope during SSR. On the client it mirrors the theme class, `.fluent`, mode and direction onto `html` for body portals. Cleanup removes the classes it added and restores the previous direction and dark state. |
+| [FluentSectionProvider](src/FluentSectionProvider.tsx) | A client-side region. After mounting, it creates a scoped Base UI portal under the owning document's body and renders ordinary children back into the local host. Nested Base UI popups inherit the portal scope. The document root stays unchanged. |
 
-Use one class-based `dark` variant declaration in the Tailwind entry point. For an embedded section, put the same attributes on its wrapper and add `bg-background font-sans text-foreground`. Mount overlay portals inside the wrapper.
+[theme-mode.ts](src/theme-mode.ts) uses explicit `mode` when supplied. Otherwise it infers dark mode from an opaque hexadecimal `colorNeutralBackground1` with relative luminance below 0.18. Other formats default to light. Pass `mode` explicitly for dynamic colors.
 
-## Wrap the app in FluentProvider
+For multiple roots, set a distinct Fluent `idPrefix` and React `identifierPrefix` per root. See the [embedded guide](../docs/embedded.md) for CSS isolation, portal destinations and cleanup. An iframe or shadow root also needs the stylesheet inside its own tree.
 
-Use this optional setup to share Fluent Design tokens through `FluentProvider`. Reuse an existing root provider if you have one. The example uses React, React DOM, Base UI (`@base-ui/react` 1.9.0) and the main stylesheet configured above. Add Fluent UI React if needed. [Fluent UI React setup](https://fluent2.microsoft.design/get-started/develop/)
+## Verify a change
 
-```sh
-pnpm add @fluentui/react-components@9.75.3
-```
+Run commands from the repository root with the [pinned toolchain](../CONTRIBUTING.md).
 
-Save the [portal helper](#keep-overlays-in-the-provider) below alongside your existing `App.tsx`. At the React entry point, wrap `App` and pass `webLightTheme` or `webDarkTheme` through the `theme` prop. Put `data-skin="fluent"` on the provider to activate the shadcn overrides. Apply `dark` to that same element for dark mode. The `mode` prop keeps the Fluent tokens and Tailwind’s `dark:` utilities in sync.
-
-```tsx
-// src/main.tsx
-import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components"
-import type { PropsWithChildren } from "react"
-import { createRoot } from "react-dom/client"
-import App from "./App"
-import { PortalBoundary } from "./PortalBoundary"
-import "./index.css"
-
-type Mode = "light" | "dark"
-
-function FluentApp({ mode, children }: PropsWithChildren<{ mode: Mode }>) {
-  const isDark = mode === "dark"
-
-  return (
-    <FluentProvider
-      theme={isDark ? webDarkTheme : webLightTheme}
-      data-skin="fluent"
-      className={isDark ? "dark" : undefined}
-    >
-      <div className="min-h-screen bg-background font-sans text-foreground">
-        <PortalBoundary>{children}</PortalBoundary>
-      </div>
-    </FluentProvider>
-  )
-}
-
-createRoot(document.getElementById("root")!).render(
-  <FluentApp mode="light">
-    <App />
-  </FluentApp>
-)
-```
-
-Pass `mode="dark"` for a fixed dark theme, or pass your app’s current setting to update both layers when the user switches modes.
-
-### Pass a custom Fluent theme
-
-Pass your existing Fluent `Theme` object through `theme`. To customize a web theme, start from the matching light or dark theme and override the tokens you need. For example, compute the following object inside `FluentApp` and pass `theme={theme}`.
-
-```tsx
-const theme = {
-  ...(isDark ? webDarkTheme : webLightTheme),
-  colorBrandBackground: "#7c318a",
-  colorBrandBackgroundHover: "#692975",
-  colorBrandBackgroundPressed: "#52205c",
-  colorCompoundBrandStroke: isDark ? "#bd83c7" : "#7c318a",
-}
-```
-
-`FluentProvider` exposes the theme as CSS variables on its DOM element. The package resolves its aliases from these variables, so shadcn buttons use the same primary, hover and pressed colors, and focus indicators use the Fluent accent. The built-in Fluent values serve as fallbacks for tokens the provider does not supply. [Fluent UI token architecture](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/docs/architecture/design-tokens.md)
-
-### Keep overlays in the provider
-
-Menus, selects, dialogs and tooltips can render outside the DOM subtree where they were declared. For each popup to inherit the active Fluent values, its portal destination must be inside both the `FluentProvider` and the `data-skin="fluent"` scope.
-
-The example above wraps `App` with the following helper for existing shadcn Base Nova components. Save it in `src/PortalBoundary.tsx`. It uses Base UI to give nested portals a destination inside the provider.
-
-```tsx
-// src/PortalBoundary.tsx
-import { Popover } from "@base-ui/react/popover"
-import { useState, type PropsWithChildren } from "react"
-
-export function PortalBoundary({ children }: PropsWithChildren) {
-  const [container, setContainer] = useState<HTMLDivElement | null>(null)
-
-  return (
-    <div ref={setContainer}>
-      <Popover.Root open={false}>
-        <Popover.Portal container={container} keepMounted>
-          {children}
-        </Popover.Portal>
-      </Popover.Root>
-    </div>
-  )
-}
-```
-
-For a nested provider with its own tokens, place another `PortalBoundary` inside that provider around the triggers. Keep the destination mounted when the theme changes. When you own a Base UI portal directly, pass an element inside the provider to its `container` prop. Other portal implementations need their own destination setting. A portal mounted at `document.body` outside a scoped provider can lose that provider’s values.
-
-## Theme attribute reference
-
-These examples use the standard Base Nova exports from `@/components/ui/`. Import the named components from the matching files (`alert`, `card`, `input`, `input-group`, `textarea`, `combobox`, `select`, `native-select`, `table` and `progress`). Each TSX fragment goes inside a component’s return value. Keep the original slots and component props.
-
-| Attribute | Set it on | Purpose |
-|---|---|---|
-| [`data-skin`](#theme-scope-and-token-boundaries) | App or section root | Opt into Fluent |
-| [`data-token-boundary`](#theme-scope-and-token-boundaries) | Descendant that defines local Fluent variables | Recompute aliases |
-| [`data-intent`](#alert) | `Alert` | Status colors |
-| `data-appearance` | [Card](#card), [fields](#form-fields), [Table](#table-density-and-states) | Choose a surface for this component |
-| [`data-card-selection`](#card) | Native checkbox inside `Card` | Reflect selection and disabled state |
-| `data-size` | [Table](#table-density-and-states) or [Card](#card) | Set table density directly. Card emits its own size from the `size` prop |
-| [`data-state`](#table-density-and-states) | Body `TableRow` | Reflect row selection |
-| [`data-indeterminate`](#progress) | Generated by Base UI on `Progress` | Use `value={null}` |
-
-Values are case-sensitive. Omit an optional attribute to use the component default. For presence selectors (`data-token-boundary`, `data-card-selection`), even `"false"` counts as present. Use `undefined` to remove them. Only the Fluent scope adds the appearances below. Standard Nova props, native states and existing shadcn styles still work in Nova, including its selected table rows. Light and dark use the same markup with different token values.
-
-### Theme scope and token boundaries
-
-Use `data-skin="fluent"` on an ancestor of your components. The same element carries `className="dark"` for dark fallbacks. Without this scope, Nova remains active. A different value such as `nova` inside a Fluent subtree cannot cancel ancestor selectors. Put independent themes side by side.
-
-The theme resolves aliases at the Fluent root and again at each nested `.fui-FluentProvider`. Inside a Fluent scope, add `data-token-boundary` **only** when another element defines its own Fluent CSS variables. Without it, a child can inherit aliases computed above the override. The marker alone neither supplies values nor switches modes.
-
-```tsx
-<section data-skin="fluent" className="bg-background p-4 text-foreground">
-  <div data-token-boundary="" style={{ ["--colorBrandBackground"]: "#7c318a" } as React.CSSProperties}>
-    <span className="bg-primary text-primary-foreground">Local brand</span>
-  </div>
-</section>
-```
-
-This illustrates a single variable. For interactive controls, use the [custom theme example](#pass-a-custom-fluent-theme) so hover, pressed and focus colors follow the same accent. An overlay needs a destination inside the relevant boundary.
-
-### Alert
-
-Set `data-intent` on `Alert` (slot `alert`). The default is neutral `info`. With `variant="destructive"`, Nova’s `text-destructive` class changes that fallback to `error`. A recognized intent always wins, including explicit `info`. An unknown value leaves the fallback in effect.
-
-| Value | Surface, border and direct SVG icon |
-|---|---|
-| `info` | Neutral |
-| `success` | Fluent success |
-| `warning` | Fluent warning |
-| `error` | Fluent danger |
-
-```tsx
-<>
-  <Alert data-intent="info" role="status"><AlertTitle>Export queued</AlertTitle></Alert>
-  <Alert data-intent="success" role="status"><AlertTitle>Saved</AlertTitle></Alert>
-  <Alert data-intent="warning"><AlertTitle>Low storage</AlertTitle></Alert>
-  <Alert data-intent="error" variant="destructive"><AlertTitle>Upload failed</AlertTitle></Alert>
-</>
-```
-
-Choose the announcement role and icon separately. Alert and the default Button both use `rounded-lg` (8 px in the standard Fluent themes). AlertDialog uses `rounded-xl` (12 px).
-
-### Card
-
-Set `data-appearance` on `Card` (slot `card`). With the stock classes, the default filled surface uses `colorNeutralBackground1` and `shadow4`. Unknown values fall back to filled.
-
-| Value | At rest |
-|---|---|
-| Omitted | Filled |
-| `filled-alternative` | `colorNeutralBackground2` and `shadow4` |
-| `outline` | Transparent surface with a neutral stroke |
-| `subtle` | Subtle surface without elevation |
-
-Use the shadcn `size` prop. It emits `data-size="default"` or `data-size="sm"`. These use `rounded-xl` (12 px) and `--radius-lg` (8 px) respectively with the default Fluent tokens. The table density names below belong to Table.
-
-```tsx
-<>
-  <Card><CardContent>Overview</CardContent></Card>
-  <a href="#report"><Card data-appearance="filled-alternative"><CardContent>Open report</CardContent></Card></a>
-  <Card id="report" data-appearance="outline" size="sm"><CardContent>Report</CardContent></Card>
-  <Card data-appearance="subtle" className="relative">
-    <CardContent>
-      <label><input type="checkbox" data-card-selection="" defaultChecked /> Include report</label>
-    </CardContent>
-  </Card>
-</>
-```
-
-For navigation, make the card a direct child of an anchor with `href`. For selection, use a positioned Card (`relative`) and one marked native checkbox. The CSS reads `:enabled`, `:checked` and `:disabled` on that input for all four surfaces. Checked uses the selected surface and stroke. Disabled takes priority even when checked. Without the marker an ordinary checkbox does not style the card. The label controls the click target. The marker adds no event handlers.
-
-### Form fields
-
-Omit `data-appearance` for Outline. An unsupported value also leaves the outline in place. `underline` gives a square, transparent field with a bottom line. `filled-lighter` uses `colorNeutralBackground1` and `filled-darker` uses `colorNeutralBackground3`. Both hide the resting stroke in normal color mode. Forced colors retain a visible stroke.
-
-| JSX target | Painted slot | Underline | Both filled values |
-|---|---|---|---|
-| `Input` | `input` | Yes | Yes |
-| `Textarea` | `textarea` | No | Yes |
-| `InputGroup` with `InputGroupInput` | `input-group` | Yes | Yes |
-| `InputGroup` with `InputGroupTextarea` | `input-group` | No | Yes |
-| `ComboboxInput` | Parent `input-group` | Yes | Yes |
-| `SelectTrigger` | `select-trigger` | Yes | Yes |
-| `NativeSelect` | Inner `native-select` element | Yes | Yes |
-
-```tsx
-<>
-  <Input aria-label="Name" data-appearance="underline" />
-  <Textarea aria-label="Notes" data-appearance="filled-lighter" />
-  <InputGroup data-appearance="filled-darker">
-    <InputGroupInput aria-label="Account" />
-    <InputGroupAddon>@</InputGroupAddon>
-  </InputGroup>
-  <InputGroup data-appearance="filled-lighter">
-    <InputGroupTextarea aria-label="Summary" />
-    <InputGroupAddon align="block-end">Visible to your team</InputGroupAddon>
-  </InputGroup>
-  <Combobox items={["Milan", "Rome"]}>
-    <ComboboxInput aria-label="City" data-appearance="filled-darker" />
-    <ComboboxContent>
-      <ComboboxList>
-        {(city) => <ComboboxItem key={city} value={city}>{city}</ComboboxItem>}
-      </ComboboxList>
-    </ComboboxContent>
-  </Combobox>
-  <Select defaultValue="team">
-    <SelectTrigger aria-label="Scope" data-appearance="underline"><SelectValue /></SelectTrigger>
-    <SelectContent><SelectGroup><SelectItem value="team">Team</SelectItem></SelectGroup></SelectContent>
-  </Select>
-  <NativeSelect aria-label="Language" data-appearance="filled-lighter">
-    <NativeSelectOption value="en">English</NativeSelectOption>
-  </NativeSelect>
-</>
-```
-
-- Apply the appearance to the shared `InputGroup` frame so that addons match. An `underline` request on a textarea or a group with a direct textarea falls back to Outline.
-- `ComboboxInput` forwards the attribute to its direct `input[role="combobox"]` child in slot `input-group-control`. The enclosing group reads it only when the group has **no** `data-appearance` attribute. Even an empty attribute on the group blocks this lookup. Chips, OTP slots and Questionnaire inputs share some field styling but have no appearance switch.
-- Set `aria-invalid="true"` on the control for error styling. Use the actual `disabled` prop to prevent interaction. For compound controls, disable the root and any separate addon actions as appropriate. Disabled styling takes priority over validation. The appearance does not style popup options or the system’s native picker.
-
-#### Labels, descriptions and validation
-
-Use `FieldLabel` or `Label` for the label, `FieldDescription` for a hint and `FieldError` for a validation message. Link the control to the relevant message IDs with `aria-describedby`. The label remains neutral on error. Mark the Field with `data-disabled` to give its label the disabled color and disable the control itself separately.
-
-The existing `orientation` prop sets `data-orientation`. Vertical fields use the Fluent medium label padding and a 2 px row gap by default. Horizontal controls keep their column spacing. Labels and `FieldLegend variant="label"` use 14/20 px regular text. Descriptions and errors use 12/16 px. The standard legend keeps its heading style.
-
-### Table density and states
-
-Table and Data Table use the same `Table` (slot `table`). Put both attributes on that element. `data-appearance="card"` styles its existing direct parent `table-container` with `--card`, rounded corners and `shadow4`. Keep filters and pagination outside that container. Omitted or unknown appearances leave it flat. Card’s own appearance values have no special meaning here.
-
-| `data-size` on Table | Minimum body cell content height | Card radius with default tokens |
-|---|---|---|
-| Omitted, `medium` or unknown | 44 px | `--radius-xl` (12 px) |
-| `small` | 34 px | `--radius-lg` (8 px) |
-| `extra-small` | 24 px | `--radius-sm` (4 px) |
-
-The two compact sizes have explicit selectors. Medium is the base rule. Rows grow with their contents. Medium and Small use 1 px separators. Extra small uses smaller type and no separator. The header uses 32 px and a Base Nova checkbox needs at least 32 px of vertical space. Additional clipping wrappers may hide the shadow.
-
-```tsx
-<Table data-appearance="card" data-size="small">
-  <TableHeader><TableRow><TableHead>Report</TableHead></TableRow></TableHeader>
-  <TableBody>
-    <TableRow data-state="selected" aria-selected={true}>
-      <TableCell>Monthly summary</TableCell>
-    </TableRow>
-    <TableRow><TableCell>Open invoices</TableCell></TableRow>
-  </TableBody>
-</Table>
-```
-
-The app owns selection. On a `TableRow` directly in `TableBody`, either `data-state="selected"` (Nova convention) or `aria-selected="true"` activates the Fluent `colorBrandBackground2` surface. Keep both in sync when using both. To clear selection, remove the state and clear the ARIA flag. A checkbox alone does not set row state or make the row clickable. For sorting, put a ghost `Button` directly in `TableHead`. Reflect sorting with `aria-sort` and the arrow, and omit `aria-sort` on unsortable headers.
-
-### Progress
-
-```tsx
-<>
-  <Progress value={null} aria-label="Connecting" />
-  <Progress value={40} aria-label="Upload" />
-</>
-```
-
-Base UI emits `data-indeterminate` for `value={null}`. The Fluent rules target the `progress` root and its stock track and indicator. The indicator slides, switching to a full-width pulse with reduced motion. A numeric value, including zero, is determinate. Let Base UI synchronize the DOM and accessibility state.
-
-### Other hooks read by the theme
-
-These hooks belong to the component markup. Use the existing props and state APIs. There is no need to copy selectors onto other elements.
-
-| Components | Origin and behavior |
-|---|---|
-| Base Nova wrappers | `data-slot` identifies parts. `data-variant` and `data-size` reflect supported props, for example on Tabs, Code Block, menu items and Card. The Table density above is set by the caller. |
-| Sidebar | `data-sidebar`, `data-collapsible` and `data-state` describe parts and layout. Pass `isActive` to `SidebarMenuButton` or `SidebarMenuSubButton` for `data-active`. The theme also recognizes `aria-current="page"`. |
-| Fields, tabs and controls | `data-active`, `data-focus-visible`, `data-invalid` and `data-disabled` reflect interaction or validation. A shadcn `Field` wrapper can also carry `data-invalid` or `data-disabled` for its label. Set the actual control’s accessibility and disabled props separately. |
-| Command, Select, Combobox and menus | `data-selected`, `data-highlighted` and `data-popup-open` track the current option or submenu. Keyboard highlighting can persist when the pointer leaves. |
-| Calendar and Date Picker | `data-selected-single`, `data-range-start`, `data-range-middle` and `data-range-end` follow the date selection. |
-| Toast | `data-type` follows the toast’s `type` option. The theme recognizes `info`, `success`, `warning`, `error` and `loading`. |
-
-### Migrating from 0.5.0
-
-Since 0.6.0, replace each variant class with the corresponding attribute when upgrading. The old classes have no aliases. Keep unrelated utilities in `className` and update any code that constructs class names dynamically.
-
-| Removed class | Attribute | Apply to |
-|---|---|---|
-| `alert-info` | `data-intent="info"` | `Alert` |
-| `alert-success` | `data-intent="success"` | `Alert` |
-| `alert-warning` | `data-intent="warning"` | `Alert` |
-| `alert-error` | `data-intent="error"` | `Alert` |
-| `card-filled-alternative` | `data-appearance="filled-alternative"` | `Card` |
-| `card-outline` | `data-appearance="outline"` | `Card` |
-| `card-subtle` | `data-appearance="subtle"` | `Card` |
-| `field-underline` | `data-appearance="underline"` | `Input`, single-line `InputGroup`, `ComboboxInput`, `SelectTrigger`, `NativeSelect` |
-| `field-filled-lighter` | `data-appearance="filled-lighter"` | `Input`, `Textarea`, `InputGroup`, `ComboboxInput`, `SelectTrigger`, `NativeSelect` |
-| `field-filled-darker` | `data-appearance="filled-darker"` | `Input`, `Textarea`, `InputGroup`, `ComboboxInput`, `SelectTrigger`, `NativeSelect` |
-
-## Use the same markup in both themes
-
-```tsx
-<section className="rounded-xl border border-border bg-card p-4 text-card-foreground shadow-md">
-  <h2 className="text-lg font-semibold">Project settings</h2>
-  <p className="text-sm text-muted-foreground">Manage your preferences.</p>
-  <button className="rounded-md bg-primary px-3 py-2 text-primary-foreground">Save</button>
-</section>
-```
-
-Use ordinary Tailwind utilities. No custom merge configuration is needed. The theme changes their appearance within `[data-skin="fluent"]`. A plain button gets the utilities above. The additional interaction rules for Base Nova still depend on its markup.
-
-| Utility or variable | Fluent source | Behavior |
-|---|---|---|
-| `bg-primary`, `ring-ring` | `colorBrandBackground`, `colorCompoundBrandStroke` | Follow the provider accent |
-| `bg-card`, `border-border` | `colorNeutralBackground1`, `colorNeutralStroke1` | Neutral surfaces |
-| `bg-destructive` | `colorStatusDangerBackground3` | Solid danger fill, independent of the red chart series |
-| `text-destructive-foreground` | `colorNeutralForegroundOnBrand` | Uses the Nova primary foreground if the destructive foreground is absent |
-| `bg-blue-500`, `text-blue-700`, `fill-blue-500` | Blue palette anchor | The hue stays blue even with a purple brand |
-| `text-sm`, `font-semibold` | `fontSizeBase300`, `lineHeightBase300`, `fontWeightSemibold` | 14/20 px and weight 600 by default |
-| `rounded-sm`, `rounded-md` | `borderRadiusMedium`, `borderRadiusLarge` | 4 and 6 px by default |
-| `rounded-lg`, `rounded-xl` | `borderRadiusXLarge`, `borderRadius2XLarge` | 8 and 12 px by default |
-| `shadow-md`, `inset-shadow-sm` | `shadow8`, derived inset | Inset blur scales with the thin stroke and uses the neutral key shadow color |
-| `ease-in-out`, `transition` | `curveEasyEase`, `durationNormal` | Explicit numeric durations such as `duration-150` keep their literal value |
-| `border-(length:--stroke-thin)`, `duration-(--duration-fast)` | `strokeWidthThin`, `durationFast` | Native Tailwind CSS variable syntax |
-
-The radius scale from xs through 4xl is 2, 4, 6, 8, 12, 16, 24 and 24 px with the standard web themes. The `rounded-sm`, `rounded-md` and `rounded-lg` utilities use distinct Fluent tokens for small, medium and large controls. Text sizes xs through 5xl use paired Fluent sizes and line heights. Larger sizes scale Hero1000. Additional weights derive from regular and bold. Explicit leading and tracking utilities retain their relative Tailwind values. Spin, ping, pulse and bounce keep Tailwind keyframes. Use `motion-reduce:animate-none` for decorative movement.
-
-Horizontal Button Groups mirror their outer corners and shared borders in an RTL container. Set `dir="rtl"` on the group or a parent. Vertical groups keep their top and bottom corners.
-
-Destructive buttons and badges on translucent surfaces and destructive menu items use `colorStatusDangerForeground2` at rest. Field error text and invalid borders follow Fluent Field and Input (`colorPaletteRedForeground1` and `colorPaletteRedBorder2`). Override those separately from status colors. Alert dialog padding follows the vertical and horizontal XXL tokens independently.
-
-### Spacing and scoped overrides
-
-`px-3` stays at three Tailwind units, normally 12 px. To follow provider density, use `px-(--space-x-md) py-(--space-y-md)`. These read `spacingHorizontalM` and `spacingVerticalM` independently. Available steps are 2xs, xs, sm-nudge, sm, md-nudge, md, lg, xl, 2xl and 3xl. Nova defaults are in rem. Numeric spacing, breakpoints and container widths stay intact.
-
-All 467 Fluent aliases are available as `var(--fluent-<tokenName>)` inside the Fluent boundary. The 459 web values and eight z-index defaults come from the pinned Fluent exports. Use application-level z-index values explicitly. Each nested FluentProvider refreshes inherited aliases. For custom provider variables on another descendant, add `data-token-boundary` to that element. Use sibling scopes to compare Nova and Fluent. Set the mode on the Fluent root itself. An ancestor `.dark` still matches descendant Tailwind `dark:` variants.
-
-### How the package resolves overrides
-
-The typed mapping in `theme/scripts/tailwind.ts` in the source repository supplies the semantic colors, radius scale, shadows, text and motion values used by the package. Its handwritten CSS reuses shadcn and Tailwind variables first. Private roles in `overrideTokens` cover states or values that the public scales cannot represent. They are scoped to the Fluent skin and refresh at each provider boundary without adding utility classes.
-
-For example, Toast uses the private control radius mapped to `borderRadiusMedium` (4 px). Alert uses `rounded-lg`, mapped to `borderRadiusXLarge` (8 px). A FluentProvider can change these two values independently. Outside the Fluent skin, Nova keeps its own defaults.
-
-### External components
-
-Compile external classes with the same Tailwind entry point. Register sources ignored by automatic detection, using paths relative to the stylesheet. Adjust this example for your dependency.
-
-```css
-@source "../node_modules/example-ui/dist";
-```
-
-In browsers supporting OKLab color mixing, all 26 numbered color families use Fluent anchors at 500. Lighter and darker steps mix the anchor with white or black in OKLab. These are derived shades, so check text contrast in context. The full palette is declared inside the scope so external CSS can read `var(--color-blue-500)` even if the build uses a single shade. Precompiled CSS with fixed values cannot inherit these mappings. Put the stylesheet inside each shadow root that renders components and keep its portal target in the same scope.
-
-## Provenance
-
-The component styling follows the shadcn Base Nova revision `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`. The mappings use `@fluentui/react-theme` 9.2.3 with Tailwind 4.3.5. The provider example was tested with React 19.2.3. Original Apvee code uses the [MIT License](LICENSE). The package includes the [Fluent UI notice](LICENSE.fluentui.txt) and the [shadcn notice](LICENSE.shadcn.md).
+- After changing the theme or installed sources, run `pnpm build:registry` and review the manifest diff. Use `pnpm check:registry` to check an existing build without rewriting it.
+- Run `pnpm typecheck` and `pnpm test` for provider types, installation, catalog and public API checks.
+- Run `pnpm build:playground` before `pnpm test:parity`. Use `pnpm test:fluent-consumer` for installed applications and `pnpm test:fluent-upgrade` for migration and reinstall checks. Follow the [review checklist](../CONTRIBUTING.md#before-opening-a-pull-request) for the full browser suite.

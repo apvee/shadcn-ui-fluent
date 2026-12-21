@@ -41,6 +41,12 @@ export default function SonnerExamples() {
           <Button variant="outline" onClick={showLoading}>Loading</Button>
         </div>
       </Example>
+      <Example fluent title="Inverted appearance (Fluent)">
+        <Button variant="outline" onClick={() => toast("Report is ready", {
+          description: "Find the export in Downloads.",
+          className: "fluent-toast-inverted",
+        })}>Show inverted</Button>
+      </Example>
       <Example title="Promise">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => showPromise(true)}>Simulate success</Button>

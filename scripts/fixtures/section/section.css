@@ -1,0 +1,13 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "./components/ui";
+@source "../../theme/src";
+@source "../../scripts/fixtures/section/main.tsx";
+
+@custom-variant dark (&:is(:scope.dark *));
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+}

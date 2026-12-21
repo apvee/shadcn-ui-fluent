@@ -1,0 +1,34 @@
+View;Theme;Variant;Total pixels;Changed pixels;Pixels with maximum RGB difference > 12;Percentage over threshold
+Profile;Light;Final theme;178600;375;95;0,053
+Profile;Light;Corrected rules;178600;375;95;0,053
+Profile;Light;Reduced rules;178600;766;248;0,139
+Profile;Light;Reduced aliases;178600;136;2;0,001
+Profile;Light;Direct tokens;178600;0;0;0
+Profile;Light;Previous prototype;178600;21999;10441;5,846
+Profile;Dark;Final theme;178600;325;101;0,057
+Profile;Dark;Corrected rules;178600;325;101;0,057
+Profile;Dark;Reduced rules;178600;1504;1204;0,674
+Profile;Dark;Reduced aliases;178600;80;0;0
+Profile;Dark;Direct tokens;178600;0;0;0
+Profile;Dark;Previous prototype;178600;50713;38337;21,465
+Deadlines;Light;Final theme;275880;184;26;0,009
+Deadlines;Light;Corrected rules;275880;184;26;0,009
+Deadlines;Light;Reduced rules;275880;17160;11344;4,112
+Deadlines;Light;Reduced aliases;275880;136;8;0,003
+Deadlines;Light;Direct tokens;275880;0;0;0
+Deadlines;Light;Previous prototype;275880;33984;20208;7,325
+Deadlines;Dark;Final theme;275880;124;18;0,007
+Deadlines;Dark;Corrected rules;275880;124;18;0,007
+Deadlines;Dark;Reduced rules;275880;17467;14023;5,083
+Deadlines;Dark;Reduced aliases;275880;78;0;0
+Deadlines;Dark;Direct tokens;275880;0;0;0
+Deadlines;Dark;Previous prototype;275880;38130;34815;12,62
+Input group;Dark;Final theme;178600;680;413;0,231
+Input group;Dark;Border with @utility;178600;2791;2541;1,423
+Input group;Dark;Previous prototype;178600;50713;38337;21,465
+Popover;Dark;Final theme;178600;2356;1866;1,045
+Popover;Dark;Border with @utility;178600;6436;1717;0,961
+Popover;Dark;Previous prototype;178600;49225;34982;19,587
+Dialog;Dark;Final theme;178600;3229;2804;1,57
+Dialog;Dark;Border with @utility;178600;3229;2804;1,57
+Dialog;Dark;Previous prototype;178600;132579;124141;69,508

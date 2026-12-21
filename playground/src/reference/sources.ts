@@ -11,7 +11,7 @@ export const notes: Record<string, string> = {
   sidebar: "Use SidebarProvider for state. The collapsible prop accepts offcanvas, icon or none. The mobile sidebar opens as a sheet.",
   "date-picker": "Date Picker combines Calendar with a Popover and a trigger. The examples manage the selected date and input value in React.",
   "data-table": "Data Table is a composition. TanStack Table manages the rows, sorting, filters and pagination. The parts below render the interface.",
-  typography: "These examples style native HTML with Tailwind utilities. Choose a semantic element for your content. There is no Typography component to install.",
+  typography: "Choose a semantic HTML element for your content and style it with Tailwind utilities. There is no Typography component to install.",
   form: "This example uses Form directly from Base UI alongside shadcn fields and inputs.",
   sonner: "Toaster is the notification host. The toast function from Sonner creates notifications.",
   progress: "Pass value={null} for indeterminate progress. Base UI sets data-indeterminate automatically.",

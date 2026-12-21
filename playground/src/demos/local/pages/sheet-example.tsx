@@ -1,4 +1,5 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (base-nova/sheet-example.tsx). MIT, see LICENSE.shadcn.md.
+import { useId } from "react"
 import {
   Example,
   ExampleWrapper,
@@ -28,6 +29,7 @@ export default function SheetExample() {
 }
 
 function SheetWithForm() {
+  const prefix = useId()
   return (
     <Example title="With Form">
       <Sheet>
@@ -43,12 +45,12 @@ function SheetWithForm() {
           <div className="px-4">
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="sheet-demo-name">Name</FieldLabel>
-                <Input id="sheet-demo-name" defaultValue="Pedro Duarte" />
+                <FieldLabel htmlFor={`${prefix}-sheet-demo-name`}>Name</FieldLabel>
+                <Input id={`${prefix}-sheet-demo-name`} defaultValue="Pedro Duarte" />
               </Field>
               <Field>
-                <FieldLabel htmlFor="sheet-demo-username">Username</FieldLabel>
-                <Input id="sheet-demo-username" defaultValue="@peduarte" />
+                <FieldLabel htmlFor={`${prefix}-sheet-demo-username`}>Username</FieldLabel>
+                <Input id={`${prefix}-sheet-demo-username`} defaultValue="@peduarte" />
               </Field>
             </FieldGroup>
           </div>

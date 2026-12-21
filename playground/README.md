@@ -1,8 +1,6 @@
 # shadcn/ui Fluent | Playground
 
-[Open Fluent Playground](https://apvee.github.io/shadcn-ui-fluent/)
-
-Compare Base Nova and [the Fluent Design theme](../README.md) in a Vite app. The gallery contains 28 compositions adapted from the official preview. The sidebar links to 68 pages covering all 65 UI entries in the mirror plus Data Table, Date Picker and Typography. The Button page compares variants, sizes and icons. Direction and Form include working examples.
+Compare Base Nova and [Nova Fluent](../README.md) on the same components in Vite. The 68 pages cover 64 installed UI files and four compositions. Form uses Base UI directly. Data Table, Date Picker and Typography combine existing controls or native elements. Gallery offers 28 larger examples.
 
 ## Run locally
 
@@ -14,97 +12,66 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-If a page stays blank and Vite reports `504 Outdated Optimize Dep`, stop the server, run `pnpm --dir playground dev --force` on the same port and reload the tab. Tests use a separate cache to preserve the running server’s dependencies.
+For a Vite `504 Outdated Optimize Dep`, stop the server, run `pnpm --dir playground dev --force` on the same port and reload.
+
+## How the Playground applies the theme
+
+Development and production builds run [the installer](../scripts/consumer-install.mjs) in a temporary Base Nova app. The shadcn CLI reads [registry.json](../registry.json) and its source files through a [local fixture](../scripts/github-fixture.mjs). It merges `fluent` into a copy of [src/index.css](src/index.css). [The app](src/main.tsx) loads the result from `.cache/index.css`. For theme changes, edit the [theme sources](../theme/README.md), rebuild the registry and restart Vite. Leave the generated cache and stock UI files alone.
+
+The [catalog](src/App.tsx) keeps Microsoft's `FluentProvider` mounted so edits survive a skin switch. [providerThemes.ts](src/theme/providerThemes.ts) combines each brand and mode with the shared radius tokens. [CatalogDocument](src/theme/CatalogDocument.tsx) adds `fluent` and the generated theme class to `html` for body portals in Fluent mode. Nova removes both while preserving the selected light or dark mode. Embedded sidebar previews follow their own catalog.
+
+The [Section example](src/introduction/ProviderExample.tsx) and [independent roots](src/demos/local/EmbeddedRoots.tsx) use the compiled providers from the private workspace. When copying examples into an application, use [the installed source paths](../README.md#wrap-the-app-in-fluentprovider), for example `@/components/fluent/FluentSectionProvider`.
 
 ## Compare themes
 
-The Playground opens in Fluent Design on reload. The first visit uses light mode. Use the tabs in the header to switch between Nova and Fluent Design and between light and dark modes. The browser remembers the light or dark mode and accent.
+The catalog opens in Fluent Design. Use Tab and the arrow keys to change the theme and appearance. It remembers the mode and accent. Select **Fluent accent** to compare Web, Teams and Office. See the [provider themes](src/theme/providerThemes.ts) and [Fluent UI license](LICENSE.fluentui.txt).
 
-- On any page, select **Fluent accent** to compare Web blue, Teams purple and Office orange. This changes the primary, hover, pressed and ring fallbacks in both modes. Office uses the [pinned Fluent brand ramp](https://github.com/microsoft/fluentui/blob/60f9a22bc6e4d8428bd107f470a8a0487612c14f/packages/tokens/src/global/brandColors.ts) with a darker shade for light mode hover and dark mode rest to keep white labels legible. See the [Fluent UI license](LICENSE.fluentui.txt).
-- In **Introduction**, expand **Try a nested palette and dialog**, select Fluent Design and open the dialog. Edit the note and use **Change accent** to switch between purple and green while the dialog stays open. Check both primary buttons and the popup backgrounds.
-- In **Data Table**, enable **Card** next to the density selector. Medium, Small and Extra small use 12, 8 and 4 px radii. Only the grid sits inside the card. Changing the appearance or density preserves filtering, sorting, selection and pagination. Try the RTL example and the tables with and without checkboxes at the bottom of **Table**.
+See [Introduction](src/introduction/Introduction.tsx) for provider imports and [local installation](../README.md#try-the-registry-locally) for an unreleased checkout.
 
 ### Things to try
 
-Append these queries to the Playground URL. See the [theme attribute reference](../README.md#theme-attribute-reference) for the public options.
-
-| Page | Checks |
+| Page | Check |
 |---|---|
-| `?component=field`, `?component=label` | Compare descriptions above and below controls, errors, disabled labels and horizontal groups. In Form, try `taken@example.com` and then Reset. |
-| `?component=alert` | Compare `info`, `success`, `warning` and `error` with the standard Destructive example. Check that the corners match a default Button. |
-| `?component=button-group` | Switch between Arabic, Hebrew and English. Check the outer corners and single border between buttons. |
-| `?component=slider`, `?component=questionnaire`, `?component=code-block` | Check keyboard focus with and without forced colors. |
-| `?component=card` | Compare Filled, Filled alternative, Outline and Subtle. Follow a link, select a checkbox and compare disabled cards. |
-| `?component=input`, `?component=combobox`, `?component=select`, `?component=native-select` | Compare all four appearances. Press Tab to check keyboard focus and inspect invalid and disabled states. In Input and Textarea, try editing a read-only value. |
-| `?component=textarea`, `?component=input-group` | Underline applies to single-line fields only. Try the Reset button in a textarea group. |
-| `?component=table`, `?component=data-table` | Try all densities in Fluent, enable Card and select rows. Check that pagination and filters stay outside the card. |
-| `?component=navigation-menu`, `?component=collapsible` | Use the arrow keys in the vertical menu. Expand the bottom corners and focus each radius input by its label. |
-| `?component=message`, `?component=drawer` | Switch between Arabic, Hebrew and English. Check the message alignment and the side from which the drawer opens. |
-| `?component=progress` | Compare a numeric value with `value={null}` and try reduced motion. |
-| `/` and `?view=gallery` | Start in Introduction. Open Gallery for the full set of compositions. |
-| `?component=sidebar`, `?component=toast` | Compare desktop and mobile sidebars. Try all six toast positions and the Inverted example. |
+| Introduction → Interaction states | Edit Project name, switch skins and verify the value stays in place. Try Invalid input, Read-only input and Disabled. Tab to the field and hold down Reset to compare focus and press. |
+| Introduction → Try a nested palette and dialog | Edit the note. Use Change accent and Switch direction with the dialog open. Check both buttons and confirm Escape returns focus to the trigger. |
+| Introduction → Compare two independent roots | Compare the Teams and Teams High Contrast menus. Close the example to unmount both. The [shared page guide](../docs/embedded.md) covers modal coordination, stable IDs and keyboard tracking. These simulated widgets run on React 19. |
+| `?component=alert`, `?component=card` | Read [Alert intents](src/demos/AlertIntents.tsx) and [Card appearances](src/demos/CardAppearances.tsx) to see which variants and classes the examples supply. Try checkbox selection and disabled cards. |
+| `?component=input`, `?component=input-group` | Compare [field appearances](src/demos/FieldAppearances.tsx), invalid states and keyboard focus. Try the Reset action in the multiline example. |
+| `?component=data-table` | In Fluent, change [density and Card](src/demos/TableDensity.tsx) while sorting. Check that the header matches the row height at each density in both directions. Verify corners, filters, selection and pagination. |
+| `?component=toast`, `?component=sonner` | Show an inverted notification in both light and dark modes. Compare it with the default notification. |
+| `?component=tooltip` | Compare Basic with [Inverted appearance](src/demos/local/extras/tooltip.tsx). Hover or focus the button and check that the arrow matches the popup. |
+| `?component=typography` | For individual snippets, wrap the copied example in `<article className="fluent-typography">` or choose a [Fluent type role](../README.md#typography). |
+| `?component=button-group`, `?component=drawer` | Switch direction and check icon placement, corners and opening side. Some stock Nova utilities use physical edges. |
+| `?component=dialog`, `?component=popover` | Check popup colors in both modes. Tab through actions, dismiss with Escape and check the active element. |
 
 ## Navigation and example source
 
+[Catalog navigation](src/catalog/useCatalogNavigation.ts) manages URL changes, example links and scroll restoration. [ComponentPage](src/demos/ComponentPage.tsx) loads demos on demand. [AsyncSection](src/components/AsyncSection.tsx) isolates loading and errors so a failed section leaves the rest of the catalog usable.
+
 Press **⌘ K** or **Ctrl K** to search the catalog. Spaces and hyphens are optional. Use the arrow keys to move through results, Enter to open one and Escape to clear the filter.
 
-**On this page** lists the visible demos in page order. Use the link icon beside **View source** to share a specific example, such as `?component=alert#fluent-intents`. Keep titles unique within a page. Use the `fluent` prop on local examples that demonstrate Fluent extensions. The badge identifies the feature independently of the selected skin.
+**On this page** lists the visible demos in page order. Use the link icon beside **View source** to share a specific example, such as `?component=alert#fluent-intents`. Keep titles unique within a page. The `fluent` prop on a local example labels an illustration in the catalog. Follow **View source** to see its Tailwind classes.
 
 **Example** includes the selected component, imports and local declarations, without the Playground layout. Shared templates include the selected field type or sidebar layout. **Uses Playground helpers** identifies snippets with additional project imports or local styles. **Full file** shows the original TSX and highlights the selected lines. **Copy** copies the current view without line numbers. Expand the code to read it in a dialog. Escape restores the inline viewer, then returns to the example trigger.
 
-[The Vite plugin](scripts/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
+[The Vite plugin](scripts/source/example-sources.ts) indexes the original TSX. [The viewer](src/source/SourceViewer.tsx) loads the selected file on demand. Keep static titles unique within a file and define examples as top-level functions. Standalone previews and Gallery cards should have one exported function.
 
 ## Component API Reference
 
-Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The **Fluent extensions** section describes the theme attributes separately from the component API. The examples use the same background as the page in both skins.
+Use the **API Reference** link above the examples to jump to the reference below the muted panel. Search by prop name to include collapsed parts and shared React attributes and events. **Documentation** opens the official source. The examples use the same background as the page in both skins.
 
 The reference is generated locally before development and production builds. No network request to a documentation site is needed to read the properties. To refresh after editing a wrapper or updating dependencies, run `pnpm --dir playground reference` and restart Vite. Data is generated under `playground/.cache/reference/`, outside the theme and registry.
 
 - [The generator](scripts/reference/generate.mjs) inspects the exported JSX signatures, overloads and unions with TypeScript. It uses installed declarations, JSDoc, Base UI Markdown and the [pinned shadcn prop tables](scripts/reference/shadcn.json). The reference shows declared defaults, including wrapper overrides. A conditional requirement depends on the selected variant. Shared attributes come from the applicable React element type.
 - Data Table and Date Picker list the controls used in their compositions. Typography lists native elements. Form uses Base UI directly. The reference covers component props. Package hooks and imperative methods are outside its scope.
 - For a shadcn update, check out the exact revision in [registry-install.json](src/demos/registry-install.json) in a separate clone of [shadcn/ui](https://github.com/shadcn-ui/ui). From the workspace root, run `node playground/scripts/reference/import-docs.mjs /path/to/ui`. Review the metadata diff and [wrapper notes](src/reference/sources.ts), then run the tests and build. The importer reads tables without evaluating MDX.
-- The in-page notices include licenses for documentation extracted from installed packages. The GitHub symbol comes from [shadcn/ui](https://github.com/shadcn-ui/ui/blob/70304de0518ed66f019ffdc2df51c1703cef23c4/apps/v4/components/icons.tsx) under the [MIT license](LICENSE.shadcn.md).
+- The in-page notices include licenses for documentation extracted from installed packages. The [header](src/catalog/Header.tsx) credits shadcn/ui for the GitHub symbol under the [MIT license](LICENSE.shadcn.md).
 
-## Internal Playground attributes
+## Copying examples
 
-These attributes describe how the examples work. You can install the theme independently. The [main guide](../README.md#theme-attribute-reference) covers public options including `data-skin`, `data-token-boundary`, `data-intent`, `data-appearance`, `data-card-selection` and table density.
+Keep full class names in scanned files. Check copied examples outside the Playground layout and test body portals separately. The [dialog example](src/introduction/ProviderExample.tsx) uses Section for a local portal. A dark ancestor can still activate `dark:` in a light section. Use [scoped CSS](../docs/embedded.md#build-the-stylesheet) for shared hosts.
 
-| Attribute and location | Values and behavior |
-|---|---|
-| `data-skin` on the root and Sidebar previews | The app sets `fluent` or `nova`. Progress and Table examples use the explicit `nova` value locally. The theme activates only for `fluent`. |
-| `data-gallery-accent` on the root | Present on every Fluent page and in all eight Sidebar preview frames. Defaults to `web`. The `teams` and `office` presets come from [gallery-accents.generated.css](src/demos/preview/gallery-accents.generated.css). Provider tokens take precedence over fallbacks. |
-| `data-component` on `main` | The component name, such as `progress`. Omitted in Introduction and Gallery. In Nova, the [Progress demo](src/demos/local/pages/progress-example.css) animates when Base UI sets `data-indeterminate` and motion is allowed. |
-| `data-slot` on [Example](src/demos/example.tsx) and Sidebar sections | The layout uses `example-wrapper`, `example` and `example-content` for the grid, example and content. |
-| `data-example` on [ComponentPage](src/demos/ComponentPage.tsx) | Identifies the mounted example without changing its styles. |
-| `data-rail` on the [Sidebar iframe](src/demos/SidebarExamples.tsx) | Defaults to `on`. The `off` value removes the clickable desktop rail without reloading the frame. For a full page, use `?sidebar-preview=standard&rail=off`. Mobile and permanent sidebars omit the rail. |
-| `data-toast-positions` on [ToastViewport](src/demos/local/pages/toast-example.tsx) | Enables the [local fade](src/demos/local/pages/toast-positions.css) for Fluent toast positions. The viewport layout controls placement. Swipe and reduced motion have separate rules. |
-| `data-demo-appearance` on [Toast](src/demos/local/extras/toast.tsx) | The `inverted` value enables [inverted colors](src/demos/local/extras/toast.css) in Fluent. Omit it for the default appearance. |
-| `data-testid` on [Button](src/ProviderExample.tsx) | Tests use `provider-primary` and `provider-portal-primary` to identify the two buttons. These identifiers do not affect styling. |
-
-Each line below illustrates a separate example. The surrounding components supply `skin`, `accent`, `showAccent`, `name` and `toast`.
-
-```tsx
-<>
-  <div data-skin={skin} data-gallery-accent={showAccent ? accent : undefined} />
-  <main data-component="progress"><Progress value={null} aria-label="Loading" /></main>
-  <Example data-example={name} />
-  <section data-slot="example"><iframe title="Sidebar" src="?sidebar-preview=standard" data-rail="off" /></section>
-  <ToastViewport data-toast-positions="" />
-  <Toast toast={toast} data-demo-appearance="inverted"><ToastTitle>Report ready</ToastTitle></Toast>
-  <Button data-testid="provider-primary">Primary action</Button>
-  <Button data-testid="provider-portal-primary">Dialog action</Button>
-</>
-```
-
-### Attributes in imported examples
-
-The shadcn demos retain their own conventions. These attributes belong to the examples and do not extend the theme API.
-
-- RTL examples use `data-name="language-selector"` for the language picker and `data-lang` for Arabic (`ar`) and Hebrew (`he`). Date Picker sets `data-empty` when no date is selected.
-- Message Scroller uses boolean flags for the send and stop actions (`data-hidden`), the anchor message (`data-current`) and active indicators (`data-on`). The chat state uses `data-status`. The Markdown renderer marks code blocks with `data-block`.
-- Shortcuts uses `data-size="xs"` on ItemGroup.
-- Compositions use `data-icon` with `inline-start` or `inline-end`, `data-disabled` and `data-invalid` on Field, `data-state="selected"` on rows and the standard `checkbox-group`, `calendar` and `input-group-control` slots. The `calendar-hijri` demo uses `data-day`, `data-selected-single`, `data-range-start`, `data-range-middle` and `data-range-end` to track dates and ranges.
-- Other attributes generated by shadcn, Base UI and dependencies describe control state such as focus, open popups and scrolling. File identifiers like `data-table-demo` and the message type `data-deployment` are application strings.
+[EmbeddedRoots](src/demos/local/EmbeddedRoots.tsx) gives each root distinct React and Fluent ID prefixes. Open one modal at a time across roots. Verify keyboard focus after disposing each root. For older hosts, check [React 18.3.1 and refs](../README.md#react-1831-and-refs) before choosing controls.
 
 ## Sources and theme
 
@@ -148,42 +115,59 @@ After adapting paths, the importer uses TypeScript’s `RemoveUnused` mode on th
 - List each card in [Gallery order](src/demos/preview/cards.ts) with its path under `src/demos/`. The importer refreshes `preview/cards/` entries and leaves `local/cards/` untouched. Remove the source file when retiring a card.
 - A refresh collects Lucide names from literal `lucide="…"` attributes in imported and local examples. Use direct icon imports for new local examples. Keep the API reference refresh separate.
 
-The [theme package](../theme/) supplies Fluent fallbacks and semantic aliases. The Playground generates its Teams and Office presets separately with `pnpm --dir playground gallery:accents`. A shared portal keeps popups inside the provider DOM. Switching themes preserves component state.
-
-Nova uses the neutral preset, Geist, Lucide, default radius, default menu and subtle menu accent. Fluent maps colors, chart colors, fonts, radii, shadows and [table densities](../README.md#table-density-and-states) to Fluent Design. Examples manage sorting and selection.
-
-At a 16 px root font size, compare the two scales. From `xs` through `4xl`, Nova values of 2, 6, 8, 10, 14, 18, 22 and 26 px become 2, 4, 6, 8, 12, 16, 24 and 24 px. The base radius changes from 10 to 8 px. Circular utilities keep their Tailwind behavior. Provider radii take precedence over fallbacks.
-
 ## Edit and verify
 
-The Playground imports `@apvee/shadcn-ui-fluent/tailwind.css` through `workspace:*`. Edit `theme/css/` directly to preview changes without packing an archive. For token changes, edit the typed sources in `theme/scripts/` and regenerate CSS with `pnpm build:theme`. Run `pnpm build:registry` to refresh the aliases in `registry.json`.
+For the browser matrix and the limits of screenshot comparisons, see [Testing and validation](../docs/validation.md#browser-validation).
 
-From the workspace root, run these checks for the Playground alone.
+For the Playground alone, start with a current registry and run these checks from the workspace root. The build regenerates the API reference, checks TypeScript and writes `playground/dist/`.
 
 ```sh
 pnpm --dir playground test
 pnpm build:playground
-```
-
-To run the Chromium regressions against the production build, use the same `PLAYGROUND_BASE` as the build. Install Chromium once.
-
-```sh
 pnpm --dir playground exec playwright install chromium
 pnpm --dir playground test:browser
 ```
 
-Tests verify the catalog, import safeguards, theme dependency, all 64 shadcn component hashes, global accent presets and component reference. The build regenerates presets, checks TypeScript and writes `playground/dist/`.
+Use the same `PLAYGROUND_BASE` for build and browser tests. After building, `pnpm test:parity` compares representative examples in light and dark against v0.9.0 and runs the provider checks. Inspect `dist/validation/catalog/index.html` and `catalog.json` together. See [Contributing](../CONTRIBUTING.md) for all CI checks.
 
-The test suite includes `pnpm --dir playground check:unused`. It enables TypeScript’s unused local and parameter checks. The only allowed diagnostic is TS6133 on the original React import in [Scroll Area](src/components/ui/scroll-area.tsx). When a shadcn update removes that diagnostic, the [test](scripts/unused.test.mjs) fails so you can remove the exception and require zero diagnostics.
+The [browser entry point](tests/browser.test.ts) runs the [catalog suites](tests/browser/) with one preview server and one Chromium instance. For a focused run after building, use `pnpm --dir playground exec node --test tests/browser/navigation.test.ts` or replace the filename with `loading.test.ts`.
 
-For the whole workspace, run `pnpm test`, `pnpm typecheck` and `pnpm build`. Follow the [local installation guide](../README.md#try-the-registry-locally) to test the CLI artifacts in a separate app.
+The [navigation tests](tests/browser/navigation.test.ts) cover repeated visits, scroll restoration, fragments and keyboard focus. The [loading tests](tests/browser/loading.test.ts) check that an unavailable module leaves the catalog usable and that Button loads fewer than 30 JavaScript files. The [Vite configuration](vite.config.ts) groups the shared demo icons separately from the shell. Keep the shell group first so Introduction can load without the demo icons.
 
-## GitHub Pages
+If a section fails to load, other sections and the catalog navigation remain available. Once the files are available again, reload the page. WebKit can retain the failed import across reloads. In that case, open the URL in a new tab.
 
-After checks pass on a push to `main`, GitHub Actions publishes only `playground/dist`. Pull requests and tags run checks without deploying. To reproduce the Pages paths locally, run `PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build` from the workspace root.
+The [unused declarations test](tests/unit/unused.test.mjs) currently allows only TS6133 for the React import in [Scroll Area](src/components/ui/scroll-area.tsx). Remove the exception when the upstream source changes.
+
+### Screen reader checks
+
+Use the production build and record the screen reader, browser, operating system, theme and mode. Repeat each flow in Nova and Fluent. Listen for the role, name and state as well as the focus destination.
+
+1. In **Introduction**, choose **Invalid input** and focus **Project name**. Check the label, invalid state and associated error.
+2. Expand **Try the transcript outline**, open the outline and select an entry. Check the current location and the destination in the transcript. Return to the trigger and Tab into the scrollable region.
+3. In **Dialog → Chat Settings**, verify the title and description. Try to navigate to background content while the dialog is open. In **General**, open **Theme** and listen for the field context and selected option. Escape should close the list first, then the dialog and restore focus to Chat Settings.
+4. In **Data Table**, check the selection and actions column names in both directions. Sort by email in both directions. Check that the announced order matches the rows and that each row menu can be identified in context.
+
+Record the actual spoken phrases and any differences between modes. Keyboard and accessibility-tree assertions alone cannot verify speech output.
 
 ### Narrow layouts and token changes
 
-Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. At 768px verify that the catalog and header actions remain accessible in both skins. The secondary shadcn/ui wordmark appears from the native `lg` breakpoint.
+Check Chart at 1024px and Trace at 320px. The tooltip illustration should stack when its own panel cannot fit two 224px columns. Trace titles should truncate without expanding the document. At 320px check the avatar menu, Tabs and long API names with a 20px root font. Tab lists and tables may scroll inside their own panels. Compare 767 and 768 px in both skins with 16, 20 and 32 px root fonts. The catalog allocates a 15 rem column when 38 rem remains for content. Below that width, **Open catalog** opens a sheet. The header wraps and its own container reveals the shadcn/ui wordmark at 60 rem.
 
-In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Both primary buttons should update, the note and focus should remain intact and Escape should return focus to the trigger.
+Check both directions at actual browser zoom. Open search with Ctrl+K or Cmd+K, type a filter and resize across the 53 rem boundary. Confirm the search survives, the arrow keys move focus and Escape returns to the trigger after clearing the filter and closing the sheet. Check that the header actions remain reachable and that wide examples scroll inside their previews.
+
+In **Carousel → Plugin**, activate Next with the keyboard at 320, 390 and 768 px. Verify that Previous is visible and receives focus. In **Dialog → Chat Settings**, confirm that Close and all four General selectors stay inside the viewport.
+
+In Introduction, open the nested provider dialog and type a note. Change the accent with the keyboard. Check both primary buttons at rest, on hover and when pressed. The dialog should follow the theme of its portal destination. Verify that the note and focus stay intact and Escape returns focus to the trigger.
+
+### Keyboard and narrow-screen checks
+
+At a 32 px root size, scroll the calendar inside **With Presets** to reach both ends of a week. In **Questionnaire → Resume**, verify that Reset changes, Previous and Next remain separate. Wide examples can still scroll inside their preview.
+
+Repeat these checks in Nova and Fluent when upgrading the reference controls. Inspect `document.activeElement` alongside the visual highlight.
+
+- **Calendar → Single**. Focus a selected day in the middle of a month. Press Right Arrow, then Enter. In the pinned version the focused-day marker advances but the original button keeps focus. Enter can deselect the original day and leave focus on the document.
+- **Toast**. Focus the trigger, press Enter, then F6. Tab through the toast to its close button and press Escape. Focus returns to the trigger. Repeat with programmatic focus directly on the close button, skipping F6. Escape then leaves focus on the document.
+
+## GitHub Pages
+
+The Pages job is configured to deploy only `playground/dist` after verification on a push to `main`. Pull requests and tags run checks without deploying. To reproduce the Pages paths locally, run `PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build` from the workspace root.

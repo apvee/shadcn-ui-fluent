@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useId, useState, type CSSProperties } from "react"
 import { FolderIcon, InboxIcon, LayoutGridIcon, PlusIcon, StarIcon } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -14,6 +14,7 @@ import { SidebarPanel } from "@/demos/SidebarPanel"
 type Layout = "right" | "fixed" | "controlled"
 
 export function SidebarExamples({ layout }: { layout: Layout }) {
+  const id = useId()
   const [open, setOpen] = useState(true)
   const { rail, railSwitch } = usePreviewRail()
   const [width, setWidth] = useState("16rem")
@@ -40,9 +41,9 @@ export function SidebarExamples({ layout }: { layout: Layout }) {
             <div className="ms-auto hidden flex-wrap items-center gap-x-5 gap-y-2 md:flex">
               {railSwitch}
               {layout === "controlled" && (
-                <Label htmlFor="sidebar-width">
+                <Label htmlFor={id}>
                   Width
-                  <NativeSelect id="sidebar-width" value={width} onChange={event => setWidth(event.target.value)}>
+                  <NativeSelect id={id} value={width} onChange={event => setWidth(event.target.value)}>
                     {["12rem", "16rem", "20rem"].map(size => <NativeSelectOption key={size} value={size}>{size}</NativeSelectOption>)}
                   </NativeSelect>
                 </Label>

@@ -1,6 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/dialog-rtl.tsx). MIT, see LICENSE.shadcn.md.
 "use client"
 
+import { useId } from "react"
 import {
   useTranslation,
   type Translations,
@@ -62,6 +63,7 @@ const translations: Translations = {
 }
 
 export function DialogRtl() {
+  const prefix = useId()
   const { dir, t, language } = useTranslation(translations, "ar")
 
   return (
@@ -81,12 +83,12 @@ export function DialogRtl() {
           </DialogHeader>
           <FieldGroup>
             <Field>
-              <Label htmlFor="dialog-rtl-name-1">{t.name}</Label>
-              <Input id="dialog-rtl-name-1" name="name" defaultValue="Pedro Duarte" />
+              <Label htmlFor={`${prefix}-dialog-rtl-name-1`}>{t.name}</Label>
+              <Input id={`${prefix}-dialog-rtl-name-1`} name="name" defaultValue="Pedro Duarte" />
             </Field>
             <Field>
-              <Label htmlFor="dialog-rtl-username-1">{t.username}</Label>
-              <Input id="dialog-rtl-username-1" name="username" defaultValue="@peduarte" />
+              <Label htmlFor={`${prefix}-dialog-rtl-username-1`}>{t.username}</Label>
+              <Input id={`${prefix}-dialog-rtl-username-1`} name="username" defaultValue="@peduarte" />
             </Field>
           </FieldGroup>
           <DialogFooter>

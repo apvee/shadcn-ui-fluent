@@ -3,15 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm reference && vite",
-    "import:examples": "node scripts/import-examples.mjs",
+    "dev": "pnpm --dir ../theme build:providers && node ../scripts/consumer-install.mjs && pnpm reference && vite",
+    "import:examples": "node scripts/import/import-examples.mjs",
     "reference": "node scripts/reference/generate.mjs",
-    "gallery:accents": "node scripts/generate-gallery-accents.ts",
-    "typecheck": "tsc --noEmit",
-    "check:unused": "node --test scripts/unused.test.mjs",
-    "build": "pnpm reference && pnpm gallery:accents && pnpm typecheck && vite build",
-    "test:browser": "node --test scripts/browser.test.ts",
-    "test": "node --test scripts/*.test.mjs"
+    "typecheck": "pnpm --dir ../theme build:providers && tsc --noEmit",
+    "check:unused": "node --test tests/unit/unused.test.mjs",
+    "build": "pnpm typecheck && pnpm build:app",
+    "test:browser": "node --test tests/browser.test.ts tests/layout/*.test.ts",
+    "test": "pnpm --dir ../theme build:providers && pnpm test:unit",
+    "build:app": "node ../scripts/consumer-install.mjs && pnpm reference && vite build",
+    "test:unit": "node --test tests/unit/*.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "4.0.201",

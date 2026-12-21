@@ -1,7 +1,7 @@
 // Adapted from shadcn/ui c666d3cf934de461faf5ebfb24717cf06ab3bbd5 (apps/v4/examples/base/typography-demo.tsx). MIT, see LICENSE.shadcn.md.
 export function TypographyDemo() {
   return (
-    <div>
+    <div className="fluent-typography">
       <h1 className="scroll-m-20 text-4xl font-extrabold tracking-tight text-balance">
         Taxing Laughter: The Joke Tax Chronicles
       </h1>
@@ -17,7 +17,7 @@ export function TypographyDemo() {
         The king thought long and hard, and finally came up with{" "}
         <a
           href="#"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium text-primary in-[.fluent]:text-(--colorBrandForegroundLink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current underline underline-offset-4"
         >
           a brilliant plan
         </a>

@@ -10,8 +10,7 @@ type Demo = { default: ComponentType };
 function lazyDemos(files: Record<string, () => Promise<Demo>>, suffix: ".tsx" | "-example.tsx" = ".tsx") {
   const demos = new Map<string, () => Promise<{ Demo: ComponentType; file: string }>>();
   for (const [name, path] of indexDemos(Object.keys(files), suffix)) {
-    let pending: Promise<{ Demo: ComponentType; file: string }> | undefined;
-    demos.set(name, () => pending ??= files[path]().then(({ default: Demo }) => ({ Demo, file: path.slice(2) })));
+    demos.set(name, async () => ({ Demo: (await files[path]()).default, file: path.slice(2) }));
   }
   return demos;
 }
@@ -36,21 +35,30 @@ function exampleTitle(page: string, name: string) {
   );
 }
 
-export function ComponentPage({ name }: { name: ComponentName }) {
-  if (name === "sidebar") return <SidebarExamples />;
-  // Start all imports together and resolve them before mounting any demo. In particular,
-  // Recharts must never measure a partially loaded tree hidden by Suspense.
+function loadPage(name: ComponentName) {
   const page = pages.get(name)?.();
   if (!page) throw new Error("Missing catalog example: " + name);
-  const previewsForPage = byPage[name]?.map(id => {
+  const examples = byPage[name]?.map(async id => {
     const preview = previews.get(id)?.();
     if (!preview) throw new Error("Missing preview: " + id);
-    return { id, preview };
+    return { id, ...await preview };
   });
-  const supplement = extras.get(name)?.();
-  const main = use(page);
-  const examples = previewsForPage?.map(({ id, preview }) => ({ id, ...use(preview) }));
-  const extra = supplement && use(supplement);
+  // Observe every rejection immediately, even when a shared dependency fails.
+  // Mount the whole page together so Recharts never measures a hidden partial tree.
+  return Promise.all([page, examples && Promise.all(examples), extras.get(name)?.()]);
+}
+
+// Suspense retries must read the same promise, even before the page first mounts.
+const pendingPages = new Map<ComponentName, ReturnType<typeof loadPage>>();
+
+export function ComponentPage({ name }: { name: ComponentName }) {
+  if (name === "sidebar") return <SidebarExamples />;
+  let pending = pendingPages.get(name);
+  if (!pending) {
+    pending = loadPage(name);
+    pendingPages.set(name, pending);
+  }
+  const [main, examples, extra] = use(pending);
 
   return (
     <>

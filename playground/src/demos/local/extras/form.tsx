@@ -1,6 +1,6 @@
 import { Field as BaseField } from "@base-ui/react/field"
 import { Form } from "@base-ui/react/form"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Example, ExampleWrapper } from "@/demos/example"
 
 export default function FormValidationExample() {
+  const prefix = useId()
   const [errors, setErrors] = useState<Form.Props["errors"]>()
   const [submitted, setSubmitted] = useState(false)
   const [version, setVersion] = useState(0)
@@ -23,7 +24,7 @@ export default function FormValidationExample() {
       <Example title="Inline validation, returned errors and reset">
         <div className="grid gap-4">
           <Form<{ email: string }>
-            id="demo-invite-form"
+            id={`${prefix}-demo-invite-form`}
             key={version}
             errors={errors}
             onReset={reset}
@@ -44,14 +45,14 @@ export default function FormValidationExample() {
                 <BaseField.Error render={<FieldError />} />
               </BaseField.Root>
               <BaseField.Root name="updates" render={<Field orientation="horizontal" />}>
-                <Checkbox id="demo-invite-updates" />
-                <FieldLabel htmlFor="demo-invite-updates">Send me a copy</FieldLabel>
+                <Checkbox id={`${prefix}-demo-invite-updates`} />
+                <FieldLabel htmlFor={`${prefix}-demo-invite-updates`}>Send me a copy</FieldLabel>
               </BaseField.Root>
             </FieldGroup>
           </Form>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" form="demo-invite-form">Send invitation</Button>
-            <Button type="reset" form="demo-invite-form" variant="outline">Reset</Button>
+            <Button type="submit" form={`${prefix}-demo-invite-form`}>Send invitation</Button>
+            <Button type="reset" form={`${prefix}-demo-invite-form`} variant="outline">Reset</Button>
           </div>
           {submitted && <p role="status">Invitation sent.</p>}
         </div>

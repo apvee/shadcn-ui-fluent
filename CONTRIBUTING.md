@@ -1,6 +1,6 @@
 # Contributing
 
-Use the Node version in `engines.node` and the pnpm version in `packageManager` in the root [package.json](package.json). Run these commands from the workspace root.
+Use Node 22.20.0 and pnpm 10.33.4 as pinned in [package.json](package.json). Run commands from the workspace root. Use a full Git checkout with `tar` available. The comparison fixtures read v0.9.0 from `3687075` and the migration fixtures read the old registry from `14eb354`.
 
 ```sh
 corepack enable
@@ -10,41 +10,51 @@ pnpm dev
 
 ## Where to make changes
 
-- **Theme** — Keep reusable styles in [theme/css](theme/css/). Scope Fluent rules to `data-skin="fluent"`. Prefer existing shadcn slots and state attributes. Check [the attribute reference](README.md#theme-attribute-reference) before adding a new public option.
-- **Tokens** — Edit the typed sources in [theme/scripts](theme/scripts/). Use the pinned Fluent exports for provider references and light and dark fallbacks. Run `pnpm build:theme` to regenerate `fluent.generated.css`.
-- **Registry** — [The generator](scripts/generate.mjs) follows imports from [tailwind.css](theme/css/tailwind.css) for file discovery. Both generators read the same `themeAliases` from [tailwind.ts](theme/scripts/tailwind.ts). Use dashless registry keys and typed Fluent token names. The CSS generator adds the leading dashes. The registry tests independently compare the shipped CSS with both items. Run `pnpm build:registry` after changing those imports, aliases or installation paths. Keep both registry items working and commit the regenerated `registry.json`.
-- **Playground** — Put examples and demo-only styles in [playground](playground/). The workspace dependency loads the local theme directly. Edit [the gallery generator](playground/scripts/generate-gallery-accents.ts) for accent presets and run `pnpm --dir playground gallery:accents`. Keep the installed shadcn components unchanged.
+Use the [architecture guide](docs/architecture.md) to choose where a change belongs and the [validation guide](docs/validation.md) to interpret test results. Follow the [theme source guide](theme/README.md) to trace a rule from its token or slot to the installed CSS.
 
-Commit the generated files alongside their sources. Keep build output, package archives and local environment files out of Git. When updating upstream components, record the pinned revision and verify the installed files against the [component hashes](playground/src/demos/registry-install.json). Preserve third-party notices.
+| Change | Source | Check |
+|---|---|---|
+| Semantic colors, type and motion | [Token mappings](theme/scripts/theme/tailwind.ts) | [Browser probes](scripts/token-browser.test.mjs) for nested providers, local brands and Nova outside the scope |
+| Component defaults and state rules | [CSS assembly](theme/scripts/theme/nova.ts), [actions](theme/scripts/theme/actions.ts), [controls](theme/scripts/theme/controls.ts), [surfaces](theme/scripts/theme/surfaces.ts) and [appearances](theme/scripts/theme/appearances.ts) | [Consumer tests](scripts/nova-fluent.test.mjs) and [Playground comparisons](playground/README.md#things-to-try) |
+| Document lifecycle, Section portals, mode or radius overrides | [Provider sources](theme/src/) | `pnpm --dir theme test`, `pnpm test:providers` and the [embedded fixture](docs/embedded.md#run-the-repository-example) |
+| Registry files, dependencies or selector formatting | [Generator](scripts/generate.mjs) | `pnpm build:registry`, `pnpm test:registry` and `pnpm test:fluent-upgrade` |
+| Catalog layout, examples or accent presets | [Playground](playground/README.md) | `pnpm --dir playground test` and the production browser suite |
 
-## Required cleanup for every change
+The private [provider workspace](theme/package.json) compiles local ESM and declarations for the Playground. `pnpm build:theme` builds providers only. Consumers receive the four sources through `fluent`. Preserve the client directives, extensionless helper imports, components alias targets and license notices.
 
-Before finishing each task, review the files you touched. Remove obsolete code, unused imports, redundant overrides, stale comments and temporary debugging changes. Update affected tests and documentation. Check public exports, generated references and downstream consumers before removing anything that appears unused.
+`pnpm build:registry` regenerates [registry.json](registry.json), validates it with shadcn 4.24.1 and checks `dist/registry/` against the sources. Commit the regenerated manifest with the changes. Restart development after regeneration. The [installer](scripts/consumer-install.mjs) applies the local item in a temporary project and writes the Playground CSS cache.
 
-Keep experiments in a dedicated temporary directory. Remove the files and stop the processes you created for the experiment, including after a failed check. Preserve existing workspace changes and services the user asked to keep running.
+## Theme changes
 
-Compare `git status --short --untracked-files=all` before and after the task. Review staged and unstaged diffs and run `git diff --check` and `git diff --cached --check`. Account for every changed file, including regenerated sources. Resolve any accidental changes from the task before considering it complete.
+1. Reproduce the issue with stock Nova and the installed theme. Keep original component files and `cn()` unchanged. Prefer existing semantic tokens, then scoped defaults in `@layer components`. Use a targeted utility only when the default still wins after class merging.
+2. Keep rules inside `.fluent`. Read native Microsoft variables at the provider boundary. Preserve consumer aliases, Nova siblings, explicit classes, responsive variants and focus indicators. Check the actual merged class names and computed styles in both modes and directions.
+3. Exercise keyboard focus and return, disabled and invalid states, open overlays, reduced motion and forced colors where applicable. Check narrow layouts, zoom and edited inputs during a brand change. Follow the [Playground accessibility checks](playground/README.md#screen-reader-checks).
+4. When updating shadcn, reconcile the official Base Nova index with the [pinned revision](registry/upstream.json) and [installed file hashes](playground/src/demos/registry-install.json). Review changed slots and default classes with the [contract tests](scripts/fluent-baseline.test.mjs) before changing expectations. Follow the [example refresh procedure](playground/README.md#refresh-official-demos).
 
 ## Before opening a pull request
+
+Run tests before rebuilding to expose stale generated files. Use the same base path for build and browser tests.
 
 ```sh
 pnpm test
 pnpm typecheck
-pnpm build
+PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm build
+pnpm --dir playground exec playwright install chromium
+PLAYGROUND_BASE=/shadcn-ui-fluent/ pnpm --dir playground test:browser
+pnpm test:parity
+pnpm test:fluent-upgrade
+pnpm test:fluent-consumer
+pnpm check:registry
+git diff --check
+git diff --cached --check
+git status --short --untracked-files=all
 ```
 
-Run the tests before the build so stale generated files are visible. Review the diff after the build. CI repeats these checks on pushes and pull requests and fails if rebuilding changes tracked files.
+[CI](.github/workflows/ci.yml) reuses the provider build from the tests, checks for generated drift and saves `dist/registry/` and `dist/validation/` for seven days. The Pages job targets only the Playground on pushes to `main`.
 
-For dependency changes, commit the updated lockfile and run `pnpm audit`. Review the affected dependency paths and verify the affected examples after an update.
+- **Registry.** `pnpm test` includes the local GitHub fixture, three CSS layouts and repeated installs with and without formatting. The [upgrade suite](scripts/fluent-upgrade.test.mjs) rehearses [manual migration and rollback](README.md#migrating-from-pre-v1) for both old items. These fixtures use declared dependencies. Verify actual package installation separately in a clean app when changing dependencies or the CLI. Check the diff, lockfile, both install orders and a locally edited component.
+- **Visual review.** `pnpm test:parity` requires the production Playground. Inspect paired images in `dist/validation/catalog/index.html` and state measurements in `catalog.json`. The [comparison](scripts/parity.test.mjs) samples each page in both modes and flags large changes. Review small differences in contrast, spacing and focus manually.
+- **Providers.** Parity also runs `pnpm test:providers`. The Chromium fixture checks two client roots. Separately test [React 18.3.1](README.md#react-1831-and-refs) using `SECTION_REACT_ROOT` and verify actual host integration. For SSR changes, test hydration and navigation in the target application.
+- **Consumers.** `pnpm test:fluent-consumer` exercises SSR, hydration, overlays and explicit overrides. Review `dist/validation/nova-fluent/comparison.json`. Compare minified, gzip and Brotli CSS for identical scans against Nova. Investigate deltas above 3,000 gzip bytes per scenario and document the benefit and lighter alternatives. Measure provider JavaScript and registry JSON separately.
 
-For visual changes, follow the [Playground checks](playground/README.md#things-to-try). Compare Nova and Fluent in both light and dark modes. Include keyboard focus, disabled and invalid states where applicable. For token changes, verify that changing the provider accent also updates an open dialog.
-
-If you change installation behavior, [try the registry locally](README.md#try-the-registry-locally) in a separate Base Nova app. The automated installation tests use the real shadcn CLI with a local GitHub fixture. They do not contact a published repository.
-
-Describe the change, list the checks you ran and include screenshots for visible changes. Update both the [main README](README.md) and [package README](theme/README.md) when changing public behavior.
-
-## Theme overrides
-
-Prefer the existing Nova class, then a shadcn semantic variable or a scoped Tailwind variable. If no equivalent preserves the role across custom providers, add a typed entry to `overrideTokens` in [tailwind.ts](theme/scripts/tailwind.ts). Use its `--nova-<role>` property in the override. Keep component state local. The generator is responsible for provider references and fallbacks.
-
-Run `pnpm build:theme` and `pnpm --dir theme test`. The checks cover direct provider references, local name collisions, missing private variables and unused roles. Any necessary direct reference needs a reproducible case, an explanation beside the declaration and a test restricted to the specific file, selector, property and token.
+For dependency updates, review `pnpm audit` and include the lockfile. Remove temporary experiments and stop servers you started. Review staged and unstaged changes, preserving unrelated work. Describe the change, list checks and remaining gaps, and include screenshots for visible changes.
