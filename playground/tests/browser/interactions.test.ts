@@ -68,6 +68,7 @@ test("Fluent feedback preserves badge insets and respects reduced motion", async
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await bar.evaluate(el => getComputedStyle(el).transitionDuration), "0s");
   const skeleton = await example(page, "skeleton", "[data-slot=skeleton]");
+  await expectToken(skeleton, "backgroundColor", "NeutralStencil1");
   assert.equal(await skeleton.evaluate(el => getComputedStyle(el).animationName), "none");
 });
 
@@ -340,6 +341,7 @@ for (const [component, actions] of Object.entries({
     ["Destructive", "backgroundColor", "StatusDangerBackground1", "StatusDangerBackground2"],
     ["Link", "color", "BrandForegroundLinkHover", "BrandForegroundLinkPressed"],
   ],
+  breadcrumb: [['main [data-slot="breadcrumb-link"]', "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
   calendar: [[".rdp-root nav button:not([aria-disabled=true])", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
   "message-scroller": [["#example-previous-context [data-slot=message-scroller-button][data-active=true]", "backgroundColor", "NeutralBackground1Hover", "NeutralBackground1Pressed"]],
   pagination: [["#example-simple a:not([aria-current])", "backgroundColor", "SubtleBackgroundHover", "SubtleBackgroundPressed"]],
@@ -400,5 +402,50 @@ test("Tooltip content and arrow use the provider surface or its explicit inverse
       await page.keyboard.press("Escape");
       await tip.waitFor({ state: "hidden" });
     }
+  }
+});
+
+test("invalid choices keep Fluent selection colors and a visible keyboard outline", async t => {
+  const page = await open(t, "?component=field");
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  for (const dark of [false, true]) {
+    await choosePalette(page, "teams", dark);
+    for (const slot of ["checkbox", "radio-group-item", "switch"]) {
+      const control = page.locator(`main [data-slot=${slot}][aria-invalid=true]`).first();
+      await page.keyboard.press("Tab");
+      await control.focus();
+      const state = await control.evaluate(el => {
+        const css = getComputedStyle(el);
+        const probe = el.parentElement!.appendChild(document.createElement("i"));
+        probe.style.color = "var(--colorStrokeFocus2)";
+        const focus = getComputedStyle(probe).color;
+        probe.style.color = "var(--colorNeutralStrokeAccessible)";
+        const neutral = getComputedStyle(probe).color;
+        probe.remove();
+        return {
+          focus, neutral, border: css.borderTopColor, checked: el.getAttribute("aria-checked"),
+          shadow: css.boxShadow, outline: css.outline, background: css.backgroundColor,
+        };
+      });
+      assert.equal(state.outline, state.focus + " solid 2px", slot);
+      assert.doesNotMatch(state.shadow, /0px 0px 0px 3px/, slot);
+      if (state.checked === "false") assert.equal(state.border, state.neutral, slot);
+      await control.blur();
+      assert.equal(await control.evaluate(el => getComputedStyle(el).backgroundColor), state.background);
+      assert.doesNotMatch(await control.evaluate(el => getComputedStyle(el).boxShadow), /0px 0px 0px 3px/);
+    }
+  }
+});
+
+test("Tab, Accordion and Toggle show the Fluent keyboard stroke without a Nova halo", async t => {
+  const page = await open(t, "");
+  for (const [component, slot] of [["tabs", "tabs-trigger"], ["accordion", "accordion-trigger"], ["toggle", "toggle"]]) {
+    const trigger = await example(page, component, `[data-slot=${slot}]:not([data-disabled], :disabled)`);
+    await page.addStyleTag({ content: "* { transition: none !important }" });
+    await page.keyboard.press("Tab");
+    await trigger.focus();
+    const [outline, shadow] = await trigger.evaluate(el => [getComputedStyle(el).outline, getComputedStyle(el).boxShadow]);
+    assert.match(outline, /solid 2px/, component);
+    assert.doesNotMatch(shadow, /0px 0px 0px 3px/, component);
   }
 });

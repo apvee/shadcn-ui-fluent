@@ -79,7 +79,7 @@ export const customUtilities = {
 const frame = (appearance: string) =>
   `.fluent :is(.fluent-field-${appearance}, .fluent-field-${appearance}[data-slot="native-select-wrapper"] > select)`;
 const underline = frame("underline");
-const valid = ':not([aria-invalid="true"], :has(> [aria-invalid="true"]))';
+const regularFrame = ':is(:focus-within, [aria-expanded="true"], :not([aria-invalid="true"], :has(> [aria-invalid="true"])))';
 const inverted = '.fluent [data-slot="toast"].fluent-toast-inverted';
 
 export const appearanceUtilities = {
@@ -92,7 +92,13 @@ export const appearanceUtilities = {
   '.fluent [data-slot="tooltip-content"].fluent-tooltip-inverted': {
     "--foreground": tokens.colorNeutralBackgroundInverted, "--background": tokens.colorNeutralForegroundInverted,
   },
-  [`${underline}${valid}:not([data-slot="native-select-wrapper"])`]: {
+  // Match Nova's popover exclusion so its invalid ring cannot win after blur.
+  '.fluent [data-slot="input-group"]:has(> [data-slot="input-group-control"][aria-invalid="true"]):not(.bg-none, :focus-within):not(:has([popover] [data-slot][aria-invalid="true"])), .fluent [data-slot="combobox-chips"]:has(> [data-slot="combobox-chip-input"][aria-invalid="true"]):not(.bg-none, :focus-within)': {
+    "@apply ring-0": {}, "border-color": "var(--nova-field-stroke)",
+    "border-bottom-color": "var(--nova-field-stroke-bottom)",
+  },
+  [`${underline}:is(${regularFrame}, [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="combobox-chips"], :has(> [role="combobox"])):not([data-slot="native-select-wrapper"])`]: {
+    "--nova-field-stroke": "transparent",
     "border-radius": "0", "border-inline-color": "transparent", "border-top-color": "transparent",
     "background-color": "var(--colorTransparentBackground)",
   },
@@ -100,11 +106,8 @@ export const appearanceUtilities = {
     `${frame("filled-" + name)}:not([data-slot="native-select-wrapper"])`,
     { "background-color": name === "lighter" ? "var(--background)" : "var(--muted)" },
   ])),
-  '.fluent :is(.fluent-field-filled-lighter, .fluent-field-filled-darker, :is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > select):not([aria-invalid="true"], :has(> [aria-invalid="true"]))': {
-    "border-color": "transparent",
-  },
-  '.fluent [data-slot="input-group"]:has(> [data-slot="input-group-control"][aria-invalid="true"]):not(.bg-none)': {
-    "@apply ring-0": {}, "border-color": tokens.colorPaletteRedBorder2,
+  [`.fluent :is(.fluent-field-filled-lighter, .fluent-field-filled-darker, :is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > select)${regularFrame}`]: {
+    "--nova-field-stroke": "transparent", "border-color": "transparent",
   },
   [inverted]: {
     "--popover": tokens.colorNeutralBackgroundInverted,

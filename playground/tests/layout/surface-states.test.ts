@@ -131,6 +131,11 @@ test("Card actions support semantic links and keyboard controls, disabled action
     const rest = await background();
     await card.hover();
     if (markup.includes("aria-disabled")) assert.equal(await background(), rest);
-    else assert.notEqual(await background(), rest);
+    else {
+      assert.notEqual(await background(), rest);
+      await page.keyboard.press("Tab");
+      await card.focus();
+      assert.equal(await card.evaluate(el => getComputedStyle(el).outlineWidth), "2px");
+    }
   }
 });

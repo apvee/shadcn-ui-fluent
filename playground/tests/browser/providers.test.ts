@@ -238,7 +238,7 @@ test("Office orange keeps selection ink and updates button and slider hover and 
   for (const [component, selector, ink, token] of [
     ["button", "[data-slot=button].bg-primary", "", "--colorBrandBackground"],
     ["progress", "[data-slot=slider]", "[data-slot=slider-range]", "--colorCompoundBrandBackground"],
-    ["radio-group", "[data-slot=radio-group-item][data-checked]", "", "--colorBrandBackground"],
+    ["radio-group", "[data-slot=radio-group-item][data-checked]", "[data-slot=radio-group-indicator] > span", "--colorCompoundBrandForeground1"],
     ["questionnaire", "[data-slot=questionnaire-choice][data-type=checkbox]", "[data-slot=questionnaire-choice-indicator]", "--colorBrandBackground"],
   ]) {
     if (component === "questionnaire") {
@@ -266,7 +266,7 @@ test("Office orange keeps selection ink and updates button and slider hover and 
           const expected = getComputedStyle(probe).color;
           probe.remove();
           return [css.backgroundColor, expected];
-        }, component === "button" || component === "progress" ? token + state : token);
+        }, component === "questionnaire" ? token : token + state);
         assert.equal(actual, expected, component + " " + state + " dark=" + dark);
       }
       await page.mouse.move(1, 1);

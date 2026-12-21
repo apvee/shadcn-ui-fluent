@@ -81,6 +81,7 @@ const textFields = ["input", "textarea", "questionnaire-input"];
 const focusFields = [...textFields, "select-trigger", "native-select"];
 const menus = ["dropdown-menu", "context-menu", "menubar"];
 const menuItems = menus.flatMap(menu => [menu + "-item", menu + "-radio-item", menu + "-checkbox-item"]);
+const choices = ["checkbox", "radio-group-item", "switch"];
 const owners = {
   "rounded-full": ["carousel-next", "carousel-previous"],
   "bg-primary": ["button", "badge"],
@@ -94,7 +95,7 @@ const owners = {
   "data-disabled:opacity-50": [...menuItems, "combobox-item", "select-item", "switch", "slider-control"],
   "data-[disabled=true]:opacity-50": ["command-item"],
   "data-[variant=destructive]:focus:bg-destructive/10": menus.map(menu => menu + "-item"),
-  "aria-disabled:opacity-50": ["tabs-trigger"],
+  "aria-disabled:opacity-50": ["tabs-trigger", "accordion-trigger"],
   "group-data-horizontal/tabs:after:inset-x-0": ["tabs-trigger"],
   "group-data-vertical/tabs:after:inset-y-0": ["tabs-trigger"],
   "hover:bg-muted": ["button", "toggle", "message-scroller-button", "menubar-trigger", "navigation-menu-trigger", "navigation-menu-link"],
@@ -124,14 +125,16 @@ const owners = {
   "bg-transparent": [...focusFields, "combobox-chips", "toggle"],
   "transition-colors": ["input", "textarea", "input-group", "select-trigger", "native-select", "combobox-chips"],
   "focus-visible:border-ring": focusFields,
-  "focus-visible:ring-3": [...focusFields, "button"],
-  "focus-visible:ring-ring/50": [...focusFields, "button"],
-  "aria-invalid:ring-3": focusFields,
-  "aria-invalid:ring-destructive/20": focusFields,
+  "focus-visible:ring-3": [...focusFields, ...choices, "button", "accordion-trigger"],
+  "focus-visible:ring-[3px]": ["tabs-trigger", "toggle"],
+  "focus-visible:ring-ring/50": [...focusFields, "button", "toggle", "accordion-trigger", "tabs-trigger"],
+  "aria-invalid:border-destructive": [...focusFields, "input-otp-slot"],
+  "aria-invalid:ring-3": [...focusFields, ...choices, "button"],
+  "aria-invalid:ring-destructive/20": [...focusFields, "button"],
   "dark:aria-invalid:border-destructive/50": focusFields,
   "disabled:bg-input/50": textFields,
   "dark:disabled:bg-input/80": textFields,
-  "disabled:opacity-50": [...textFields, "select-trigger", "button", "toggle", "tabs-trigger"],
+  "disabled:opacity-50": [...textFields, "checkbox", "radio-group-item", "select-trigger", "button", "toggle", "tabs-trigger"],
 };
 
 // Keep failures actionable even after a deliberate update of the pinned hashes.

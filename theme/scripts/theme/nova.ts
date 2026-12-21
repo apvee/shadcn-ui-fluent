@@ -231,8 +231,9 @@ export const css = {
     ...controlUtilities,
     ...surfaceUtilities,
     ...actionUtilities,
-    [`${frame}[class~="dark:aria-invalid:border-destructive/50"]:is(.dark *)[aria-invalid="true"]`]: {
-      "border-color": "var(--colorPaletteRedBorder2)",
+    [`${frame}[class~="dark:aria-invalid:border-destructive/50"]:is(.dark *)[aria-invalid="true"]:not(:focus-within)`]: {
+      "border-color": "var(--nova-field-stroke)",
+      "border-bottom-color": "var(--nova-field-stroke-bottom)",
     },
   },
   "@media (forced-colors: none)": {
@@ -278,7 +279,7 @@ export const css = {
     [slots("dropdown-menu-content context-menu-content popover-content select-content combobox-content dialog-content alert-dialog-content tooltip-content hover-card-content")]: {
       border: "1px solid CanvasText",
     },
-    '.fluent :focus-visible, .fluent [data-slot="slider-thumb"]:focus-within': { outline: "2px solid Highlight" },
+    '.fluent :focus-visible, .fluent [data-slot="slider-thumb"]:focus-within, .fluent [data-slot="input-otp-slot"][data-active="true"]': { outline: "2px solid Highlight" },
     [field]: { "background-image": "none", "border-color": "ButtonText" },
     [`${field}:focus-within`]: { outline: "2px solid Highlight", "outline-offset": "2px" },
     '.fluent [data-slot="table-row"]:is([data-state="selected"], [aria-selected="true"])': {

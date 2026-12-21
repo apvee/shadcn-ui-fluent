@@ -696,11 +696,15 @@
             "--nova-field-line-duration": "var(--duration-normal)",
             "--nova-field-line-easing": "var(--ease-out)"
           },
-          ".fluent\n    :is(\n      [data-slot=\"input\"],\n      [data-slot=\"textarea\"],\n      [data-slot=\"input-group\"],\n      [data-slot=\"select-trigger\"],\n      [data-slot=\"native-select\"],\n      [data-slot=\"combobox-chips\"],\n      [data-slot=\"questionnaire-input\"],\n      [data-slot=\"input-otp-slot\"]\n    ):is([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"]))": {
+          ".fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]):is(:focus-within, [aria-expanded=\"true\"], [data-active=\"true\"]):active:not([data-slot=\"native-select\"])": {
+            "--nova-field-ring": "var(--colorCompoundBrandStrokePressed)"
+          },
+          ".fluent [data-slot=\"native-select\"]:focus": {
+            "--nova-field-stroke": "var(--border)"
+          },
+          ".fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]):is([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"])):where(:not(:is(:focus-within, [aria-expanded=\"true\"], [data-active=\"true\"]))), .fluent :where([data-input-otp-container]:has([data-slot=\"input-otp\"][aria-invalid=\"true\"])) [data-slot=\"input-otp-slot\"]:not([data-active=\"true\"])": {
             "color": "var(--foreground)",
             "--nova-field-stroke": "var(--colorPaletteRedBorder2)",
-            "--nova-field-ring": "var(--colorPaletteRedBorder2)",
-            "--destructive": "var(--colorPaletteRedBorder2)",
             "--nova-field-stroke-bottom": "var(--colorPaletteRedBorder2)"
           },
           ".fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]):is(:disabled, [data-disabled], :has(> input:disabled, > textarea:disabled))": {
@@ -798,6 +802,9 @@
           ".fluent :is(/**/[data-slot=\"table-head\"], [data-slot=\"table-cell\"]):has(> [data-slot=\"checkbox\"]:only-child) > [data-slot=\"checkbox\"]": {
             "margin-inline": "auto"
           },
+          ".fluent [data-slot=\"skeleton\"]": {
+            "--muted": "var(--colorNeutralStencil1)"
+          },
           ".fluent [data-slot=\"scroll-area-thumb\"]": {
             "--border": "var(--colorScrollbarOverlay)"
           },
@@ -818,6 +825,31 @@
           ".fluent [data-slot=\"slider\"] [data-slot=\"slider-thumb\"]/**/:has(> input:focus-visible)": {
             "outline": "2px solid var(--colorStrokeFocus2)",
             "outline-offset": "6px"
+          },
+          ".fluent :is([data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"])": {
+            "--nova-choice-stroke": "var(--colorNeutralStrokeAccessible)",
+            "--nova-choice-selected": "var(--colorCompoundBrandStroke)",
+            "--nova-choice-mark": "var(--colorCompoundBrandForeground1)",
+            "--primary": "var(--colorCompoundBrandBackground)"
+          },
+          ".fluent :is([data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]):hover": {
+            "--nova-choice-stroke": "var(--colorNeutralStrokeAccessibleHover)",
+            "--nova-choice-selected": "var(--colorCompoundBrandStrokeHover)",
+            "--nova-choice-mark": "var(--colorCompoundBrandForeground1Hover)",
+            "--primary": "var(--colorCompoundBrandBackgroundHover)"
+          },
+          ".fluent :is([data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]):active": {
+            "--nova-choice-stroke": "var(--colorNeutralStrokeAccessiblePressed)",
+            "--nova-choice-selected": "var(--colorCompoundBrandStrokePressed)",
+            "--nova-choice-mark": "var(--colorCompoundBrandForeground1Pressed)",
+            "--primary": "var(--colorCompoundBrandBackgroundPressed)"
+          },
+          ".fluent :is(/**/[data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]):is(:disabled, [aria-disabled=\"true\"], [data-disabled])": {
+            "--nova-choice-stroke": "var(--colorNeutralStrokeDisabled)",
+            "--nova-choice-selected": "var(--colorNeutralStrokeDisabled)",
+            "--nova-choice-mark": "var(--colorNeutralForegroundDisabled)",
+            "--primary": "transparent",
+            "--primary-foreground": "var(--colorNeutralForegroundDisabled)"
           },
           ".fluent [data-slot=\"switch\"]::before": {
             "content": "\"\"",
@@ -874,6 +906,10 @@
             "--nova-card-selected": "var(--colorNeutralBackground1Selected)",
             "--nova-card-hover-text": "var(--colorNeutralForeground1Hover)",
             "--nova-card-selected-text": "var(--colorNeutralForeground1Selected)"
+          },
+          ".fluent [data-slot=\"card\"]/**/:where(a[href], button, [role=\"button\"], [role=\"link\"], :is(a[href], button, [role=\"button\"], [role=\"link\"]) > *, :has(> [data-card-selection]:enabled, > label > [data-card-selection]:enabled, > [data-slot=\"card-header\"] [data-card-selection]:enabled)):where(:not(:disabled, [aria-disabled=\"true\"], [aria-disabled=\"true\"] *, :disabled *)):focus-visible, .fluent [data-slot=\"card\"]:has(> [data-card-selection]:enabled:focus-visible, > label > [data-card-selection]:enabled:focus-visible, > [data-slot=\"card-header\"] [data-card-selection]:enabled:focus-visible)": {
+            "outline": "2px solid var(--colorStrokeFocus2)",
+            "outline-offset": "-2px"
           },
           ".fluent [data-slot=\"card\"]/**/:where(a[href], button, [role=\"button\"], [role=\"link\"], :is(a[href], button, [role=\"button\"], [role=\"link\"]) > *, :has(> [data-card-selection]:enabled, > label > [data-card-selection]:enabled, > [data-slot=\"card-header\"] [data-card-selection]:enabled)):where(:not(:disabled, [aria-disabled=\"true\"], [aria-disabled=\"true\"] *, :disabled *)).fluent-card-filled-alternative": {
             "--nova-card-hover": "var(--colorNeutralBackground2Hover)",
@@ -949,6 +985,21 @@
           },
           ".fluent [data-slot=\"table-row\"]": {
             "border-color": "var(--colorNeutralStroke2)"
+          },
+          ".fluent [data-slot=\"breadcrumb-link\"]": {
+            "color": "var(--colorNeutralForeground2)"
+          },
+          ".fluent [data-slot=\"breadcrumb-link\"]/**/:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):hover": {
+            "background-color": "var(--colorSubtleBackgroundHover)",
+            "color": "var(--colorNeutralForeground2Hover)"
+          },
+          ".fluent [data-slot=\"breadcrumb-link\"]/**/:where(:not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]))):active": {
+            "background-color": "var(--colorSubtleBackgroundPressed)",
+            "color": "var(--colorNeutralForeground2Pressed)"
+          },
+          ".fluent [data-slot=\"breadcrumb-link\"]:focus-visible": {
+            "outline": "2px solid var(--colorStrokeFocus2)",
+            "outline-offset": "2px"
           },
           ".fluent :is(/**/button, summary, select, a[href], input:is([type=\"button\"], [type=\"submit\"], [type=\"reset\"], [type=\"file\"], [type=\"range\"], [type=\"color\"]), input[type=\"checkbox\"], input[type=\"radio\"], [role=\"checkbox\"], [role=\"radio\"], [role=\"switch\"], [role=\"button\"], [role=\"tab\"], [role=\"link\"], [role=\"slider\"], [role=\"combobox\"]:not(input, textarea), [data-slot=\"slider\"], [role=\"menuitem\"], [role=\"menuitemcheckbox\"], [role=\"menuitemradio\"], [role=\"option\"], :where([data-slot^=\"dropdown-menu-\"], [data-slot^=\"context-menu-\"], [data-slot^=\"menubar-\"]):is([data-slot$=\"-item\"], [data-slot$=\"-sub-trigger\"]), [data-slot=\"select-item\"], [data-slot=\"combobox-item\"], [data-slot=\"command-item\"]):not(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]), [hidden], [inert], [readonly], [aria-readonly=\"true\"], [data-readonly]:not([data-readonly=\"false\"]), :is(:disabled, [aria-disabled=\"true\"], [data-disabled]:not([data-disabled=\"false\"]), [hidden], [inert], [readonly], [aria-readonly=\"true\"], [data-readonly]:not([data-readonly=\"false\"])) *, [draggable=\"true\"], [contenteditable]:not([contenteditable=\"false\"]))": {
             "cursor": "pointer"
@@ -1179,14 +1230,26 @@
           ":where(\n    .fluent\n      :is(\n        [data-slot=\"input\"],\n        [data-slot=\"textarea\"],\n        [data-slot=\"input-group\"],\n        [data-slot=\"select-trigger\"],\n        [data-slot=\"native-select\"],\n        [data-slot=\"combobox-chips\"],\n        [data-slot=\"questionnaire-input\"],\n        [data-slot=\"input-otp-slot\"]\n      )\n  ).transition-colors": {
             "transition": "background-size var(--nova-field-line-duration) var(--nova-field-line-easing), background-color var(--duration-normal), border-color var(--duration-normal)"
           },
-          ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"focus-visible:border-ring\"]:focus-visible": {
+          ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"focus-visible:border-ring\"]:focus-visible, :where(.fluent :is([data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"aria-invalid:border-destructive\"][aria-invalid=\"true\"]:focus-within:not(.bg-none)": {
             "border-color": "var(--nova-field-stroke)",
             "border-bottom-color": "transparent"
           },
           ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible:not(.bg-none)": {
             "@apply ring-0": {}
           },
+          ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"aria-invalid:border-destructive\"][aria-invalid=\"true\"]:not(:focus-within, [data-active=\"true\"])": {
+            "border-color": "var(--nova-field-stroke)",
+            "border-bottom-color": "var(--nova-field-stroke-bottom)"
+          },
           ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"aria-invalid:ring-3\"][class~=\"aria-invalid:ring-destructive/20\"][aria-invalid=\"true\"]:where(\n      :not(.bg-none:focus-visible)\n    )": {
+            "@apply ring-0": {}
+          },
+          ".fluent [data-slot=\"input-otp-slot\"]/**/[data-active=\"true\"][class~=\"data-[active=true]:ring-3\"]:not(.bg-none)": {
+            "@apply ring-0": {},
+            "border-color": "var(--nova-field-stroke)",
+            "border-bottom-color": "transparent"
+          },
+          ".fluent [data-slot=\"input-otp-group\"]/**/[class~=\"has-aria-invalid:ring-3\"]:has(> [aria-invalid=\"true\"])": {
             "@apply ring-0": {}
           },
           ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"disabled:bg-input/50\"]:disabled": {
@@ -1195,17 +1258,25 @@
           ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"]\n        )\n    )[class~=\"dark:disabled:bg-input/80\"]:is(.dark *):disabled": {
             "background-color": "transparent"
           },
+          ".fluent\n    [data-slot=\"input-group\"][class~=\"has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50\"]:has(\n      > :disabled\n    ):not(.fluent-field-filled-lighter, .fluent-field-filled-darker)": {
+            "background-color": "transparent"
+          },
+          ".fluent :is(/**/[data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"]).bg-transparent:is(:disabled, [data-disabled], :has(> input:disabled, > textarea:disabled))": {
+            "background-color": "transparent"
+          },
           ":where(\n      .fluent\n        :is(\n          [data-slot=\"input\"],\n          [data-slot=\"textarea\"],\n          [data-slot=\"input-group\"],\n          [data-slot=\"select-trigger\"],\n          [data-slot=\"native-select\"],\n          [data-slot=\"combobox-chips\"],\n          [data-slot=\"questionnaire-input\"],\n          [data-slot=\"input-otp-slot\"],\n          [data-slot=\"input-group-control\"]\n        )\n    )[class~=\"disabled:opacity-50\"]:disabled": {
             "opacity": "1"
           },
           ".fluent [data-slot=\"input-group\"]/**/[class~=\"has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50\"]:has(> :disabled)": {
             "opacity": "1"
           },
-          ".fluent [data-slot=\"input-group\"]/**/:focus-within:has(> [data-slot=\"input-group-control\"]:focus-visible):not(.bg-none)": {
-            "@apply ring-0": {}
+          ".fluent [data-slot=\"combobox-chips\"]/**/.bg-clip-padding:focus-within:not(.bg-none)": {
+            "background-clip": "border-box"
           },
-          ".fluent [data-slot=\"input-group\"]/**/:focus-within:has(> [data-slot=\"input-group-control\"]:focus-visible):not(.bg-none, .fluent-field-underline, .fluent-field-filled-lighter, .fluent-field-filled-darker)": {
-            "border-color": "var(--nova-field-stroke)"
+          ".fluent :is(/**/[data-slot=\"input-group\"]:has(> [data-slot=\"input-group-control\"]:is(:focus-visible, [aria-invalid=\"true\"])), [data-slot=\"combobox-chips\"]):focus-within:not(.bg-none)": {
+            "@apply ring-0": {},
+            "border-color": "var(--nova-field-stroke)",
+            "border-bottom-color": "transparent"
           },
           ":where(.fluent) .group\\/button.transition-all": {
             "transition-property": "background, border, color",
@@ -1262,7 +1333,13 @@
             "--foreground": "var(--colorNeutralBackgroundInverted)",
             "--background": "var(--colorNeutralForegroundInverted)"
           },
-          ".fluent :is(/**/.fluent-field-underline, .fluent-field-underline[data-slot=\"native-select-wrapper\"] > select):not([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"])):not([data-slot=\"native-select-wrapper\"])": {
+          ".fluent [data-slot=\"input-group\"]/**/:has(> [data-slot=\"input-group-control\"][aria-invalid=\"true\"]):not(.bg-none, :focus-within):not(:has([popover] [data-slot][aria-invalid=\"true\"])), .fluent [data-slot=\"combobox-chips\"]:has(> [data-slot=\"combobox-chip-input\"][aria-invalid=\"true\"]):not(.bg-none, :focus-within)": {
+            "@apply ring-0": {},
+            "border-color": "var(--nova-field-stroke)",
+            "border-bottom-color": "var(--nova-field-stroke-bottom)"
+          },
+          ".fluent :is(/**/.fluent-field-underline, .fluent-field-underline[data-slot=\"native-select-wrapper\"] > select):is(:is(:focus-within, [aria-expanded=\"true\"], :not([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"]))), [data-slot=\"native-select\"], [data-slot=\"select-trigger\"], [data-slot=\"combobox-chips\"], :has(> [role=\"combobox\"])):not([data-slot=\"native-select-wrapper\"])": {
+            "--nova-field-stroke": "transparent",
             "border-radius": "0",
             "border-inline-color": "transparent",
             "border-top-color": "transparent",
@@ -1274,12 +1351,9 @@
           ".fluent :is(/**/.fluent-field-filled-darker, .fluent-field-filled-darker[data-slot=\"native-select-wrapper\"] > select):not([data-slot=\"native-select-wrapper\"])": {
             "background-color": "var(--muted)"
           },
-          ".fluent\n    :is(\n      .fluent-field-filled-lighter,\n      .fluent-field-filled-darker,\n      :is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > select\n    ):not([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"]))": {
+          ".fluent :is(/**/.fluent-field-filled-lighter, .fluent-field-filled-darker, :is(.fluent-field-filled-lighter, .fluent-field-filled-darker) > select):is(:focus-within, [aria-expanded=\"true\"], :not([aria-invalid=\"true\"], :has(> [aria-invalid=\"true\"])))": {
+            "--nova-field-stroke": "transparent",
             "border-color": "transparent"
-          },
-          ".fluent [data-slot=\"input-group\"]/**/:has(> [data-slot=\"input-group-control\"][aria-invalid=\"true\"]):not(.bg-none)": {
-            "@apply ring-0": {},
-            "border-color": "var(--colorPaletteRedBorder2)"
           },
           ".fluent [data-slot=\"toast\"].fluent-toast-inverted": {
             "--popover": "var(--colorNeutralBackgroundInverted)",
@@ -1293,6 +1367,33 @@
             "opacity": "0",
             "transform": "none"
           },
+          ".fluent\n    :is(\n      [data-slot=\"checkbox\"],\n      [data-slot=\"radio-group-item\"],\n      [data-slot=\"switch\"]\n    )[class~=\"aria-invalid:ring-3\"][aria-invalid=\"true\"]": {
+            "@apply ring-0": {}
+          },
+          ".fluent\n    :is(\n      [data-slot=\"checkbox\"],\n      [data-slot=\"radio-group-item\"],\n      [data-slot=\"switch\"]\n    )[class~=\"focus-visible:ring-3\"]:focus-visible": {
+            "@apply ring-0": {},
+            "outline": "2px solid var(--colorStrokeFocus2)",
+            "outline-offset": "2px"
+          },
+          ".fluent :is(/**/[data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]).border-input:not([data-checked], [aria-checked=\"mixed\"])": {
+            "border-color": "var(--nova-choice-stroke)"
+          },
+          ".fluent\n    :is([data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]).border-input:is(\n      [data-checked],\n      [aria-checked=\"mixed\"]\n    )": {
+            "border-color": "var(--nova-choice-selected)"
+          },
+          ".fluent :is(/**/[data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"])[class~=\"dark:bg-input/30\"]:not([data-checked])": {
+            "background-color": "transparent"
+          },
+          ".fluent\n    :is([data-slot=\"checkbox\"], [data-slot=\"radio-group-item\"]):is(\n      :disabled,\n      [aria-disabled=\"true\"],\n      [data-disabled]\n    )[class~=\"disabled:opacity-50\"]": {
+            "opacity": "1"
+          },
+          ".fluent [data-slot=\"radio-group-item\"]/**/[data-checked][class~=\"data-checked:bg-primary\"]": {
+            "background-color": "transparent",
+            "--primary-foreground": "var(--nova-choice-mark)"
+          },
+          ".fluent [data-slot=\"checkbox\"][aria-checked=\"mixed\"]": {
+            "color": "var(--nova-choice-mark)"
+          },
           ".fluent [data-slot=\"slider\"] [data-slot=\"slider-thumb\"].bg-white": {
             "background-color": "var(--primary)",
             "border-color": "transparent",
@@ -1304,8 +1405,11 @@
           ".fluent [data-slot=\"switch\"]/**/[data-unchecked][class~=\"data-unchecked:bg-input\"]": {
             "background-color": "transparent"
           },
-          ".fluent [data-slot=\"switch\"]/**/[data-unchecked].border-transparent:where(:not([aria-invalid=\"true\"]))": {
+          ".fluent [data-slot=\"switch\"][data-unchecked].border-transparent": {
             "border-color": "var(--nova-switch-stroke)"
+          },
+          ".fluent [data-slot=\"switch\"][data-checked].border-transparent": {
+            "border-color": "transparent"
           },
           ".fluent [data-slot=\"switch\"]/**/[data-disabled][class~=\"data-disabled:opacity-50\"]": {
             "opacity": "1"
@@ -1462,6 +1566,31 @@
             "font-size": "var(--text-xs)",
             "line-height": "var(--text-xs--line-height)"
           },
+          ".fluent\n    .group\\/button[class~=\"aria-invalid:ring-3\"][class~=\"aria-invalid:ring-destructive/20\"][aria-invalid=\"true\"]:not(\n      :focus-visible\n    )": {
+            "@apply ring-0": {}
+          },
+          ".fluent .group\\/button/**/[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible": {
+            "--ring": "var(--colorStrokeFocus2)"
+          },
+          ".fluent .group\\/button/**/.bg-primary[class~=\"focus-visible:ring-3\"][class~=\"focus-visible:ring-ring/50\"]:focus-visible": {
+            "outline": "1px solid var(--colorNeutralForegroundOnBrand)",
+            "outline-offset": "-2px"
+          },
+          ".fluent\n    :is(\n      [data-slot=\"toggle\"],\n      [data-slot=\"toggle-group-item\"],\n      [data-slot=\"tabs-trigger\"],\n      [data-slot=\"accordion-trigger\"]\n    ):is(\n      [class~=\"focus-visible:ring-[3px]\"],\n      [class~=\"focus-visible:ring-3\"]\n    )[class~=\"focus-visible:ring-ring/50\"]:focus-visible": {
+            "@apply ring-0": {},
+            "outline": "2px solid var(--colorStrokeFocus2)",
+            "outline-offset": "-2px",
+            "border-color": "transparent"
+          },
+          ".fluent\n    [data-slot=\"accordion-trigger\"]:is(\n      :disabled,\n      [aria-disabled=\"true\"],\n      [data-disabled]:not([data-disabled=\"false\"])\n    )[class~=\"aria-disabled:opacity-50\"]": {
+            "color": "var(--colorNeutralForegroundDisabled)",
+            "--muted-foreground": "var(--colorNeutralForegroundDisabled)",
+            "opacity": "1"
+          },
+          ".fluent :is(/**/:where([data-slot^=\"dropdown-menu-\"], [data-slot^=\"context-menu-\"], [data-slot^=\"menubar-\"]):is([data-slot$=\"-item\"], [data-slot$=\"-sub-trigger\"]), [data-slot=\"select-item\"], [data-slot=\"combobox-item\"], [data-slot=\"command-item\"]):focus-visible": {
+            "outline": "2px solid var(--colorStrokeFocus2)",
+            "outline-offset": "-2px"
+          },
           ".fluent .group\\/button/**/[data-slot=\"message-scroller-button\"][data-variant=\"secondary\"].bg-background": {
             "background-color": "var(--colorNeutralBackground1)"
           },
@@ -1575,8 +1704,9 @@
             "color": "var(--colorNeutralForegroundDisabled)",
             "opacity": "1"
           },
-          ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"dark:aria-invalid:border-destructive/50\"]:is(.dark *)[aria-invalid=\"true\"]": {
-            "border-color": "var(--colorPaletteRedBorder2)"
+          ":where(.fluent :is(/**/[data-slot=\"input\"], [data-slot=\"textarea\"], [data-slot=\"input-group\"], [data-slot=\"select-trigger\"], [data-slot=\"native-select\"], [data-slot=\"combobox-chips\"], [data-slot=\"questionnaire-input\"], [data-slot=\"input-otp-slot\"]))[class~=\"dark:aria-invalid:border-destructive/50\"]:is(.dark *)[aria-invalid=\"true\"]:not(:focus-within)": {
+            "border-color": "var(--nova-field-stroke)",
+            "border-bottom-color": "var(--nova-field-stroke-bottom)"
           }
         },
         "@media (forced-colors: none)": {
@@ -1705,7 +1835,7 @@
           ".fluent\n    :is(\n      [data-slot=\"dropdown-menu-content\"],\n      [data-slot=\"context-menu-content\"],\n      [data-slot=\"popover-content\"],\n      [data-slot=\"select-content\"],\n      [data-slot=\"combobox-content\"],\n      [data-slot=\"dialog-content\"],\n      [data-slot=\"alert-dialog-content\"],\n      [data-slot=\"tooltip-content\"],\n      [data-slot=\"hover-card-content\"]\n    )": {
             "border": "1px solid CanvasText"
           },
-          ".fluent :focus-visible,\n  .fluent [data-slot=\"slider-thumb\"]:focus-within": {
+          ".fluent :focus-visible,\n  .fluent [data-slot=\"slider-thumb\"]:focus-within,\n  .fluent [data-slot=\"input-otp-slot\"][data-active=\"true\"]": {
             "outline": "2px solid Highlight"
           },
           ".fluent\n    :is(\n      [data-slot=\"input\"],\n      [data-slot=\"textarea\"],\n      [data-slot=\"input-group\"],\n      [data-slot=\"select-trigger\"],\n      [data-slot=\"native-select\"],\n      [data-slot=\"combobox-chips\"],\n      [data-slot=\"questionnaire-input\"],\n      [data-slot=\"input-otp-slot\"]\n    )": {

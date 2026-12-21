@@ -1,6 +1,9 @@
 const slider = '.fluent [data-slot="slider"]';
 const dot = `${slider} [data-slot="slider-thumb"]`;
 const toggle = '.fluent [data-slot="switch"]';
+const indicatorControl = '.fluent :is([data-slot="checkbox"], [data-slot="radio-group-item"])';
+const selectionControl = '.fluent :is([data-slot="checkbox"], [data-slot="radio-group-item"], [data-slot="switch"])';
+const unavailable = ':is(:disabled, [aria-disabled="true"], [data-disabled])';
 const choice = '.fluent [data-slot="questionnaire-choice"]';
 const track = '.fluent [data-slot="progress-track"]';
 const indicator = '.fluent [data-slot="progress-indicator"]';
@@ -8,6 +11,7 @@ const pending = `${indicator}[data-indeterminate]`;
 const spinner = '.fluent :is([data-slot="spinner"], :where([data-slot="toast"][data-type="loading"] [data-slot="toast-icon"]) > svg)';
 
 export const controlComponents = {
+  '.fluent [data-slot="skeleton"]': { "--muted": "var(--colorNeutralStencil1)" },
   '.fluent [data-slot="scroll-area-thumb"]': { "--border": "var(--colorScrollbarOverlay)" },
 
   [slider]: { "--primary": "var(--colorCompoundBrandBackground)" },
@@ -20,6 +24,24 @@ export const controlComponents = {
   },
   [`${dot}:has(> input:focus-visible)`]: {
     outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "6px",
+  },
+
+  // The field reports validation. The indicator keeps its selection and pointer state.
+  ...Object.fromEntries([["", ""], [":hover", "Hover"], [":active", "Pressed"]].map(([selector, state]) => [
+    indicatorControl + selector,
+    {
+      "--nova-choice-stroke": `var(--colorNeutralStrokeAccessible${state})`,
+      "--nova-choice-selected": `var(--colorCompoundBrandStroke${state})`,
+      "--nova-choice-mark": `var(--colorCompoundBrandForeground1${state})`,
+      "--primary": `var(--colorCompoundBrandBackground${state})`,
+    },
+  ])),
+  [`${indicatorControl}${unavailable}`]: {
+    "--nova-choice-stroke": "var(--colorNeutralStrokeDisabled)",
+    "--nova-choice-selected": "var(--colorNeutralStrokeDisabled)",
+    "--nova-choice-mark": "var(--colorNeutralForegroundDisabled)",
+    "--primary": "transparent",
+    "--primary-foreground": "var(--colorNeutralForegroundDisabled)",
   },
 
   // A flexible spacer moves the thumb in the inline direction, including RTL.
@@ -65,6 +87,23 @@ export const controlComponents = {
 };
 
 export const controlUtilities = {
+  [`${selectionControl}[class~="aria-invalid:ring-3"][aria-invalid="true"]`]: { "@apply ring-0": {} },
+  [`${selectionControl}[class~="focus-visible:ring-3"]:focus-visible`]: {
+    "@apply ring-0": {},
+    outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "2px",
+  },
+  [`${indicatorControl}.border-input:not([data-checked], [aria-checked="mixed"])`]: {
+    "border-color": "var(--nova-choice-stroke)",
+  },
+  [`${indicatorControl}.border-input:is([data-checked], [aria-checked="mixed"])`]: {
+    "border-color": "var(--nova-choice-selected)",
+  },
+  [`${indicatorControl}[class~="dark:bg-input/30"]:not([data-checked])`]: { "background-color": "transparent" },
+  [`${indicatorControl}${unavailable}[class~="disabled:opacity-50"]`]: { opacity: "1" },
+  '.fluent [data-slot="radio-group-item"][data-checked][class~="data-checked:bg-primary"]': {
+    "background-color": "transparent", "--primary-foreground": "var(--nova-choice-mark)",
+  },
+  '.fluent [data-slot="checkbox"][aria-checked="mixed"]': { color: "var(--nova-choice-mark)" },
   // The stock 12px thumb forms the center of Fluent's 20px concentric circles.
   [`${dot}.bg-white`]: {
     "background-color": "var(--primary)",
@@ -75,9 +114,10 @@ export const controlUtilities = {
   [`${toggle}[data-unchecked][class~="data-unchecked:bg-input"]`]: {
     "background-color": "transparent",
   },
-  [`${toggle}[data-unchecked].border-transparent:where(:not([aria-invalid="true"]))`]: {
+  [`${toggle}[data-unchecked].border-transparent`]: {
     "border-color": "var(--nova-switch-stroke)",
   },
+  [`${toggle}[data-checked].border-transparent`]: { "border-color": "transparent" },
   [`${toggle}[data-disabled][class~="data-disabled:opacity-50"]`]: { opacity: "1" },
   [`${toggle} > [data-slot="switch-thumb"]:is([data-checked], [data-unchecked])`]: {
     width: "auto", "max-height": "100%", "aspect-ratio": "1", translate: "none",

@@ -220,7 +220,7 @@ test("inline InputGroup add-ons keep space for focus on both logical edges", asy
   }
 });
 
-test("invalid underline groups keep their rounded error frame even during focus", async t => {
+test("invalid underline groups restore the underline while editing", async t => {
   const page = await open(t, "?component=input-group");
   const group = page.locator('section[aria-label="Underline"] [data-slot=input-group]').filter({ has: page.locator("[aria-invalid=true]") }).first();
   await page.addStyleTag({ content: "* { transition:none !important }" });
@@ -236,7 +236,118 @@ test("invalid underline groups keep their rounded error frame even during focus"
         probe.remove();
         return [parseFloat(css.borderRadius) > 0, css.borderTopWidth, css.borderColor === expected];
       });
-      assert.deepEqual(state, [true, "1px", true]);
+      assert.deepEqual(state, [!focus, "1px", !focus]);
     }
+  }
+});
+
+async function checkField(frame: import("playwright").Locator, invalid: boolean, focused: boolean) {
+  const state = await frame.evaluate((el, errorBorder) => {
+    const css = getComputedStyle(el);
+    const probe = el.parentElement!.appendChild(document.createElement("i"));
+    probe.style.color = errorBorder ? "var(--colorPaletteRedBorder2)"
+      : el.matches("select") ? "var(--colorNeutralStroke1)" : "var(--colorNeutralStroke1Pressed)";
+    const expected = getComputedStyle(probe).color;
+    probe.style.color = "var(--colorCompoundBrandStroke)";
+    const brand = getComputedStyle(probe).color;
+    probe.remove();
+    return { border: css.borderTopColor, expected, brand, gradient: css.backgroundImage, shadow: css.boxShadow, line: css.backgroundSize };
+  }, invalid && !focused);
+  assert.equal(state.border, state.expected);
+  if (focused) assert.ok(state.gradient.includes(state.brand), state.gradient);
+  assert.doesNotMatch(state.shadow, /0px 0px 0px 3px/);
+  assert.equal(state.line, focused ? "100% 2px" : "0% 2px");
+}
+
+for (const [component, slot] of [
+  ["input", "input"], ["textarea", "textarea"], ["questionnaire", "questionnaire-input"],
+  ["select", "select-trigger"], ["native-select", "native-select"], ["input-group", "input-group"],
+  ["combobox", "input-group"], ["combobox", "combobox-chips"],
+]) {
+  test(`${component} (${slot}) uses the Fluent focus line and invalid border without an outer ring`, async t => {
+    const page = await open(t, "?component=" + component);
+    await page.addStyleTag({ content: "* { transition: none !important }" });
+    const field = page.locator(`main [data-slot=example-content] [data-slot=${slot}]:not(:disabled, :has(> :disabled))`).first();
+    const control = slot === "input-group" || slot === "combobox-chips" ? field.locator("input, textarea").first() : field;
+    for (const dark of [false, true]) {
+      await choosePalette(page, "web", dark);
+      await control.focus();
+      await checkField(field, false, true);
+      await control.blur();
+      await control.evaluate(el => el.setAttribute("aria-invalid", "true"));
+      await checkField(field, true, false);
+      await control.focus();
+      await checkField(field, true, true);
+      assert.equal(await control.getAttribute("aria-invalid"), "true");
+      await control.blur();
+      await checkField(field, true, false);
+      await control.evaluate(el => el.removeAttribute("aria-invalid"));
+    }
+    if (slot === "combobox-chips") {
+      await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
+      await control.focus();
+      assert.match(await field.evaluate(el => getComputedStyle(el).boxShadow), /0px 0px 0px 3px/);
+    }
+  });
+}
+
+test("OTP moves the Fluent focus line between digits and suppresses both Nova rings", async t => {
+  const page = await open(t, "?component=input-otp");
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  const input = page.locator("#simple");
+  const slots = page.locator("[data-input-otp-container]:has(#simple) [data-slot=input-otp-slot]");
+  const group = page.locator("#example-invalid-state [data-slot=input-otp-group]").last();
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    await input.focus();
+    await slots.first().and(page.locator("[data-active=true]")).waitFor();
+    await checkField(slots.first(), false, true);
+    await input.press("1");
+    await slots.nth(1).and(page.locator("[data-active=true]")).waitFor();
+    await checkField(slots.nth(1), false, true);
+    await input.evaluate(el => el.setAttribute("aria-invalid", "true"));
+    await checkField(slots.nth(1), true, true);
+    await input.evaluate(el => el.removeAttribute("aria-invalid"));
+    await input.press("Backspace");
+    await checkField(group.locator("[data-slot=input-otp-slot]").last(), true, false);
+    await page.locator("#invalid").focus();
+    await checkField(group.locator("[data-active=true]"), true, true);
+    assert.doesNotMatch(await group.evaluate(el => getComputedStyle(el).boxShadow), /0px 0px 0px 3px/);
+  }
+  await page.locator("header.sticky").getByRole("radio", { name: "Nova" }).check();
+  await input.focus();
+  assert.match(await slots.first().evaluate(el => getComputedStyle(el).boxShadow), /0px 0px 0px 3px/);
+});
+
+test("invalid appearances restore the brand line without a red frame during focus", async t => {
+  const page = await open(t, "?component=combobox");
+  await page.addStyleTag({ content: "* { transition: none !important }" });
+  for (const dark of [false, true]) {
+    await choosePalette(page, "web", dark);
+    for (const name of ["Underline", "Filled lighter", "Filled darker"]) {
+      const field = page.locator(`section[aria-label="${name}"] [data-slot=input-group]:has(> [aria-invalid=true])`).first();
+      const input = field.locator("input");
+      const border = () => field.evaluate(el => getComputedStyle(el).borderTopColor);
+      const rest = await border();
+      assert.equal(rest === "rgba(0, 0, 0, 0)", name === "Underline");
+      await input.focus();
+      assert.equal(await border(), "rgba(0, 0, 0, 0)", name);
+      assert.equal(await field.evaluate(el => getComputedStyle(el).borderBottomColor), "rgba(0, 0, 0, 0)");
+      await input.blur();
+      assert.equal(await border(), rest);
+    }
+  }
+});
+
+test("focus on a group button keeps the field in its editing state", async t => {
+  const page = await open(t, "");
+  for (const component of ["input-group", "combobox"]) {
+    const button = await example(page, component, "[data-slot=input-group]:has(> [aria-invalid=true]) button");
+    await page.addStyleTag({ content: "* { transition: none !important }" });
+    const field = button.locator("xpath=ancestor::*[@data-slot='input-group'][1]");
+    await button.focus();
+    await checkField(field, true, true);
+    await button.blur();
+    await checkField(field, true, false);
   }
 });

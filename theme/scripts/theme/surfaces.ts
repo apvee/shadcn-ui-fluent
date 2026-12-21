@@ -36,6 +36,9 @@ function cardColors(background: string, foreground = "NeutralForeground1") {
 export const surfaceComponents = {
   [alert]: { "--nova-alert-icon": "var(--colorNeutralForeground3)" },
   [interactive]: cardColors("NeutralBackground1"),
+  [`${interactive}:focus-visible, ${card}${selection(":enabled:focus-visible")}`]: {
+    outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "-2px",
+  },
   [`${interactive}.fluent-card-filled-alternative`]: cardColors("NeutralBackground2", "NeutralForeground2"),
   [`${interactive}.fluent-card-outline`]: cardColors("TransparentBackground"),
   [`${interactive}.fluent-card-subtle`]: cardColors("SubtleBackground"),

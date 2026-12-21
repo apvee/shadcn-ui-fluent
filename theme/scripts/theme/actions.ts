@@ -16,6 +16,7 @@ const action = `.fluent :is(${toggle}, ${arrow})`;
 const line = '.fluent [data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-trigger"]';
 const button = String.raw`.fluent .group\/button`;
 const enabled = `:where(:not(${disabled}))`;
+const breadcrumb = '.fluent [data-slot="breadcrumb-link"]';
 const navigation = '[data-slot="menubar-trigger"], [data-slot="navigation-menu-trigger"], [data-slot="navigation-menu-link"], [data-slot="pagination-link"]';
 // Calendar arrows use buttonVariants directly. Day buttons have their own range and selection states.
 const ghost = String.raw`.group\/button[class~="aria-expanded:bg-muted"]:not(.border-border, [data-day])`;
@@ -37,6 +38,10 @@ function buttonState(state: "Hover" | "Pressed" | "Selected", kind: "Subtle" | "
 }
 
 export const actionComponents = {
+  [breadcrumb]: { color: "var(--colorNeutralForeground2)" },
+  [`${breadcrumb}${enabled}:hover`]: buttonState("Hover", "Subtle"),
+  [`${breadcrumb}${enabled}:active`]: buttonState("Pressed", "Subtle"),
+  [`${breadcrumb}:focus-visible`]: { outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "2px" },
   // Native input cursors override inheritance. Keep editable comboboxes and drag targets alone.
   [`.fluent :is(button, summary, select, a[href], input:is([type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]), ${choice}, [role="button"], [role="tab"], [role="link"], [role="slider"], [role="combobox"]:not(input, textarea), [data-slot="slider"], ${roles}, ${items})${clickable}`]: {
     cursor: "pointer",
@@ -131,6 +136,27 @@ export const actionComponents = {
 };
 
 export const actionUtilities = {
+  // Keep the focus stroke independent of selection, brand and validation colors.
+  [`${button}[class~="aria-invalid:ring-3"][class~="aria-invalid:ring-destructive/20"][aria-invalid="true"]:not(:focus-visible)`]: {
+    "@apply ring-0": {},
+  },
+  [`${button}[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible`]: {
+    "--ring": "var(--colorStrokeFocus2)",
+  },
+  [`${button}.bg-primary[class~="focus-visible:ring-3"][class~="focus-visible:ring-ring/50"]:focus-visible`]: {
+    "outline": "1px solid var(--colorNeutralForegroundOnBrand)", "outline-offset": "-2px",
+  },
+  [`.fluent :is(${toggle}, [data-slot="tabs-trigger"], [data-slot="accordion-trigger"]):is([class~="focus-visible:ring-[3px]"], [class~="focus-visible:ring-3"])[class~="focus-visible:ring-ring/50"]:focus-visible`]: {
+    "@apply ring-0": {},
+    outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "-2px",
+    "border-color": "transparent",
+  },
+  [`.fluent [data-slot="accordion-trigger"]:is(${disabled})[class~="aria-disabled:opacity-50"]`]: {
+    color: "var(--colorNeutralForegroundDisabled)", "--muted-foreground": "var(--colorNeutralForegroundDisabled)", opacity: "1",
+  },
+  [`${menu}:focus-visible`]: {
+    outline: "2px solid var(--colorStrokeFocus2)", "outline-offset": "-2px",
+  },
   [`${button}${scroller}.bg-background`]: { "background-color": "var(--colorNeutralBackground1)" },
   [`${subtle}${enabled}:is(:hover, :focus-visible)`]: buttonState("Hover", "Subtle"),
   [`${subtle}${enabled}${current}`]: buttonState("Selected", "Subtle"),
